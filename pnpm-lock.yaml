@@ -281,8 +281,8 @@ importers:
         specifier: workspace:*
         version: link:tooling/eslint-config
       '@oakoss/oakum':
-        specifier: 0.8.3
-        version: 0.8.3
+        specifier: 0.12.1
+        version: 0.12.1
       '@oakoss/oxlint-config':
         specifier: workspace:*
         version: link:tooling/oxlint-config
@@ -1693,8 +1693,8 @@ packages:
     resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
     engines: {node: '>= 8'}
 
-  '@oakoss/oakum@0.8.3':
-    resolution: {integrity: sha512-tgVGrjx+mA8NwlFgYeBCn+SRdcyWy8+wYFzO0EaA/oCzh/N+XW2IAiPNe6WCTThVzxULOc/+2JZmB415adzWoQ==}
+  '@oakoss/oakum@0.12.1':
+    resolution: {integrity: sha512-6KdieV0j4x4KozEJ8w7hZD7aQ7AuZrcH3nbUog7AqS/GpsPR1nxM1V/+5PSTZWR+FU98XtOvYFY8fjvVwZTw/Q==}
     engines: {node: '>=14.14', npm: '>=6'}
     hasBin: true
 
@@ -8100,7 +8100,7 @@ snapshots:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.20.3
 
-  '@oakoss/oakum@0.8.3':
+  '@oakoss/oakum@0.12.1':
     dependencies:
       detect-libc: 2.1.2
 
