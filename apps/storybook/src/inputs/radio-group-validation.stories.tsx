@@ -158,6 +158,26 @@ function AriaGroups() {
   );
 }
 
+// An invalid group with no message renders no empty error element, which
+// would push the options down.
+export const InvalidNoMessage: Story = {
+  args: { isInvalid: true },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole('radiogroup')).toHaveAttribute(
+      'data-invalid',
+      'true',
+    );
+    await expect(
+      canvasElement.querySelector('[data-slot="field-error"]'),
+    ).toBeNull();
+  },
+  render: (args) => (
+    <RadioGroup {...args}>
+      <Options />
+    </RadioGroup>
+  ),
+};
+
 // Native validation shows nothing until a submit, then the radios' own
 // valueMissing, worded by requiredLabel.
 export const ErrorsOnSubmit: Story = {

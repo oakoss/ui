@@ -277,18 +277,18 @@ export function FieldLegend({
   );
 }
 
-// A group's default error: its own wording for a missing value. FieldError
-// shows its children over errors, so it steps aside when a form passes errors
-// that render; an empty list, as form libraries pass with no errors, keeps it.
+// A group's default error: its wording for a missing value, else nothing with
+// no errors, as React Aria's default, so no empty element renders. It steps
+// aside for errors that render; an empty list, as form libraries pass, keeps it.
 export function requiredMessage(
   errors: FieldMessages['errors'],
   requiredLabel: string,
-): ((validation: ValidationResult) => string) | undefined {
+): ((validation: ValidationResult) => string | undefined) | undefined {
   if (errorList(errors) !== undefined) return undefined;
-  return (validation) =>
-    validation.validationDetails.valueMissing
-      ? requiredLabel
-      : validation.validationErrors.join(' ');
+  return ({ validationDetails, validationErrors }) => {
+    if (validationDetails.valueMissing) return requiredLabel;
+    return validationErrors.length > 0 ? validationErrors.join(' ') : undefined;
+  };
 }
 
 function messageOf(error: unknown): string | undefined {
