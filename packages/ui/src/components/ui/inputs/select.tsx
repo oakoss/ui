@@ -20,8 +20,9 @@ import type { PopoverContentProps } from '#/components/ui/overlays/popover';
 
 import * as Icon from '#/components/icons';
 import {
+  type DecorationIds,
   type InputGroupSlots,
-  useFieldShortcut,
+  useFieldDecorations,
 } from '#/components/ui/inputs/input-group';
 import {
   ListBox,
@@ -83,24 +84,28 @@ export function Select<T extends object, M extends Mode = 'single'>({
   start,
   ...props
 }: SelectProps<T, M>) {
-  const shortcut = useFieldShortcut(
-    { description, end, errorMessage, errors, label, start },
-    props,
-  );
+  const field = useFieldDecorations({
+    description,
+    end,
+    errorMessage,
+    errors,
+    label,
+    start,
+  });
   return (
     <AriaSelect<T, M>
       {...props}
       className={cx('flex flex-col gap-2', className)}
       data-slot="select"
     >
-      {shortcut.layout(
+      {field.layout(
         <>
-          <DecoratedTrigger ids={shortcut.decorationIds} size={size}>
-            {shortcut.decorations.start}
-            {shortcut.decorations.start === null ? null : ' '}
+          <DecoratedTrigger ids={field.ids} size={size}>
+            {field.decorations.start}
+            {field.decorations.start === null ? null : ' '}
             <SelectValue />
-            {shortcut.decorations.end === null ? null : ' '}
-            {shortcut.decorations.end}
+            {field.decorations.end === null ? null : ' '}
+            {field.decorations.end}
           </DecoratedTrigger>
           <ListBoxPopover kind="select">
             <ListBox dependencies={dependencies} items={items} kind="select">
@@ -190,7 +195,7 @@ function DecoratedTrigger({
   size,
 }: {
   children: ReactNode;
-  ids: { end?: string; start?: string };
+  ids: DecorationIds;
   size?: InputSize;
 }) {
   const context = useSlottedContext(ButtonContext);

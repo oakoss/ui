@@ -1,6 +1,7 @@
 import {
   type ComponentProps,
   type MouseEvent,
+  type ReactElement,
   type ReactNode,
   useId,
 } from 'react';
@@ -55,6 +56,11 @@ const addonStyles = tv({
   },
 });
 
+export type DecorationIds = {
+  end: string | undefined;
+  start: string | undefined;
+};
+
 export type InputGroupAddonProps = {
   align?: 'block-end' | 'block-start' | 'inline-end' | 'inline-start';
 } & ComponentProps<'div'>;
@@ -70,6 +76,10 @@ export type InputGroupSlots = {
   end?: ReactNode;
   start?: ReactNode;
 };
+
+type Decoration =
+  | { id: string; node: ReactElement }
+  | { id?: undefined; node: ReactNode };
 
 // Takes the decorations useFieldShortcut returns, which carry the ids that
 // describe the field.
@@ -183,38 +193,47 @@ export function InputGroupText({
   );
 }
 
-// Text decorations' ids join the field's own aria-describedby, which React
-// Aria appends after the description and error; on the input they'd replace
-// them. The caller places decorations, in a DecoratedInputGroup or its own
-// control; one that shows them inside itself names itself with
-// `decorationIds` and skips `fieldProps`.
-export function useFieldShortcut<Props extends { 'aria-describedby'?: string }>(
-  { end, start, ...messages }: FieldMessages & InputGroupSlots,
-  props: Props,
-) {
+// A field's decorations and layout, with an id on each text decoration. A
+// control that shows its decorations inside itself names itself with `ids`.
+export function useFieldDecorations({
+  end,
+  start,
+  ...messages
+}: FieldMessages & InputGroupSlots) {
   const startId = useId();
   const endId = useId();
   const before = decoration(start, startId);
   const after = decoration(end, endId);
   return {
-    decorationIds: { end: after.id, start: before.id },
     decorations: { end: after.node, start: before.node },
-    fieldProps: {
-      ...props,
-      'aria-describedby':
-        [props['aria-describedby'], before.id, after.id]
-          .filter(Boolean)
-          .join(' ') || undefined,
-    },
+    ids: { end: after.id, start: before.id } satisfies DecorationIds,
     isUndecorated: before.node === null && after.node === null,
     layout: (control: ReactNode) => fieldLayout(control, messages),
   };
 }
 
-function decoration(
-  node: ReactNode,
-  id: string,
-): { id?: string; node: ReactNode } {
+// Text decorations' ids join the field's own aria-describedby, which React
+// Aria appends after the description and error; on the input they'd replace
+// them. The caller places decorations, in a DecoratedInputGroup or its own
+// control.
+export function useFieldShortcut<Props extends { 'aria-describedby'?: string }>(
+  slots: FieldMessages & InputGroupSlots,
+  props: Props,
+) {
+  const { ids, ...field } = useFieldDecorations(slots);
+  return {
+    ...field,
+    fieldProps: {
+      ...props,
+      'aria-describedby':
+        [props['aria-describedby'], ids.start, ids.end]
+          .filter(Boolean)
+          .join(' ') || undefined,
+    },
+  };
+}
+
+function decoration(node: ReactNode, id: string): Decoration {
   if (isEmptyNode(node)) return { node: null };
   if (typeof node !== 'string' && typeof node !== 'number') return { node };
   return { id, node: <InputGroupText id={id}>{node}</InputGroupText> };
