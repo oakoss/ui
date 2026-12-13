@@ -127,7 +127,8 @@ export const Keyboard: Story = {
       /Today, Thursday, January 15, 2026/u,
     );
     const focused = document.activeElement;
-    if (!(focused instanceof HTMLElement)) throw new Error('Nothing focused');
+    if (!(focused instanceof HTMLElement))
+      throw new TypeError('Nothing focused');
     await expect(getComputedStyle(face(focused)).outlineStyle).toBe('solid');
     await userEvent.keyboard('{ArrowRight}');
     await expect(document.activeElement).toHaveAccessibleName(/January 16/u);

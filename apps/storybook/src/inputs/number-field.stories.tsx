@@ -122,7 +122,7 @@ export const PressAndHold: Story = {
       canvas.getByRole('button', { name: 'Increase Quantity' }),
       () => null,
     );
-    if (!(input instanceof HTMLInputElement)) throw new Error('No input');
+    if (!(input instanceof HTMLInputElement)) throw new TypeError('No input');
     await expect(Number(input.value)).toBeGreaterThan(4);
   },
 };

@@ -37,7 +37,7 @@ export const Default: Story = {
     );
     // SheetBody scrolls between the header and footer; the panel doesn't.
     const body = dialog.querySelector('[data-slot=dialog-body]');
-    if (!(body instanceof HTMLElement)) throw new Error('No body');
+    if (!(body instanceof HTMLElement)) throw new TypeError('No body');
     await expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
     await expect(panel.scrollHeight).toBe(panel.clientHeight);
     const slots = [...dialog.querySelectorAll<HTMLElement>('[data-slot]')].map(

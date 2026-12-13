@@ -165,7 +165,7 @@ export const Card: Story = {
       left + width / 2,
       top + height / 2,
     );
-    if (!(target instanceof HTMLElement)) throw new Error('Nothing there');
+    if (!(target instanceof HTMLElement)) throw new TypeError('Nothing there');
     await expect(team.closest('label')).toBe(target);
     await userEvent.click(target);
     await expect(team).toBeChecked();

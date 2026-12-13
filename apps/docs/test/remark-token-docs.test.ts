@@ -5,7 +5,7 @@ import type { File, Node } from '#/lib/expansion-output';
 import { remarkTokenDocs } from '#/lib/remark-token-docs';
 
 // The cases here fail or pass through before the plugin touches the file.
-// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- never read
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion, typescript/no-unsafe-class-instance-assignment -- never read
 const file = {} as File;
 
 function element(name: string, attributes: Node['attributes'] = []): Node {

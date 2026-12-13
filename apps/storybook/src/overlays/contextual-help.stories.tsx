@@ -64,7 +64,7 @@ function lucideIcon(button: HTMLElement) {
 async function settledPanel() {
   const dialog = await screen.findByRole('dialog');
   const panel = dialog.closest('[data-slot=popover-content]');
-  if (!(panel instanceof HTMLElement)) throw new Error('No panel');
+  if (!(panel instanceof HTMLElement)) throw new TypeError('No panel');
   await settled(panel);
   return { box: panel.getBoundingClientRect(), dialog, panel };
 }

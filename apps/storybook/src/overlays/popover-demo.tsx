@@ -59,7 +59,7 @@ export function PopoverDemo({
 export async function settledPopover() {
   const dialog = await screen.findByRole('dialog', { name: 'Dimensions' });
   const panel = dialog.closest('[data-slot=popover-content]');
-  if (!(panel instanceof HTMLElement)) throw new Error('No panel');
+  if (!(panel instanceof HTMLElement)) throw new TypeError('No panel');
   await settled(panel);
   const trigger = screen.getByRole('button', { name: 'Open settings' });
   return {

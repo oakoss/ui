@@ -133,7 +133,7 @@ export const Cards: Story = {
       left + width / 2,
       top + height / 2,
     );
-    if (!(target instanceof HTMLElement)) throw new Error('Nothing there');
+    if (!(target instanceof HTMLElement)) throw new TypeError('Nothing there');
     await userEvent.click(target);
     await expect(
       canvas.getByRole('checkbox', { name: 'Cheese' }),

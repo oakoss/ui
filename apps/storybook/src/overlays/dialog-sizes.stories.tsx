@@ -97,7 +97,7 @@ export const FormWrappedBody: Story = {
   play: async () => {
     const dialog = await screen.findByRole('dialog', { name: 'Terms' });
     const body = dialog.querySelector('[data-slot=dialog-body]');
-    if (!(body instanceof HTMLElement)) throw new Error('No body');
+    if (!(body instanceof HTMLElement)) throw new TypeError('No body');
     await expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
     await expect(dialogParts(dialog).content.scrollHeight).toBe(
       dialogParts(dialog).content.clientHeight,
@@ -126,7 +126,7 @@ export const BodyTabStop: Story = {
   play: async () => {
     const dialog = await screen.findByRole('dialog', { name: 'Terms' });
     const body = dialog.querySelector('[data-slot=dialog-body]');
-    if (!(body instanceof HTMLElement)) throw new Error('No body');
+    if (!(body instanceof HTMLElement)) throw new TypeError('No body');
     await expect(body).not.toHaveAttribute('tabindex');
     body.append(tallBlock());
     await waitFor(() => expect(body).toHaveAttribute('tabindex', '0'));
@@ -155,7 +155,7 @@ export const ScrollingBody: Story = {
     const heading = screen.getByRole('heading', { name: 'Terms' });
     const done = screen.getByRole('button', { name: 'Done' });
     const body = dialog.querySelector('[data-slot=dialog-body]');
-    if (!(body instanceof HTMLElement)) throw new Error('No body');
+    if (!(body instanceof HTMLElement)) throw new TypeError('No body');
     await expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
     body.scrollTop = body.scrollHeight;
     for (const element of [heading, done]) {

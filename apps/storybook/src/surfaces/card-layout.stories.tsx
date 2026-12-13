@@ -43,7 +43,7 @@ export const Action: Story = {
 
 function cardImage() {
   const image = document.querySelector('[data-slot=card] > img');
-  if (!(image instanceof HTMLElement)) throw new Error('No image');
+  if (!(image instanceof HTMLElement)) throw new TypeError('No image');
   return image;
 }
 
@@ -148,7 +148,7 @@ export const Nested: Story = {
     const [, inner] = document.querySelectorAll('[data-slot=card-content]');
     const [, innerTitle] = document.querySelectorAll('[data-slot=card-title]');
     if (!(inner instanceof HTMLElement && innerTitle instanceof HTMLElement))
-      throw new Error('No inner card');
+      throw new TypeError('No inner card');
     await expect(getComputedStyle(inner).paddingLeft).toBe('24px');
     await expect(getComputedStyle(innerTitle).fontSize).toBe('16px');
   },

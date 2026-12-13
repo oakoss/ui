@@ -48,7 +48,8 @@ export function contrastRatio(a: Color, b: Color): number {
     throw new Error('contrast needs opaque colors');
   }
   const ratio = wcagContrast(toSrgb(toCulori(a)), toSrgb(toCulori(b)));
-  if (!Number.isFinite(ratio)) throw new Error('contrast of an invalid color');
+  if (!Number.isFinite(ratio))
+    throw new TypeError('contrast of an invalid color');
   return ratio;
 }
 

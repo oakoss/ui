@@ -18,13 +18,13 @@ type Story = StoryObj<typeof meta>;
 
 function icon() {
   const element = document.querySelector('[data-slot=spinner] svg');
-  if (!(element instanceof SVGElement)) throw new Error('No icon');
+  if (!(element instanceof SVGElement)) throw new TypeError('No icon');
   return element;
 }
 
 function spinner() {
   const element = document.querySelector('[data-slot=spinner]');
-  if (!(element instanceof HTMLElement)) throw new Error('No spinner');
+  if (!(element instanceof HTMLElement)) throw new TypeError('No spinner');
   return element;
 }
 

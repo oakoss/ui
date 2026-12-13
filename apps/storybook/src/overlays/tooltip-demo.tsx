@@ -35,7 +35,7 @@ export async function settledTooltip() {
 
 export function tooltipArrow() {
   const svg = document.querySelector('[data-slot=tooltip-arrow] svg');
-  if (!(svg instanceof SVGElement)) throw new Error('No arrow');
+  if (!(svg instanceof SVGElement)) throw new TypeError('No arrow');
   return getComputedStyle(svg);
 }
 

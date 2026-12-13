@@ -100,7 +100,7 @@ export async function settledPanel() {
   const panel = dialog.closest('[data-slot=sheet-content]');
   const overlay = dialog.closest('[data-slot=sheet-overlay]');
   if (!(panel instanceof HTMLElement) || !(overlay instanceof HTMLElement))
-    throw new Error('No panel');
+    throw new TypeError('No panel');
   await settled(panel);
   return { box: panel.getBoundingClientRect(), dialog, overlay, panel };
 }
