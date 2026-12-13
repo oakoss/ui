@@ -45,7 +45,7 @@ test('granularity follows the value', () => {
 test('the ends share a type', () => {
   const mixed: DateRangePickerProps<CalendarDate> = {
     // @ts-expect-error a CalendarDateTime end in a CalendarDate range
-    value: { end: dayAndTime, start: day },
+    value: { end: dayAndTime, start: day }, // oxlint-disable-line typescript/no-unsafe-class-instance-assignment -- the mismatch under test
   };
   expect(mixed).toBeDefined();
 });

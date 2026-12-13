@@ -24,7 +24,7 @@ function arrowRotation() {
 
 function arrowStyle() {
   const svg = document.querySelector('[data-slot=popover-arrow] svg');
-  if (!(svg instanceof SVGElement)) throw new Error('No arrow');
+  if (!(svg instanceof SVGElement)) throw new TypeError('No arrow');
   return getComputedStyle(svg);
 }
 
@@ -80,7 +80,7 @@ export const ScrollingBody: Story = {
   play: async () => {
     const { box, dialog, panel } = await settledPopover();
     const body = dialog.querySelector('[data-slot=dialog-body]');
-    if (!(body instanceof HTMLElement)) throw new Error('No body');
+    if (!(body instanceof HTMLElement)) throw new TypeError('No body');
     await expect(box.bottom).toBeLessThanOrEqual(innerHeight);
     await expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
     await expect(panel.scrollHeight).toBe(panel.clientHeight);
@@ -130,7 +130,7 @@ export const ForcedColors: Story = {
     const style = getComputedStyle(panel);
     await expect(style.borderTopWidth).toBe('1px');
     const svg = document.querySelector('[data-slot=popover-arrow] svg');
-    if (!(svg instanceof SVGElement)) throw new Error('No arrow');
+    if (!(svg instanceof SVGElement)) throw new TypeError('No arrow');
     const arrow = getComputedStyle(svg);
     await expect(arrow.fill).toBe(style.backgroundColor);
     await expect(arrow.stroke).toBe(style.borderTopColor);

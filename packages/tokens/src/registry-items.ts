@@ -159,7 +159,7 @@ function familyThemeItems(entry: Family, style: Style): ThemeItem[] {
 }
 
 function namedItems(items: unknown): Item[] {
-  if (!Array.isArray(items)) throw new Error('registry has no items array');
+  if (!Array.isArray(items)) throw new TypeError('registry has no items array');
   return items.map((item: unknown, index): Item => {
     if (typeof item !== 'object' || item === null || Array.isArray(item)) {
       throw new Error(`registry item ${index} isn't an object`);

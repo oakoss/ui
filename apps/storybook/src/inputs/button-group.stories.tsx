@@ -31,7 +31,7 @@ type Story = StoryObj<typeof meta>;
 
 function children() {
   return [...part('button-group').children].map((child) => {
-    if (!(child instanceof HTMLElement)) throw new Error('Not an element');
+    if (!(child instanceof HTMLElement)) throw new TypeError('Not an element');
     return child;
   });
 }

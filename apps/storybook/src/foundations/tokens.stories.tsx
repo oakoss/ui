@@ -10,7 +10,7 @@ type Swatch = CSSProperties & Record<'--swatch', string>;
 
 function flavorTokens(family: FamilyId, flavor: string) {
   const theme = resolveTheme(families[family], flavor);
-  if (Array.isArray(theme)) throw new Error(theme.join('\n'));
+  if (Array.isArray(theme)) throw new TypeError(theme.join('\n'));
   return Object.entries(theme.tokens).map(
     ([name, color]) => [name, formatColor(color)] as const,
   );

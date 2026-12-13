@@ -97,7 +97,7 @@ function compare(familyId: string, polarity: Polarity, hue: Hue) {
   if (page === undefined) throw new Error(`${familyId} has no background`);
   const scale = tailwindScales[hue];
   const ours = pickIntentSteps(scale, polarity, page);
-  if (typeof ours === 'string') throw new Error(`${hue}: ${ours}`);
+  if (typeof ours === 'string') throw new TypeError(`${hue}: ${ours}`);
   const shadcn = shadcnPick(hue, polarity);
   const fill = scale.steps[shadcn.fill];
   const isShadcnFailing =

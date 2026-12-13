@@ -82,7 +82,7 @@ export function toastTitled(name: string) {
     (element) => element.textContent === name,
   );
   const toast = title?.closest('[data-slot=toast]');
-  if (!(toast instanceof HTMLElement)) throw new Error(`No toast ${name}`);
+  if (!(toast instanceof HTMLElement)) throw new TypeError(`No toast ${name}`);
   return toast;
 }
 

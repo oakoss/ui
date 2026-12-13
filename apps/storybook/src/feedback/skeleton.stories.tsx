@@ -15,7 +15,7 @@ type Story = StoryObj<typeof meta>;
 
 function skeleton() {
   const element = document.querySelector('[data-slot=skeleton]');
-  if (!(element instanceof HTMLElement)) throw new Error('No skeleton');
+  if (!(element instanceof HTMLElement)) throw new TypeError('No skeleton');
   return element;
 }
 

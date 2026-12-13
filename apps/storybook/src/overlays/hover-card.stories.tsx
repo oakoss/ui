@@ -96,7 +96,7 @@ export const Arrow: Story = {
     const { box, triggerBox } = await settledCard();
     await expect(Math.abs(box.top - triggerBox.bottom - 12)).toBeLessThan(1);
     const svg = document.querySelector('[data-slot=popover-arrow] svg');
-    if (!(svg instanceof SVGElement)) throw new Error('No arrow');
+    if (!(svg instanceof SVGElement)) throw new TypeError('No arrow');
     await expect(getComputedStyle(svg).rotate).toBe('180deg');
   },
 };

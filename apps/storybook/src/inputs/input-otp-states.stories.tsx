@@ -22,7 +22,7 @@ type Story = StoryObj<typeof meta>;
 
 function firstSlot() {
   const slot = document.querySelector('[data-slot=input-otp-slot]');
-  if (!(slot instanceof HTMLElement)) throw new Error('No slot');
+  if (!(slot instanceof HTMLElement)) throw new TypeError('No slot');
   return slot;
 }
 

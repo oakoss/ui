@@ -121,7 +121,7 @@ async function hydrated(
   root.append(container);
   container.innerHTML = renderToString(tree);
   const image = part('avatar-image', container);
-  if (!(image instanceof HTMLImageElement)) throw new Error('No image');
+  if (!(image instanceof HTMLImageElement)) throw new TypeError('No image');
   await waitFor(async () => {
     await expect(image.complete).toBe(true);
   });

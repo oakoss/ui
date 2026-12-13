@@ -96,7 +96,7 @@ function overlapArea(first: Element, second: Element) {
 
 function tooltip() {
   const element = document.querySelector('.ts-chart-tooltip');
-  if (!(element instanceof HTMLElement)) throw new Error('No tooltip');
+  if (!(element instanceof HTMLElement)) throw new TypeError('No tooltip');
   return element;
 }
 

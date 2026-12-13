@@ -34,7 +34,7 @@ function resolvedPrimary(hue: string, polarity: Polarity): string {
 
 function stepComponents(flavorId: string, hue: string) {
   const flavor = resolveFlavor(catppuccin, flavorId);
-  if (typeof flavor === 'string') throw new Error(flavor);
+  if (typeof flavor === 'string') throw new TypeError(flavor);
   return Object.values(flavor.palette.scales[hue]?.steps ?? {}).map(
     (step) => step.components,
   );

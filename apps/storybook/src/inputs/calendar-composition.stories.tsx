@@ -135,7 +135,7 @@ export const ErrorButton: Story = {
   },
   play: async ({ canvasElement }) => {
     const error = canvasElement.querySelector('[data-slot=calendar-error]');
-    if (!(error instanceof HTMLElement)) throw new Error('No error');
+    if (!(error instanceof HTMLElement)) throw new TypeError('No error');
     await expect(error).toHaveTextContent(/^Pick a weekday\./u);
     await expect(
       within(error).getByRole('button', { name: 'Next weekday' }),

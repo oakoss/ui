@@ -27,7 +27,7 @@ type Story = StoryObj<typeof meta>;
 
 function slotOf(dialog: HTMLElement, slot: string) {
   const element = dialog.querySelector(`[data-slot=${CSS.escape(slot)}]`);
-  if (!(element instanceof HTMLElement)) throw new Error(`No ${slot}`);
+  if (!(element instanceof HTMLElement)) throw new TypeError(`No ${slot}`);
   return element;
 }
 

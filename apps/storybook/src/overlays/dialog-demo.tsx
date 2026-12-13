@@ -67,7 +67,7 @@ export function dialogParts(
   const content = dialog.closest(`[data-slot=${CSS.escape(part)}-content]`);
   const overlay = dialog.closest(`[data-slot=${CSS.escape(part)}-overlay]`);
   if (!(content instanceof HTMLElement) || !(overlay instanceof HTMLElement))
-    throw new Error('No dialog parts');
+    throw new TypeError('No dialog parts');
   return { content, overlay };
 }
 

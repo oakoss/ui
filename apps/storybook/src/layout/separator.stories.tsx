@@ -14,7 +14,7 @@ type Story = StoryObj<typeof meta>;
 
 function separator() {
   const element = document.querySelector('[data-slot=separator]');
-  if (!(element instanceof HTMLElement)) throw new Error('No separator');
+  if (!(element instanceof HTMLElement)) throw new TypeError('No separator');
   return element;
 }
 
@@ -114,7 +114,7 @@ export const ForcedColors: Story = {
       '[data-slot=separator]',
     );
     if (!(horizontal instanceof HTMLElement && vertical instanceof HTMLElement))
-      throw new Error('No separators');
+      throw new TypeError('No separators');
     for (const [element, side] of [
       [horizontal, 'borderTop'],
       [vertical, 'borderInlineStart'],

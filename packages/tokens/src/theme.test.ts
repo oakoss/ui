@@ -22,7 +22,7 @@ function errorsOf(result: string[] | Theme): string[] {
 
 function flavorOf(family: Family, flavor: string): ResolvedFlavor {
   const resolved = resolveFlavor(family, flavor);
-  if (typeof resolved === 'string') throw new Error(resolved);
+  if (typeof resolved === 'string') throw new TypeError(resolved);
   return resolved;
 }
 
@@ -61,7 +61,7 @@ function sourceColor(
 }
 
 function theme(result: string[] | Theme): Theme {
-  if (Array.isArray(result)) throw new Error(result.join('\n'));
+  if (Array.isArray(result)) throw new TypeError(result.join('\n'));
   return result;
 }
 

@@ -79,7 +79,7 @@ function resolved(familyId: string, flavor: string, primary: string): Theme {
   const family = Object.values(families).find(({ id }) => id === familyId);
   if (family === undefined) throw new Error(`no family ${familyId}`);
   const theme = resolveTheme(family, flavor, primary);
-  if (Array.isArray(theme)) throw new Error(theme.join('\n'));
+  if (Array.isArray(theme)) throw new TypeError(theme.join('\n'));
   return theme;
 }
 
