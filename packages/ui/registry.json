@@ -3935,6 +3935,11 @@
           "target": "@ui/inputs/combobox.tsx"
         },
         {
+          "path": "src/hooks/use-delayed.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-delayed.ts"
+        },
+        {
           "path": "src/components/ui/inputs/list-box.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/list-box.tsx"
