@@ -8,6 +8,7 @@ reactAria: https://react-aria.adobe.com/RadioGroup
 import { RadioGroupCard } from '#/components/demos/radio-group-card';
 import { RadioGroupDemo } from '#/components/demos/radio-group-demo';
 import { RadioGroupHorizontal } from '#/components/demos/radio-group-horizontal';
+import { RadioGroupValidation } from '#/components/demos/radio-group-validation';
 
 <ComponentPreview name="radio-group-demo">
   <RadioGroupDemo />
@@ -50,6 +51,20 @@ title; anywhere on a card selects it.
   <RadioGroupCard />
 </ComponentPreview>
 
+### Validation
+
+`isRequired` with nothing chosen shows "Select an option." (`requiredLabel`)
+once its form is submitted. Under `validationBehavior="aria"`, from the group
+or its `Form`, the error waits for a submit attempt that finds the group empty
+and clears as soon
+as an option is chosen or the form resets, but doesn't stop the submit: check
+the value in `onSubmit`, or let a form library pass `errors`, which replace
+it.
+
+<ComponentPreview name="radio-group-validation">
+  <RadioGroupValidation />
+</ComponentPreview>
+
 ## Accessibility
 
 React Aria renders a `radiogroup` named by `label`, with a native radio for
@@ -67,7 +82,9 @@ click target.
   screen readers, which hear the group's own required state. Chrome reports
   each option as invalid until one is chosen, as it does for any native
   required radio; `validationBehavior="aria"` avoids that, but then the group
-  no longer blocks a native form submit.
+  no longer blocks a native form submit. Under aria validation the group
+  isn't marked invalid before the first submit attempt, as ARIA advises for
+  an empty required field.
 - **Cards:** the option's label stretches over its card, so the name stays
   the title, and the card shows focus and selection. A link or button in a
   card's description sits above the label, so it stays clickable.

@@ -79,7 +79,11 @@ checked, checking all or none when pressed.
 `isRequired` goes on the group, not each option: React Aria then requires an
 option only while none is checked. Its error defaults to "Select at least one
 option." (`requiredLabel`), where the browser's own message speaks of a
-single box. `validate` checks other rules, such as a minimum count.
+single box. `validate` checks other rules, such as a minimum count. Under
+`validationBehavior="aria"`, from the group or its `Form`, the required error
+waits for a submit attempt that finds the group empty and clears as soon as an
+option is checked
+or the form resets, but doesn't stop the submit.
 
 <ComponentPreview name="checkbox-group-validation">
   <CheckboxGroupValidation />

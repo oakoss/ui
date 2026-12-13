@@ -276,6 +276,20 @@ export function FieldLegend({
   );
 }
 
+// A group's default error: its own wording for a missing value. FieldError
+// shows its children over errors, so it steps aside when a form passes errors
+// that render; an empty list, as form libraries pass with no errors, keeps it.
+export function requiredMessage(
+  errors: FieldMessages['errors'],
+  requiredLabel: string,
+): FieldMessages['errorMessage'] {
+  if (errorList(errors) !== undefined) return undefined;
+  return (validation) =>
+    validation.validationDetails.valueMissing
+      ? requiredLabel
+      : validation.validationErrors.join(' ');
+}
+
 function messageOf(error: unknown): string | undefined {
   if (typeof error === 'string') return error;
   if (typeof error === 'object' && error !== null && 'message' in error) {
