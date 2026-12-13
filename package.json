@@ -47,7 +47,7 @@
     "eslint": "catalog:",
     "lefthook": "^2.1.16",
     "markdownlint-cli2": "^0.24.0",
-    "oxfmt": "^0.75.0",
+    "oxfmt": "^0.82.0",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "^7.0.2009",
     "shadcn": "catalog:",
@@ -58,7 +58,7 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.16.1",
+      "version": "12.29.0",
       "onFail": "download"
     },
     "runtime": {
