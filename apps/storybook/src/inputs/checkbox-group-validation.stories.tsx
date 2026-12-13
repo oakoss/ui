@@ -51,12 +51,16 @@ export const Errors: Story = {
 };
 
 // requiredLabel replaces the message for a required group with nothing
-// checked, including when a form passes an empty errors list.
+// checked, including when a form passes an empty errors list. Aria validation
+// leaves the boxes unrequired, so a form still submits.
 export const RequiredErrors: Story = {
   play: async ({ canvas }) => {
     const [required, emptyErrors] = canvas.getAllByRole('group');
     await expect(required).toHaveAttribute('data-invalid', 'true');
     await expect(required).toHaveAccessibleDescription('Pick a topping.');
+    for (const box of canvas.getAllByRole('checkbox')) {
+      await expect(box).not.toHaveAttribute('required');
+    }
     await expect(emptyErrors).toHaveAttribute('data-invalid', 'true');
     await expect(emptyErrors).toHaveAccessibleDescription(
       'Select at least one option.',

@@ -49,6 +49,7 @@ export function CheckboxGroup({
   orientation = 'vertical',
   requiredLabel = 'Select at least one option.',
   targetSize = true,
+  validate,
   variant = 'default',
   ...props
 }: CheckboxGroupProps) {
@@ -59,6 +60,7 @@ export function CheckboxGroup({
       data-orientation={orientation}
       data-slot="checkbox-group"
       data-variant={variant}
+      validate={requiredFirst(props.isRequired, requiredLabel, validate)}
     >
       {fieldLayout(
         <Options targetSize={targetSize} variant={variant}>
@@ -84,6 +86,18 @@ export function CheckboxGroup({
       )}
     </AriaCheckboxGroup>
   );
+}
+
+// The group states its own required rule; see components.md.
+function requiredFirst(
+  isRequired: boolean | undefined,
+  requiredLabel: string,
+  validate: CheckboxGroupProps['validate'],
+): CheckboxGroupProps['validate'] {
+  return (value) =>
+    isRequired === true && value.length === 0
+      ? requiredLabel
+      : validate?.(value);
 }
 
 const cardStyles =
