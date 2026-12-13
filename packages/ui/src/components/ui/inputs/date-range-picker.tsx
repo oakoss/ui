@@ -1,4 +1,4 @@
-import { use } from 'react';
+import { type Ref, use } from 'react';
 import {
   DateRangePicker as AriaDateRangePicker,
   type DateRangePickerProps as AriaDateRangePickerProps,
@@ -19,7 +19,15 @@ import {
   DatePickerGroup,
   type DatePickerLayoutProps,
 } from '#/components/ui/inputs/date-picker';
-import { useFieldShortcut } from '#/components/ui/inputs/input-group';
+import {
+  type InputGroupSlots,
+  useFieldShortcut,
+} from '#/components/ui/inputs/input-group';
+import {
+  missingFields,
+  useValueMissing,
+  withReport,
+} from '#/components/ui/inputs/report-value-missing';
 import { TimeField } from '#/components/ui/inputs/time-field';
 import { cn, cx } from '#/lib/cx';
 
@@ -31,6 +39,8 @@ export type DateRangePickerLayoutProps = {
 
 export type DateRangePickerProps<T extends DateValue = DateValue> = {
   granularity?: GranularityOf<T>;
+  ref?: Ref<HTMLDivElement>;
+  requiredLabel?: string;
 } & Omit<AriaDateRangePickerProps<T>, 'children' | 'granularity'> &
   Shortcut<DateRangePickerLayoutProps>;
 
@@ -54,19 +64,17 @@ export function DateRangePicker<T extends DateValue = DateValue>({
   calendarProps,
   children,
   className,
-  description,
-  end,
   endTimeLabel = 'End time',
-  errorMessage,
-  errors,
-  label,
   size,
-  start,
   startTimeLabel = 'Start time',
-  ...props
+  ...rest
 }: DateRangePickerProps<T>) {
+  const { props, ...missing } = useValueMissing(
+    missingFields.dateRangePicker,
+    rest,
+  );
   const { decorations, fieldProps, layout } = useFieldShortcut(
-    { description, end, errorMessage, errors, label, start },
+    missing.messages,
     props,
   );
   return (
@@ -74,28 +82,28 @@ export function DateRangePicker<T extends DateValue = DateValue>({
       {...fieldProps}
       className={cx('flex flex-col gap-2', className)}
       data-slot="date-range-picker"
+      ref={missing.fieldRef}
     >
-      {children ??
-        (({ isDisabled, isReadOnly, isRequired }) =>
-          layout(
-            <>
-              <DatePickerGroup size={size} {...decorations}>
-                <DateRangeInput />
-              </DatePickerGroup>
-              <DatePickerContent>
-                <RangeCalendar {...calendarProps} />
-                <DateRangePickerTime
-                  endLabel={endTimeLabel}
-                  hideTimeZone={props.hideTimeZone}
-                  hourCycle={props.hourCycle}
-                  isDisabled={isDisabled}
-                  isReadOnly={isReadOnly}
-                  placeholderValue={props.placeholderValue}
-                  startLabel={startTimeLabel}
-                />
-              </DatePickerContent>
-            </>,
-          )({ isRequired }))}
+      {({ isDisabled, isReadOnly, isRequired }) =>
+        withReport(
+          children ??
+            layout(
+              <DateRangePickerFields
+                calendarProps={calendarProps}
+                decorations={decorations}
+                size={size}
+                time={{
+                  ...props,
+                  endLabel: endTimeLabel,
+                  isDisabled,
+                  isReadOnly,
+                  startLabel: startTimeLabel,
+                }}
+              />,
+            )({ isRequired }),
+          missing.report,
+        )
+      }
     </AriaDateRangePicker>
   );
 }
@@ -148,5 +156,45 @@ export function DateRangePickerTime({
         value={timeRange?.end ?? null}
       />
     </div>
+  );
+}
+
+function DateRangePickerFields({
+  calendarProps,
+  decorations,
+  size,
+  time: {
+    endLabel,
+    hideTimeZone,
+    hourCycle,
+    isDisabled,
+    isReadOnly,
+    placeholderValue,
+    startLabel,
+  },
+}: {
+  calendarProps: DateRangePickerLayoutProps['calendarProps'];
+  decorations: InputGroupSlots;
+  size: DateRangePickerLayoutProps['size'];
+  time: Parameters<typeof DateRangePickerTime>[0];
+}) {
+  return (
+    <>
+      <DatePickerGroup size={size} {...decorations}>
+        <DateRangeInput />
+      </DatePickerGroup>
+      <DatePickerContent>
+        <RangeCalendar {...calendarProps} />
+        <DateRangePickerTime
+          endLabel={endLabel}
+          hideTimeZone={hideTimeZone}
+          hourCycle={hourCycle}
+          isDisabled={isDisabled}
+          isReadOnly={isReadOnly}
+          placeholderValue={placeholderValue}
+          startLabel={startLabel}
+        />
+      </DatePickerContent>
+    </>
   );
 }

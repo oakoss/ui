@@ -1,23 +1,11 @@
-import {
-  createContext,
-  type ReactNode,
-  type Ref,
-  type RefObject,
-  use,
-  useEffect,
-} from 'react';
-import { useObjectRef } from 'react-aria';
+import { createContext, type ReactNode, type Ref, use } from 'react';
 import {
   RadioGroup as AriaRadioGroup,
   type RadioGroupProps as AriaRadioGroupProps,
-  FormContext,
   RadioButton,
   type RadioButtonRenderProps,
   RadioField,
   type RadioFieldProps,
-  RadioGroupContext,
-  RadioGroupStateContext,
-  useSlottedContext,
 } from 'react-aria-components';
 import { tv } from 'tailwind-variants/lite';
 
@@ -25,13 +13,14 @@ import {
   FieldDescription,
   fieldLayout,
   type FieldMessages,
-  requiredMessage,
 } from '#/components/ui/inputs/field';
-import { useMissingOnSubmit } from '#/hooks/use-missing-on-submit';
+import {
+  missingFields,
+  useValueMissing,
+} from '#/components/ui/inputs/report-value-missing';
 import { cn, cx } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
 import { targetSize as targetSizeStyles } from '#/lib/recipes';
-import { labelOr, missingResult } from '#/lib/value-missing';
 
 export type RadioGroupItemProps = {
   children?: ReactNode;
@@ -83,86 +72,31 @@ const dotStyles = tv({
 export function RadioGroup({
   children,
   className,
-  description,
-  errorMessage,
-  errors,
-  label,
-  ref,
-  requiredLabel: requiredLabelProp,
   targetSize = true,
   variant = 'default',
-  ...props
+  ...rest
 }: RadioGroupProps) {
-  const groupRef = useObjectRef(ref);
-  const requiredLabel = labelOr(requiredLabelProp, 'Select an option.');
+  const { props, ...missing } = useValueMissing(missingFields.radioGroup, rest);
   return (
     <AriaRadioGroup
       {...props}
       className={cx('group/radio-group flex flex-col gap-2', className)}
       data-slot="radio-group"
       data-variant={variant}
-      ref={groupRef}
+      ref={missing.fieldRef}
     >
       {fieldLayout(
         <>
-          <ReportValueMissing
-            groupRef={groupRef}
-            requiredLabel={requiredLabel}
-            slot={props.slot}
-            validationBehavior={props.validationBehavior}
-          />
+          {missing.report}
           <Options targetSize={targetSize} variant={variant}>
             {children}
           </Options>
         </>,
-        {
-          description,
-          errorMessage: errorMessage ?? requiredMessage(errors, requiredLabel),
-          errors,
-          label,
-        },
+        missing.messages,
         { isGroup: true },
       )}
     </AriaRadioGroup>
   );
-}
-
-// Under aria validation, reports the valueMissing a native radio would, after
-// a submit attempt that found the group empty. React Aria never runs
-// `validate` on an empty group, and in native validation the radios report
-// their own. See components.md.
-function ReportValueMissing({
-  groupRef,
-  requiredLabel,
-  slot,
-  validationBehavior,
-}: {
-  groupRef: RefObject<HTMLDivElement | null>;
-  requiredLabel: string;
-  slot: AriaRadioGroupProps['slot'];
-  validationBehavior: AriaRadioGroupProps['validationBehavior'];
-}) {
-  const state = use(RadioGroupStateContext);
-  const context = useSlottedContext(RadioGroupContext, slot);
-  const form = useSlottedContext(FormContext);
-  const behavior =
-    validationBehavior ??
-    context?.validationBehavior ??
-    form?.validationBehavior ??
-    'native';
-  const isAria = behavior === 'aria';
-  const isEmpty =
-    state?.isRequired === true &&
-    !state.isDisabled &&
-    state.selectedValue === null;
-  const isMissing = useMissingOnSubmit(groupRef, isEmpty);
-  useEffect(() => {
-    // Native validation stores this as the radios' pending result, so it's
-    // sent only under aria.
-    if (isAria)
-      state?.updateValidation(missingResult(isMissing, requiredLabel));
-  });
-  return null;
 }
 
 const cardStyles =

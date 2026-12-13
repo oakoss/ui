@@ -94,6 +94,12 @@ its parts:
 - **Options:** an option's `description` describes it in the list, and is
   hidden in the trigger, so it isn't read as part of the trigger's name.
 - **Validation:** an invalid field turns the trigger's border destructive.
+- **Required:** `isRequired` with nothing chosen shows "Select an option."
+  (`requiredLabel`) when the form is submitted. Under
+  `validationBehavior="aria"` it waits for a submit attempt that finds the
+  field empty, clears once it's filled, and doesn't stop the submit. A custom
+  layout built on React Aria's `Select` doesn't report it; pass `errors` or
+  `isInvalid` from your form there.
 
 The trigger shows the focus outline on keyboard focus, and its hit area
 reaches 44px. In Windows High Contrast the focused option takes the system's

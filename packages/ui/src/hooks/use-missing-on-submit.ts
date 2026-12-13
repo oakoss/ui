@@ -18,8 +18,11 @@ export function useMissingOnSubmit(
     // Read at each event: the form can mount or change after this effect.
     const isOwnForm = (event: Event) => {
       const element = ref.current;
+      // Select's form control is a hidden `select`.
       const form =
-        element?.querySelector('input')?.form ?? element?.closest('form');
+        element?.querySelector<HTMLInputElement | HTMLSelectElement>(
+          'input, select',
+        )?.form ?? element?.closest('form');
       if (!form) return false;
       // The prototype's getter, since a control named `elements` replaces the
       // form's own property.

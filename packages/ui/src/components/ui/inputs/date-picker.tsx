@@ -1,4 +1,4 @@
-import { type ReactNode, use } from 'react';
+import { type ReactNode, type Ref, use } from 'react';
 import {
   Button as AriaButton,
   DatePicker as AriaDatePicker,
@@ -25,8 +25,14 @@ import {
 import {
   InputGroup,
   InputGroupAddon,
+  type InputGroupSlots,
   useFieldShortcut,
 } from '#/components/ui/inputs/input-group';
+import {
+  missingFields,
+  useValueMissing,
+  withReport,
+} from '#/components/ui/inputs/report-value-missing';
 import { TimeField } from '#/components/ui/inputs/time-field';
 import { Popover, type PopoverProps } from '#/components/ui/overlays/popover';
 import { cn, cx } from '#/lib/cx';
@@ -49,6 +55,8 @@ export type DatePickerLayoutProps = {
 
 export type DatePickerProps<T extends DateValue = DateValue> = {
   granularity?: GranularityOf<T>;
+  ref?: Ref<HTMLDivElement>;
+  requiredLabel?: string;
 } & Omit<AriaDatePickerProps<T>, 'children' | 'granularity'> &
   Shortcut<DatePickerLayoutProps>;
 
@@ -62,18 +70,13 @@ export function DatePicker<T extends DateValue = DateValue>({
   calendarProps,
   children,
   className,
-  description,
-  end,
-  errorMessage,
-  errors,
-  label,
   size,
-  start,
   timeLabel = 'Time',
-  ...props
+  ...rest
 }: DatePickerProps<T>) {
+  const { props, ...missing } = useValueMissing(missingFields.datePicker, rest);
   const { decorations, fieldProps, layout } = useFieldShortcut(
-    { description, end, errorMessage, errors, label, start },
+    missing.messages,
     props,
   );
   return (
@@ -81,27 +84,22 @@ export function DatePicker<T extends DateValue = DateValue>({
       {...fieldProps}
       className={cx('flex flex-col gap-2', className)}
       data-slot="date-picker"
+      ref={missing.fieldRef}
     >
-      {children ??
-        (({ isDisabled, isReadOnly, isRequired }) =>
-          layout(
-            <>
-              <DatePickerGroup size={size} {...decorations}>
-                <DateInput />
-              </DatePickerGroup>
-              <DatePickerContent>
-                <Calendar {...calendarProps} />
-                <DatePickerTime
-                  hideTimeZone={props.hideTimeZone}
-                  hourCycle={props.hourCycle}
-                  isDisabled={isDisabled}
-                  isReadOnly={isReadOnly}
-                  label={timeLabel}
-                  placeholderValue={props.placeholderValue}
-                />
-              </DatePickerContent>
-            </>,
-          )({ isRequired }))}
+      {({ isDisabled, isReadOnly, isRequired }) =>
+        withReport(
+          children ??
+            layout(
+              <DatePickerFields
+                calendarProps={calendarProps}
+                decorations={decorations}
+                size={size}
+                time={{ ...props, isDisabled, isReadOnly, label: timeLabel }}
+              />,
+            )({ isRequired }),
+          missing.report,
+        )
+      }
     </AriaDatePicker>
   );
 }
@@ -197,5 +195,43 @@ export function DatePickerTrigger({ className }: { className?: string }) {
     >
       <Icon.Calendar aria-hidden />
     </AriaButton>
+  );
+}
+
+function DatePickerFields({
+  calendarProps,
+  decorations,
+  size,
+  time: {
+    hideTimeZone,
+    hourCycle,
+    isDisabled,
+    isReadOnly,
+    label,
+    placeholderValue,
+  },
+}: {
+  calendarProps: DatePickerCalendarProps | undefined;
+  decorations: InputGroupSlots;
+  size: DateFieldLayoutProps['size'];
+  time: Parameters<typeof DatePickerTime>[0];
+}) {
+  return (
+    <>
+      <DatePickerGroup size={size} {...decorations}>
+        <DateInput />
+      </DatePickerGroup>
+      <DatePickerContent>
+        <Calendar {...calendarProps} />
+        <DatePickerTime
+          hideTimeZone={hideTimeZone}
+          hourCycle={hourCycle}
+          isDisabled={isDisabled}
+          isReadOnly={isReadOnly}
+          label={label}
+          placeholderValue={placeholderValue}
+        />
+      </DatePickerContent>
+    </>
   );
 }

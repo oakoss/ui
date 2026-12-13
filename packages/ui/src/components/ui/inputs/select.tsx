@@ -1,4 +1,4 @@
-import { type ReactNode, use } from 'react';
+import { type ReactNode, type Ref, use } from 'react';
 import {
   Button as AriaButton,
   type ButtonProps as AriaButtonProps,
@@ -33,6 +33,10 @@ import {
   ListBoxPopover,
   ListBoxSection,
 } from '#/components/ui/inputs/list-box';
+import {
+  missingFields,
+  useValueMissing,
+} from '#/components/ui/inputs/report-value-missing';
 import { cx } from '#/lib/cx';
 import { fieldSurface, focusRing, targetSize } from '#/lib/recipes';
 
@@ -57,6 +61,8 @@ export type SelectItemProps<T extends object = object> = ListBoxItemProps<T>;
 // The children are the options; label, description and errors sit around the
 // trigger. A custom layout composes these parts inside React Aria's Select.
 export type SelectProps<T extends object, M extends Mode = 'single'> = {
+  ref?: Ref<HTMLDivElement>;
+  requiredLabel?: string;
   size?: InputSize;
 } & FieldMessages &
   InputGroupSlots &
@@ -74,32 +80,22 @@ export function Select<T extends object, M extends Mode = 'single'>({
   children,
   className,
   dependencies,
-  description,
-  end,
-  errorMessage,
-  errors,
   items,
-  label,
   size,
-  start,
-  ...props
+  ...rest
 }: SelectProps<T, M>) {
-  const field = useFieldDecorations({
-    description,
-    end,
-    errorMessage,
-    errors,
-    label,
-    start,
-  });
+  const { props, ...missing } = useValueMissing(missingFields.select, rest);
+  const field = useFieldDecorations(missing.messages);
   return (
     <AriaSelect<T, M>
       {...props}
       className={cx('flex flex-col gap-2', className)}
       data-slot="select"
+      ref={missing.fieldRef}
     >
       {field.layout(
         <>
+          {missing.report}
           <DecoratedTrigger ids={field.ids} size={size}>
             {field.decorations.start}
             {field.decorations.start === null ? null : ' '}

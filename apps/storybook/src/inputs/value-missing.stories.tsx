@@ -1,0 +1,183 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+
+import { Button } from '@oakoss/ui/components/ui/inputs/button';
+import {
+  Combobox,
+  ComboboxItem,
+} from '@oakoss/ui/components/ui/inputs/combobox';
+import { DateField } from '@oakoss/ui/components/ui/inputs/date-field';
+import { DatePicker } from '@oakoss/ui/components/ui/inputs/date-picker';
+import { DateRangePicker } from '@oakoss/ui/components/ui/inputs/date-range-picker';
+import { Select, SelectItem } from '@oakoss/ui/components/ui/inputs/select';
+import { TimeField } from '@oakoss/ui/components/ui/inputs/time-field';
+import { useState } from 'react';
+import { Form, SelectContext } from 'react-aria-components';
+import { expect, userEvent } from 'storybook/test';
+
+const meta = { title: 'Inputs/Value missing' } satisfies Meta;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+const preventSubmit = (event: { preventDefault: () => void }) => {
+  event.preventDefault();
+};
+
+// Each field's root by its data-slot, with its default message.
+const fields = [
+  ['select', 'Select an option.'],
+  ['combobox', 'Select an option.'],
+  ['date-field', 'Enter a date.'],
+  ['time-field', 'Enter a time.'],
+  ['date-picker', 'Enter a date.'],
+  ['date-range-picker', 'Enter a date range.'],
+] as const;
+
+function errorOf(root: Element) {
+  return root.querySelector('[data-slot="field-error"]')?.textContent;
+}
+
+function rootOf(canvasElement: HTMLElement, slot: string) {
+  const root = canvasElement.querySelector(`[data-slot="${CSS.escape(slot)}"]`);
+  if (!root) throw new Error(`No ${slot}`);
+  return root;
+}
+
+// Under aria validation React Aria never marks an empty required field with a
+// null value invalid, since it skips `validate` on null. Each field reports
+// its own valueMissing once a submit finds it empty, not before, and the
+// submit still goes through.
+export const RequiredAria: Story = {
+  play: async ({ canvas, canvasElement }) => {
+    const roots = fields.map(([slot]) => rootOf(canvasElement, slot));
+    for (const root of roots) {
+      await expect(root).not.toHaveAttribute('data-invalid');
+    }
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+    await expect(canvas.getByText('Submitted 1')).toBeVisible();
+    for (const [index, root] of roots.entries()) {
+      await expect(root).toHaveAttribute('data-invalid', 'true');
+      await expect(errorOf(root)).toBe(fields[index]?.[1]);
+    }
+  },
+  render: () => <RequiredForm />,
+};
+
+function RequiredForm({
+  validationBehavior = 'aria',
+}: {
+  validationBehavior?: 'aria' | 'native';
+}) {
+  const [submits, setSubmits] = useState(0);
+  return (
+    <Form
+      className="flex flex-col items-start gap-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSubmits((count) => count + 1);
+      }}
+      validationBehavior={validationBehavior}
+    >
+      <Select isRequired label="Fruit">
+        <SelectItem id="apple">Apple</SelectItem>
+        <SelectItem id="pear">Pear</SelectItem>
+      </Select>
+      <Combobox isRequired label="Color">
+        <ComboboxItem id="red">Red</ComboboxItem>
+        <ComboboxItem id="blue">Blue</ComboboxItem>
+      </Combobox>
+      <DateField isRequired label="Birthday" />
+      <TimeField isRequired label="Alarm" />
+      <DatePicker isRequired label="Arrival" />
+      <DateRangePicker isRequired label="Stay" />
+      <Button type="submit">Save</Button>
+      <p>{`Submitted ${submits}`}</p>
+    </Form>
+  );
+}
+
+// Native validation blocks the submit and shows each field's own valueMissing,
+// worded by requiredLabel rather than the browser's message.
+export const RequiredNative: Story = {
+  play: async ({ canvas, canvasElement }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+    await expect(canvas.getByText('Submitted 0')).toBeVisible();
+    for (const [slot, message] of fields) {
+      const root = rootOf(canvasElement, slot);
+      await expect(root).toHaveAttribute('data-invalid', 'true');
+      await expect(errorOf(root)).toBe(message);
+    }
+  },
+  render: () => <RequiredForm validationBehavior="native" />,
+};
+
+// isRequired from a field's context counts, as React Aria resolves it, and a
+// prop overrides it; a range missing one end is as empty as one missing both.
+export const RequiredFrom: Story = {
+  play: async ({ canvas, canvasElement }) => {
+    const range = rootOf(canvasElement, 'date-range-picker');
+    const [startMonth] = range.querySelectorAll('[role="spinbutton"]');
+    if (!startMonth) throw new Error('No start segments');
+    await userEvent.click(startMonth);
+    await userEvent.keyboard('01052026');
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+    const [fromContext, overridden] = canvasElement.querySelectorAll(
+      '[data-slot="select"]',
+    );
+    await expect(fromContext).toHaveAttribute('data-invalid', 'true');
+    await expect(overridden).not.toHaveAttribute('data-invalid');
+    await expect(range).toHaveAttribute('data-invalid', 'true');
+    await expect(errorOf(range)).toBe('Enter a date range.');
+  },
+  render: () => (
+    <Form
+      className="flex flex-col items-start gap-4"
+      onSubmit={preventSubmit}
+      validationBehavior="aria"
+    >
+      <SelectContext value={{ isRequired: true }}>
+        <Select label="Fruit">
+          <SelectItem id="apple">Apple</SelectItem>
+        </Select>
+        <Select isRequired={false} label="Snack">
+          <SelectItem id="nuts">Nuts</SelectItem>
+        </Select>
+      </SelectContext>
+      <DateRangePicker isRequired label="Stay" />
+      <Button type="submit">Save</Button>
+    </Form>
+  ),
+};
+
+// A multiple Select is empty with an empty list, and a Combobox that allows a
+// custom value is filled by typed text alone.
+export const EmptyKinds: Story = {
+  play: async ({ canvas, canvasElement }) => {
+    await userEvent.type(canvas.getByRole('combobox', { name: 'Tag' }), 'new');
+    // Closes the list, which hides the rest of the page while open.
+    await userEvent.tab();
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+    const select = canvasElement.querySelector('[data-slot="select"]');
+    const combobox = canvasElement.querySelector('[data-slot="combobox"]');
+    if (!select || !combobox) throw new Error('Missing fields');
+    await expect(select).toHaveAttribute('data-invalid', 'true');
+    await expect(combobox).not.toHaveAttribute('data-invalid');
+  },
+  render: () => (
+    <Form
+      className="flex flex-col items-start gap-4"
+      onSubmit={preventSubmit}
+      validationBehavior="aria"
+    >
+      <Select isRequired label="Fruits" selectionMode="multiple">
+        <SelectItem id="apple">Apple</SelectItem>
+        <SelectItem id="pear">Pear</SelectItem>
+      </Select>
+      <Combobox allowsCustomValue isRequired label="Tag">
+        <ComboboxItem id="urgent">Urgent</ComboboxItem>
+      </Combobox>
+      <Button type="submit">Save</Button>
+    </Form>
+  ),
+};
