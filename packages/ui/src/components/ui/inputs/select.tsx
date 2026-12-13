@@ -8,7 +8,9 @@ import {
   type SelectProps as AriaSelectProps,
   SelectValue as AriaSelectValue,
   type SelectValueProps as AriaSelectValueProps,
+  ButtonContext,
   FieldErrorContext,
+  useSlottedContext,
 } from 'react-aria-components';
 import { tv } from 'tailwind-variants/lite';
 
@@ -87,17 +89,19 @@ export function Select<T extends object, M extends Mode = 'single'>({
   );
   return (
     <AriaSelect<T, M>
-      {...shortcut.fieldProps}
+      {...props}
       className={cx('flex flex-col gap-2', className)}
       data-slot="select"
     >
       {shortcut.layout(
         <>
-          <SelectTrigger size={size}>
+          <DecoratedTrigger ids={shortcut.decorationIds} size={size}>
             {shortcut.decorations.start}
+            {shortcut.decorations.start === null ? null : ' '}
             <SelectValue />
+            {shortcut.decorations.end === null ? null : ' '}
             {shortcut.decorations.end}
-          </SelectTrigger>
+          </DecoratedTrigger>
           <ListBoxPopover kind="select">
             <ListBox dependencies={dependencies} items={items} kind="select">
               {children}
@@ -175,5 +179,31 @@ export function SelectValue<T extends object>({
       data-slot="select-value"
       {...props}
     />
+  );
+}
+
+// React Aria names the trigger by its value, then the label. Text decorations
+// sit inside it, so a decorated trigger's name holds them too, label first.
+function DecoratedTrigger({
+  children,
+  ids,
+  size,
+}: {
+  children: ReactNode;
+  ids: { end?: string; start?: string };
+  size?: InputSize;
+}) {
+  const context = useSlottedContext(ButtonContext);
+  const [valueId, ...labelIds] = (context?.['aria-labelledby'] ?? '').split(
+    ' ',
+  );
+  const labelledBy =
+    ids.start === undefined && ids.end === undefined
+      ? undefined
+      : [...labelIds, ids.start, valueId, ids.end].filter(Boolean).join(' ');
+  return (
+    <SelectTrigger aria-labelledby={labelledBy} size={size}>
+      {children}
+    </SelectTrigger>
   );
 }
