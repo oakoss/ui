@@ -213,24 +213,32 @@ test('a code block that fits is neither a tab stop nor a region', async ({
 
 test('a page that fails to load keeps the sidebar', async ({ page }) => {
   await gotoHydrated(page, '/docs/components/button');
-  // As when a later deploy has replaced the page's chunk.
-  await page.route('**/assets/text-field.mdx*', (route) => route.abort());
+  // As when a later deploy has replaced every chunk not loaded yet; chunk
+  // names are the bundler's, so none is named here.
+  const aborted: string[] = [];
+  await page.route('**/assets/*.js', (route) => {
+    aborted.push(route.request().url());
+    return route.abort();
+  });
   const sidebar = page.getByRole('complementary');
   await sidebar.getByRole('link', { name: 'Text Field' }).click();
   await expect(
     page.getByRole('heading', { level: 1, name: 'This page couldn’t load' }),
   ).toBeVisible();
+  expect(aborted, 'no chunk request was blocked').not.toHaveLength(0);
   await expect(
     sidebar.getByRole('link', { exact: true, name: 'Checkbox' }),
   ).toBeVisible();
   await expect(
     page.getByText('The site may have been updated since you opened it.'),
   ).toBeVisible();
-  await page.unroute('**/assets/text-field.mdx*');
+  await page.unroute('**/assets/*.js');
   await page.getByRole('button', { name: 'Reload the page' }).click();
   await expect(
     page.getByRole('heading', { level: 1, name: 'Text Field' }),
   ).toBeVisible();
+  // The heading is prerendered, so only hydration shows the reload recovered.
+  await expect(page.locator('html[data-hydrated]')).toBeAttached();
 });
 
 test('a page whose data fails to load offers no reload', async ({ page }) => {
