@@ -63,6 +63,57 @@ function ClearedDemo() {
   );
 }
 
+// Aria validation doesn't stop the submit; a consumer's own error outranks the
+// group's report, and a blank requiredLabel falls back to the default.
+export const AriaSubmit: Story = {
+  play: async ({ canvas }) => {
+    const [plain, consumer, blank] = canvas.getAllByRole('group');
+    if (!plain || !consumer || !blank) throw new Error('Missing groups');
+    await userEvent.click(canvas.getByRole('button', { name: 'Order' }));
+    await expect(canvas.getByText('Submitted 1')).toBeVisible();
+    await expect(plain).toHaveAccessibleDescription(
+      'Select at least one option.',
+    );
+    await expect(consumer).toHaveAccessibleDescription('Out of olives.');
+    await expect(blank).toHaveAttribute('data-invalid', 'true');
+    await expect(blank).toHaveAccessibleDescription(
+      'Select at least one option.',
+    );
+  },
+  render: () => <AriaSubmitDemo />,
+};
+
+function AriaSubmitDemo() {
+  const [submits, setSubmits] = useState(0);
+  return (
+    <Form
+      className="flex flex-col items-start gap-6"
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSubmits((count) => count + 1);
+      }}
+      validationBehavior="aria"
+    >
+      <CheckboxGroup isRequired label="Plain">
+        <Options />
+      </CheckboxGroup>
+      <CheckboxGroup
+        errors={['Out of olives.']}
+        isInvalid
+        isRequired
+        label="Consumer"
+      >
+        <Options />
+      </CheckboxGroup>
+      <CheckboxGroup isRequired label="Blank" requiredLabel=" ">
+        <Options />
+      </CheckboxGroup>
+      <Button type="submit">Order</Button>
+      <p>{`Submitted ${submits}`}</p>
+    </Form>
+  );
+}
+
 // A consumer's ref reaches the group's element alongside the group's own.
 export const RefForwarded: Story = {
   play: async ({ canvas }) => {

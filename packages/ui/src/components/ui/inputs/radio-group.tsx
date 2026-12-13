@@ -31,7 +31,7 @@ import { useMissingOnSubmit } from '#/hooks/use-missing-on-submit';
 import { cn, cx } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
 import { targetSize as targetSizeStyles } from '#/lib/recipes';
-import { missingResult } from '#/lib/value-missing';
+import { labelOr, missingResult } from '#/lib/value-missing';
 
 export type RadioGroupItemProps = {
   children?: ReactNode;
@@ -88,12 +88,13 @@ export function RadioGroup({
   errors,
   label,
   ref,
-  requiredLabel = 'Select an option.',
+  requiredLabel: requiredLabelProp,
   targetSize = true,
   variant = 'default',
   ...props
 }: RadioGroupProps) {
   const groupRef = useObjectRef(ref);
+  const requiredLabel = labelOr(requiredLabelProp, 'Select an option.');
   return (
     <AriaRadioGroup
       {...props}

@@ -29,7 +29,7 @@ import {
 import { useMissingOnSubmit } from '#/hooks/use-missing-on-submit';
 import { cn, cx } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
-import { missingResult } from '#/lib/value-missing';
+import { labelOr, missingResult } from '#/lib/value-missing';
 
 export type CheckboxGroupItemProps = {
   children?: ReactNode;
@@ -49,6 +49,8 @@ export type CheckboxGroupProps = {
 } & FieldMessages &
   Omit<AriaCheckboxGroupProps, 'children'>;
 
+const defaultRequiredLabel = 'Select at least one option.';
+
 const GroupContext = createContext<{
   targetSize: boolean;
   variant: 'card' | 'default';
@@ -63,12 +65,13 @@ export function CheckboxGroup({
   label,
   orientation = 'vertical',
   ref,
-  requiredLabel = 'Select at least one option.',
+  requiredLabel: requiredLabelProp,
   targetSize = true,
   variant = 'default',
   ...props
 }: CheckboxGroupProps) {
   const groupRef = useObjectRef(ref);
+  const requiredLabel = labelOr(requiredLabelProp, defaultRequiredLabel);
   return (
     <AriaCheckboxGroup
       {...props}

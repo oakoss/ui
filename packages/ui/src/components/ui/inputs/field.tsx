@@ -9,6 +9,7 @@ import {
   type TextProps as AriaTextProps,
   LabelContext,
   useSlottedContext,
+  type ValidationResult,
 } from 'react-aria-components';
 import { tv, type VariantProps } from 'tailwind-variants/lite';
 
@@ -282,7 +283,7 @@ export function FieldLegend({
 export function requiredMessage(
   errors: FieldMessages['errors'],
   requiredLabel: string,
-): FieldMessages['errorMessage'] {
+): ((validation: ValidationResult) => string) | undefined {
   if (errorList(errors) !== undefined) return undefined;
   return (validation) =>
     validation.validationDetails.valueMissing

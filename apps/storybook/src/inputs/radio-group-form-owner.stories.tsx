@@ -126,8 +126,19 @@ export const OtherRoots: Story = {
     });
     for (const root of [host?.shadowRoot, frame?.contentDocument]) {
       const form = root?.querySelector('form');
-      if (!root || !form) throw new Error('No form');
+      const name = root?.querySelector<HTMLInputElement>('[aria-label="Name"]');
+      if (!root || !form || !name) throw new Error('No form');
       form.addEventListener('submit', preventSubmit);
+      // Blocked by the empty Name, so only the control's `invalid` counts.
+      form.requestSubmit();
+      await waitFor(async () => {
+        await expect(isInvalidIn(root)).toBe(true);
+      });
+      form.reset();
+      await waitFor(async () => {
+        await expect(isInvalidIn(root)).toBe(false);
+      });
+      name.value = 'Ann';
       form.requestSubmit();
       await waitFor(async () => {
         await expect(isInvalidIn(root)).toBe(true);
@@ -146,6 +157,7 @@ function ElsewhereForm() {
   return (
     <form>
       <Required label="Elsewhere" />
+      <input aria-label="Name" required />
     </form>
   );
 }
