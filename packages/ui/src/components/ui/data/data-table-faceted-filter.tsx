@@ -130,9 +130,12 @@ function FacetTrigger({
       <Icon.Plus aria-hidden data-icon="inline-start" />
       {name}
       {selected === null ? null : (
-        <Badge className="ms-1" intent="neutral" variant="soft">
-          {selected}
-        </Badge>
+        <>
+          {' '}
+          <Badge className="ms-1" intent="neutral" variant="soft">
+            {selected}
+          </Badge>
+        </>
       )}
     </Button>
   );
