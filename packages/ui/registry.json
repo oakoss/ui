@@ -4805,7 +4805,7 @@
         "oakoss/ui/field",
         "oakoss/ui/checkbox"
       ],
-      "dependencies": ["cn", "react-aria-components"],
+      "dependencies": ["cn", "react-aria-components@^1.23"],
       "files": [
         {
           "path": "src/components/ui/inputs/checkbox-group.tsx",
