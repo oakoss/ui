@@ -33,9 +33,10 @@ The children are the options. `label`, `description`, `errors`,
 `errorMessage`, `placeholder` and `size` (`sm`, `md`, `lg`, matching Input's
 heights) set up the field around the trigger, as on
 [Text Field](/docs/components/text-field). `start` and `end` put text or an
-`aria-hidden` icon inside the trigger, and text is added to its description.
-They sit inside the trigger's button, which takes its name from the label and
-value, so a named element there isn't announced, and a link or button there is
+`aria-hidden` icon inside the trigger, and text joins its name in the order it
+shows, after the label ("Fruit Ship to: Apple incl. tax"), so the name holds
+what the trigger shows. Unlike Text Field's, they sit inside the trigger's
+button, so a named element there isn't announced, and a link or button there is
 invalid HTML that assistive tech may flatten into the trigger; axe reports it
 as `nested-interactive`. Keep only text and `aria-hidden` icons there.
 
@@ -87,9 +88,9 @@ becomes a hidden input, and autofill stops.
 React Aria renders a button that opens a listbox in a popover, and links it to
 its parts:
 
-- **Name and description:** the trigger is named by its value and the label,
-  and described by the description and error; `start` and `end` text is added
-  to the description.
+- **Name and description:** the trigger is named by its value and the label;
+  with `start` or `end` text, by the label, then that text and the value in the
+  order they show. It's described by the description and error.
 - **Options:** an option's `description` describes it in the list, and is
   hidden in the trigger, so it isn't read as part of the trigger's name.
 - **Validation:** an invalid field turns the trigger's border destructive.

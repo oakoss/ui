@@ -186,7 +186,8 @@ export function InputGroupText({
 // Text decorations' ids join the field's own aria-describedby, which React
 // Aria appends after the description and error; on the input they'd replace
 // them. The caller places decorations, in a DecoratedInputGroup or its own
-// control.
+// control; one that shows them inside itself names itself with
+// `decorationIds` and skips `fieldProps`.
 export function useFieldShortcut<Props extends { 'aria-describedby'?: string }>(
   { end, start, ...messages }: FieldMessages & InputGroupSlots,
   props: Props,
@@ -196,6 +197,7 @@ export function useFieldShortcut<Props extends { 'aria-describedby'?: string }>(
   const before = decoration(start, startId);
   const after = decoration(end, endId);
   return {
+    decorationIds: { end: after.id, start: before.id },
     decorations: { end: after.node, start: before.node },
     fieldProps: {
       ...props,
