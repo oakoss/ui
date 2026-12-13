@@ -1,10 +1,15 @@
-import { createContext, type ReactNode, use } from 'react';
+import { createContext, type ReactNode, use, useEffect } from 'react';
 import {
   CheckboxGroup as AriaCheckboxGroup,
   type CheckboxGroupProps as AriaCheckboxGroupProps,
   CheckboxButton,
   CheckboxField,
   type CheckboxFieldProps,
+  CheckboxGroupContext,
+  CheckboxGroupStateContext,
+  FormContext,
+  useSlottedContext,
+  type ValidationResult,
 } from 'react-aria-components';
 
 import { CheckboxIndicator } from '#/components/ui/inputs/checkbox';
@@ -61,22 +66,19 @@ export function CheckboxGroup({
       data-variant={variant}
     >
       {fieldLayout(
-        <Options targetSize={targetSize} variant={variant}>
-          {children}
-        </Options>,
+        <>
+          <ReportValueMissing
+            requiredLabel={requiredLabel}
+            slot={props.slot}
+            validationBehavior={props.validationBehavior}
+          />
+          <Options targetSize={targetSize} variant={variant}>
+            {children}
+          </Options>
+        </>,
         {
           description,
-          // FieldError shows its children over errors, so the fallback steps
-          // aside when a form passes errors that render; an empty list, as
-          // form libraries pass with no errors, keeps it.
-          errorMessage:
-            errorMessage ??
-            (errorList(errors) === undefined
-              ? (validation) =>
-                  validation.validationDetails.valueMissing
-                    ? requiredLabel
-                    : validation.validationErrors.join(' ')
-              : undefined),
+          errorMessage: errorMessage ?? fallbackMessage(errors, requiredLabel),
           errors,
           label,
         },
@@ -85,6 +87,78 @@ export function CheckboxGroup({
     </AriaCheckboxGroup>
   );
 }
+
+// FieldError shows its children over errors, so the fallback steps aside when
+// a form passes errors that render; an empty list, as form libraries pass with
+// no errors, keeps it.
+function fallbackMessage(
+  errors: CheckboxGroupProps['errors'],
+  requiredLabel: string,
+): CheckboxGroupProps['errorMessage'] {
+  if (errorList(errors) !== undefined) return undefined;
+  return (validation) =>
+    validation.validationDetails.valueMissing
+      ? requiredLabel
+      : validation.validationErrors.join(' ');
+}
+
+const validity = {
+  badInput: false,
+  customError: false,
+  patternMismatch: false,
+  rangeOverflow: false,
+  rangeUnderflow: false,
+  stepMismatch: false,
+  tooLong: false,
+  tooShort: false,
+  typeMismatch: false,
+  valid: true,
+  valueMissing: false,
+} satisfies ValidityState;
+
+function missingResult(
+  isMissing: boolean,
+  requiredLabel: string,
+): ValidationResult {
+  return {
+    isInvalid: isMissing,
+    validationDetails: {
+      ...validity,
+      valid: !isMissing,
+      valueMissing: isMissing,
+    },
+    validationErrors: isMissing ? [requiredLabel] : [],
+  };
+}
+
+// Under aria validation, reports the valueMissing a native box would; native
+// boxes report their own. See components.md.
+function ReportValueMissing({
+  requiredLabel,
+  slot,
+  validationBehavior,
+}: {
+  requiredLabel: string;
+  slot: AriaCheckboxGroupProps['slot'];
+  validationBehavior: AriaCheckboxGroupProps['validationBehavior'];
+}) {
+  const state = use(CheckboxGroupStateContext);
+  const context = useSlottedContext(CheckboxGroupContext, slot);
+  const form = useSlottedContext(FormContext);
+  const behavior =
+    validationBehavior ??
+    context?.validationBehavior ??
+    form?.validationBehavior ??
+    'native';
+  const isAria = behavior === 'aria';
+  const isMissing = isAria && state?.isRequired === true && !state.isDisabled;
+  useEffect(() => {
+    state?.setInvalid(reportKey, missingResult(isMissing, requiredLabel));
+  });
+  return null;
+}
+
+const reportKey = '@oakoss/ui:value-missing';
 
 const cardStyles =
   'relative rounded-lg border border-input p-4 transition-colors has-data-focus-visible:outline-(length:--ring-width) has-data-focus-visible:outline-offset-2 has-data-focus-visible:outline-ring has-data-focus-visible:outline-solid selected:border-primary disabled:opacity-50 forced-colors:selected:border-[Highlight]';

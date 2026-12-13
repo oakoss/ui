@@ -5,6 +5,11 @@ import {
   CheckboxGroup,
   CheckboxGroupItem,
 } from '@oakoss/ui/components/ui/inputs/checkbox-group';
+import {
+  CheckboxGroupContext,
+  Form,
+  type ValidationResult,
+} from 'react-aria-components';
 import { expect, userEvent } from 'storybook/test';
 
 const meta = {
@@ -16,6 +21,9 @@ const meta = {
 export default meta;
 
 type Story = StoryObj<typeof meta>;
+
+const joinErrors = (validation: ValidationResult) =>
+  validation.validationErrors.join(' / ');
 
 const noOlives = (value: string[]) =>
   value.includes('olives') ? 'No olives today.' : null;
@@ -51,16 +59,39 @@ export const Errors: Story = {
 };
 
 // requiredLabel replaces the message for a required group with nothing
-// checked, including when a form passes an empty errors list.
+// checked, including when a form passes an empty errors list or reads the
+// errors itself, or takes aria validation from a Form or context. Aria
+// validation leaves the boxes unrequired, so a form still submits. An optional
+// or disabled group stays valid.
 export const RequiredErrors: Story = {
   play: async ({ canvas }) => {
-    const [required, emptyErrors] = canvas.getAllByRole('group');
+    const [
+      required,
+      emptyErrors,
+      optional,
+      disabled,
+      ownMessage,
+      fromForm,
+      fromContext,
+    ] = canvas.getAllByRole('group');
+    for (const group of [ownMessage, fromForm, fromContext]) {
+      await expect(group).toHaveAttribute('data-invalid', 'true');
+      await expect(group).toHaveAccessibleDescription(
+        'Select at least one option.',
+      );
+    }
     await expect(required).toHaveAttribute('data-invalid', 'true');
     await expect(required).toHaveAccessibleDescription('Pick a topping.');
+    for (const box of canvas.getAllByRole('checkbox')) {
+      await expect(box).not.toHaveAttribute('required');
+    }
     await expect(emptyErrors).toHaveAttribute('data-invalid', 'true');
     await expect(emptyErrors).toHaveAccessibleDescription(
       'Select at least one option.',
     );
+    for (const group of [optional, disabled]) {
+      await expect(group).not.toHaveAttribute('data-invalid');
+    }
   },
   render: () => (
     <div className="flex flex-col items-start gap-6">
@@ -80,11 +111,41 @@ export const RequiredErrors: Story = {
       >
         <Options />
       </CheckboxGroup>
+      <CheckboxGroup label="Optional" validationBehavior="aria">
+        <Options />
+      </CheckboxGroup>
+      <CheckboxGroup
+        isDisabled
+        isRequired
+        label="Disabled"
+        validationBehavior="aria"
+      >
+        <Options />
+      </CheckboxGroup>
+      <CheckboxGroup
+        errorMessage={joinErrors}
+        isRequired
+        label="Own message"
+        validationBehavior="aria"
+      >
+        <Options />
+      </CheckboxGroup>
+      <Form validationBehavior="aria">
+        <CheckboxGroup isRequired label="From form">
+          <Options />
+        </CheckboxGroup>
+      </Form>
+      <CheckboxGroupContext value={{ validationBehavior: 'aria' }}>
+        <CheckboxGroup isRequired label="From context">
+          <Options />
+        </CheckboxGroup>
+      </CheckboxGroupContext>
     </div>
   ),
 };
 
-// Native validation shows nothing until a change or submit commits it.
+// Native validation shows nothing until a change or submit commits it, and
+// then only the boxes' own valueMissing.
 export const ErrorsOnSubmit: Story = {
   play: async ({ canvas }) => {
     const groups = canvas.getAllByRole('group');
@@ -92,7 +153,7 @@ export const ErrorsOnSubmit: Story = {
       await expect(group).not.toHaveAttribute('data-invalid');
       await expect(group).not.toHaveAccessibleDescription();
     }
-    const [fromValidate, required, emptyErrors] = groups;
+    const [fromValidate, required, emptyErrors, ownMessage] = groups;
     const [olives] = canvas.getAllByRole('checkbox', { name: 'Olives' });
     if (!olives) throw new Error('No Olives');
     await userEvent.click(olives);
@@ -102,6 +163,10 @@ export const ErrorsOnSubmit: Story = {
     await expect(required).toHaveAccessibleDescription('Pick a topping.');
     await expect(emptyErrors).toHaveAccessibleDescription(
       'Select at least one option.',
+    );
+    await expect(ownMessage).toHaveAttribute('data-invalid', 'true');
+    await expect(ownMessage).not.toHaveAccessibleDescription(
+      /Select at least one option/u,
     );
   },
   render: () => (
@@ -122,6 +187,9 @@ export const ErrorsOnSubmit: Story = {
         <Options />
       </CheckboxGroup>
       <CheckboxGroup errors={[]} isRequired label="Form">
+        <Options />
+      </CheckboxGroup>
+      <CheckboxGroup errorMessage={joinErrors} isRequired label="Own message">
         <Options />
       </CheckboxGroup>
       <Button type="submit">Order</Button>
