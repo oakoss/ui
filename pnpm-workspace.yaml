@@ -41,8 +41,6 @@ catalog:
   vitest: ^5.0.4
 
 allowBuilds:
-  # Its postinstall downloads the release binary.
-  '@oakoss/oakum': true
   esbuild: true
   lefthook: true
   unrs-resolver: false
