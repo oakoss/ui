@@ -1,4 +1,12 @@
-import { createContext, type ReactNode, use, useEffect } from 'react';
+import {
+  createContext,
+  type ReactNode,
+  type Ref,
+  type RefObject,
+  use,
+  useEffect,
+} from 'react';
+import { useObjectRef } from 'react-aria';
 import {
   CheckboxGroup as AriaCheckboxGroup,
   type CheckboxGroupProps as AriaCheckboxGroupProps,
@@ -9,18 +17,19 @@ import {
   CheckboxGroupStateContext,
   FormContext,
   useSlottedContext,
-  type ValidationResult,
 } from 'react-aria-components';
 
 import { CheckboxIndicator } from '#/components/ui/inputs/checkbox';
 import {
-  errorList,
   FieldDescription,
   fieldLayout,
   type FieldMessages,
+  requiredMessage,
 } from '#/components/ui/inputs/field';
+import { useMissingOnSubmit } from '#/hooks/use-missing-on-submit';
 import { cn, cx } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
+import { labelOr, missingResult } from '#/lib/value-missing';
 
 export type CheckboxGroupItemProps = {
   children?: ReactNode;
@@ -30,6 +39,7 @@ export type CheckboxGroupItemProps = {
 export type CheckboxGroupProps = {
   children?: ReactNode;
   orientation?: 'horizontal' | 'vertical';
+  ref?: Ref<HTMLDivElement>;
   requiredLabel?: string;
   // A 44px hit area around each box; turn it off where options sit closer
   // than that, or neighbors take each other's clicks.
@@ -38,6 +48,8 @@ export type CheckboxGroupProps = {
   variant?: 'card' | 'default';
 } & FieldMessages &
   Omit<AriaCheckboxGroupProps, 'children'>;
+
+const defaultRequiredLabel = 'Select at least one option.';
 
 const GroupContext = createContext<{
   targetSize: boolean;
@@ -52,11 +64,14 @@ export function CheckboxGroup({
   errors,
   label,
   orientation = 'vertical',
-  requiredLabel = 'Select at least one option.',
+  ref,
+  requiredLabel: requiredLabelProp,
   targetSize = true,
   variant = 'default',
   ...props
 }: CheckboxGroupProps) {
+  const groupRef = useObjectRef(ref);
+  const requiredLabel = labelOr(requiredLabelProp, defaultRequiredLabel);
   return (
     <AriaCheckboxGroup
       {...props}
@@ -64,10 +79,12 @@ export function CheckboxGroup({
       data-orientation={orientation}
       data-slot="checkbox-group"
       data-variant={variant}
+      ref={groupRef}
     >
       {fieldLayout(
         <>
           <ReportValueMissing
+            groupRef={groupRef}
             requiredLabel={requiredLabel}
             slot={props.slot}
             validationBehavior={props.validationBehavior}
@@ -78,7 +95,7 @@ export function CheckboxGroup({
         </>,
         {
           description,
-          errorMessage: errorMessage ?? fallbackMessage(errors, requiredLabel),
+          errorMessage: errorMessage ?? requiredMessage(errors, requiredLabel),
           errors,
           label,
         },
@@ -88,56 +105,16 @@ export function CheckboxGroup({
   );
 }
 
-// FieldError shows its children over errors, so the fallback steps aside when
-// a form passes errors that render; an empty list, as form libraries pass with
-// no errors, keeps it.
-function fallbackMessage(
-  errors: CheckboxGroupProps['errors'],
-  requiredLabel: string,
-): CheckboxGroupProps['errorMessage'] {
-  if (errorList(errors) !== undefined) return undefined;
-  return (validation) =>
-    validation.validationDetails.valueMissing
-      ? requiredLabel
-      : validation.validationErrors.join(' ');
-}
-
-const validity = {
-  badInput: false,
-  customError: false,
-  patternMismatch: false,
-  rangeOverflow: false,
-  rangeUnderflow: false,
-  stepMismatch: false,
-  tooLong: false,
-  tooShort: false,
-  typeMismatch: false,
-  valid: true,
-  valueMissing: false,
-} satisfies ValidityState;
-
-function missingResult(
-  isMissing: boolean,
-  requiredLabel: string,
-): ValidationResult {
-  return {
-    isInvalid: isMissing,
-    validationDetails: {
-      ...validity,
-      valid: !isMissing,
-      valueMissing: isMissing,
-    },
-    validationErrors: isMissing ? [requiredLabel] : [],
-  };
-}
-
-// Under aria validation, reports the valueMissing a native box would; native
-// boxes report their own. See components.md.
+// Under aria validation, reports the valueMissing a native box would, after a
+// submit attempt that found the group empty; native boxes report their own.
+// See components.md.
 function ReportValueMissing({
+  groupRef,
   requiredLabel,
   slot,
   validationBehavior,
 }: {
+  groupRef: RefObject<HTMLDivElement | null>;
   requiredLabel: string;
   slot: AriaCheckboxGroupProps['slot'];
   validationBehavior: AriaCheckboxGroupProps['validationBehavior'];
@@ -150,8 +127,10 @@ function ReportValueMissing({
     context?.validationBehavior ??
     form?.validationBehavior ??
     'native';
-  const isAria = behavior === 'aria';
-  const isMissing = isAria && state?.isRequired === true && !state.isDisabled;
+  // React Aria's isRequired holds only while nothing is checked.
+  const isEmpty = state?.isRequired === true && !state.isDisabled;
+  const isMissingOnSubmit = useMissingOnSubmit(groupRef, isEmpty);
+  const isMissing = behavior === 'aria' && isMissingOnSubmit;
   useEffect(() => {
     state?.setInvalid(reportKey, missingResult(isMissing, requiredLabel));
   });

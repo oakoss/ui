@@ -41,6 +41,21 @@ export const TargetSize: Story = {
   },
 };
 
+// An invalid group with no message renders no empty error element, which
+// would push the options down.
+export const InvalidNoMessage: Story = {
+  args: { isInvalid: true },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole('group')).toHaveAttribute(
+      'data-invalid',
+      'true',
+    );
+    await expect(
+      canvasElement.querySelector('[data-slot="field-error"]'),
+    ).toBeNull();
+  },
+};
+
 // In a row too, the last pixel of a label still belongs to its own option.
 export const TargetSpacingHorizontal: Story = {
   args: { orientation: 'horizontal' },

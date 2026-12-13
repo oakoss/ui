@@ -9,6 +9,7 @@ import {
   type TextProps as AriaTextProps,
   LabelContext,
   useSlottedContext,
+  type ValidationResult,
 } from 'react-aria-components';
 import { tv, type VariantProps } from 'tailwind-variants/lite';
 
@@ -274,6 +275,20 @@ export function FieldLegend({
       {...props}
     />
   );
+}
+
+// A group's default error: its wording for a missing value, else nothing with
+// no errors, as React Aria's default, so no empty element renders. It steps
+// aside for errors that render; an empty list, as form libraries pass, keeps it.
+export function requiredMessage(
+  errors: FieldMessages['errors'],
+  requiredLabel: string,
+): ((validation: ValidationResult) => string | undefined) | undefined {
+  if (errorList(errors) !== undefined) return undefined;
+  return ({ validationDetails, validationErrors }) => {
+    if (validationDetails.valueMissing) return requiredLabel;
+    return validationErrors.length > 0 ? validationErrors.join(' ') : undefined;
+  };
 }
 
 function messageOf(error: unknown): string | undefined {

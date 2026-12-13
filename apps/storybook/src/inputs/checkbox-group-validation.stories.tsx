@@ -10,7 +10,7 @@ import {
   Form,
   type ValidationResult,
 } from 'react-aria-components';
-import { expect, userEvent } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 
 const meta = {
   args: { label: 'Toppings' },
@@ -58,43 +58,97 @@ export const Errors: Story = {
   ),
 };
 
-// requiredLabel replaces the message for a required group with nothing
-// checked, including when a form passes an empty errors list or reads the
-// errors itself, or takes aria validation from a Form or context. Aria
-// validation leaves the boxes unrequired, so a form still submits. An optional
-// or disabled group stays valid.
+const preventSubmit = (event: { preventDefault: () => void }) => {
+  event.preventDefault();
+};
+
+// Under aria validation a required group with nothing checked shows
+// requiredLabel once its form is submitted, not before, including when a form
+// library passes an empty errors list or the group reads the errors itself,
+// and clears when a box is checked or the form resets. Aria validation comes
+// from the group, a Form or context, and leaves the boxes unrequired, so a
+// form still submits. An optional or disabled group stays valid, and a group
+// reports only its own form's submit.
 export const RequiredErrors: Story = {
   play: async ({ canvas }) => {
+    const groups = canvas.getAllByRole('group');
     const [
       required,
       emptyErrors,
       optional,
       disabled,
       ownMessage,
-      fromForm,
       fromContext,
-    ] = canvas.getAllByRole('group');
-    for (const group of [ownMessage, fromForm, fromContext]) {
+      fromForm,
+    ] = groups;
+    if (!required || !fromForm) throw new Error('Missing groups');
+    for (const group of groups) {
+      await expect(group).not.toHaveAttribute('data-invalid');
+      await expect(group).not.toHaveAccessibleDescription();
+    }
+    for (const box of canvas.getAllByRole('checkbox')) {
+      await expect(box).not.toHaveAttribute('required');
+    }
+    const [order, orderForm] = canvas.getAllByRole('button', { name: 'Order' });
+    if (!order || !orderForm) throw new Error('No Order buttons');
+    await userEvent.click(order);
+    await expect(required).toHaveAttribute('data-invalid', 'true');
+    await expect(required).toHaveAccessibleDescription('Pick a topping.');
+    for (const group of [emptyErrors, ownMessage, fromContext]) {
       await expect(group).toHaveAttribute('data-invalid', 'true');
       await expect(group).toHaveAccessibleDescription(
         'Select at least one option.',
       );
     }
-    await expect(required).toHaveAttribute('data-invalid', 'true');
-    await expect(required).toHaveAccessibleDescription('Pick a topping.');
-    for (const box of canvas.getAllByRole('checkbox')) {
-      await expect(box).not.toHaveAttribute('required');
-    }
-    await expect(emptyErrors).toHaveAttribute('data-invalid', 'true');
-    await expect(emptyErrors).toHaveAccessibleDescription(
-      'Select at least one option.',
-    );
-    for (const group of [optional, disabled]) {
+    for (const group of [optional, disabled, fromForm]) {
       await expect(group).not.toHaveAttribute('data-invalid');
     }
+    await userEvent.click(
+      within(required).getByRole('checkbox', { name: 'Olives' }),
+    );
+    await expect(required).not.toHaveAttribute('data-invalid');
+    await expect(required).not.toHaveAccessibleDescription();
+    await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
+    for (const group of [emptyErrors, ownMessage, fromContext]) {
+      await expect(group).not.toHaveAttribute('data-invalid');
+    }
+    await userEvent.click(orderForm);
+    await expect(fromForm).toHaveAttribute('data-invalid', 'true');
+    await expect(fromForm).toHaveAccessibleDescription(
+      'Select at least one option.',
+    );
   },
   render: () => (
     <div className="flex flex-col items-start gap-6">
+      <form
+        className="flex flex-col items-start gap-6"
+        onSubmit={preventSubmit}
+      >
+        <AriaGroups />
+        <div className="flex gap-2">
+          <Button type="submit">Order</Button>
+          <Button type="reset" variant="outline">
+            Reset
+          </Button>
+        </div>
+      </form>
+      <Form
+        className="flex flex-col items-start gap-6"
+        onSubmit={preventSubmit}
+        validationBehavior="aria"
+      >
+        <CheckboxGroup isRequired label="From form">
+          <Options />
+        </CheckboxGroup>
+        <Button type="submit">Order</Button>
+      </Form>
+    </div>
+  ),
+};
+
+function AriaGroups() {
+  return (
+    <>
       <CheckboxGroup
         isRequired
         label="Required"
@@ -106,7 +160,7 @@ export const RequiredErrors: Story = {
       <CheckboxGroup
         errors={[]}
         isRequired
-        label="Form"
+        label="Form library"
         validationBehavior="aria"
       >
         <Options />
@@ -130,19 +184,14 @@ export const RequiredErrors: Story = {
       >
         <Options />
       </CheckboxGroup>
-      <Form validationBehavior="aria">
-        <CheckboxGroup isRequired label="From form">
-          <Options />
-        </CheckboxGroup>
-      </Form>
       <CheckboxGroupContext value={{ validationBehavior: 'aria' }}>
         <CheckboxGroup isRequired label="From context">
           <Options />
         </CheckboxGroup>
       </CheckboxGroupContext>
-    </div>
-  ),
-};
+    </>
+  );
+}
 
 // Native validation shows nothing until a change or submit commits it, and
 // then only the boxes' own valueMissing.

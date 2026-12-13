@@ -3772,12 +3772,32 @@
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/radio-group.tsx"
       },
       "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/field"],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": [
+        "cn",
+        "react-aria",
+        "react-aria-components",
+        "tailwind-variants"
+      ],
       "files": [
         {
           "path": "src/components/ui/inputs/radio-group.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/radio-group.tsx"
+        },
+        {
+          "path": "src/hooks/use-missing-on-submit.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-missing-on-submit.ts"
+        },
+        {
+          "path": "src/hooks/use-latest.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-latest.ts"
+        },
+        {
+          "path": "src/lib/value-missing.ts",
+          "type": "registry:lib",
+          "target": "@lib/value-missing.ts"
         },
         {
           "path": "src/lib/recipes.ts",
@@ -4805,12 +4825,27 @@
         "oakoss/ui/field",
         "oakoss/ui/checkbox"
       ],
-      "dependencies": ["cn", "react-aria-components@^1.23"],
+      "dependencies": ["cn", "react-aria", "react-aria-components@^1.23"],
       "files": [
         {
           "path": "src/components/ui/inputs/checkbox-group.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/checkbox-group.tsx"
+        },
+        {
+          "path": "src/hooks/use-missing-on-submit.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-missing-on-submit.ts"
+        },
+        {
+          "path": "src/hooks/use-latest.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-latest.ts"
+        },
+        {
+          "path": "src/lib/value-missing.ts",
+          "type": "registry:lib",
+          "target": "@lib/value-missing.ts"
         },
         {
           "path": "src/lib/cx.ts",
