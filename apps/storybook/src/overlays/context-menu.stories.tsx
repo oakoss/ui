@@ -25,12 +25,11 @@ function ContextMenuDemo({ defaultOpen }: { defaultOpen?: boolean }) {
       <ContextMenuTrigger defaultOpen={defaultOpen}>
         <Pressable>
           <div
-            aria-label="report.pdf"
             className="grid h-40 w-96 place-items-center rounded-panel border border-dashed border-input text-sm text-muted-foreground"
             role="button"
             tabIndex={0}
           >
-            Right-click the file
+            report.pdf
           </div>
         </Pressable>
         <ContextMenu onAction={onAction}>
@@ -52,12 +51,11 @@ function EmptyMenuDemo({ emptyLabel }: { emptyLabel: string }) {
       <ContextMenuTrigger defaultOpen>
         <Pressable>
           <div
-            aria-label="report.pdf"
             className="grid h-40 w-96 place-items-center rounded-panel border border-dashed border-input text-sm"
             role="button"
             tabIndex={0}
           >
-            Right-click the file
+            report.pdf
           </div>
         </Pressable>
         <ContextMenu emptyLabel={emptyLabel}>{[]}</ContextMenu>
@@ -207,12 +205,11 @@ export const Submenu: Story = {
       <ContextMenuTrigger>
         <Pressable>
           <div
-            aria-label="report.pdf"
             className="grid h-40 w-96 place-items-center rounded-panel border border-dashed border-input text-sm"
             role="button"
             tabIndex={0}
           >
-            Right-click the file
+            report.pdf
           </div>
         </Pressable>
         <ContextMenu>

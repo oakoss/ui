@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { CalendarDate } from '@internationalized/date';
+import * as Icon from '@oakoss/ui/components/icons';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
   Calendar,
@@ -77,7 +78,7 @@ export const OwnStepper: Story = {
       <>
         <CalendarHeader hasNext={false}>
           <Button slot="next" variant="outline">
-            Later
+            <Icon.ChevronsRight aria-hidden />
           </Button>
         </CalendarHeader>
         <CalendarGrid />
@@ -86,8 +87,8 @@ export const OwnStepper: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const stepper = canvas.getByText('Later').closest('button');
-    if (!stepper) throw new Error('No stepper');
+    const stepper = canvasElement.querySelector('button[slot="next"]');
+    if (!(stepper instanceof HTMLElement)) throw new TypeError('No stepper');
     await expect(stepper).toHaveAccessibleName('Next');
     await userEvent.click(stepper);
     await expect(canvas.getByRole('grid')).toHaveAccessibleName(

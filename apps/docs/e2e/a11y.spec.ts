@@ -41,6 +41,7 @@ function pageUrls(dir = client): string[] {
 // Visible text React Aria announces as a description, not the label; the
 // demo's prices wait on ui-rxj. axe's selectors lack :has(), so mark them.
 // axe skips an exempt item whole, so its name is checked against its label.
+// Stories use the same selectors (apps/storybook/src/helpers/label-in-name.ts).
 const labelInName = 'label-content-name-mismatch';
 const extraText = '[data-slot$="-shortcut"], [slot="description"]';
 const exemptItems = `[data-slot$="-item"]:has(${extraText}):not(:has(a, button, input, select, textarea, [tabindex]))`;

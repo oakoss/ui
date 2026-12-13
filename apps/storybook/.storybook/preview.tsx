@@ -26,6 +26,7 @@ import {
 } from 'react-aria-components';
 import { themes } from 'storybook/theming';
 
+import { checkLabelInName } from '#/helpers/label-in-name';
 import { parkPointer } from '#/helpers/pointer';
 import { withTooltipCooldown } from '#/helpers/tooltip-cooldown';
 import { captureStory, watchInput } from '#/helpers/visual';
@@ -208,7 +209,10 @@ const withLocale: Decorator = (Story, context) => {
 };
 
 const preview: Preview = {
-  afterEach: captureStory,
+  afterEach: async (context) => {
+    await checkLabelInName(context.parameters);
+    await captureStory(context);
+  },
   beforeEach: async () => {
     await parkPointer();
     // React Aria keeps the last input type page-wide, and it decides whether

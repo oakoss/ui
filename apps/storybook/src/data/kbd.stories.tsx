@@ -72,6 +72,14 @@ export const EmptyLabel: Story = {
 // A menu item describes itself with its shortcut. The group takes the id the
 // item hands out, so the whole shortcut is read and no id repeats.
 export const InMenu: Story = {
+  // A bare React Aria item escapes helpers/label-in-name; play checks the name.
+  parameters: {
+    a11y: {
+      config: {
+        rules: [{ enabled: false, id: 'label-content-name-mismatch' }],
+      },
+    },
+  },
   play: async ({ canvas, canvasElement }) => {
     const ids = [...canvasElement.querySelectorAll('[id]')].map(
       (element) => element.id,

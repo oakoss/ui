@@ -91,7 +91,9 @@ export const Default: Story = {
 export const PageLabel: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('link', { name: 'Seite 1' })).toBeVisible();
-    await expect(canvas.getByRole('link', { name: 'First' })).toBeVisible();
+    await expect(
+      canvas.getByRole('link', { name: 'First page, 1' }),
+    ).toBeVisible();
   },
   render: (args) => (
     <Pagination {...args}>
@@ -102,7 +104,7 @@ export const PageLabel: Story = {
           </PaginationLink>
         </PaginationItem>
         <PaginationItem>
-          <PaginationLink aria-label="First" href="#1">
+          <PaginationLink aria-label="First page, 1" href="#1">
             1
           </PaginationLink>
         </PaginationItem>
