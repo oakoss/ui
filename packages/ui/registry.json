@@ -3800,6 +3800,11 @@
           "target": "@hooks/use-missing-on-submit.ts"
         },
         {
+          "path": "src/lib/form-controls.ts",
+          "type": "registry:lib",
+          "target": "@lib/form-controls.ts"
+        },
+        {
           "path": "src/hooks/use-latest.ts",
           "type": "registry:hook",
           "target": "@hooks/use-latest.ts"
@@ -3960,6 +3965,11 @@
           "target": "@hooks/use-missing-on-submit.ts"
         },
         {
+          "path": "src/lib/form-controls.ts",
+          "type": "registry:lib",
+          "target": "@lib/form-controls.ts"
+        },
+        {
           "path": "src/hooks/use-latest.ts",
           "type": "registry:hook",
           "target": "@hooks/use-latest.ts"
@@ -4099,6 +4109,11 @@
           "path": "src/hooks/use-missing-on-submit.ts",
           "type": "registry:hook",
           "target": "@hooks/use-missing-on-submit.ts"
+        },
+        {
+          "path": "src/lib/form-controls.ts",
+          "type": "registry:lib",
+          "target": "@lib/form-controls.ts"
         },
         {
           "path": "src/hooks/use-latest.ts",
@@ -4903,6 +4918,11 @@
           "target": "@hooks/use-missing-on-submit.ts"
         },
         {
+          "path": "src/lib/form-controls.ts",
+          "type": "registry:lib",
+          "target": "@lib/form-controls.ts"
+        },
+        {
           "path": "src/hooks/use-latest.ts",
           "type": "registry:hook",
           "target": "@hooks/use-latest.ts"
@@ -5075,6 +5095,11 @@
           "target": "@hooks/use-missing-on-submit.ts"
         },
         {
+          "path": "src/lib/form-controls.ts",
+          "type": "registry:lib",
+          "target": "@lib/form-controls.ts"
+        },
+        {
           "path": "src/hooks/use-latest.ts",
           "type": "registry:hook",
           "target": "@hooks/use-latest.ts"
@@ -5128,6 +5153,11 @@
           "path": "src/hooks/use-missing-on-submit.ts",
           "type": "registry:hook",
           "target": "@hooks/use-missing-on-submit.ts"
+        },
+        {
+          "path": "src/lib/form-controls.ts",
+          "type": "registry:lib",
+          "target": "@lib/form-controls.ts"
         },
         {
           "path": "src/hooks/use-latest.ts",
@@ -5187,6 +5217,11 @@
           "path": "src/hooks/use-missing-on-submit.ts",
           "type": "registry:hook",
           "target": "@hooks/use-missing-on-submit.ts"
+        },
+        {
+          "path": "src/lib/form-controls.ts",
+          "type": "registry:lib",
+          "target": "@lib/form-controls.ts"
         },
         {
           "path": "src/hooks/use-latest.ts",
@@ -5260,6 +5295,11 @@
           "path": "src/hooks/use-missing-on-submit.ts",
           "type": "registry:hook",
           "target": "@hooks/use-missing-on-submit.ts"
+        },
+        {
+          "path": "src/lib/form-controls.ts",
+          "type": "registry:lib",
+          "target": "@lib/form-controls.ts"
         },
         {
           "path": "src/hooks/use-latest.ts",
