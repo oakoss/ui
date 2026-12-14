@@ -71,6 +71,7 @@ function chain<A extends unknown[]>(
 function useCommit(ref: RefObject<HTMLElement | null>, commitOn: CommitOn) {
   const [isCommitted, setValue] = useState(false);
   const changed = useRef(false);
+  const reset = useRef<Event | null>(null);
   useEffect(() => {
     const field = ref.current;
     const root = field?.getRootNode() ?? document;
@@ -80,10 +81,14 @@ function useCommit(ref: RefObject<HTMLElement | null>, commitOn: CommitOn) {
       const isInside = isNode(next) && field?.contains(next) === true;
       if (!isInside && commitOn === 'blur' && changed.current) setValue(true);
     };
-    const reset = (event: Event) => {
+    // React Aria restores the value through onChange in its own reset
+    // listener, while this event is still dispatching; that change isn't the
+    // user's.
+    const onReset = (event: Event) => {
       if (!field || event.target !== fieldForm(field)) return;
       changed.current = false;
       setValue(false);
+      reset.current = event;
     };
     // Typing a ComboBox's text calls onInputChange, not onChange.
     const input = () => {
@@ -91,16 +96,17 @@ function useCommit(ref: RefObject<HTMLElement | null>, commitOn: CommitOn) {
     };
     field?.addEventListener('focusout', leave);
     field?.addEventListener('input', input);
-    root.addEventListener('reset', reset, { capture: true });
+    root.addEventListener('reset', onReset, { capture: true });
     return () => {
       field?.removeEventListener('focusout', leave);
       field?.removeEventListener('input', input);
-      root.removeEventListener('reset', reset, { capture: true });
+      root.removeEventListener('reset', onReset, { capture: true });
     };
   }, [commitOn, ref]);
   // A change made from outside the field, such as a date picked in its
   // popover, commits as it's made.
   const markChanged = () => {
+    if ((reset.current?.eventPhase ?? 0) !== 0) return;
     changed.current = true;
     if (commitOn === 'change' || !hasFocusWithin(ref.current)) setValue(true);
   };
