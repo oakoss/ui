@@ -3,10 +3,11 @@ import { type RefObject, useEffect, useState } from 'react';
 import { useLatest } from '#/hooks/use-latest';
 
 // Whether `isMissing` holds and the last submit attempt on the form of `ref`'s
-// group found it so, until the form resets. An attempt is a submit or any
-// `invalid` on one of the form's controls (a blocked submit fires one, and so
-// does `checkValidity()`); one that finds the field filled clears it, so
-// clearing a value after a successful submit shows nothing. See components.md.
+// group found it so, until the form resets. An attempt is a submit not by a
+// `formNoValidate` button (Save draft), or any `invalid` on one of the form's
+// controls (a blocked submit fires one, and so does `checkValidity()`); one
+// that finds the field filled clears it, so clearing a value after a
+// successful submit shows nothing. See components.md.
 export function useMissingOnSubmit(
   ref: RefObject<HTMLElement | null>,
   isMissing: boolean,
@@ -38,7 +39,9 @@ export function useMissingOnSubmit(
       );
     };
     const attempt = (event: Event) => {
-      if (isOwnForm(event)) setFlagged(missing.current);
+      if (isOwnForm(event) && !isUnvalidatedSubmit(event)) {
+        setFlagged(missing.current);
+      }
     };
     const reset = (event: Event) => {
       if (isOwnForm(event)) setFlagged(false);
@@ -62,5 +65,15 @@ function isArrayLike(value: unknown): value is ArrayLike<unknown> {
     value !== null &&
     'length' in value &&
     typeof value.length === 'number'
+  );
+}
+
+function isUnvalidatedSubmit(event: Event): boolean {
+  const submitter: unknown = Reflect.get(event, 'submitter');
+  return (
+    typeof submitter === 'object' &&
+    submitter !== null &&
+    'formNoValidate' in submitter &&
+    submitter.formNoValidate === true
   );
 }
