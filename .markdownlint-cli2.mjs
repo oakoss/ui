@@ -17,6 +17,4 @@ export default {
     MD060: false,
   },
   gitignore: true,
-  // beads/ is tracked by git, so .gitignore doesn't cover it.
-  ignores: ['.beads/'],
 };

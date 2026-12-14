@@ -27,7 +27,6 @@
     "lint:md:fix": "markdownlint-cli2 --fix '**/*.md'",
     "lint:oxlint": "oxlint",
     "lint:oxlint:fix": "oxlint --fix",
-    "setup": "bd bootstrap --yes",
     "storybook": "pnpm --filter @oakoss/storybook storybook",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck && tsc --noEmit"
