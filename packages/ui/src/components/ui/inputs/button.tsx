@@ -1,4 +1,4 @@
-import { createContext, type Ref, use } from 'react';
+import { createContext, type ReactNode, type Ref, use } from 'react';
 import {
   Button as AriaButton,
   type ButtonProps as AriaButtonProps,
@@ -6,6 +6,7 @@ import {
   ProgressBarContext,
   useSlottedContext,
 } from 'react-aria-components';
+import { useFormStatus } from 'react-dom';
 import { tv, type VariantProps } from 'tailwind-variants/lite';
 
 import { Spinner } from '#/components/ui/feedback/spinner';
@@ -93,17 +94,24 @@ export const ButtonStyleContext = createContext<
   Pick<ButtonStyleProps, 'size' | 'targetSize' | 'variant'>
 >({});
 
+// Form sets whether its submit runs, from its isPending or its action; inside a
+// Form it decides over React's status, which an outer form's action reaches.
+// Overlays set it false, since both cross their portals.
+export const FormPendingContext = createContext<boolean | undefined>(undefined);
+
 export function Button({
   children,
   className,
   fullWidth,
   intent,
+  isPending,
   pendingLabel = 'Pending',
   size: ownSize,
   targetSize: ownTargetSize,
   variant: ownVariant,
   ...props
 }: ButtonProps) {
+  const isSubmitting = useIsSubmitting(props);
   const group = use(ButtonStyleContext);
   const size = ownSize ?? group.size;
   const targetSize = ownTargetSize ?? group.targetSize;
@@ -119,6 +127,8 @@ export function Button({
       data-intent={intent ?? defaults.intent}
       data-size={size ?? defaults.size}
       data-variant={variant ?? defaults.variant}
+      // Undefined, not false, while idle, so ButtonContext's isPending applies.
+      isPending={isPending ?? (isSubmitting || undefined)}
     >
       {composeRenderProps(children, (resolved, { isPending }) => (
         <>
@@ -144,6 +154,16 @@ export function buttonStyles({
   return cn(styles(props), className);
 }
 
+// Overlay content resets what a ButtonGroup or Form around its trigger sets,
+// since context crosses the overlay's portal.
+export function OverlayButtons({ children }: { children: ReactNode }) {
+  return (
+    <ButtonStyleContext value={{}}>
+      <FormPendingContext value={false}>{children}</FormPendingContext>
+    </ButtonStyleContext>
+  );
+}
+
 // A pending React Aria Button names itself with its progress bar, by the id it
 // provides through ProgressBarContext. Only the loader takes it, so a Spinner
 // in the button's own content can't claim the same id.
@@ -156,5 +176,16 @@ function PendingLoader({ label }: { label: string }) {
       id={progress?.id}
       label={label}
     />
+  );
+}
+
+// Whether a submit Button's form is submitting. React's status and Form's
+// context describe the enclosing form, so a Button joined to another form by
+// `form` reads neither.
+function useIsSubmitting({ form, type }: Pick<ButtonProps, 'form' | 'type'>) {
+  const status = useFormStatus();
+  const isFormPending = use(FormPendingContext);
+  return (
+    type === 'submit' && form === undefined && (isFormPending ?? status.pending)
   );
 }

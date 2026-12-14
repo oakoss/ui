@@ -68,6 +68,13 @@ rather than overriding `bg-*`, which hover and press would replace. See
 spinner's name (see
 [Localization](/docs/guides/localization)).
 
+A `type="submit"` button inside a form that runs a React `action` turns pending
+by itself while the action runs, through `useFormStatus`. Every submit button
+in that form does, since React doesn't say which one submitted; pass
+`isPending={false}` to opt one out. A form handled by `onSubmit` has no action
+status: pass `isPending` to [Form](/docs/components/form#pending), which its
+submit buttons follow, or to the button itself.
+
 <ComponentPreview name="button-pending">
   <ButtonPending />
 </ComponentPreview>
