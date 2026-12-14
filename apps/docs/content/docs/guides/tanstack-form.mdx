@@ -19,7 +19,7 @@ up the label, description and error itself.
 
 ```bash
 pnpm add @tanstack/react-form zod
-pnpm dlx shadcn@latest add @oakoss/text-field @oakoss/button
+pnpm dlx shadcn@latest add @oakoss/form @oakoss/text-field @oakoss/button
 ```
 
 Any [Standard Schema](https://standardschema.dev) library works in place of
@@ -60,7 +60,7 @@ use `field.TextField` only for string fields:
 ```tsx title="form.tsx"
 import { createFormHook, createFormHookContexts } from '@tanstack/react-form';
 
-import { Button } from '#/components/ui/inputs/button';
+import { Form, type FormProps } from '#/components/ui/inputs/form';
 import {
   TextField,
   type TextFieldProps,
@@ -94,14 +94,25 @@ function FormTextField({
   );
 }
 
-function SubmitButton({ label }: { label: string }) {
+type SubmittingFormProps = Omit<
+  FormProps,
+  'action' | 'isPending' | 'onSubmit' | 'validationBehavior'
+>;
+
+function SubmittingForm(props: SubmittingFormProps) {
   const form = useFormContext();
   return (
     <form.Subscribe selector={(state) => state.isSubmitting}>
       {(isSubmitting) => (
-        <Button isPending={isSubmitting} type="submit">
-          {label}
-        </Button>
+        <Form
+          {...props}
+          isPending={isSubmitting}
+          validationBehavior="aria"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void form.handleSubmit();
+          }}
+        />
       )}
     </form.Subscribe>
   );
@@ -110,7 +121,7 @@ function SubmitButton({ label }: { label: string }) {
 export const { useAppForm } = createFormHook({
   fieldComponents: { TextField: FormTextField },
   fieldContext,
-  formComponents: { SubmitButton },
+  formComponents: { Form: SubmittingForm },
   formContext,
 });
 ```
@@ -121,7 +132,7 @@ export const { useAppForm } = createFormHook({
 import { revalidateLogic } from '@tanstack/react-form';
 import * as z from 'zod';
 
-import { Form } from '#/components/ui/inputs/form';
+import { Button } from '#/components/ui/inputs/button';
 
 import { useAppForm } from './form';
 
@@ -141,28 +152,31 @@ export function SignUpForm() {
   });
 
   return (
-    <Form
-      onSubmit={(event) => {
-        event.preventDefault();
-        void form.handleSubmit();
-      }}
-      validationBehavior="aria"
-    >
-      <form.AppField name="name">
-        {(field) => <field.TextField label="Name" />}
-      </form.AppField>
-      <form.AppField name="email">
-        {(field) => <field.TextField label="Email" type="email" />}
-      </form.AppField>
-      <form.AppForm>
-        <form.SubmitButton label="Sign up" />
-      </form.AppForm>
-    </Form>
+    <form.AppForm>
+      <form.Form>
+        <form.AppField name="name">
+          {(field) => <field.TextField label="Name" />}
+        </form.AppField>
+        <form.AppField name="email">
+          {(field) => <field.TextField label="Email" type="email" />}
+        </form.AppField>
+        <Button type="submit">Sign up</Button>
+      </form.Form>
+    </form.AppForm>
   );
 }
 ```
 
-- **`validationBehavior="aria"`** on [`Form`](/docs/components/form) lets
+- **`isPending`** on [`Form`](/docs/components/form) follows `isSubmitting`,
+  so its submit buttons show the submit running and the form ignores another
+  submit, such as Enter in a field, until it ends. Pass it to `Form`, not the
+  button: a button alone shows pending but can't stop a second submit.
+- **Failures:** catch a failed server call in `onSubmit` and show it; a throw
+  there only rejects `handleSubmit`, which nothing shows. A validator or
+  listener must return its error rather than throw: a synchronous throw leaves
+  `isSubmitting` true, which keeps the form pending, and an async validator's
+  throw becomes an `Error` object in the form's or field's errors.
+- **`validationBehavior="aria"`** on `Form` lets
   TanStack Form own validation: fields report errors through ARIA instead of
   the browser's own constraint checks, so `type="email"` or `isRequired`
   doesn't block the submit with a browser bubble. Once TanStack Form's errors

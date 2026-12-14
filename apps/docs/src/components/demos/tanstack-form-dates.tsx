@@ -49,45 +49,56 @@ export function TanStackFormDates() {
   const form = useLeaveForm(setRequested);
 
   return (
-    <Form
-      className="not-prose flex max-w-sm flex-col gap-4 rounded-lg border p-6"
-      onSubmit={(event) => {
-        event.preventDefault();
-        void form.handleSubmit();
-      }}
-      validationBehavior="aria"
-    >
-      <form.Field name="dates">
-        {(field) => (
-          <DateRangePicker<CalendarDate>
-            errors={field.state.meta.errors}
-            isInvalid={!field.state.meta.isValid}
-            isRequired
-            label="Leave"
-            onBlur={field.handleBlur}
-            onChange={field.handleChange}
-            value={field.state.value}
-          />
-        )}
-      </form.Field>
-      <form.Field name="reviewBy">
-        {(field) => (
-          <DatePicker<CalendarDate>
-            errors={field.state.meta.errors}
-            isInvalid={!field.state.meta.isValid}
-            isRequired
-            label="Manager review by"
-            onBlur={field.handleBlur}
-            onChange={field.handleChange}
-            value={field.state.value}
-          />
-        )}
-      </form.Field>
-      <Button type="submit">Request leave</Button>
-      <p aria-live="polite" className="text-sm">
-        {requested === undefined ? null : `Requested ${requested}.`}
-      </p>
-    </Form>
+    <form.Subscribe selector={(state) => state.isSubmitting}>
+      {(isSubmitting) => (
+        <Form
+          className="not-prose flex max-w-sm flex-col gap-4 rounded-lg border p-6"
+          isPending={isSubmitting}
+          onSubmit={(event) => {
+            event.preventDefault();
+            void form.handleSubmit();
+          }}
+          validationBehavior="aria"
+        >
+          <form.Field name="dates">
+            {(field) => (
+              <DateRangePicker<CalendarDate>
+                errors={field.state.meta.errors}
+                isInvalid={!field.state.meta.isValid}
+                isRequired
+                label="Leave"
+                onBlur={field.handleBlur}
+                onChange={field.handleChange}
+                value={field.state.value}
+              />
+            )}
+          </form.Field>
+          <form.Field name="reviewBy">
+            {(field) => (
+              <DatePicker<CalendarDate>
+                errors={field.state.meta.errors}
+                isInvalid={!field.state.meta.isValid}
+                isRequired
+                label="Manager review by"
+                onBlur={field.handleBlur}
+                onChange={field.handleChange}
+                value={field.state.value}
+              />
+            )}
+          </form.Field>
+          <Button type="submit">Request leave</Button>
+          <Requested dates={requested} />
+        </Form>
+      )}
+    </form.Subscribe>
+  );
+}
+
+function Requested({ dates }: { dates: string | undefined }) {
+  return (
+    <p aria-live="polite" className="text-sm">
+      {dates === undefined ? null : `Requested ${dates}.`}
+    </p>
   );
 }
 

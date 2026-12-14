@@ -1,5 +1,5 @@
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
-import { Form } from '@oakoss/ui/components/ui/inputs/form';
+import { Form, type FormProps } from '@oakoss/ui/components/ui/inputs/form';
 import {
   TextField,
   type TextFieldProps,
@@ -21,6 +21,11 @@ type FormTextFieldProps = {
   type?: TextFieldProps['type'];
 };
 
+type SubmittingFormProps = Omit<
+  FormProps,
+  'action' | 'isPending' | 'onSubmit' | 'validationBehavior'
+>;
+
 function FormTextField({ description, label, type }: FormTextFieldProps) {
   const field = useFieldContext<string>();
   return (
@@ -38,14 +43,20 @@ function FormTextField({ description, label, type }: FormTextFieldProps) {
   );
 }
 
-function SubmitButton({ label }: { label: string }) {
+function SubmittingForm(props: SubmittingFormProps) {
   const form = useFormContext();
   return (
     <form.Subscribe selector={(state) => state.isSubmitting}>
       {(isSubmitting) => (
-        <Button isPending={isSubmitting} type="submit">
-          {label}
-        </Button>
+        <Form
+          {...props}
+          isPending={isSubmitting}
+          onSubmit={(event) => {
+            event.preventDefault();
+            void form.handleSubmit();
+          }}
+          validationBehavior="aria"
+        />
       )}
     </form.Subscribe>
   );
@@ -54,7 +65,7 @@ function SubmitButton({ label }: { label: string }) {
 const { useAppForm } = createFormHook({
   fieldComponents: { TextField: FormTextField },
   fieldContext,
-  formComponents: { SubmitButton },
+  formComponents: { Form: SubmittingForm },
   formContext,
 });
 
@@ -75,42 +86,35 @@ export function TanStackFormDemo() {
   });
 
   return (
-    <Form
-      className="not-prose flex max-w-sm flex-col gap-4 rounded-lg border p-6"
-      onSubmit={(event) => {
-        event.preventDefault();
-        void form.handleSubmit();
-      }}
-      validationBehavior="aria"
-    >
-      <form.AppField name="name">
-        {(field) => <field.TextField label="Name" />}
-      </form.AppField>
-      <form.AppField
-        name="email"
-        validators={{
-          onDynamicAsync: async ({ value }) =>
-            (await isRegistered(value))
-              ? 'This email is already registered.'
-              : undefined,
-          onDynamicAsyncDebounceMs: 300,
-        }}
-      >
-        {(field) => (
-          <field.TextField
-            description="We never share your address."
-            label="Email"
-            type="email"
-          />
-        )}
-      </form.AppField>
-      <form.AppForm>
-        <form.SubmitButton label="Sign up" />
-      </form.AppForm>
-      <p aria-live="polite" className="text-sm">
-        {submitted === undefined ? null : `Signed up as ${submitted}.`}
-      </p>
-    </Form>
+    <form.AppForm>
+      <form.Form className="not-prose flex max-w-sm flex-col gap-4 rounded-lg border p-6">
+        <form.AppField name="name">
+          {(field) => <field.TextField label="Name" />}
+        </form.AppField>
+        <form.AppField
+          name="email"
+          validators={{
+            onDynamicAsync: async ({ value }) =>
+              (await isRegistered(value))
+                ? 'This email is already registered.'
+                : undefined,
+            onDynamicAsyncDebounceMs: 300,
+          }}
+        >
+          {(field) => (
+            <field.TextField
+              description="We never share your address."
+              label="Email"
+              type="email"
+            />
+          )}
+        </form.AppField>
+        <Button type="submit">Sign up</Button>
+        <p aria-live="polite" className="text-sm">
+          {submitted === undefined ? null : `Signed up as ${submitted}.`}
+        </p>
+      </form.Form>
+    </form.AppForm>
   );
 }
 
