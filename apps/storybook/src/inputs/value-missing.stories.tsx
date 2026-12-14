@@ -2,6 +2,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
+  CheckboxGroup,
+  CheckboxGroupItem,
+} from '@oakoss/ui/components/ui/inputs/checkbox-group';
+import {
   Combobox,
   ComboboxItem,
 } from '@oakoss/ui/components/ui/inputs/combobox';
@@ -178,6 +182,43 @@ export const EmptyKinds: Story = {
         <ComboboxItem id="urgent">Urgent</ComboboxItem>
       </Combobox>
       <Button type="submit">Save</Button>
+    </Form>
+  ),
+};
+
+// A formNoValidate submit, such as Save draft, is no attempt: it flags nothing.
+export const DraftSubmit: Story = {
+  play: async ({ canvas, canvasElement }) => {
+    const roots = ['select', 'checkbox-group'].map((slot) =>
+      rootOf(canvasElement, slot),
+    );
+    await userEvent.click(canvas.getByRole('button', { name: 'Save draft' }));
+    for (const root of roots) {
+      await expect(root).not.toHaveAttribute('data-invalid');
+    }
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+    for (const root of roots) {
+      await expect(root).toHaveAttribute('data-invalid', 'true');
+    }
+  },
+  render: () => (
+    <Form
+      className="flex flex-col items-start gap-4"
+      onSubmit={preventSubmit}
+      validationBehavior="aria"
+    >
+      <Select isRequired label="Fruit">
+        <SelectItem id="apple">Apple</SelectItem>
+      </Select>
+      <CheckboxGroup isRequired label="Toppings">
+        <CheckboxGroupItem value="cheese">Cheese</CheckboxGroupItem>
+      </CheckboxGroup>
+      <div className="flex gap-2">
+        <Button formNoValidate type="submit" variant="outline">
+          Save draft
+        </Button>
+        <Button type="submit">Save</Button>
+      </div>
     </Form>
   ),
 };
