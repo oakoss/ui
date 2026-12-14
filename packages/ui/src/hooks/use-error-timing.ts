@@ -9,7 +9,7 @@ import {
 import { FormValidationContext } from 'react-aria-components';
 
 import { useMissingAttempt } from '#/hooks/use-missing-on-submit';
-import { fieldForm } from '#/lib/form-controls';
+import { fieldForm, hasFocusWithin, isNode } from '#/lib/form-controls';
 
 // When a field's errors become visible under aria validation: as the value
 // changes, once the user commits it, or only after a submit attempt.
@@ -68,17 +68,6 @@ function chain<A extends unknown[]>(
   };
 }
 
-function hasFocus(field: HTMLElement | null) {
-  const root = field?.getRootNode();
-  const active = root && 'activeElement' in root ? root.activeElement : null;
-  return isNode(active) && field?.contains(active) === true;
-}
-
-// By shape, since a field in an iframe has that window's Node.
-function isNode(value: unknown): value is Node {
-  return typeof value === 'object' && value !== null && 'nodeType' in value;
-}
-
 function useCommit(ref: RefObject<HTMLElement | null>, commitOn: CommitOn) {
   const [isCommitted, setValue] = useState(false);
   const changed = useRef(false);
@@ -113,7 +102,7 @@ function useCommit(ref: RefObject<HTMLElement | null>, commitOn: CommitOn) {
   // popover, commits as it's made.
   const markChanged = () => {
     changed.current = true;
-    if (commitOn === 'change' || !hasFocus(ref.current)) setValue(true);
+    if (commitOn === 'change' || !hasFocusWithin(ref.current)) setValue(true);
   };
   return { isCommitted, markChanged };
 }

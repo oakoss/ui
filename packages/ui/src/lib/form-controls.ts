@@ -26,6 +26,13 @@ export function formControls(form: HTMLFormElement): readonly unknown[] {
 // How each Form reads whether its submit is running.
 const pendingReaders = new WeakMap<HTMLFormElement, () => boolean>();
 
+// Whether focus is on the field or inside it, in its document or shadow root.
+export function hasFocusWithin(field: Element | null): boolean {
+  const root = field?.getRootNode();
+  const active = root && 'activeElement' in root ? root.activeElement : null;
+  return isNode(active) && field?.contains(active) === true;
+}
+
 export function isDocumentOrShadow(node: Node): node is Document | ShadowRoot {
   return (
     node.nodeType === Node.DOCUMENT_NODE ||
@@ -47,6 +54,11 @@ export function isHTMLElement(value: unknown): value is HTMLElement {
     'dataset' in value &&
     'focus' in value
   );
+}
+
+// By shape, since a node in an iframe has that window's Node.
+export function isNode(value: unknown): value is Node {
+  return typeof value === 'object' && value !== null && 'nodeType' in value;
 }
 
 const modifiers = new Set(['Alt', 'Control', 'Meta', 'Shift']);

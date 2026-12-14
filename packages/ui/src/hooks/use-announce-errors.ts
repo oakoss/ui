@@ -3,6 +3,7 @@ import { type RefObject, useEffect } from 'react';
 import { firstInvalidField } from '#/hooks/use-focus-invalid';
 import {
   fieldForm,
+  hasFocusWithin,
   isDocumentOrShadow,
   isHTMLElement,
   isModifierPress,
@@ -42,12 +43,6 @@ function announce(region: HTMLElement, field: Element) {
 }
 
 const errorPart = '[data-slot="field-error"]';
-
-function hasFocusWithin(field: Element) {
-  const root = field.getRootNode();
-  const active = 'activeElement' in root ? root.activeElement : null;
-  return isHTMLElement(active) && field.contains(active);
-}
 
 // The field's name, from the first labelled element in it, without the
 // required asterisk, which is hidden from screen readers.
