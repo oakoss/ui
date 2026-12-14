@@ -14,6 +14,7 @@ import {
 import { DateField } from '@oakoss/ui/components/ui/inputs/date-field';
 import { DatePicker } from '@oakoss/ui/components/ui/inputs/date-picker';
 import { Form } from '@oakoss/ui/components/ui/inputs/form';
+import { InputOTP } from '@oakoss/ui/components/ui/inputs/input-otp';
 import { NumberField } from '@oakoss/ui/components/ui/inputs/number-field';
 import { Select, SelectItem } from '@oakoss/ui/components/ui/inputs/select';
 import { TextField } from '@oakoss/ui/components/ui/inputs/text-field';
@@ -130,21 +131,27 @@ export const Chosen: Story = {
   ),
 };
 
-// A server error from Form's validationErrors shows at once.
-export const ServerError: Story = {
+// A pasted code commits when focus leaves the field, as a typed one does.
+export const PastedCode: Story = {
   play: async ({ canvasElement }) => {
-    const [name] = rootsOf(canvasElement, 'text-field');
-    if (!name) throw new Error('No field');
-    await expect(name).toHaveAttribute('data-invalid', 'true');
-    await expect(errorOf(name)).toBe('Taken.');
+    const [otp] = rootsOf(canvasElement, 'input-otp');
+    const input = otp?.querySelector('input');
+    if (!otp || !input) throw new Error('No field');
+    input.focus();
+    await userEvent.paste('111111');
+    await expect(otp).not.toHaveAttribute('data-invalid');
+    await userEvent.tab();
+    await waitFor(async () => {
+      await expect(otp).toHaveAttribute('data-invalid', 'true');
+    });
   },
   render: () => (
-    <Form
-      onSubmit={preventSubmit}
-      validationBehavior="aria"
-      validationErrors={{ name: 'Taken.' }}
-    >
-      <TextField label="Name" name="name" />
+    <Form onSubmit={preventSubmit} validationBehavior="aria">
+      <InputOTP
+        label="Code"
+        validate={(code) => (code === '111111' ? 'Not that code.' : null)}
+      />
+      <Button type="submit">Verify</Button>
     </Form>
   ),
 };

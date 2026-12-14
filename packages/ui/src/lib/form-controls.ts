@@ -49,6 +49,14 @@ export function isHTMLElement(value: unknown): value is HTMLElement {
   );
 }
 
+const modifiers = new Set(['Alt', 'Control', 'Meta', 'Shift']);
+
+// A modifier key alone, which a screen reader's commands send too, so it
+// doesn't count as the user acting on the form.
+export function isModifierPress(event: Event): boolean {
+  return modifiers.has(String(Reflect.get(event, 'key')));
+}
+
 // Whether an event is an attempt to submit its form: any `invalid`, or a
 // submit that isn't a `formNoValidate` one (Save draft) or one Form blocks.
 export function isSubmitAttempt(event: Event): boolean {

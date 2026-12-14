@@ -117,6 +117,11 @@ This component adds, under aria validation:
 - **Errors at commit:** a field isn't marked invalid (`aria-invalid`) while
   the user is still typing its first value; its error shows once they leave
   the field.
+- **Announced errors:** an error that shows once the user has left its field
+  is read out politely, with the field's label, since their screen reader has
+  moved on to the next field. Errors a submit attempt shows aren't: focus
+  moves to the first one. With `focusInvalid={false}`, the first of them is
+  read out instead.
 - **One submit at a time:** while the form is pending, it ignores another
   submit, such as Enter pressed in a text field. A submit it ignores runs no
   `onSubmit` and no action, so make sure `isPending` ends when your submit

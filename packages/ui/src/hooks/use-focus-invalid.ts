@@ -5,6 +5,7 @@ import {
   fieldForm,
   isDocumentOrShadow,
   isHTMLElement,
+  isModifierPress,
   isSubmitAttempt,
 } from '#/lib/form-controls';
 
@@ -15,8 +16,6 @@ export type FocusInvalidOptions = {
 
 const invalid = '[data-invalid], [aria-invalid="true"]';
 
-const modifiers = new Set(['Alt', 'Control', 'Meta', 'Shift']);
-
 const tabbable = [
   'input:not([type="hidden"])',
   'select',
@@ -26,6 +25,15 @@ const tabbable = [
 ]
   .map((selector) => `${selector}:not([tabindex="-1"]):not(:disabled)`)
   .join(', ');
+
+// The form's first visible invalid field, in page order.
+export function firstInvalidField(form: HTMLFormElement): Element | undefined {
+  const root = form.getRootNode();
+  if (!isDocumentOrShadow(root)) return undefined;
+  return [...root.querySelectorAll(invalid)].find(
+    (field) => fieldForm(field) === form && focusTarget(field) !== undefined,
+  );
+}
 
 // After a submit attempt on the form, focuses its first visible invalid field
 // once one shows, and again when `validationErrors` changes, until the user's
@@ -52,14 +60,6 @@ export function useFocusInvalid(
   useEffect(() => {
     watchAgain.current?.();
   }, [errorsKey]);
-}
-
-function firstInvalidField(form: HTMLFormElement): Element | undefined {
-  const root = form.getRootNode();
-  if (!isDocumentOrShadow(root)) return undefined;
-  return [...root.querySelectorAll(invalid)].find(
-    (field) => fieldForm(field) === form && focusTarget(field) !== undefined,
-  );
 }
 
 function focusField(field: Element) {
@@ -139,7 +139,7 @@ function watchSubmits(form: HTMLFormElement) {
     focus.start();
   };
   const onInput = (event: Event) => {
-    if (modifiers.has(String(Reflect.get(event, 'key')))) return;
+    if (isModifierPress(event)) return;
     isAttempted = false;
     focus.stop();
   };

@@ -2835,6 +2835,11 @@
           "target": "@hooks/use-focus-invalid.ts"
         },
         {
+          "path": "src/hooks/use-announce-errors.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-announce-errors.ts"
+        },
+        {
           "path": "src/hooks/use-error-timing.ts",
           "type": "registry:hook",
           "target": "@hooks/use-error-timing.ts"
