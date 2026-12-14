@@ -2942,6 +2942,11 @@
           "target": "@hooks/use-required-value.ts"
         },
         {
+          "path": "src/hooks/use-field-requirement.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-field-requirement.ts"
+        },
+        {
           "path": "src/hooks/use-missing-on-submit.ts",
           "type": "registry:hook",
           "target": "@hooks/use-missing-on-submit.ts"
@@ -3440,6 +3445,11 @@
           "target": "@hooks/use-required-value.ts"
         },
         {
+          "path": "src/hooks/use-field-requirement.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-field-requirement.ts"
+        },
+        {
           "path": "src/hooks/use-missing-on-submit.ts",
           "type": "registry:hook",
           "target": "@hooks/use-missing-on-submit.ts"
@@ -3857,6 +3867,11 @@
           "target": "@hooks/use-required-value.ts"
         },
         {
+          "path": "src/hooks/use-field-requirement.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-field-requirement.ts"
+        },
+        {
           "path": "src/hooks/use-missing-on-submit.ts",
           "type": "registry:hook",
           "target": "@hooks/use-missing-on-submit.ts"
@@ -3918,6 +3933,11 @@
           "path": "src/components/ui/inputs/report-value-missing.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/report-value-missing.tsx"
+        },
+        {
+          "path": "src/hooks/use-field-requirement.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-field-requirement.ts"
         },
         {
           "path": "src/hooks/use-missing-on-submit.ts",
@@ -4085,6 +4105,11 @@
           "target": "@ui/inputs/report-value-missing.tsx"
         },
         {
+          "path": "src/hooks/use-field-requirement.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-field-requirement.ts"
+        },
+        {
           "path": "src/hooks/use-missing-on-submit.ts",
           "type": "registry:hook",
           "target": "@hooks/use-missing-on-submit.ts"
@@ -4231,6 +4256,11 @@
           "target": "@ui/inputs/report-value-missing.tsx"
         },
         {
+          "path": "src/hooks/use-field-requirement.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-field-requirement.ts"
+        },
+        {
           "path": "src/hooks/use-missing-on-submit.ts",
           "type": "registry:hook",
           "target": "@hooks/use-missing-on-submit.ts"
@@ -4333,6 +4363,11 @@
           "path": "src/hooks/use-required-value.ts",
           "type": "registry:hook",
           "target": "@hooks/use-required-value.ts"
+        },
+        {
+          "path": "src/hooks/use-field-requirement.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-field-requirement.ts"
         },
         {
           "path": "src/hooks/use-missing-on-submit.ts",
@@ -4975,6 +5010,11 @@
           "target": "@hooks/use-required-value.ts"
         },
         {
+          "path": "src/hooks/use-field-requirement.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-field-requirement.ts"
+        },
+        {
           "path": "src/hooks/use-missing-on-submit.ts",
           "type": "registry:hook",
           "target": "@hooks/use-missing-on-submit.ts"
@@ -5043,6 +5083,11 @@
           "path": "src/hooks/use-required-value.ts",
           "type": "registry:hook",
           "target": "@hooks/use-required-value.ts"
+        },
+        {
+          "path": "src/hooks/use-field-requirement.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-field-requirement.ts"
         },
         {
           "path": "src/hooks/use-missing-on-submit.ts",
@@ -5291,6 +5336,11 @@
           "target": "@ui/inputs/report-value-missing.tsx"
         },
         {
+          "path": "src/hooks/use-field-requirement.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-field-requirement.ts"
+        },
+        {
           "path": "src/hooks/use-missing-on-submit.ts",
           "type": "registry:hook",
           "target": "@hooks/use-missing-on-submit.ts"
@@ -5349,6 +5399,11 @@
           "path": "src/components/ui/inputs/report-value-missing.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/report-value-missing.tsx"
+        },
+        {
+          "path": "src/hooks/use-field-requirement.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-field-requirement.ts"
         },
         {
           "path": "src/hooks/use-missing-on-submit.ts",
@@ -5413,6 +5468,11 @@
           "path": "src/components/ui/inputs/report-value-missing.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/report-value-missing.tsx"
+        },
+        {
+          "path": "src/hooks/use-field-requirement.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-field-requirement.ts"
         },
         {
           "path": "src/hooks/use-missing-on-submit.ts",
@@ -5491,6 +5551,11 @@
           "path": "src/components/ui/inputs/report-value-missing.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/report-value-missing.tsx"
+        },
+        {
+          "path": "src/hooks/use-field-requirement.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-field-requirement.ts"
         },
         {
           "path": "src/hooks/use-missing-on-submit.ts",
