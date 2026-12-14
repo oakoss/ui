@@ -186,7 +186,8 @@ export const EmptyKinds: Story = {
   ),
 };
 
-// A formNoValidate submit, such as Save draft, is no attempt: it flags nothing.
+// A formNoValidate submit, such as Save draft, is no attempt: it flags nothing,
+// and clears nothing an earlier attempt flagged.
 export const DraftSubmit: Story = {
   play: async ({ canvas, canvasElement }) => {
     const roots = ['select', 'checkbox-group'].map((slot) =>
@@ -197,6 +198,10 @@ export const DraftSubmit: Story = {
       await expect(root).not.toHaveAttribute('data-invalid');
     }
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+    for (const root of roots) {
+      await expect(root).toHaveAttribute('data-invalid', 'true');
+    }
+    await userEvent.click(canvas.getByRole('button', { name: 'Save draft' }));
     for (const root of roots) {
       await expect(root).toHaveAttribute('data-invalid', 'true');
     }
