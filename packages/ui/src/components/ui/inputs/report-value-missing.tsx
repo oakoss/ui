@@ -115,12 +115,13 @@ export function useValueMissing<
   E extends Element,
   P extends FieldRequirementProps,
 >(field: MissingField<S, T, E>, fieldProps: P) {
-  const { fieldRef, messages, missingLabel, props, validation } =
+  const { fieldRef, isReported, messages, missingLabel, props, validation } =
     useFieldRequirement(field, fieldProps);
   const report = (
     <ReportValueMissing
       fieldRef={fieldRef}
       isEmpty={field.isEmpty}
+      isReported={isReported}
       requiredLabel={missingLabel}
       stateContext={field.stateContext}
       validation={validation}
@@ -145,26 +146,27 @@ export function withReport(content: ReactNode, report: ReactNode) {
 function ReportValueMissing<S extends ValidationState>({
   fieldRef,
   isEmpty,
+  isReported,
   requiredLabel,
   stateContext,
   validation,
 }: {
   fieldRef: RefObject<HTMLElement | null>;
   isEmpty: MissingField<S, RequirementProps, Element>['isEmpty'];
+  isReported: boolean;
   requiredLabel: string;
   stateContext: Context<null | S>;
   validation: FieldValidation;
 }) {
   const state = use(stateContext);
-  const { isAria, isDisabled, isRequired } = validation;
   const isMissing = useMissingOnSubmit(
     fieldRef,
-    isRequired && !isDisabled && state !== null && isEmpty(state, validation),
+    isReported && state !== null && isEmpty(state, validation),
   );
   useEffect(() => {
     // Native validation stores this as the input's pending result, so it's
     // sent only under aria.
-    if (isAria)
+    if (validation.isAria)
       state?.updateValidation(missingResult(isMissing, requiredLabel));
   });
   return null;

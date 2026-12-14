@@ -93,10 +93,15 @@ export function useFieldRequirement<
   };
 }
 
-// Under aria validation, required and enabled; native validation reports
-// itself.
-function isReported({ isAria, isDisabled, isRequired }: FieldValidation) {
-  return isAria && isRequired && !isDisabled;
+// Under aria validation, required and editable: native validation reports
+// itself, and a user can't fix a disabled or read-only field.
+function isReported({
+  isAria,
+  isDisabled,
+  isReadOnly,
+  isRequired,
+}: FieldValidation) {
+  return isAria && isRequired && !isDisabled && !isReadOnly;
 }
 
 // Resolved as React Aria does: prop, then context, then Form.

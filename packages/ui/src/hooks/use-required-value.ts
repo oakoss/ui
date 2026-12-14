@@ -75,12 +75,10 @@ export function useRequiredValue<
   const { validate, ...props } = required.props;
   const [isFlagged, track] = useEmptyAttempt(required.fieldRef, field.isEmpty);
   const fieldValidate = validate ?? required.own?.validate;
-  // Native validation skips read-only inputs too.
-  const isReported = required.isReported && !required.validation.isReadOnly;
   return {
     fieldProps: {
       ref: required.fieldRef,
-      validate: isReported
+      validate: required.isReported
         ? (value: V) => {
             track(value);
             const result = fieldValidate?.(value);
