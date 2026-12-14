@@ -232,6 +232,10 @@ the picker can check its `granularity`, and validate it with `z.custom`:
 
 - **`abort: true`** on the required check stops the checks after it from
   reading a `null` value.
+- **`isRequired`** marks the label and tells screen readers the field is
+  required. An empty required field reports its own message ("Enter a date.",
+  "Enter a date range.") after a submit, but the schema's message wins
+  whenever it passes `errors`.
 - **A schema check replaces React Aria's own:** with `isInvalid` passed, the
   pickers no longer flag a value outside `minValue` and `maxValue`, or a
   range ending before it starts, so the schema checks them.

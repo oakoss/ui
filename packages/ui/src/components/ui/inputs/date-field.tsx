@@ -1,4 +1,4 @@
-import { type ReactNode, use } from 'react';
+import { type ReactNode, type Ref, use } from 'react';
 import {
   DateField as AriaDateField,
   type DateFieldProps as AriaDateFieldProps,
@@ -19,6 +19,10 @@ import {
   type InputGroupSlots,
   useFieldShortcut,
 } from '#/components/ui/inputs/input-group';
+import {
+  missingFields,
+  useValueMissing,
+} from '#/components/ui/inputs/report-value-missing';
 import { cn, cx } from '#/lib/cx';
 
 export type DateFieldGroupProps = {
@@ -31,6 +35,8 @@ export type DateFieldLayoutProps = { size?: InputSize } & FieldMessages &
 
 export type DateFieldProps<T extends DateValue = DateValue> = {
   granularity?: GranularityOf<T>;
+  ref?: Ref<HTMLDivElement>;
+  requiredLabel?: string;
 } & Omit<AriaDateFieldProps<T>, 'children' | 'granularity'> &
   Shortcut<DateFieldLayoutProps>;
 
@@ -50,17 +56,12 @@ const segmentClass =
 export function DateField<T extends DateValue = DateValue>({
   children,
   className,
-  description,
-  end,
-  errorMessage,
-  errors,
-  label,
   size,
-  start,
-  ...props
+  ...rest
 }: DateFieldProps<T>) {
+  const { props, ...missing } = useValueMissing(missingFields.dateField, rest);
   const { decorations, fieldProps, layout } = useFieldShortcut(
-    { description, end, errorMessage, errors, label, start },
+    missing.messages,
     props,
   );
   return (
@@ -68,13 +69,23 @@ export function DateField<T extends DateValue = DateValue>({
       {...fieldProps}
       className={cx('flex flex-col gap-2', className)}
       data-slot="date-field"
+      ref={missing.fieldRef}
     >
-      {children ??
+      {children === undefined ? (
         layout(
-          <DateFieldGroup size={size} {...decorations}>
-            <DateInput />
-          </DateFieldGroup>,
-        )}
+          <>
+            <DateFieldGroup size={size} {...decorations}>
+              <DateInput />
+            </DateFieldGroup>
+            {missing.report}
+          </>,
+        )
+      ) : (
+        <>
+          {children}
+          {missing.report}
+        </>
+      )}
     </AriaDateField>
   );
 }

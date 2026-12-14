@@ -1,11 +1,4 @@
-import {
-  type ReactNode,
-  type RefObject,
-  use,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { type ReactNode, type Ref, type RefObject, use, useRef } from 'react';
 import {
   Button as AriaButton,
   ComboBox as AriaComboBox,
@@ -39,6 +32,11 @@ import {
   ListBoxPopover,
   ListBoxSection,
 } from '#/components/ui/inputs/list-box';
+import {
+  missingFields,
+  useValueMissing,
+} from '#/components/ui/inputs/report-value-missing';
+import { useDelayed } from '#/hooks/use-delayed';
 import { cn, cx } from '#/lib/cx';
 
 const fieldButton = buttonStyles({
@@ -57,7 +55,10 @@ export type ComboboxListProps<T extends object> = {
 
 // The children are the options, filtered by what's typed unless items is
 // given.
-export type ComboboxProps<T extends object> = FieldMessages &
+export type ComboboxProps<T extends object> = {
+  ref?: Ref<HTMLDivElement>;
+  requiredLabel?: string;
+} & FieldMessages &
   InputGroupSlots &
   Omit<AriaComboBoxProps<T>, 'children' | 'defaultItems' | 'items'> &
   Options<T> &
@@ -89,19 +90,17 @@ export function Combobox<T extends object>({
   className,
   defaultItems,
   dependencies,
-  description,
-  end,
-  errorMessage,
-  errors,
   items,
-  label,
-  start,
-  ...props
+  ...rest
 }: ComboboxProps<T>) {
-  const [parts, comboBoxProps] = splitParts(props);
-  const { decorations, fieldProps, layout } = useFieldShortcut(
-    { description, end, errorMessage, errors, label, start },
+  const [parts, comboBoxProps] = splitParts(rest);
+  const { props, ...missing } = useValueMissing(
+    missingFields.comboBox,
     comboBoxProps,
+  );
+  const { decorations, fieldProps, layout } = useFieldShortcut(
+    missing.messages,
+    props,
   );
   return (
     <AriaComboBox<T>
@@ -111,9 +110,11 @@ export function Combobox<T extends object>({
       data-slot="combobox"
       defaultItems={defaultItems}
       items={items}
+      ref={missing.fieldRef}
     >
       {layout(
         <>
+          {missing.report}
           <Field {...parts} decorations={decorations} />
           <ComboboxContent>
             <ComboboxList<T> {...parts} dependencies={dependencies}>
@@ -280,21 +281,4 @@ function splitParts<P extends Parts>({
     },
     rest,
   ] as const;
-}
-
-// Turns true after 500ms, so a fast response doesn't flash a spinner.
-function useDelayed(isActive: boolean) {
-  const [hasWaited, setHasWaited] = useState(false);
-  useEffect(() => {
-    const timer = isActive
-      ? setTimeout(() => {
-          setHasWaited(true);
-        }, 500)
-      : undefined;
-    return () => {
-      clearTimeout(timer);
-      setHasWaited(false);
-    };
-  }, [isActive]);
-  return isActive && hasWaited;
 }

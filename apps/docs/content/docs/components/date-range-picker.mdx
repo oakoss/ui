@@ -78,6 +78,11 @@ React Aria handles:
   second day closes the popover and returns focus to the trigger.
 - **Keyboard:** <kbd>Alt</kbd>+<kbd>↓</kbd> in a segment opens the calendar,
   and <kbd>Escape</kbd> closes it.
+- **Required:** `isRequired` with either end missing shows "Enter a date
+  range." (`requiredLabel`) when the form is submitted. Under
+  `validationBehavior="aria"` it waits for a submit attempt that finds the
+  range incomplete, clears once both ends are set, and doesn't stop the
+  submit.
 
 ## API
 

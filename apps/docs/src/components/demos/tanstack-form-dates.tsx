@@ -61,6 +61,7 @@ export function TanStackFormDates() {
           <DateRangePicker<CalendarDate>
             errors={field.state.meta.errors}
             isInvalid={!field.state.meta.isValid}
+            isRequired
             label="Leave"
             onBlur={field.handleBlur}
             onChange={field.handleChange}
@@ -73,6 +74,7 @@ export function TanStackFormDates() {
           <DatePicker<CalendarDate>
             errors={field.state.meta.errors}
             isInvalid={!field.state.meta.isValid}
+            isRequired
             label="Manager review by"
             onBlur={field.handleBlur}
             onChange={field.handleChange}
