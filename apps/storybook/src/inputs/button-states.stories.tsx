@@ -3,8 +3,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as Icon from '@oakoss/ui/components/icons';
 import { Spinner } from '@oakoss/ui/components/ui/feedback/spinner';
 import { Button, buttonStyles } from '@oakoss/ui/components/ui/inputs/button';
-import { Link } from 'react-aria-components';
-import { expect, fn, userEvent } from 'storybook/test';
+import { ButtonContext, Link } from 'react-aria-components';
+import { expect, fn, userEvent, waitFor } from 'storybook/test';
 
 const meta = {
   args: { children: 'Save', onPress: fn<() => void>() },
@@ -62,6 +62,65 @@ export const Pending: Story = {
     await expect(args.onPress).not.toHaveBeenCalled();
     await expect(button).toHaveFocus();
   },
+};
+
+const runningAction: { finish?: () => void } = {};
+
+// A submit Button in a form running an action is pending until the action
+// settles; other Buttons, and one given isPending={false}, aren't.
+export const PendingFormAction: Story = {
+  play: async ({ canvas }) => {
+    const send = canvas.getByRole('button', { name: /^Send/u });
+    await userEvent.click(send);
+    await waitFor(async () => {
+      await expect(send).toHaveAttribute('data-pending');
+    });
+    for (const name of ['Preview', 'Draft', 'Elsewhere']) {
+      await expect(canvas.getByRole('button', { name })).not.toHaveAttribute(
+        'data-pending',
+      );
+    }
+    runningAction.finish?.();
+    await waitFor(async () => {
+      await expect(send).not.toHaveAttribute('data-pending');
+    });
+  },
+  render: () => (
+    <form
+      action={() => {
+        const { promise, resolve } = Promise.withResolvers<undefined>();
+        runningAction.finish = () => {
+          resolve(undefined);
+        };
+        return promise;
+      }}
+      className="flex gap-2"
+    >
+      <Button type="submit">Send</Button>
+      <Button isPending={false} type="submit" variant="outline">
+        Draft
+      </Button>
+      <Button variant="outline">Preview</Button>
+      <Button form="elsewhere" type="submit" variant="outline">
+        Elsewhere
+      </Button>
+    </form>
+  ),
+};
+
+// Pending from React Aria's ButtonContext still applies when isPending is left
+// unset.
+export const PendingFromContext: Story = {
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole('button', { name: /^Save/u }),
+    ).toHaveAttribute('data-pending');
+  },
+  render: () => (
+    <ButtonContext value={{ isPending: true }}>
+      <Button type="submit">Save</Button>
+    </ButtonContext>
+  ),
 };
 
 export const PendingLabel: Story = {

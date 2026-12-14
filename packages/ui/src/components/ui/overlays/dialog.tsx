@@ -19,7 +19,7 @@ import * as Icon from '#/components/icons';
 import {
   Button,
   type ButtonProps,
-  ButtonStyleContext,
+  OverlayButtons,
 } from '#/components/ui/inputs/button';
 import { useScrollContainer } from '#/hooks/use-scroll-region';
 import { cn, cx } from '#/lib/cx';
@@ -201,7 +201,7 @@ export function DialogContent({
         data-slot={slot}
         role={role}
       >
-        <ButtonStyleContext value={{}}>{children}</ButtonStyleContext>
+        <OverlayButtons>{children}</OverlayButtons>
         {showCloseButton ? (
           <DialogClose
             aria-label={closeLabel}

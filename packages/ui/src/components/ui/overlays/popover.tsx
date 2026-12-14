@@ -9,7 +9,7 @@ import {
   composeRenderProps,
 } from 'react-aria-components';
 
-import { ButtonStyleContext } from '#/components/ui/inputs/button';
+import { OverlayButtons } from '#/components/ui/inputs/button';
 import {
   DialogBody,
   DialogDescription,
@@ -97,8 +97,7 @@ export function PopoverContent({
       {...props}
     >
       {showArrow ? <PopoverArrow /> : null}
-      {/* A ButtonGroup around the trigger styles its own Buttons, not these. */}
-      <ButtonStyleContext value={{}}>{children}</ButtonStyleContext>
+      <OverlayButtons>{children}</OverlayButtons>
     </AriaPopover>
   );
 }

@@ -2745,7 +2745,12 @@
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/button.tsx"
       },
       "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/spinner"],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": [
+        "cn",
+        "react-aria-components",
+        "react-dom",
+        "tailwind-variants"
+      ],
       "files": [
         {
           "path": "src/components/ui/inputs/button.tsx",
@@ -2793,6 +2798,46 @@
           "path": "src/lib/empty-node.ts",
           "type": "registry:lib",
           "target": "@lib/empty-node.ts"
+        },
+        {
+          "path": "src/lib/cx.ts",
+          "type": "registry:lib",
+          "target": "@lib/cx.ts"
+        },
+        {
+          "path": "src/lib/cn-config.ts",
+          "type": "registry:lib",
+          "target": "@lib/cn-config.ts"
+        }
+      ]
+    },
+    {
+      "name": "form",
+      "type": "registry:ui",
+      "title": "Form",
+      "description": "React Aria form that focuses its first invalid field after a submit attempt or when server errors arrive, shows and blocks a pending submit, and spaces its fields.",
+      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/button"],
+      "dependencies": [
+        "cn",
+        "react-aria",
+        "react-aria-components",
+        "react-dom"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/inputs/form.tsx",
+          "type": "registry:ui",
+          "target": "@ui/inputs/form.tsx"
+        },
+        {
+          "path": "src/hooks/use-focus-invalid.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-focus-invalid.ts"
+        },
+        {
+          "path": "src/lib/form-controls.ts",
+          "type": "registry:lib",
+          "target": "@lib/form-controls.ts"
         },
         {
           "path": "src/lib/cx.ts",
@@ -3795,6 +3840,11 @@
           "target": "@hooks/use-missing-on-submit.ts"
         },
         {
+          "path": "src/lib/form-controls.ts",
+          "type": "registry:lib",
+          "target": "@lib/form-controls.ts"
+        },
+        {
           "path": "src/hooks/use-latest.ts",
           "type": "registry:hook",
           "target": "@hooks/use-latest.ts"
@@ -3955,6 +4005,11 @@
           "target": "@hooks/use-missing-on-submit.ts"
         },
         {
+          "path": "src/lib/form-controls.ts",
+          "type": "registry:lib",
+          "target": "@lib/form-controls.ts"
+        },
+        {
           "path": "src/hooks/use-latest.ts",
           "type": "registry:hook",
           "target": "@hooks/use-latest.ts"
@@ -4094,6 +4149,11 @@
           "path": "src/hooks/use-missing-on-submit.ts",
           "type": "registry:hook",
           "target": "@hooks/use-missing-on-submit.ts"
+        },
+        {
+          "path": "src/lib/form-controls.ts",
+          "type": "registry:lib",
+          "target": "@lib/form-controls.ts"
         },
         {
           "path": "src/hooks/use-latest.ts",
@@ -4898,6 +4958,11 @@
           "target": "@hooks/use-missing-on-submit.ts"
         },
         {
+          "path": "src/lib/form-controls.ts",
+          "type": "registry:lib",
+          "target": "@lib/form-controls.ts"
+        },
+        {
           "path": "src/hooks/use-latest.ts",
           "type": "registry:hook",
           "target": "@hooks/use-latest.ts"
@@ -5070,6 +5135,11 @@
           "target": "@hooks/use-missing-on-submit.ts"
         },
         {
+          "path": "src/lib/form-controls.ts",
+          "type": "registry:lib",
+          "target": "@lib/form-controls.ts"
+        },
+        {
           "path": "src/hooks/use-latest.ts",
           "type": "registry:hook",
           "target": "@hooks/use-latest.ts"
@@ -5123,6 +5193,11 @@
           "path": "src/hooks/use-missing-on-submit.ts",
           "type": "registry:hook",
           "target": "@hooks/use-missing-on-submit.ts"
+        },
+        {
+          "path": "src/lib/form-controls.ts",
+          "type": "registry:lib",
+          "target": "@lib/form-controls.ts"
         },
         {
           "path": "src/hooks/use-latest.ts",
@@ -5182,6 +5257,11 @@
           "path": "src/hooks/use-missing-on-submit.ts",
           "type": "registry:hook",
           "target": "@hooks/use-missing-on-submit.ts"
+        },
+        {
+          "path": "src/lib/form-controls.ts",
+          "type": "registry:lib",
+          "target": "@lib/form-controls.ts"
         },
         {
           "path": "src/hooks/use-latest.ts",
@@ -5255,6 +5335,11 @@
           "path": "src/hooks/use-missing-on-submit.ts",
           "type": "registry:hook",
           "target": "@hooks/use-missing-on-submit.ts"
+        },
+        {
+          "path": "src/lib/form-controls.ts",
+          "type": "registry:lib",
+          "target": "@lib/form-controls.ts"
         },
         {
           "path": "src/hooks/use-latest.ts",
