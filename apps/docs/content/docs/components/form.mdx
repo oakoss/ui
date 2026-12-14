@@ -57,8 +57,10 @@ only after a submit attempt, or `"commit"`, the default.
 </ComponentPreview>
 
 An `isInvalid` you pass, such as a form library's, shows when you set it.
-Native validation shows errors at commit or submit itself, so `errorTiming`
-does nothing there.
+A value your app sets in code isn't a commit, so its error waits for a submit;
+pass `isInvalid` or `errorTiming="change"` to show it at once. Native
+validation shows errors at commit or submit itself, so `errorTiming` does
+nothing there.
 
 ### Server errors
 
@@ -121,7 +123,8 @@ This component adds, under aria validation:
   is read out politely, with the field's label, since their screen reader has
   moved on to the next field. Errors a submit attempt shows aren't: focus
   moves to the first one. With `focusInvalid={false}`, the first of them is
-  read out instead.
+  read out instead. The form must use `validationBehavior="aria"` itself; a
+  field that sets it inside a native form isn't announced.
 - **One submit at a time:** while the form is pending, it ignores another
   submit, such as Enter pressed in a text field. A submit it ignores runs no
   `onSubmit` and no action, so make sure `isPending` ends when your submit
