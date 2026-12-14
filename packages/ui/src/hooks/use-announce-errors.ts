@@ -33,13 +33,17 @@ function announce(region: HTMLElement, field: Element) {
   const lines = [labelText(field), field.querySelector(errorPart)]
     .map((part) => (typeof part === 'string' ? part : textOf(part)))
     .filter((line) => line !== '');
-  region.replaceChildren(
-    ...lines.map((line) => {
-      const element = region.ownerDocument.createElement('p');
-      element.textContent = line;
-      return element;
-    }),
-  );
+  // Emptied first, so the same error announced twice still reads as a change.
+  region.replaceChildren();
+  requestAnimationFrame(() => {
+    region.replaceChildren(
+      ...lines.map((line) => {
+        const element = region.ownerDocument.createElement('p');
+        element.textContent = line;
+        return element;
+      }),
+    );
+  });
 }
 
 const errorPart = '[data-slot="field-error"]';
