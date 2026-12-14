@@ -72,9 +72,27 @@ test('the TanStack Form demo validates, shows server errors and submits', async 
 
   await email.fill('ada@example.com');
   await expect(email).not.toHaveAttribute('aria-invalid');
+  // One submit sent while Form is pending doesn't get past it.
+  const submits = await countSubmits(page);
   await submit.click();
+  await expect(submit).toHaveAttribute('data-pending', 'true');
+  await submit.evaluate((button) => button.closest('form')?.requestSubmit());
   await expect(page.getByText('Signed up as Ada.')).toBeVisible();
+  await expect(submit).not.toHaveAttribute('data-pending');
+  await expect(submits).toHaveAttribute('data-submits', '1');
 });
+
+// Counts, on the body, the submits that reach the window.
+async function countSubmits(page: Page) {
+  await page.evaluate(() => {
+    const { body } = document;
+    body.dataset.submits = '0';
+    addEventListener('submit', () => {
+      body.dataset.submits = String(Number(body.dataset.submits) + 1);
+    });
+  });
+  return page.locator('body');
+}
 
 async function leaveForm(page: Page) {
   await gotoHydrated(page, '/docs/guides/tanstack-form');
