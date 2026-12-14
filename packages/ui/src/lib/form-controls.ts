@@ -1,10 +1,13 @@
 // The form a field belongs to, from its first control's `form`, which follows
-// the `form` attribute. Select's form control is a hidden `select`.
+// the `form` attribute; the field may be the control. Select's form control is
+// a hidden `select`.
 export function fieldForm(field: Element): HTMLFormElement | null {
-  return (
-    field.querySelector<HTMLInputElement | HTMLSelectElement>('input, select')
-      ?.form ?? field.closest('form')
-  );
+  const controls = 'input, select, textarea';
+  const control = field.matches(controls)
+    ? field
+    : field.querySelector(controls);
+  const form: unknown = control && Reflect.get(control, 'form');
+  return isForm(form) ? form : field.closest('form');
 }
 
 // The form's controls, read through the prototype's getter, since a control

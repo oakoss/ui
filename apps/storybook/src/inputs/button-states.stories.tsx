@@ -75,7 +75,7 @@ export const PendingFormAction: Story = {
     await waitFor(async () => {
       await expect(send).toHaveAttribute('data-pending');
     });
-    for (const name of ['Preview', 'Draft']) {
+    for (const name of ['Preview', 'Draft', 'Elsewhere']) {
       await expect(canvas.getByRole('button', { name })).not.toHaveAttribute(
         'data-pending',
       );
@@ -101,6 +101,9 @@ export const PendingFormAction: Story = {
         Draft
       </Button>
       <Button variant="outline">Preview</Button>
+      <Button form="elsewhere" type="submit" variant="outline">
+        Elsewhere
+      </Button>
     </form>
   ),
 };

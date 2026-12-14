@@ -10,6 +10,8 @@ export type FocusInvalidOptions = {
 
 const invalid = '[data-invalid], [aria-invalid="true"]';
 
+const modifiers = new Set(['Alt', 'Control', 'Meta', 'Shift']);
+
 const tabbable = [
   'input:not([type="hidden"])',
   'select',
@@ -40,9 +42,11 @@ export function useFocusInvalid(
       })
     );
   }, [isEnabled, ref]);
+  // By content, so an inline object, new every render, doesn't re-arm.
+  const errorsKey = JSON.stringify(validationErrors ?? null);
   useEffect(() => {
     watchAgain.current?.();
-  }, [validationErrors]);
+  }, [errorsKey]);
 }
 
 function firstInvalidField(form: HTMLFormElement): Element | undefined {
@@ -61,15 +65,17 @@ function focusField(field: Element) {
   field.scrollIntoView({ block: 'nearest' });
 }
 
-// A radio group's checked radio, a date's first empty segment, or else the
-// field's first control a Tab would reach.
+// A radio group's enabled checked radio, a date's first empty segment, else
+// the field's first control a Tab would reach, else its first enabled radio.
 function focusTarget(field: Element): HTMLElement | undefined {
   return [
     ...(field.matches(tabbable) ? [field] : []),
     ...field.querySelectorAll(
-      'input[type="radio"]:checked, [role="spinbutton"][data-placeholder]',
+      'input[type="radio"]:checked:not(:disabled), [role="spinbutton"][data-placeholder]',
     ),
     ...field.querySelectorAll(tabbable),
+    // React Aria takes every unchecked radio out of the tab order.
+    ...field.querySelectorAll('input[type="radio"]:not(:disabled)'),
   ].find(
     (element): element is HTMLElement =>
       isHTMLElement(element) && isShown(element),
@@ -122,8 +128,9 @@ function isShown(element: Element): boolean {
   );
 }
 
-// Arms on a submit and disarms on the user's next key or pointer press;
-// `again` re-arms only if a submit came since that press.
+// Arms on a submit and disarms on the user's next key or pointer press, but
+// not a modifier alone, which a screen reader's commands send too; `again`
+// re-arms only if a submit came since that press.
 function watchSubmits(form: HTMLFormElement) {
   const root = form.getRootNode();
   const focus = focusWhenInvalid(form, root);
@@ -133,7 +140,8 @@ function watchSubmits(form: HTMLFormElement) {
     isAttempted = true;
     focus.start();
   };
-  const onInput = () => {
+  const onInput = (event: Event) => {
+    if (modifiers.has(String(Reflect.get(event, 'key')))) return;
     isAttempted = false;
     focus.stop();
   };

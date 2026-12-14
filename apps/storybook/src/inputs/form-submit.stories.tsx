@@ -59,6 +59,17 @@ export const ServerErrors: Story = {
     await waitFor(async () => {
       await expect(fruit).toHaveFocus();
     });
+    await userEvent.click(canvas.getByText('Notes'));
+    server.setErrors?.({ name: 'Name taken.' });
+    await settle();
+    await expect(name).not.toHaveFocus();
+    server.setErrors?.({});
+    await userEvent.click(save);
+    await waitFor(async () => {
+      await expect(fruit).toHaveFocus();
+    });
+    // A modifier alone, as in a screen reader's command, isn't a press.
+    await userEvent.keyboard('{Shift}');
     server.setErrors?.({ name: 'Name taken.' });
     await waitFor(async () => {
       await expect(name).toHaveFocus();
@@ -78,6 +89,7 @@ export const ServerErrors: Story = {
           <SelectItem id="apple">Apple</SelectItem>
         </Select>
         <Button type="submit">Save</Button>
+        <p>Notes</p>
       </Form>
     );
   },
