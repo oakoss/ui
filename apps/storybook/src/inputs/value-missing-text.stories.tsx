@@ -97,13 +97,17 @@ export const RequiredAria: Story = {
 export const ComposesValidate: Story = {
   play: async ({ canvas, canvasElement }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
-    const [own, fromContext, plain] = [
+    const [own, fromContext, plain, listed, none] = [
       ...canvasElement.querySelectorAll('[data-slot="text-field"]'),
     ];
-    if (!own || !fromContext || !plain) throw new Error('No fields');
+    if (!own || !fromContext || !plain || !listed || !none) {
+      throw new Error('No fields');
+    }
     await expect(errorOf(own)).toBe('Pick a username.');
     await expect(errorOf(fromContext)).toBe('From context.');
     await expect(errorOf(plain)).toBe('Your email, please.');
+    await expect(errorOf(listed)).toBe('Pick a team.');
+    await expect(errorOf(none)).toBe('Enter a value.');
   },
   render: () => (
     <Form onSubmit={preventSubmit} validationBehavior="aria">
@@ -123,6 +127,12 @@ export const ComposesValidate: Story = {
         requiredLabel="Your email, please."
         validate={() => null}
       />
+      <TextField
+        isRequired
+        label="Team"
+        validate={(value) => (value === '' ? ['Pick a team.'] : [])}
+      />
+      <TextField isRequired label="Phone" validate={() => []} />
       <Button type="submit">Save</Button>
     </Form>
   ),
@@ -182,9 +192,15 @@ export const RequiredNative: Story = {
     await expect(errorOf(rootOf(canvasElement, 'switch-field'))).toBe(
       'Turn this on.',
     );
-    await expect(errorOf(rootOf(canvasElement, 'checkbox-field'))).toBe(
-      'Agree first.',
+    const [terms, news] = [
+      ...canvasElement.querySelectorAll('[data-slot="checkbox-field"]'),
+    ];
+    if (!terms || !news) throw new Error('No checkboxes');
+    await expect(errorOf(terms)).toBe('Agree first.');
+    await expect(errorOf(news)).toBe(
+      news.querySelector('input')?.validationMessage,
     );
+    await expect(errorOf(news)).not.toBe('Check this box.');
     await expect(canvas.queryByText('Submitted')).toBeNull();
   },
   render: function Render() {
@@ -201,6 +217,7 @@ export const RequiredNative: Story = {
         <Checkbox isRequired requiredLabel="Agree first.">
           Terms
         </Checkbox>
+        <Checkbox isRequired>News</Checkbox>
         <Switch isRequired>Alerts</Switch>
         <Button type="submit">Save</Button>
         {isSubmitted ? <p>Submitted</p> : null}
