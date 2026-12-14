@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.9.0 (2026-12-14)
+
+### Added
+
+Select, Combobox, DatePicker, DateRangePicker, DateField and TimeField report a missing value when required: under validationBehavior="aria" an empty required field shows its error after a submit attempt that finds it empty, as RadioGroup and CheckboxGroup do, where React Aria showed none. Each adds requiredLabel ("Select an option.", "Enter a date.", "Enter a date range.", "Enter a time."), which in native validation also words the browser's missing-value error, and takes a ref. The items install the new `report-value-missing` component with the `use-field-requirement`, `use-missing-on-submit` and `use-latest` hooks and the `form-controls` and `value-missing` helpers, and depend on `react-aria`; Combobox also installs `use-delayed`.
+
+Add Form: after a submit attempt it focuses the first invalid field, including errors from a server or a form library that arrive later. Pass `isPending` while your submit runs, or use a React action: its submit buttons show it, and it ignores another submit until it ends. A submit Button now turns pending by itself while its form's React action runs.
+
+Under aria validation, an empty required TextField, TextareaField, SearchField, NumberField, InputOTP, Checkbox or Switch now shows an error once a submit attempt finds it empty, so Form can take the user to it. A new requiredLabel prop words that error, and under native validation rewords the browser's message. Each field but InputOTP also takes a ref to its root. Read-only required fields report no missing value, since their user can't fill them; RadioGroup and CheckboxGroup, which reported one in 0.8.0, now don't.
+
+### Fixed
+
+Required fields no longer show a missing-value error after a submit by a `formNoValidate` button, such as Save draft, under aria validation.
+
+The TanStack Form guide passes isSubmitting to Form's isPending through a form component, so its submit buttons show the submit running and the form ignores a second submit while it does.
+
 ## 0.8.0 (2026-12-13)
 
 ### Added
