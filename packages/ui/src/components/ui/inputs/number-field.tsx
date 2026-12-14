@@ -1,9 +1,16 @@
-import type { ReactNode, Ref } from 'react';
-
+import {
+  type ReactNode,
+  type Ref,
+  type RefObject,
+  use,
+  useEffect,
+  useLayoutEffect,
+} from 'react';
 import {
   Button as AriaButton,
   NumberField as AriaNumberField,
   type NumberFieldProps as AriaNumberFieldProps,
+  NumberFieldStateContext,
 } from 'react-aria-components';
 
 import * as Icon from '#/components/icons';
@@ -14,8 +21,10 @@ import {
 } from '#/components/ui/inputs/field';
 import { Input, type InputSize } from '#/components/ui/inputs/input';
 import { InputGroup } from '#/components/ui/inputs/input-group';
+import { useLatest } from '#/hooks/use-latest';
 import { requiredFields, useRequiredValue } from '#/hooks/use-required-value';
 import { cn, cx } from '#/lib/cx';
+import { fieldForm, isSubmitAttempt } from '#/lib/form-controls';
 import { stateLayer } from '#/lib/recipes';
 
 export type NumberFieldProps = {
@@ -53,15 +62,30 @@ export function NumberField({
       data-slot="number-field"
       {...required.fieldProps}
     >
-      {children ??
+      {children === undefined ? (
         fieldLayout(
-          <NumberFieldGroup
-            placeholder={placeholder}
-            size={size}
-            steppers={steppers}
-          />,
+          <>
+            <NumberFieldGroup
+              placeholder={placeholder}
+              size={size}
+              steppers={steppers}
+            />
+            <TrackTyped
+              fieldRef={required.fieldProps.ref}
+              liveRef={required.live}
+            />
+          </>,
           required.messages,
-        )}
+        )
+      ) : (
+        <>
+          {children}
+          <TrackTyped
+            fieldRef={required.fieldProps.ref}
+            liveRef={required.live}
+          />
+        </>
+      )}
     </AriaNumberField>
   );
 }
@@ -116,4 +140,38 @@ function NumberFieldGroup({
       ) : null}
     </InputGroup>
   );
+}
+
+// The number typed so far, which the form submits before a blur or Enter
+// commits it: a keyboard-shortcut attempt judges it, and commits it as a blur
+// would only when empty, since committing a typed number clamps or snaps it
+// after the form has read it.
+function TrackTyped({
+  fieldRef,
+  liveRef,
+}: {
+  fieldRef: RefObject<HTMLDivElement | null>;
+  liveRef: RefObject<{ value: number } | null>;
+}) {
+  const state = use(NumberFieldStateContext);
+  const latest = useLatest(state);
+  useLayoutEffect(() => {
+    liveRef.current = state === null ? null : { value: state.numberValue };
+  });
+  useEffect(() => {
+    const root = fieldRef.current?.getRootNode() ?? document;
+    const commit = (event: Event) => {
+      const field = fieldRef.current;
+      const typed = latest.current;
+      if (!field || !typed || event.target !== fieldForm(field)) return;
+      if (isSubmitAttempt(event) && Number.isNaN(typed.numberValue)) {
+        typed.commit();
+      }
+    };
+    root.addEventListener('submit', commit, { capture: true });
+    return () => {
+      root.removeEventListener('submit', commit, { capture: true });
+    };
+  }, [fieldRef, latest]);
+  return null;
 }

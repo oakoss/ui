@@ -73,22 +73,23 @@ export function useRequiredValue<
 >(field: RequiredField<V, C>, fieldProps: P) {
   const required = useFieldRequirement(field, fieldProps);
   const { validate, ...props } = required.props;
-  const [isFlagged, track] = useEmptyAttempt(required.fieldRef, field.isEmpty);
+  const attempt = useEmptyAttempt(required.fieldRef, field.isEmpty);
   const fieldValidate = validate ?? required.own?.validate;
   return {
     fieldProps: {
       ref: required.fieldRef,
       validate: required.isReported
         ? (value: V) => {
-            track(value);
+            attempt.track(value);
             const result = fieldValidate?.(value);
             if (isError(result)) return result;
-            return isFlagged && field.isEmpty(value)
+            return attempt.isFlagged && field.isEmpty(value)
               ? required.missingLabel
               : result;
           }
         : fieldValidate,
     },
+    live: attempt.live,
     messages: required.messages,
     props,
   };
@@ -101,18 +102,21 @@ function isError(result: ReturnType<Validate<unknown>>): boolean {
 
 // Whether the last submit attempt found the value `track` last saw empty. React
 // Aria validates the field's value on every change, so an uncontrolled field
-// counts and a decoration's input doesn't.
+// counts and a decoration's input doesn't. At the attempt `live` overrides it
+// for NumberField, whose typed text React Aria validates only once committed;
+// the message still judges the validated value, which `live` trails by a render.
 function useEmptyAttempt<V>(
   ref: RefObject<HTMLElement | null>,
   isEmpty: (value: V) => boolean,
 ) {
   const last = useRef<{ value: V }>(null);
-  const isFlagged = useMissingAttempt(
-    ref,
-    () => last.current !== null && isEmpty(last.current.value),
-  );
+  const live = useRef<{ value: V }>(null);
+  const isFlagged = useMissingAttempt(ref, () => {
+    const seen = live.current ?? last.current;
+    return seen !== null && isEmpty(seen.value);
+  });
   const track = (value: V) => {
     last.current = { value };
   };
-  return [isFlagged, track] as const;
+  return { isFlagged, live, track };
 }

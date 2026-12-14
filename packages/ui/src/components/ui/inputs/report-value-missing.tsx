@@ -48,7 +48,10 @@ const missingField = <
   E extends Element,
 >(
   field: MissingField<S, T, E>,
-): MissingField<S, T, E> => ({ rewordsNative: true, ...field });
+): MissingField<S, T, E> => ({
+  ...field,
+  rewordsNative: field.rewordsNative ?? true,
+});
 
 // A date or time field's value stays null until every segment is filled.
 const isNullValue = (state: { value: unknown }) => state.value === null;
