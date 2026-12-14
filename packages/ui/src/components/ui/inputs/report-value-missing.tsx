@@ -45,19 +45,21 @@ type FieldProps = {
   ValidationProps;
 
 type FieldValidation = {
+  allowsCustomValue: boolean;
   isAria: boolean;
   isDisabled: boolean;
   isRequired: boolean;
 };
 
-type MissingField<S, T, E> = {
+type MissingField<S, T, E> = Readonly<{
   context: Context<ContextValue<T, E>>;
   defaultLabel: string;
-  isEmpty: (state: S) => boolean;
+  isEmpty: (state: S, validation: FieldValidation) => boolean;
   stateContext: Context<null | S>;
-};
+}>;
 
 type ValidationProps = {
+  allowsCustomValue?: boolean;
   isDisabled?: boolean;
   isRequired?: boolean;
   slot?: null | string;
@@ -83,11 +85,13 @@ const isNoSelection = ({ value }: { value: unknown }) =>
 
 // How each field tells it's empty, and its default message.
 export const missingFields = {
-  // A custom value is the input's text alone.
+  // Typed text is a value only where it can be one; otherwise it submits
+  // empty, as native validation sees it.
   comboBox: missingField({
     context: ComboBoxContext,
     defaultLabel: 'Select an option.',
-    isEmpty: (state) => state.inputValue === '' && isNoSelection(state),
+    isEmpty: (state, { allowsCustomValue }) =>
+      isNoSelection(state) && (!allowsCustomValue || state.inputValue === ''),
     stateContext: ComboBoxStateContext,
   }),
   dateField: missingField({
@@ -127,7 +131,7 @@ export const missingFields = {
     isEmpty: isNullValue,
     stateContext: TimeFieldStateContext,
   }),
-};
+} as const;
 
 // Splits off a field's messages, with the default error, from the props for
 // React Aria; the report element goes anywhere inside it. See components.md.
@@ -198,7 +202,7 @@ function ReportValueMissing<S extends ValidationState>({
   validation,
 }: {
   fieldRef: RefObject<HTMLElement | null>;
-  isEmpty: (state: S) => boolean;
+  isEmpty: MissingField<S, ValidationProps, Element>['isEmpty'];
   requiredLabel: string;
   stateContext: Context<null | S>;
   validation: FieldValidation;
@@ -207,7 +211,7 @@ function ReportValueMissing<S extends ValidationState>({
   const { isAria, isDisabled, isRequired } = validation;
   const isMissing = useMissingOnSubmit(
     fieldRef,
-    isRequired && !isDisabled && state !== null && isEmpty(state),
+    isRequired && !isDisabled && state !== null && isEmpty(state, validation),
   );
   useEffect(() => {
     // Native validation stores this as the input's pending result, so it's
@@ -232,6 +236,8 @@ function useFieldValidation<T extends ValidationProps, E extends Element>(
     form?.validationBehavior ??
     'native';
   return {
+    allowsCustomValue:
+      props.allowsCustomValue ?? own?.allowsCustomValue ?? false,
     isAria: behavior === 'aria',
     isDisabled: props.isDisabled ?? own?.isDisabled ?? false,
     isRequired: props.isRequired ?? own?.isRequired ?? false,
