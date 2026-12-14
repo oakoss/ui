@@ -72,7 +72,8 @@ export const UnavailableDates: Story = {
   },
 };
 
-// A typed date isDateUnavailable rejects marks the field invalid.
+// A typed date isDateUnavailable rejects marks the field invalid once focus
+// leaves the field.
 export const UnavailableTyped: Story = {
   args: {
     isDateUnavailable: (date) => date.day === 20,
@@ -83,6 +84,8 @@ export const UnavailableTyped: Story = {
     await expect(group).not.toHaveAttribute('data-invalid');
     await userEvent.click(canvas.getByRole('spinbutton', { name: /^day/u }));
     await userEvent.keyboard('20');
+    await expect(group).not.toHaveAttribute('data-invalid');
+    await userEvent.click(group.ownerDocument.body);
     await expect(group).toHaveAttribute('data-invalid', 'true');
   },
 };

@@ -9,6 +9,7 @@ import {
 } from 'react-aria-components';
 
 import type { Shortcut } from '#/components/ui/inputs/field';
+import type { ErrorTiming } from '#/hooks/use-error-timing';
 
 import * as Icon from '#/components/icons';
 import { buttonStyles } from '#/components/ui/inputs/button';
@@ -54,6 +55,7 @@ export type DatePickerLayoutProps = {
 } & DateFieldLayoutProps;
 
 export type DatePickerProps<T extends DateValue = DateValue> = {
+  errorTiming?: ErrorTiming;
   granularity?: GranularityOf<T>;
   ref?: Ref<HTMLDivElement>;
   requiredLabel?: string;

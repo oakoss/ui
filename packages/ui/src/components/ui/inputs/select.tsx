@@ -17,6 +17,7 @@ import { tv } from 'tailwind-variants/lite';
 import type { FieldMessages } from '#/components/ui/inputs/field';
 import type { InputSize } from '#/components/ui/inputs/input';
 import type { PopoverContentProps } from '#/components/ui/overlays/popover';
+import type { ErrorTiming } from '#/hooks/use-error-timing';
 
 import * as Icon from '#/components/icons';
 import {
@@ -61,6 +62,7 @@ export type SelectItemProps<T extends object = object> = ListBoxItemProps<T>;
 // The children are the options; label, description and errors sit around the
 // trigger. A custom layout composes these parts inside React Aria's Select.
 export type SelectProps<T extends object, M extends Mode = 'single'> = {
+  errorTiming?: ErrorTiming;
   ref?: Ref<HTMLDivElement>;
   requiredLabel?: string;
   size?: InputSize;

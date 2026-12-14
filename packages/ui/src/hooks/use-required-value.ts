@@ -36,11 +36,13 @@ const isOff = (isSelected: boolean) => !isSelected;
 // unchecked box.
 export const requiredFields = {
   checkbox: requiredField({
+    commitOn: 'change',
     context: CheckboxFieldContext,
     defaultLabel: 'Check this box.',
     isEmpty: isOff,
   }),
   number: requiredField({
+    commitOn: 'change',
     context: NumberFieldContext,
     defaultLabel: 'Enter a number.',
     isEmpty: (value: number) => Number.isNaN(value),
@@ -52,6 +54,7 @@ export const requiredFields = {
   }),
   // The browser's message speaks of a checkbox, so a switch rewords it.
   switch: requiredField({
+    commitOn: 'change',
     context: SwitchFieldContext,
     defaultLabel: 'Turn this on.',
     isEmpty: isOff,

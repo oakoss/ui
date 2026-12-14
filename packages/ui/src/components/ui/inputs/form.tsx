@@ -15,11 +15,13 @@ import {
 import { useFormStatus } from 'react-dom';
 
 import { FormPendingContext } from '#/components/ui/inputs/button';
+import { type ErrorTiming, ErrorTimingContext } from '#/hooks/use-error-timing';
 import { useFocusInvalid } from '#/hooks/use-focus-invalid';
 import { cn } from '#/lib/cx';
 import { isFormPending, reportFormPending } from '#/lib/form-controls';
 
 export type FormProps = {
+  errorTiming?: ErrorTiming;
   focusInvalid?: boolean;
   isPending?: boolean;
   ref?: Ref<HTMLFormElement>;
@@ -28,6 +30,7 @@ export type FormProps = {
 export function Form({
   children,
   className,
+  errorTiming,
   focusInvalid = true,
   isPending,
   ref,
@@ -54,7 +57,7 @@ export function Form({
         isPending={isPending}
         pendingRef={pendingRef}
       >
-        {children}
+        <ErrorTimingContext value={errorTiming}>{children}</ErrorTimingContext>
       </FormPending>
     </AriaForm>
   );

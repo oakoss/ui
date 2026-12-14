@@ -13,6 +13,7 @@ import {
 
 import type { FieldMessages, Shortcut } from '#/components/ui/inputs/field';
 import type { InputSize } from '#/components/ui/inputs/input';
+import type { ErrorTiming } from '#/hooks/use-error-timing';
 
 import {
   DecoratedInputGroup,
@@ -34,6 +35,7 @@ export type DateFieldLayoutProps = { size?: InputSize } & FieldMessages &
   InputGroupSlots;
 
 export type DateFieldProps<T extends DateValue = DateValue> = {
+  errorTiming?: ErrorTiming;
   granularity?: GranularityOf<T>;
   ref?: Ref<HTMLDivElement>;
   requiredLabel?: string;

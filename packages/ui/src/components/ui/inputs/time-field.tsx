@@ -7,6 +7,7 @@ import {
 } from 'react-aria-components';
 
 import type { Shortcut } from '#/components/ui/inputs/field';
+import type { ErrorTiming } from '#/hooks/use-error-timing';
 
 import {
   DateFieldGroup,
@@ -21,6 +22,7 @@ import {
 import { cx } from '#/lib/cx';
 
 export type TimeFieldProps<T extends TimeValue = TimeValue> = {
+  errorTiming?: ErrorTiming;
   ref?: Ref<HTMLDivElement>;
   requiredLabel?: string;
 } & Omit<AriaTimeFieldProps<T>, 'children'> &

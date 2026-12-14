@@ -9,6 +9,8 @@ import {
 } from 'react-aria-components';
 import { tv } from 'tailwind-variants/lite';
 
+import type { ErrorTiming } from '#/hooks/use-error-timing';
+
 import {
   FieldDescription,
   fieldLayout,
@@ -29,6 +31,7 @@ export type RadioGroupItemProps = {
 
 export type RadioGroupProps = {
   children?: ReactNode;
+  errorTiming?: ErrorTiming;
   ref?: Ref<HTMLDivElement>;
   requiredLabel?: string;
   // A 44px hit area around each dot; turn it off where options sit closer

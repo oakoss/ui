@@ -57,8 +57,9 @@ to parse. For a calendar as well, use
 `minValue`, `maxValue` and `isDateUnavailable` validate the value, with
 React Aria's translated message unless you pass `errorMessage`. With the
 default `validationBehavior="native"`, errors show when the form is
-submitted; `validationBehavior="aria"` shows them as soon as the value
-breaks a rule.
+submitted; `validationBehavior="aria"` shows them once the user leaves the
+field, or as the value changes with `errorTiming="change"` (see
+[Form](/docs/components/form#error-timing)).
 
 <ComponentPreview name="date-field-validation">
   <DateFieldValidation />

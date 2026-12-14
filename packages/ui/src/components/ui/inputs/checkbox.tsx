@@ -8,6 +8,8 @@ import {
 } from 'react-aria-components';
 import { tv } from 'tailwind-variants/lite';
 
+import type { ErrorTiming } from '#/hooks/use-error-timing';
+
 import * as Icon from '#/components/icons';
 import {
   FieldDescription,
@@ -24,6 +26,7 @@ export type CheckboxProps = {
   description?: ReactNode;
   errorMessage?: FieldErrorProps['children'];
   errors?: FieldErrorProps['errors'];
+  errorTiming?: ErrorTiming;
   ref?: Ref<HTMLDivElement>;
   requiredLabel?: string;
   // A 44px hit area around the box; turn it off where checkboxes sit closer

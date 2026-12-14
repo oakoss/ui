@@ -8,6 +8,7 @@ import {
 } from 'react-aria-components';
 
 import type { FieldMessages, Shortcut } from '#/components/ui/inputs/field';
+import type { ErrorTiming } from '#/hooks/use-error-timing';
 
 import * as Icon from '#/components/icons';
 import { Input, type InputSize } from '#/components/ui/inputs/input';
@@ -25,6 +26,7 @@ import { stateLayer } from '#/lib/recipes';
 const defaultSearchLabel = 'Search';
 
 export type SearchFieldProps = {
+  errorTiming?: ErrorTiming;
   ref?: Ref<HTMLDivElement>;
   requiredLabel?: string;
 } & Omit<AriaSearchFieldProps, 'children'> &

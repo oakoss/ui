@@ -84,11 +84,13 @@ export const Invalid: Story = {
   },
 };
 
-// With aria validation, minValue marks the field invalid as soon as the value
-// breaks it, with React Aria's own message when no errorMessage is given.
+// With aria validation and errorTiming="change", minValue marks the field
+// invalid as soon as the value breaks it, with React Aria's own message when
+// no errorMessage is given.
 export const MinValue: Story = {
   args: {
     defaultValue: parseDate('2026-01-01'),
+    errorTiming: 'change',
     minValue: parseDate('2026-03-01'),
     validationBehavior: 'aria',
   },
