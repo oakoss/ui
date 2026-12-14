@@ -81,6 +81,11 @@ React Aria renders a native `<textarea>` and links it to its parts:
 - **Validation:** an invalid field sets `aria-invalid`, and `isRequired` sets
   the native `required` attribute. The required asterisk is hidden from screen
   readers, which already announce the field as required.
+- **Required:** `isRequired` left empty shows the browser's message when the
+  form is submitted, or `requiredLabel` when given. Under
+  `validationBehavior="aria"` it shows "Enter a value." (`requiredLabel`) once
+  a submit attempt finds the field empty, clears once it's filled, and doesn't
+  stop the submit.
 
 The border reaches 3:1 against the page at rest and when invalid, and the focus
 outline shows for any focus, mouse included. Where the box grows on its own,
@@ -95,6 +100,7 @@ Aria adds no keys.
 
 Extends React Aria's [`TextField`](https://react-aria.adobe.com/TextField#api)
 with a `Textarea` in place of the input. With `children`, it renders only them.
+A `ref` reaches the field's root `<div>`, not its textarea.
 
 #### Props
 

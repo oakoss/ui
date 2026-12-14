@@ -57,7 +57,9 @@ screen readers announce it as on or off. Space toggles it.
   state for it and reports it as invalid until it's on, as it does any
   native one; where it matters, say so in the label or description.
   `validationBehavior="aria"` avoids the early "invalid", but then the switch
-  no longer blocks a native form submit.
+  no longer blocks a native form submit. There it shows "Turn this on."
+  (`requiredLabel`) once a submit attempt finds it off, and clears once it's
+  on.
 - **Target size:** the track's hit area grows to 44px. Set
   `targetSize={false}` where switches sit closer than that; the row stays at
   least 24px tall.
@@ -72,7 +74,8 @@ screen readers announce it as on or off. Space toggles it.
 
 Renders React Aria's
 [`SwitchField`](https://react-aria.adobe.com/Switch#api), with its label
-in a `SwitchButton`. Children are the label.
+in a `SwitchButton`. Children are the label. A `ref` reaches the field's
+root `<div>`.
 
 #### Props
 

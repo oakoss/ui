@@ -106,6 +106,11 @@ React Aria renders a native `<input>` and links it to its parts:
   the native `required` attribute (`aria-required` with
   `validationBehavior="aria"`). The required asterisk is hidden from screen
   readers, which already announce the field as required.
+- **Required:** `isRequired` left empty shows the browser's message when the
+  form is submitted, or `requiredLabel` when given. Under
+  `validationBehavior="aria"` it shows "Enter a value." (`requiredLabel`) once
+  a submit attempt finds the field empty and your own `validate` returns
+  nothing; it clears once filled and doesn't stop the submit.
 
 The border reaches 3:1 against the page at rest and when invalid, and the focus
 outline shows for any focus, mouse included.
@@ -118,7 +123,8 @@ The input keeps the browser's own keyboard behavior; React Aria adds no keys.
 
 Extends React Aria's [`TextField`](https://react-aria.adobe.com/TextField#api).
 With `children`, it renders only them; the parts are on the
-[Field](/docs/components/field#api) page.
+[Field](/docs/components/field#api) page. A `ref` reaches the field's root
+`<div>`, not its input.
 
 #### Props
 

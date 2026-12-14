@@ -53,9 +53,7 @@ function ProfileFields() {
           isRequired
           label="Name"
           name="name"
-          validate={(value) =>
-            value.trim() === '' ? 'Enter your name.' : undefined
-          }
+          requiredLabel="Enter your name."
         />
         <TextField label="Job title" name="title" />
         <Select isRequired label="Team" name="team">

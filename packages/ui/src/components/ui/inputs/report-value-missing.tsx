@@ -1,80 +1,57 @@
 import {
   type Context,
   type ReactNode,
-  type Ref,
   type RefObject,
   use,
   useEffect,
 } from 'react';
-import { useObjectRef } from 'react-aria';
 import {
   ComboBoxContext,
   ComboBoxStateContext,
-  type ContextValue,
   DateFieldContext,
   DateFieldStateContext,
   DatePickerContext,
   DatePickerStateContext,
   DateRangePickerContext,
   DateRangePickerStateContext,
-  FormContext,
   RadioGroupContext,
   RadioGroupStateContext,
   SelectContext,
   SelectStateContext,
   TimeFieldContext,
   TimeFieldStateContext,
-  useSlottedContext,
   type ValidationResult,
 } from 'react-aria-components';
 
 import {
-  type FieldMessages,
-  requiredMessage,
-} from '#/components/ui/inputs/field';
+  type FieldRequirementProps,
+  type FieldValidation,
+  type Requirement,
+  type RequirementProps,
+  useFieldRequirement,
+} from '#/hooks/use-field-requirement';
 import { useMissingOnSubmit } from '#/hooks/use-missing-on-submit';
-import { labelOr, missingResult } from '#/lib/value-missing';
-
-// InputGroup's slots, named here so a group needn't install InputGroup.
-type FieldProps = {
-  end?: ReactNode;
-  ref?: Ref<HTMLDivElement>;
-  requiredLabel?: string;
-  start?: ReactNode;
-} & FieldMessages &
-  ValidationProps;
-
-type FieldValidation = {
-  allowsCustomValue: boolean;
-  isAria: boolean;
-  isDisabled: boolean;
-  isRequired: boolean;
-};
+import { missingResult } from '#/lib/value-missing';
 
 type MissingField<S, T, E> = Readonly<{
-  context: Context<ContextValue<T, E>>;
-  defaultLabel: string;
   isEmpty: (state: S, validation: FieldValidation) => boolean;
   stateContext: Context<null | S>;
-}>;
-
-type ValidationProps = {
-  allowsCustomValue?: boolean;
-  isDisabled?: boolean;
-  isRequired?: boolean;
-  slot?: null | string;
-  validationBehavior?: 'aria' | 'native';
-};
+}> &
+  Requirement<T, E>;
 
 type ValidationState = { updateValidation: (result: ValidationResult) => void };
 
+// These fields word native validation's message too.
 const missingField = <
   S extends ValidationState,
-  T extends ValidationProps,
+  T extends RequirementProps,
   E extends Element,
 >(
   field: MissingField<S, T, E>,
-) => field;
+): MissingField<S, T, E> => ({
+  ...field,
+  rewordsNative: field.rewordsNative ?? true,
+});
 
 // A date or time field's value stays null until every segment is filled.
 const isNullValue = (state: { value: unknown }) => state.value === null;
@@ -137,48 +114,23 @@ export const missingFields = {
 // React Aria; the report element goes anywhere inside it. See components.md.
 export function useValueMissing<
   S extends ValidationState,
-  T extends ValidationProps,
+  T extends RequirementProps,
   E extends Element,
-  P extends FieldProps,
->(
-  { context, defaultLabel, isEmpty, stateContext }: MissingField<S, T, E>,
-  {
-    description,
-    end,
-    errorMessage,
-    errors,
-    label,
-    ref,
-    requiredLabel,
-    start,
-    ...props
-  }: P,
-) {
-  const fieldRef = useObjectRef(ref);
-  const missingLabel = labelOr(requiredLabel, defaultLabel);
-  const validation = useFieldValidation(props, context);
+  P extends FieldRequirementProps,
+>(field: MissingField<S, T, E>, fieldProps: P) {
+  const { fieldRef, isReported, messages, missingLabel, props, validation } =
+    useFieldRequirement(field, fieldProps);
   const report = (
     <ReportValueMissing
       fieldRef={fieldRef}
-      isEmpty={isEmpty}
+      isEmpty={field.isEmpty}
+      isReported={isReported}
       requiredLabel={missingLabel}
-      stateContext={stateContext}
+      stateContext={field.stateContext}
       validation={validation}
     />
   );
-  return {
-    fieldRef,
-    messages: {
-      description,
-      end,
-      errorMessage: errorMessage ?? requiredMessage(errors, missingLabel),
-      errors,
-      label,
-      start,
-    },
-    props,
-    report,
-  };
+  return { fieldRef, messages, props, report };
 }
 
 export function withReport(content: ReactNode, report: ReactNode) {
@@ -197,49 +149,28 @@ export function withReport(content: ReactNode, report: ReactNode) {
 function ReportValueMissing<S extends ValidationState>({
   fieldRef,
   isEmpty,
+  isReported,
   requiredLabel,
   stateContext,
   validation,
 }: {
   fieldRef: RefObject<HTMLElement | null>;
-  isEmpty: MissingField<S, ValidationProps, Element>['isEmpty'];
+  isEmpty: MissingField<S, RequirementProps, Element>['isEmpty'];
+  isReported: boolean;
   requiredLabel: string;
   stateContext: Context<null | S>;
   validation: FieldValidation;
 }) {
   const state = use(stateContext);
-  const { isAria, isDisabled, isRequired } = validation;
   const isMissing = useMissingOnSubmit(
     fieldRef,
-    isRequired && !isDisabled && state !== null && isEmpty(state, validation),
+    isReported && state !== null && isEmpty(state, validation),
   );
   useEffect(() => {
     // Native validation stores this as the input's pending result, so it's
     // sent only under aria.
-    if (isAria)
+    if (validation.isAria)
       state?.updateValidation(missingResult(isMissing, requiredLabel));
   });
   return null;
-}
-
-// Resolves a field's validation mode, required and disabled the way React Aria
-// does: its own prop, then its context, then a parent Form's mode.
-function useFieldValidation<T extends ValidationProps, E extends Element>(
-  props: ValidationProps,
-  context: Context<ContextValue<T, E>>,
-): FieldValidation {
-  const own = useSlottedContext(context, props.slot);
-  const form = useSlottedContext(FormContext);
-  const behavior =
-    props.validationBehavior ??
-    own?.validationBehavior ??
-    form?.validationBehavior ??
-    'native';
-  return {
-    allowsCustomValue:
-      props.allowsCustomValue ?? own?.allowsCustomValue ?? false,
-    isAria: behavior === 'aria',
-    isDisabled: props.isDisabled ?? own?.isDisabled ?? false,
-    isRequired: props.isRequired ?? own?.isRequired ?? false,
-  };
 }

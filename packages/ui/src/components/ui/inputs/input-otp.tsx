@@ -26,6 +26,7 @@ import type { InputSize } from '#/components/ui/inputs/input';
 import * as Icon from '#/components/icons';
 import { fieldLayout, type FieldMessages } from '#/components/ui/inputs/field';
 import { useOTPPaste } from '#/hooks/use-otp-paste';
+import { requiredFields, useRequiredValue } from '#/hooks/use-required-value';
 import { cn, cx } from '#/lib/cx';
 
 export type InputOTPCharacters = 'alphanumeric' | 'digits';
@@ -44,6 +45,7 @@ export type InputOTPProps = Omit<
   // A character for each empty slot, such as "○○○○○○".
   placeholder?: string;
   ref?: Ref<HTMLInputElement>;
+  requiredLabel?: string;
   size?: InputSize;
 } & FieldMessages &
   (
@@ -85,11 +87,7 @@ export function InputOTP({
   children,
   className,
   defaultValue = '',
-  description,
-  errorMessage,
-  errors,
   groupSize,
-  label,
   length = 6,
   nonce,
   onChange,
@@ -102,6 +100,7 @@ export function InputOTP({
   ...props
 }: InputOTPProps) {
   const code = useCode({ characters, defaultValue, onChange, value });
+  const required = useRequiredValue(requiredFields.text, props);
   const options: OTPOptions = {
     characters,
     length,
@@ -119,13 +118,14 @@ export function InputOTP({
   return (
     <SizeContext value={size}>
       <AriaTextField
-        {...props}
+        {...required.props}
         className={cx('group/otp flex flex-col gap-2', className)}
         data-slot="input-otp"
         onChange={code.setValue}
+        {...required.fieldProps}
         value={code.value}
       >
-        {fieldLayout(control, { description, errorMessage, errors, label })}
+        {fieldLayout(control, required.messages)}
       </AriaTextField>
     </SizeContext>
   );

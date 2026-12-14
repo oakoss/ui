@@ -1,9 +1,16 @@
-import type { ReactNode } from 'react';
-
+import {
+  type ReactNode,
+  type Ref,
+  type RefObject,
+  use,
+  useEffect,
+  useLayoutEffect,
+} from 'react';
 import {
   Button as AriaButton,
   NumberField as AriaNumberField,
   type NumberFieldProps as AriaNumberFieldProps,
+  NumberFieldStateContext,
 } from 'react-aria-components';
 
 import * as Icon from '#/components/icons';
@@ -14,10 +21,16 @@ import {
 } from '#/components/ui/inputs/field';
 import { Input, type InputSize } from '#/components/ui/inputs/input';
 import { InputGroup } from '#/components/ui/inputs/input-group';
+import { useLatest } from '#/hooks/use-latest';
+import { requiredFields, useRequiredValue } from '#/hooks/use-required-value';
 import { cn, cx } from '#/lib/cx';
+import { fieldForm, isSubmitAttempt } from '#/lib/form-controls';
 import { stateLayer } from '#/lib/recipes';
 
-export type NumberFieldProps = Omit<AriaNumberFieldProps, 'children'> &
+export type NumberFieldProps = {
+  ref?: Ref<HTMLDivElement>;
+  requiredLabel?: string;
+} & Omit<AriaNumberFieldProps, 'children'> &
   Shortcut<LayoutProps>;
 
 export type NumberFieldStepperProps = {
@@ -36,44 +49,43 @@ type LayoutProps = {
 export function NumberField({
   children,
   className,
-  description,
-  errorMessage,
-  errors,
-  label,
   placeholder,
   size,
   steppers = 'split',
   ...props
 }: NumberFieldProps) {
+  const required = useRequiredValue(requiredFields.number, props);
   return (
     <AriaNumberField
-      {...props}
+      {...required.props}
       className={cx('group/number-field flex flex-col gap-2', className)}
       data-slot="number-field"
+      {...required.fieldProps}
     >
-      {children ??
+      {children === undefined ? (
         fieldLayout(
-          <InputGroup className="overflow-hidden" size={size}>
-            {steppers === 'split' || steppers === 'start' ? (
-              <NumberFieldStepper side="start" slot="decrement" />
-            ) : null}
-            {steppers === 'start' ? (
-              <NumberFieldStepper side="start" slot="increment" />
-            ) : null}
-            <Input
-              className="tabular-nums"
+          <>
+            <NumberFieldGroup
               placeholder={placeholder}
               size={size}
+              steppers={steppers}
             />
-            {steppers === 'end' ? (
-              <NumberFieldStepper side="end" slot="decrement" />
-            ) : null}
-            {steppers === 'split' || steppers === 'end' ? (
-              <NumberFieldStepper side="end" slot="increment" />
-            ) : null}
-          </InputGroup>,
-          { description, errorMessage, errors, label },
-        )}
+            <TrackTyped
+              fieldRef={required.fieldProps.ref}
+              liveRef={required.live}
+            />
+          </>,
+          required.messages,
+        )
+      ) : (
+        <>
+          {children}
+          <TrackTyped
+            fieldRef={required.fieldProps.ref}
+            liveRef={required.live}
+          />
+        </>
+      )}
     </AriaNumberField>
   );
 }
@@ -104,4 +116,62 @@ export function NumberFieldStepper({
       </AriaButton>
     </span>
   );
+}
+
+function NumberFieldGroup({
+  placeholder,
+  size,
+  steppers,
+}: Omit<LayoutProps, keyof FieldMessages>) {
+  return (
+    <InputGroup className="overflow-hidden" size={size}>
+      {steppers === 'split' || steppers === 'start' ? (
+        <NumberFieldStepper side="start" slot="decrement" />
+      ) : null}
+      {steppers === 'start' ? (
+        <NumberFieldStepper side="start" slot="increment" />
+      ) : null}
+      <Input className="tabular-nums" placeholder={placeholder} size={size} />
+      {steppers === 'end' ? (
+        <NumberFieldStepper side="end" slot="decrement" />
+      ) : null}
+      {steppers === 'split' || steppers === 'end' ? (
+        <NumberFieldStepper side="end" slot="increment" />
+      ) : null}
+    </InputGroup>
+  );
+}
+
+// The number typed so far, which the form submits before a blur or Enter
+// commits it: a keyboard-shortcut attempt judges it, and commits it as a blur
+// would only when empty, since committing a typed number clamps or snaps it
+// after the form has read it.
+function TrackTyped({
+  fieldRef,
+  liveRef,
+}: {
+  fieldRef: RefObject<HTMLDivElement | null>;
+  liveRef: RefObject<{ value: number } | null>;
+}) {
+  const state = use(NumberFieldStateContext);
+  const latest = useLatest(state);
+  useLayoutEffect(() => {
+    liveRef.current = state === null ? null : { value: state.numberValue };
+  });
+  useEffect(() => {
+    const root = fieldRef.current?.getRootNode() ?? document;
+    const commit = (event: Event) => {
+      const field = fieldRef.current;
+      const typed = latest.current;
+      if (!field || !typed || event.target !== fieldForm(field)) return;
+      if (isSubmitAttempt(event) && Number.isNaN(typed.numberValue)) {
+        typed.commit();
+      }
+    };
+    root.addEventListener('submit', commit, { capture: true });
+    return () => {
+      root.removeEventListener('submit', commit, { capture: true });
+    };
+  }, [fieldRef, latest]);
+  return null;
 }

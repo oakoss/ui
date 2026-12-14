@@ -128,7 +128,8 @@ function ReportValueMissing({
     form?.validationBehavior ??
     'native';
   // React Aria's isRequired holds only while nothing is checked.
-  const isEmpty = state?.isRequired === true && !state.isDisabled;
+  const isEmpty =
+    state?.isRequired === true && !state.isDisabled && !state.isReadOnly;
   const isMissingOnSubmit = useMissingOnSubmit(groupRef, isEmpty);
   const isMissing = behavior === 'aria' && isMissingOnSubmit;
   useEffect(() => {

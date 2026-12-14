@@ -12,10 +12,21 @@ import {
 import { DateField } from '@oakoss/ui/components/ui/inputs/date-field';
 import { DatePicker } from '@oakoss/ui/components/ui/inputs/date-picker';
 import { DateRangePicker } from '@oakoss/ui/components/ui/inputs/date-range-picker';
+import { NumberField } from '@oakoss/ui/components/ui/inputs/number-field';
+import {
+  RadioGroup,
+  RadioGroupItem,
+} from '@oakoss/ui/components/ui/inputs/radio-group';
 import { Select, SelectItem } from '@oakoss/ui/components/ui/inputs/select';
+import { TextField } from '@oakoss/ui/components/ui/inputs/text-field';
 import { TimeField } from '@oakoss/ui/components/ui/inputs/time-field';
 import { useState } from 'react';
-import { Form, SelectContext } from 'react-aria-components';
+import {
+  DateFieldContext,
+  Form,
+  SelectContext,
+  TextFieldContext,
+} from 'react-aria-components';
 import { expect, userEvent } from 'storybook/test';
 
 const meta = { title: 'Inputs/Value missing' } satisfies Meta;
@@ -100,6 +111,51 @@ function RequiredForm({
     </Form>
   );
 }
+
+// A read-only field reports nothing: its user can't fill it.
+export const ReadOnlySkipped: Story = {
+  play: async ({ canvas, canvasElement }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+    const roots = canvasElement.querySelectorAll('[data-slot]');
+    await expect(roots.length).toBeGreaterThan(0);
+    await expect(canvasElement.querySelector('[data-invalid]')).toBeNull();
+  },
+  render: () => (
+    <Form onSubmit={preventSubmit} validationBehavior="aria">
+      <CheckboxGroup isReadOnly isRequired label="Toppings">
+        <CheckboxGroupItem value="cheese">Cheese</CheckboxGroupItem>
+      </CheckboxGroup>
+      <Combobox isReadOnly isRequired label="Color">
+        <ComboboxItem id="red">Red</ComboboxItem>
+      </Combobox>
+      <DateField isReadOnly isRequired label="Birthday" />
+      <TimeField isReadOnly isRequired label="Alarm" />
+      <DatePicker isReadOnly isRequired label="Arrival" />
+      <DateRangePicker isReadOnly isRequired label="Stay" />
+      <RadioGroup isReadOnly isRequired label="Plan">
+        <RadioGroupItem value="free">Free</RadioGroupItem>
+      </RadioGroup>
+      <NumberField isReadOnly isRequired label="Age" />
+      <TextField isReadOnly isRequired label="Name" />
+      {/* Read-only and disabled from a field's context count too. */}
+      <TextFieldContext value={{ isReadOnly: true }}>
+        <TextField isRequired label="Nickname" />
+      </TextFieldContext>
+      <DateFieldContext value={{ isReadOnly: true }}>
+        <DateField isRequired label="Anniversary" />
+      </DateFieldContext>
+      <SelectContext value={{ isDisabled: true }}>
+        <Select isRequired label="Fruit">
+          <SelectItem id="apple">Apple</SelectItem>
+        </Select>
+      </SelectContext>
+      <TextFieldContext value={{ isDisabled: true }}>
+        <TextField isRequired label="Email" />
+      </TextFieldContext>
+      <Button type="submit">Save</Button>
+    </Form>
+  ),
+};
 
 // Native validation blocks the submit and shows each field's own valueMissing,
 // worded by requiredLabel rather than the browser's message.
