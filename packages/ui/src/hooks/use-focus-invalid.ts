@@ -1,7 +1,12 @@
 import { type RefObject, useEffect, useRef } from 'react';
 import { type FormProps, setInteractionModality } from 'react-aria-components';
 
-import { fieldForm, isHTMLElement, isSubmitAttempt } from '#/lib/form-controls';
+import {
+  fieldForm,
+  isDocumentOrShadow,
+  isHTMLElement,
+  isSubmitAttempt,
+} from '#/lib/form-controls';
 
 export type FocusInvalidOptions = {
   isEnabled?: boolean;
@@ -112,13 +117,6 @@ function focusWhenInvalid(form: HTMLFormElement, root: Node) {
     check();
   };
   return { start, stop };
-}
-
-function isDocumentOrShadow(node: Node): node is Document | ShadowRoot {
-  return (
-    node.nodeType === Node.DOCUMENT_NODE ||
-    node.nodeType === Node.DOCUMENT_FRAGMENT_NODE
-  );
 }
 
 function isShown(element: Element): boolean {

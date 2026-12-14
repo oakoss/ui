@@ -26,6 +26,13 @@ export function formControls(form: HTMLFormElement): readonly unknown[] {
 // How each Form reads whether its submit is running.
 const pendingReaders = new WeakMap<HTMLFormElement, () => boolean>();
 
+export function isDocumentOrShadow(node: Node): node is Document | ShadowRoot {
+  return (
+    node.nodeType === Node.DOCUMENT_NODE ||
+    node.nodeType === Node.DOCUMENT_FRAGMENT_NODE
+  );
+}
+
 // Whether Form reports the form's submit as running, so it blocks another.
 // Only Form reports, so in any other form a submit is never blocked.
 export function isFormPending(form: HTMLFormElement): boolean {
