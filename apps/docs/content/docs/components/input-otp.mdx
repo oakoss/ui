@@ -137,6 +137,11 @@ This component adds:
   keyboard for `characters="alphanumeric"`.
 - **Direction:** codes read left to right in every language, so the slots
   don't reverse on right-to-left pages.
+- **Required:** `isRequired` left empty shows the browser's message when the
+  form is submitted, or `requiredLabel` when given. Under
+  `validationBehavior="aria"` it shows "Enter a value." (`requiredLabel`) once
+  a submit attempt finds no code entered, and doesn't stop the submit. A
+  partial code counts as entered, so check its length in `validate`.
 - **Focus:** the slot taking the next character draws the focus outline,
   and the caret holds still under reduced motion.
 - **Visibility:** slot borders and the focus outline stay in forced

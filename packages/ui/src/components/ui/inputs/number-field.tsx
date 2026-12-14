@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 
 import {
   Button as AriaButton,
@@ -14,10 +14,14 @@ import {
 } from '#/components/ui/inputs/field';
 import { Input, type InputSize } from '#/components/ui/inputs/input';
 import { InputGroup } from '#/components/ui/inputs/input-group';
+import { requiredFields, useRequiredValue } from '#/hooks/use-required-value';
 import { cn, cx } from '#/lib/cx';
 import { stateLayer } from '#/lib/recipes';
 
-export type NumberFieldProps = Omit<AriaNumberFieldProps, 'children'> &
+export type NumberFieldProps = {
+  ref?: Ref<HTMLDivElement>;
+  requiredLabel?: string;
+} & Omit<AriaNumberFieldProps, 'children'> &
   Shortcut<LayoutProps>;
 
 export type NumberFieldStepperProps = {
@@ -36,43 +40,27 @@ type LayoutProps = {
 export function NumberField({
   children,
   className,
-  description,
-  errorMessage,
-  errors,
-  label,
   placeholder,
   size,
   steppers = 'split',
   ...props
 }: NumberFieldProps) {
+  const required = useRequiredValue(requiredFields.number, props);
   return (
     <AriaNumberField
-      {...props}
+      {...required.props}
       className={cx('group/number-field flex flex-col gap-2', className)}
       data-slot="number-field"
+      {...required.fieldProps}
     >
       {children ??
         fieldLayout(
-          <InputGroup className="overflow-hidden" size={size}>
-            {steppers === 'split' || steppers === 'start' ? (
-              <NumberFieldStepper side="start" slot="decrement" />
-            ) : null}
-            {steppers === 'start' ? (
-              <NumberFieldStepper side="start" slot="increment" />
-            ) : null}
-            <Input
-              className="tabular-nums"
-              placeholder={placeholder}
-              size={size}
-            />
-            {steppers === 'end' ? (
-              <NumberFieldStepper side="end" slot="decrement" />
-            ) : null}
-            {steppers === 'split' || steppers === 'end' ? (
-              <NumberFieldStepper side="end" slot="increment" />
-            ) : null}
-          </InputGroup>,
-          { description, errorMessage, errors, label },
+          <NumberFieldGroup
+            placeholder={placeholder}
+            size={size}
+            steppers={steppers}
+          />,
+          required.messages,
         )}
     </AriaNumberField>
   );
@@ -103,5 +91,29 @@ export function NumberFieldStepper({
         )}
       </AriaButton>
     </span>
+  );
+}
+
+function NumberFieldGroup({
+  placeholder,
+  size,
+  steppers,
+}: Omit<LayoutProps, keyof FieldMessages>) {
+  return (
+    <InputGroup className="overflow-hidden" size={size}>
+      {steppers === 'split' || steppers === 'start' ? (
+        <NumberFieldStepper side="start" slot="decrement" />
+      ) : null}
+      {steppers === 'start' ? (
+        <NumberFieldStepper side="start" slot="increment" />
+      ) : null}
+      <Input className="tabular-nums" placeholder={placeholder} size={size} />
+      {steppers === 'end' ? (
+        <NumberFieldStepper side="end" slot="decrement" />
+      ) : null}
+      {steppers === 'split' || steppers === 'end' ? (
+        <NumberFieldStepper side="end" slot="increment" />
+      ) : null}
+    </InputGroup>
   );
 }

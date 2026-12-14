@@ -1,3 +1,5 @@
+import type { Ref } from 'react';
+
 import {
   TextField as AriaTextField,
   type TextFieldProps as AriaTextFieldProps,
@@ -12,41 +14,41 @@ import {
   useFieldShortcut,
 } from '#/components/ui/inputs/input-group';
 import { Textarea, type TextareaProps } from '#/components/ui/inputs/textarea';
+import { requiredFields, useRequiredValue } from '#/hooks/use-required-value';
 import { cx } from '#/lib/cx';
 
 export type TextareaFieldProps = Omit<
   AriaTextFieldProps,
   'children' | 'pattern' | 'type'
 > &
+  RequiredProps &
   Shortcut<
     LayoutProps & Pick<TextareaProps, 'autoGrow' | 'maxRows' | 'minRows'>
   >;
 
 export type TextFieldProps = Omit<AriaTextFieldProps, 'children'> &
+  RequiredProps &
   Shortcut<LayoutProps>;
 
 type LayoutProps = { placeholder?: string; size?: InputSize } & FieldMessages &
   InputGroupSlots;
 
+type RequiredProps = { ref?: Ref<HTMLDivElement>; requiredLabel?: string };
+
 export function TextareaField({
   autoGrow,
   children,
   className,
-  description,
-  end,
-  errorMessage,
-  errors,
-  label,
   maxRows,
   minRows,
   placeholder,
   size,
-  start,
   ...props
 }: TextareaFieldProps) {
+  const required = useRequiredValue(requiredFields.text, props);
   const { decorations, fieldProps, isUndecorated, layout } = useFieldShortcut(
-    { description, end, errorMessage, errors, label, start },
-    props,
+    required.messages,
+    required.props,
   );
   const control = (
     <Textarea
@@ -62,6 +64,7 @@ export function TextareaField({
       {...fieldProps}
       className={cx('flex flex-col gap-2', className)}
       data-slot="textarea-field"
+      {...required.fieldProps}
     >
       {children ??
         layout(
@@ -80,19 +83,14 @@ export function TextareaField({
 export function TextField({
   children,
   className,
-  description,
-  end,
-  errorMessage,
-  errors,
-  label,
   placeholder,
   size,
-  start,
   ...props
 }: TextFieldProps) {
+  const required = useRequiredValue(requiredFields.text, props);
   const { decorations, fieldProps, isUndecorated, layout } = useFieldShortcut(
-    { description, end, errorMessage, errors, label, start },
-    props,
+    required.messages,
+    required.props,
   );
   const control = <Input placeholder={placeholder} size={size} />;
   return (
@@ -100,6 +98,7 @@ export function TextField({
       {...fieldProps}
       className={cx('flex flex-col gap-2', className)}
       data-slot="text-field"
+      {...required.fieldProps}
     >
       {children ??
         layout(

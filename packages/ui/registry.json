@@ -2929,12 +2929,37 @@
         "oakoss/ui/input-group",
         "oakoss/ui/textarea"
       ],
-      "dependencies": ["cn", "react-aria-components"],
+      "dependencies": ["cn", "react-aria", "react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/inputs/text-field.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/text-field.tsx"
+        },
+        {
+          "path": "src/hooks/use-required-value.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-required-value.ts"
+        },
+        {
+          "path": "src/hooks/use-missing-on-submit.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-missing-on-submit.ts"
+        },
+        {
+          "path": "src/hooks/use-latest.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-latest.ts"
+        },
+        {
+          "path": "src/lib/form-controls.ts",
+          "type": "registry:lib",
+          "target": "@lib/form-controls.ts"
+        },
+        {
+          "path": "src/lib/value-missing.ts",
+          "type": "registry:lib",
+          "target": "@lib/value-missing.ts"
         },
         {
           "path": "src/lib/cx.ts",
@@ -3397,12 +3422,42 @@
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/checkbox.tsx"
       },
       "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/field"],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": [
+        "cn",
+        "react-aria",
+        "react-aria-components",
+        "tailwind-variants"
+      ],
       "files": [
         {
           "path": "src/components/ui/inputs/checkbox.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/checkbox.tsx"
+        },
+        {
+          "path": "src/hooks/use-required-value.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-required-value.ts"
+        },
+        {
+          "path": "src/hooks/use-missing-on-submit.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-missing-on-submit.ts"
+        },
+        {
+          "path": "src/hooks/use-latest.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-latest.ts"
+        },
+        {
+          "path": "src/lib/form-controls.ts",
+          "type": "registry:lib",
+          "target": "@lib/form-controls.ts"
+        },
+        {
+          "path": "src/lib/value-missing.ts",
+          "type": "registry:lib",
+          "target": "@lib/value-missing.ts"
         },
         {
           "path": "src/components/icons.tsx",
@@ -3784,12 +3839,42 @@
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/switch.tsx"
       },
       "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/field"],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": [
+        "cn",
+        "react-aria",
+        "react-aria-components",
+        "tailwind-variants"
+      ],
       "files": [
         {
           "path": "src/components/ui/inputs/switch.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/switch.tsx"
+        },
+        {
+          "path": "src/hooks/use-required-value.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-required-value.ts"
+        },
+        {
+          "path": "src/hooks/use-missing-on-submit.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-missing-on-submit.ts"
+        },
+        {
+          "path": "src/hooks/use-latest.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-latest.ts"
+        },
+        {
+          "path": "src/lib/form-controls.ts",
+          "type": "registry:lib",
+          "target": "@lib/form-controls.ts"
+        },
+        {
+          "path": "src/lib/value-missing.ts",
+          "type": "registry:lib",
+          "target": "@lib/value-missing.ts"
         },
         {
           "path": "src/lib/recipes.ts",
@@ -4223,6 +4308,7 @@
       "dependencies": [
         "cn",
         "input-otp@^1",
+        "react-aria",
         "react-aria-components",
         "tailwind-variants"
       ],
@@ -4242,6 +4328,31 @@
           "path": "src/components/ui/inputs/input-otp.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/input-otp.tsx"
+        },
+        {
+          "path": "src/hooks/use-required-value.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-required-value.ts"
+        },
+        {
+          "path": "src/hooks/use-missing-on-submit.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-missing-on-submit.ts"
+        },
+        {
+          "path": "src/hooks/use-latest.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-latest.ts"
+        },
+        {
+          "path": "src/lib/form-controls.ts",
+          "type": "registry:lib",
+          "target": "@lib/form-controls.ts"
+        },
+        {
+          "path": "src/lib/value-missing.ts",
+          "type": "registry:lib",
+          "target": "@lib/value-missing.ts"
         },
         {
           "path": "src/hooks/use-otp-paste.ts",
@@ -4851,12 +4962,37 @@
         "oakoss/ui/input",
         "oakoss/ui/input-group"
       ],
-      "dependencies": ["cn", "react-aria-components"],
+      "dependencies": ["cn", "react-aria", "react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/inputs/number-field.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/number-field.tsx"
+        },
+        {
+          "path": "src/hooks/use-required-value.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-required-value.ts"
+        },
+        {
+          "path": "src/hooks/use-missing-on-submit.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-missing-on-submit.ts"
+        },
+        {
+          "path": "src/hooks/use-latest.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-latest.ts"
+        },
+        {
+          "path": "src/lib/form-controls.ts",
+          "type": "registry:lib",
+          "target": "@lib/form-controls.ts"
+        },
+        {
+          "path": "src/lib/value-missing.ts",
+          "type": "registry:lib",
+          "target": "@lib/value-missing.ts"
         },
         {
           "path": "src/components/icons.tsx",
@@ -4896,12 +5032,37 @@
         "oakoss/ui/input",
         "oakoss/ui/input-group"
       ],
-      "dependencies": ["cn", "react-aria-components"],
+      "dependencies": ["cn", "react-aria", "react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/inputs/search-field.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/search-field.tsx"
+        },
+        {
+          "path": "src/hooks/use-required-value.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-required-value.ts"
+        },
+        {
+          "path": "src/hooks/use-missing-on-submit.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-missing-on-submit.ts"
+        },
+        {
+          "path": "src/hooks/use-latest.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-latest.ts"
+        },
+        {
+          "path": "src/lib/form-controls.ts",
+          "type": "registry:lib",
+          "target": "@lib/form-controls.ts"
+        },
+        {
+          "path": "src/lib/value-missing.ts",
+          "type": "registry:lib",
+          "target": "@lib/value-missing.ts"
         },
         {
           "path": "src/components/icons.tsx",

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 
 import {
   SwitchButton,
@@ -13,6 +13,7 @@ import {
   FieldError,
   type FieldErrorProps,
 } from '#/components/ui/inputs/field';
+import { requiredFields, useRequiredValue } from '#/hooks/use-required-value';
 import { cn, cx } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
 import { targetSize as targetSizeStyles } from '#/lib/recipes';
@@ -25,6 +26,8 @@ export type SwitchProps = {
   // `start` puts the label first and the switch at the row's end, as in a
   // settings list.
   labelPlacement?: 'end' | 'start';
+  ref?: Ref<HTMLDivElement>;
+  requiredLabel?: string;
   size?: 'md' | 'sm';
   // A 44px hit area around the track; turn it off where switches sit closer
   // than that, or neighbors take each other's clicks.
@@ -80,20 +83,20 @@ const thumbStyles = tv({
 export function Switch({
   children,
   className,
-  description,
-  errorMessage,
-  errors,
   labelPlacement = 'end',
   size = 'md',
   targetSize = true,
   ...props
 }: SwitchProps) {
   const isStart = labelPlacement === 'start';
+  const required = useRequiredValue(requiredFields.switch, props);
+  const { description, errorMessage, errors } = required.messages;
   return (
     <SwitchField
-      {...props}
+      {...required.props}
       className={cx('flex flex-col gap-1', className)}
       data-slot="switch-field"
+      {...required.fieldProps}
     >
       <SwitchButton
         className={cn(

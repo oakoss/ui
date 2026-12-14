@@ -60,7 +60,9 @@ checkbox's name and its click target. Space toggles it.
   description. Chrome also reports a required checkbox as invalid until it's
   checked, as it does any native one, so a screen reader may say "invalid"
   before the user has touched it; `validationBehavior="aria"` avoids that,
-  but then the checkbox no longer blocks a native form submit.
+  but then the checkbox no longer blocks a native form submit. There it
+  shows "Check this box." (`requiredLabel`) once a submit attempt finds it
+  unchecked, and clears once it's checked.
 - **Indeterminate:** screen readers announce it as mixed.
 - **Target size:** the box's hit area grows to 44px. Set `targetSize={false}`
   where checkboxes sit closer than that, or neighbors take each other's
@@ -76,7 +78,8 @@ checkbox's name and its click target. Space toggles it.
 
 Renders React Aria's
 [`CheckboxField`](https://react-aria.adobe.com/Checkbox#api), with its
-label in a `CheckboxButton`. Children are the label.
+label in a `CheckboxButton`. Children are the label. A `ref` reaches the
+field's root `<div>`.
 
 #### Props
 

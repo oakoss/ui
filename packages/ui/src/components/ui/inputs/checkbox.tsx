@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 
 import {
   CheckboxButton,
@@ -14,6 +14,7 @@ import {
   FieldError,
   type FieldErrorProps,
 } from '#/components/ui/inputs/field';
+import { requiredFields, useRequiredValue } from '#/hooks/use-required-value';
 import { cn, cx } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
 import { targetSize as targetSizeStyles } from '#/lib/recipes';
@@ -23,6 +24,8 @@ export type CheckboxProps = {
   description?: ReactNode;
   errorMessage?: FieldErrorProps['children'];
   errors?: FieldErrorProps['errors'];
+  ref?: Ref<HTMLDivElement>;
+  requiredLabel?: string;
   // A 44px hit area around the box; turn it off where checkboxes sit closer
   // than that, or neighbors take each other's clicks.
   targetSize?: boolean;
@@ -59,17 +62,17 @@ const boxStyles = tv({
 export function Checkbox({
   children,
   className,
-  description,
-  errorMessage,
-  errors,
   targetSize = true,
   ...props
 }: CheckboxProps) {
+  const required = useRequiredValue(requiredFields.checkbox, props);
+  const { description, errorMessage, errors } = required.messages;
   return (
     <CheckboxField
-      {...props}
+      {...required.props}
       className={cx('flex flex-col gap-1', className)}
       data-slot="checkbox-field"
+      {...required.fieldProps}
     >
       <CheckboxButton
         className="flex min-h-6 w-fit items-center gap-2 text-sm leading-snug font-medium text-foreground select-none disabled:cursor-not-allowed disabled:opacity-50"

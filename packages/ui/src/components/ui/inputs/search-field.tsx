@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, ReactNode } from 'react';
+import type { InputHTMLAttributes, ReactNode, Ref } from 'react';
 
 import {
   Button as AriaButton,
@@ -17,13 +17,17 @@ import {
   type InputGroupSlots,
   useFieldShortcut,
 } from '#/components/ui/inputs/input-group';
+import { requiredFields, useRequiredValue } from '#/hooks/use-required-value';
 import { cn, cx } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
 import { stateLayer } from '#/lib/recipes';
 
 const defaultSearchLabel = 'Search';
 
-export type SearchFieldProps = Omit<AriaSearchFieldProps, 'children'> &
+export type SearchFieldProps = {
+  ref?: Ref<HTMLDivElement>;
+  requiredLabel?: string;
+} & Omit<AriaSearchFieldProps, 'children'> &
   Shortcut<LayoutProps>;
 
 type LayoutProps = {
@@ -37,15 +41,10 @@ export function SearchField({
   'aria-label': ariaLabel = '',
   children,
   className,
-  description,
-  end,
   enterKeyHint = 'search',
-  errorMessage,
-  errors,
   label,
   placeholder,
   size,
-  start,
   ...props
 }: SearchFieldProps) {
   const shownLabel =
@@ -54,9 +53,13 @@ export function SearchField({
     !isEmptyNode(shownLabel) ||
     ariaLabel.trim() !== '' ||
     (props['aria-labelledby'] ?? '').trim() !== '';
+  const required = useRequiredValue(requiredFields.search, {
+    ...props,
+    label: shownLabel,
+  });
   const { decorations, fieldProps, layout } = useFieldShortcut(
-    { description, end, errorMessage, errors, label: shownLabel, start },
-    props,
+    required.messages,
+    required.props,
   );
   return (
     <AriaSearchField
@@ -68,6 +71,7 @@ export function SearchField({
       }
       className={cx('group/search-field flex flex-col gap-2', className)}
       data-slot="search-field"
+      {...required.fieldProps}
     >
       {children ??
         layout(

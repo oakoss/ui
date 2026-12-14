@@ -73,6 +73,11 @@ React Aria handles:
 - **Keyboard:** <kbd>Escape</kbd> clears what's typed, and when the field is
   already empty lets the key through, so a dialog around it can close.
   <kbd>Enter</kbd> calls `onSubmit`.
+- **Required:** `isRequired` left empty shows the browser's message when its
+  form is submitted, or `requiredLabel` when given. Under
+  `validationBehavior="aria"` it shows "Enter a value." (`requiredLabel`) once
+  a submit attempt finds the field empty, clears once it's filled, and doesn't
+  stop the submit.
 
 The component adds the leading icon, hidden from screen readers, and hides
 the clear button while the field is empty or read-only, where it would do
@@ -87,6 +92,7 @@ below the `sm` breakpoint.
 ### SearchField
 
 Extends React Aria's [`SearchField`](https://react-aria.adobe.com/SearchField#api).
+A `ref` reaches the field's root `<div>`, not its input.
 
 #### Props
 

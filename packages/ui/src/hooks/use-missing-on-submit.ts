@@ -3,12 +3,12 @@ import { type RefObject, useEffect, useState } from 'react';
 import { useLatest } from '#/hooks/use-latest';
 import { fieldForm, formControls, isSubmitAttempt } from '#/lib/form-controls';
 
-// Whether `isMissing` holds and the form's last submit attempt found it so,
-// until a reset; an attempt that finds the field filled clears it, so clearing
-// a value after a successful submit shows nothing. See components.md.
-export function useMissingOnSubmit(
+// Whether the form's last submit attempt found the field missing, by
+// `isMissing` read at the attempt, until a reset; an attempt that finds it
+// filled clears it. See components.md.
+export function useMissingAttempt(
   ref: RefObject<HTMLElement | null>,
-  isMissing: boolean,
+  isMissing: () => boolean,
 ): boolean {
   const [isFlagged, setFlagged] = useState(false);
   const missing = useLatest(isMissing);
@@ -22,7 +22,7 @@ export function useMissingOnSubmit(
     };
     const attempt = (event: Event) => {
       if (isOwnForm(event) && isSubmitAttempt(event)) {
-        setFlagged(missing.current);
+        setFlagged(missing.current());
       }
     };
     const reset = (event: Event) => {
@@ -38,5 +38,13 @@ export function useMissingOnSubmit(
       root.removeEventListener('reset', reset, options);
     };
   }, [missing, ref]);
-  return isFlagged && isMissing;
+  return isFlagged;
+}
+
+// Whether `isMissing` holds and the form's last submit attempt found it so.
+export function useMissingOnSubmit(
+  ref: RefObject<HTMLElement | null>,
+  isMissing: boolean,
+): boolean {
+  return useMissingAttempt(ref, () => isMissing) && isMissing;
 }
