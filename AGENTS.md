@@ -45,7 +45,7 @@ Avoid:
 - Cross-references that belong in the PR description ("added for X", "used by Y")
 - Multi-line comments on trivial code
 - AI-flavored phrasings ("Here we...", "Let's...", "This...")
-- Dependency versions ("Tailwind CSS 4.3.3's scales"); name the package, and let a test against the installed version catch drift. A version stays where it scopes a measured quirk ("on bd 1.3.1"), and in dated `docs/research/` records.
+- Dependency versions ("Tailwind CSS 4.3.3's scales"); name the package, and let a test against the installed version catch drift. A version stays where it scopes a measured quirk ("on shadcn 4.21.4"), and in dated `docs/research/` records.
 
 When in doubt: keep the comment, but make it tighter.
 
@@ -75,10 +75,11 @@ When deferring, briefly state which criterion above applies.
 
 # Task tracking
 
-Use `bd` (beads). Run `bd prime` for the command reference and session protocol.
+<!-- tm:start -->
 
-Run `pnpm run setup` after cloning. It runs `bd bootstrap`, which clones the task graph from `BD_SYNC_REMOTE` in `.beads/.env`. That file is gitignored because it names a private host; without it, bootstrap creates a fresh local database. Until setup runs, the `.beads/hooks/*` shims skip themselves.
+This repo tracks its work in tm. Run `tm guide` for how to work with it.
+<!-- tm:end -->
 
-- **Prefer `bd bootstrap` to `bd init`.** `bd init` and `bd hooks install --beads` set `core.hooksPath`, which makes git bypass lefthook and commitlint silently. If one gets set, unset it.
-- **`git push` does not sync tasks.** Run `bd dolt push` explicitly.
-- **Don't commit the host.** On bd 1.3.1, `bd dolt remote add` writes `sync.remote` into `.beads/config.yaml` and commits it (`bd: update sync.remote`). Undo that commit before pushing, and strip the `sync:` block.
+- **A commit that finishes an Issue carries `Closes UI-n`.** Run `tm git scan` after a merge to `main`; it moves each Issue such a commit names to done. `/pr-kit:merge` runs it; after a merge in GitHub's UI, `git fetch` and run it yourself, since it reads `origin/main` as this clone last fetched it.
+- **Old beads ids live in each Issue's comments.** Work moved from beads keeps a "Was beads `ui-…`" comment, so `tm list --all ui-9re.5` finds the Issue a `ui-…` reference in a description, commit or pull request meant; without `--all`, a finished one is missed.
+- **The Workspace lives in `~/.tm` on this machine,** mapped by `.config/tm.toml`; a fresh clone restores it from a `tm export` when `tm init` asks.

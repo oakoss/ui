@@ -10,8 +10,6 @@ export default defineConfig({
     'build/',
     '*.log',
     '**/routeTree.gen.ts',
-    // Generated and rewritten by beads.
-    '.beads/',
     // Generated and rewritten by `oakum upgrade`.
     '.changeset/_schema.json',
   ],

@@ -38,4 +38,4 @@ Themes are data in `packages/tokens`, not hand-written CSS. `pnpm --filter @oako
 
 The stack is locked: React Aria Components, Tailwind CSS v4, `tailwind-variants` and the `cn` helper, forked from shadcn's React Aria base. The [research index](docs/research/README.md) lists each record; start with [0002](docs/research/0002-shadcn-aria-fork.md) for why the library is shaped the way it is.
 
-Work is tracked in beads (`bd`); setup and its pitfalls are in [AGENTS.md](AGENTS.md#task-tracking).
+Work is tracked in tm; see [AGENTS.md](AGENTS.md#task-tracking).
