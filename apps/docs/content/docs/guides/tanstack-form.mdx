@@ -119,8 +119,9 @@ export const { useAppForm } = createFormHook({
 
 ```tsx title="sign-up-form.tsx"
 import { revalidateLogic } from '@tanstack/react-form';
-import { Form } from 'react-aria-components';
 import * as z from 'zod';
+
+import { Form } from '#/components/ui/inputs/form';
 
 import { useAppForm } from './form';
 
@@ -161,10 +162,11 @@ export function SignUpForm() {
 }
 ```
 
-- **`validationBehavior="aria"`** on React Aria's `Form` lets TanStack Form own
-  validation: fields report errors through ARIA instead of the browser's own
-  constraint checks, so `type="email"` or `isRequired` doesn't block the
-  submit with a browser bubble.
+- **`validationBehavior="aria"`** on [`Form`](/docs/components/form) lets
+  TanStack Form own validation: fields report errors through ARIA instead of
+  the browser's own constraint checks, so `type="email"` or `isRequired`
+  doesn't block the submit with a browser bubble. Once TanStack Form's errors
+  show, `Form` moves focus to the first one.
 - **`revalidateLogic()`** validates on submit first, then on every change, so
   errors appear after the first attempt and clear as the user fixes them.
 

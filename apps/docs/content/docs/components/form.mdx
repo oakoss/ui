@@ -1,0 +1,159 @@
+---
+title: Form
+description: A form that takes the user to its first error after a submit, and waits for a pending submit to finish.
+item: form
+reactAria: https://react-aria.adobe.com/forms
+---
+
+import { FormDemo } from '#/components/demos/form-demo';
+import { FormServerErrors } from '#/components/demos/form-server-errors';
+
+<ComponentPreview name="form-demo">
+  <FormDemo />
+</ComponentPreview>
+
+## Installation
+
+<ComponentInstall item="form" />
+
+## Usage
+
+```tsx
+import { Button } from '#/components/ui/inputs/button';
+import { Form, FormActions } from '#/components/ui/inputs/form';
+import { TextField } from '#/components/ui/inputs/text-field';
+
+<Form onSubmit={save} validationBehavior="aria">
+  <TextField isRequired label="Name" name="name" />
+  <FormActions>
+    <Button type="submit">Save</Button>
+  </FormActions>
+</Form>;
+```
+
+`Form` is React Aria's `Form`, so `validationBehavior` and `validationErrors`
+reach every field inside it. Lay fields out with
+[Field](/docs/components/field)'s `FieldSet`, `FieldLegend` and `FieldGroup`,
+and put the buttons in `FormActions`.
+
+With `validationBehavior="aria"`, the submit goes through even while fields
+show errors, so your handler or form library decides whether to save. Use
+native validation if the browser should block an invalid submit.
+
+## Examples
+
+### Server errors
+
+Errors passed to `validationErrors` after a submit, such as a server's, take
+focus too, even if a field's own error took it first. Errors that arrive
+without a submit, or after the user has pressed a key, leave focus where it
+is.
+
+<ComponentPreview name="form-server-errors">
+  <FormServerErrors />
+</ComponentPreview>
+
+### Pending
+
+Pass `isPending` while your submit runs, such as a mutation's `isPending` or
+TanStack Form's `isSubmitting`. The form's submit buttons show it, and the form
+ignores another submit until it ends. A form that submits through a React
+`action` needs no `isPending`: it's pending while the action runs.
+
+The form learns it's pending once React renders, so two submits sent from
+script in the same task both go through; a person's clicks and key presses are
+separate events, so they don't. A submit button outside the form, joined by its
+`form` attribute, shows no pending state, though the form still ignores it.
+
+### Form libraries
+
+Errors from a form library, such as
+[TanStack Form](/docs/guides/tanstack-form), land a moment after the submit;
+`Form` waits for them. With your own `<form>` element, call
+`useFocusInvalid(formRef, { validationErrors })` for the same focus behavior.
+
+### Turning focus off
+
+`focusInvalid={false}` leaves focus where it is, for a form that shows its
+errors another way, such as an error summary that takes focus itself.
+
+## Accessibility
+
+React Aria's `Form` passes validation to its fields, and in native validation
+focuses the first invalid field when the browser blocks a submit.
+
+This component adds, under aria validation:
+
+- **Focus on the first error:** after a submit attempt, focus moves to the
+  first visible invalid field in page order, including one joined to the form
+  by its `form` attribute. Screen readers then read its label and error. A
+  date field takes focus at its first empty segment, and a radio group at its
+  checked radio. The focus ring shows, as for keyboard focus. A Save draft
+  button with `formNoValidate` doesn't move focus.
+- **Scrolling:** the whole field, label and error included, scrolls into view.
+  Give fields a `scroll-margin-top` (`scroll-mt-*`) under a sticky header, so
+  the header doesn't cover the focused field
+  ([WCAG 2.4.11](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum)).
+- **Hidden fields:** an invalid field inside a closed accordion or tab panel
+  is skipped.
+- **One submit at a time:** while the form is pending, it ignores another
+  submit, such as Enter pressed in a text field. A submit it ignores runs no
+  `onSubmit` and no action, so make sure `isPending` ends when your submit
+  does.
+
+Keep the submit button enabled while the form is invalid: a disabled button
+can't be focused and doesn't say what's wrong, while a submit takes the user
+to the first error.
+
+Required fields show an asterisk that screen readers skip, since React Aria
+announces the field as required. Say what the asterisk means once, above the
+fields, as the demo does.
+
+Under aria validation, an empty required TextField, NumberField, Checkbox or
+InputOTP shows no error by itself; give it a `validate` function, as the demo's
+Name field has.
+
+React Aria adds no keys.
+
+## API
+
+### Form
+
+Extends React Aria's [`Form`](https://react-aria.adobe.com/forms).
+
+#### Props
+
+<auto-type-table
+  path="../../../../../packages/ui/src/components/ui/inputs/form.tsx"
+  name="FormProps"
+/>
+
+Also accepts all React Aria `Form` props.
+
+#### Data attributes
+
+| Attribute   | Present when  |
+| ----------- | ------------- |
+| `data-slot` | Always `form` |
+
+### FormActions
+
+A `<div>` that lays out the form's buttons in a row that wraps.
+
+#### Data attributes
+
+| Attribute   | Present when          |
+| ----------- | --------------------- |
+| `data-slot` | Always `form-actions` |
+
+### useFocusInvalid
+
+Focuses the first invalid field of the form in `ref` after a submit attempt,
+as `Form` does.
+
+#### Options
+
+<auto-type-table
+  path="../../../../../packages/ui/src/hooks/use-focus-invalid.ts"
+  name="FocusInvalidOptions"
+/>

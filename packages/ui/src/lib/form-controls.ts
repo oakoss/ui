@@ -20,15 +20,43 @@ export function formControls(form: HTMLFormElement): readonly unknown[] {
     : [];
 }
 
-// A submit by a `formNoValidate` button, such as Save draft.
-export function isUnvalidatedSubmit(event: Event): boolean {
-  const submitter: unknown = Reflect.get(event, 'submitter');
+// How each Form reads whether its submit is running.
+const pendingReaders = new WeakMap<HTMLFormElement, () => boolean>();
+
+// Whether Form reports the form's submit as running, so it blocks another.
+// Only Form reports, so in any other form a submit is never blocked.
+export function isFormPending(form: HTMLFormElement): boolean {
+  return pendingReaders.get(form)?.() ?? false;
+}
+
+// Duck-typed, since `instanceof` fails for an element from another window.
+export function isHTMLElement(value: unknown): value is HTMLElement {
   return (
-    typeof submitter === 'object' &&
-    submitter !== null &&
-    'formNoValidate' in submitter &&
-    submitter.formNoValidate === true
+    typeof value === 'object' &&
+    value !== null &&
+    'dataset' in value &&
+    'focus' in value
   );
+}
+
+// Whether an event is an attempt to submit its form: any `invalid`, or a
+// submit that isn't a `formNoValidate` one (Save draft) or one Form blocks.
+export function isSubmitAttempt(event: Event): boolean {
+  if (event.type === 'invalid') return true;
+  const form = event.target;
+  if (event.type !== 'submit' || !isForm(form)) return false;
+  return !isUnvalidatedSubmit(event) && !isFormPending(form);
+}
+
+// Registers how Form reads its pending state; returns the release.
+export function reportFormPending(
+  form: HTMLFormElement,
+  isPending: () => boolean,
+): () => void {
+  pendingReaders.set(form, isPending);
+  return () => {
+    if (pendingReaders.get(form) === isPending) pendingReaders.delete(form);
+  };
 }
 
 function isArrayLike(value: unknown): value is ArrayLike<unknown> {
@@ -37,5 +65,24 @@ function isArrayLike(value: unknown): value is ArrayLike<unknown> {
     value !== null &&
     'length' in value &&
     typeof value.length === 'number'
+  );
+}
+
+function isForm(value: unknown): value is HTMLFormElement {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'elements' in value &&
+    'requestSubmit' in value
+  );
+}
+
+function isUnvalidatedSubmit(event: Event): boolean {
+  const submitter: unknown = Reflect.get(event, 'submitter');
+  return (
+    typeof submitter === 'object' &&
+    submitter !== null &&
+    'formNoValidate' in submitter &&
+    submitter.formNoValidate === true
   );
 }

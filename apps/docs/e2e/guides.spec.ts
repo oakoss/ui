@@ -46,6 +46,8 @@ test('the TanStack Form demo validates, shows server errors and submits', async 
   await expect(name).not.toHaveAttribute('aria-invalid');
   await submit.click();
   await expect(name).toHaveAttribute('aria-invalid', 'true');
+  // TanStack Form's errors land after the submit; Form waits for them.
+  await expect(name).toBeFocused();
   await expect(name).toHaveAccessibleDescription(
     'Enter at least 2 characters.',
   );

@@ -1,18 +1,11 @@
 import { type RefObject, useEffect, useState } from 'react';
 
 import { useLatest } from '#/hooks/use-latest';
-import {
-  fieldForm,
-  formControls,
-  isUnvalidatedSubmit,
-} from '#/lib/form-controls';
+import { fieldForm, formControls, isSubmitAttempt } from '#/lib/form-controls';
 
-// Whether `isMissing` holds and the last submit attempt on the form of `ref`'s
-// group found it so, until the form resets. An attempt is a submit not by a
-// `formNoValidate` button (Save draft), or any `invalid` on one of the form's
-// controls (a blocked submit fires one, and so does `checkValidity()`); one
-// that finds the field filled clears it, so clearing a value after a
-// successful submit shows nothing. See components.md.
+// Whether `isMissing` holds and the form's last submit attempt found it so,
+// until a reset; an attempt that finds the field filled clears it, so clearing
+// a value after a successful submit shows nothing. See components.md.
 export function useMissingOnSubmit(
   ref: RefObject<HTMLElement | null>,
   isMissing: boolean,
@@ -28,7 +21,7 @@ export function useMissingOnSubmit(
       return event.target === form || formControls(form).includes(event.target);
     };
     const attempt = (event: Event) => {
-      if (isOwnForm(event) && !isUnvalidatedSubmit(event)) {
+      if (isOwnForm(event) && isSubmitAttempt(event)) {
         setFlagged(missing.current);
       }
     };
