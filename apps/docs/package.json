@@ -15,6 +15,7 @@
     "pretest": "playwright install chromium",
     "preview": "vite preview",
     "test": "vitest run && playwright test",
+    "test:install": "playwright install chromium && node src/test-install.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

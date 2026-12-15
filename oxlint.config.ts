@@ -11,6 +11,8 @@ export default defineConfig({
     'coverage',
     'test-results',
     'storybook-static',
+    // An app the install test copies out and installs; its packages exist only there.
+    'tooling/install-fixture',
   ],
   options: {
     maxWarnings: 0,

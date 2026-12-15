@@ -1,0 +1,224 @@
+// docs/best-practices/registry.md says what this checks. KEEP_INSTALL=1
+// keeps both apps. INSTALL_LATEST=1, the weekly run, uses shadcn@latest and
+// drops the fixture's lockfile, as a new app gets them, and skips the
+// upgrade. See docs/research/0013-code-layout-and-strings.md.
+import { execFileSync } from 'node:child_process';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
+import {
+  checkRender,
+  itemNames,
+  listen,
+  reportSizes,
+  serve,
+  step,
+  writeSmoke,
+} from '#/lib/install-app';
+import { isItem, namespaceUrl, releaseFile } from '#/lib/registry-release';
+import { siteUrl } from '#/lib/site';
+
+const docs = path.join(import.meta.dirname, '..');
+const isLatest = process.env.INSTALL_LATEST === '1';
+const shadcn = isLatest
+  ? ['pnpm', 'dlx', 'shadcn@latest']
+  : [path.join(docs, 'node_modules/.bin/shadcn')];
+const root = run('git', ['rev-parse', '--show-toplevel'], docs).trim();
+const work = mkdtempSync(path.join(tmpdir(), 'oakoss-install-'));
+const served = path.join(work, 'served');
+const server = serve(served);
+
+try {
+  const origin = `http://127.0.0.1:${String(await listen(server))}`;
+  const items = buildRegistry(`${origin}/r`);
+  const fresh = await installFixture('fresh');
+  await shadcnStep(fresh, 'shadcn init', ['init', `${origin}/r/base.json`]);
+  await addItems(fresh, items);
+  const files = itemFiles(fresh);
+  const missing = files.filter((file) => !existsSync(path.join(fresh, file)));
+  if (missing.length > 0) {
+    throw new Error(`shadcn add didn't write ${missing.join(', ')}`);
+  }
+  await finish(fresh, origin);
+  if (!isLatest) await upgrade(origin, items, fresh, files);
+} finally {
+  server.close();
+  if (process.env.KEEP_INSTALL === '1') {
+    process.stdout.write(`Kept the installed apps in ${work}\n`);
+  } else {
+    rmSync(work, { force: true, recursive: true });
+  }
+}
+
+function addItems(app: string, items: string[], flags: string[] = []) {
+  const names = items.map((name) => `@oakoss/${name}`);
+  return shadcnStep(app, `shadcn add ${String(items.length)} items`, [
+    'add',
+    ...names,
+    ...flags,
+  ]);
+}
+
+// Writes this tree's registry into served/r, every dependency pointing at
+// `dir`.
+function buildRegistry(dir: string): string[] {
+  const built = path.join(work, 'built');
+  const bin = path.join(docs, 'node_modules/.bin/shadcn');
+  run(bin, ['build', 'registry.json', '-c', root, '-o', built], root);
+  const out = path.join(served, 'r');
+  mkdirSync(out, { recursive: true });
+  for (const file of readdirSync(built)) {
+    const json: unknown = JSON.parse(
+      readFileSync(path.join(built, file), 'utf-8'),
+    );
+    writeFileSync(path.join(out, file), JSON.stringify(releaseFile(json, dir)));
+  }
+  return itemNames(
+    readFileSync(path.join(root, 'packages/ui/registry.json'), 'utf-8'),
+  );
+}
+
+async function finish(app: string, origin: string) {
+  const name = path.basename(app);
+  writeSmoke(app, docs);
+  await step(app, 'typecheck', ['pnpm', 'exec', 'tsc', '--noEmit']);
+  await step(app, 'build', [
+    'pnpm',
+    'exec',
+    'vite',
+    'build',
+    `--base=/${name}/`,
+  ]);
+  reportSizes(app, `${name} app assets`);
+  cpSync(path.join(app, 'dist'), path.join(served, name), { recursive: true });
+  process.stdout.write('- render\n');
+  await checkRender(`${origin}/${name}/`);
+}
+
+async function installFixture(name: string): Promise<string> {
+  const app = path.join(work, name);
+  process.stdout.write(`${name} app\n`);
+  cpSync(path.join(root, 'tooling/install-fixture'), app, {
+    filter: (source) =>
+      !source.includes(`${path.sep}node_modules`) &&
+      !(isLatest && source.endsWith('pnpm-lock.yaml')),
+    recursive: true,
+  });
+  const install = ['pnpm', 'install', '--ignore-workspace'];
+  if (!isLatest) install.push('--frozen-lockfile');
+  // npm can fail for a moment; one retry, on the install alone.
+  try {
+    await step(app, 'install the fixture', install);
+  } catch {
+    await step(app, 'install the fixture, again', install);
+  }
+  return app;
+}
+
+// Each registry file target as a path in the app, via its components.json
+// aliases.
+function itemFiles(app: string): string[] {
+  const config: unknown = JSON.parse(
+    readFileSync(path.join(app, 'components.json'), 'utf-8'),
+  );
+  const aliases =
+    isItem(config) && isItem(config.aliases) ? config.aliases : {};
+  const registry: unknown = JSON.parse(
+    readFileSync(path.join(root, 'packages/ui/registry.json'), 'utf-8'),
+  );
+  if (!isItem(registry) || !Array.isArray(registry.items)) {
+    throw new Error('registry.json has no items');
+  }
+  const targets = new Set<string>();
+  for (const item of registry.items) {
+    if (!isItem(item) || item.type === 'registry:base') continue;
+    const itemFiles = Array.isArray(item.files) ? item.files : [];
+    for (const file of itemFiles) {
+      if (!isItem(file) || typeof file.target !== 'string') {
+        throw new TypeError(`${String(item.name)} has a file with no target`);
+      }
+      const [alias = '', ...rest] = file.target.split('/');
+      const dir = alias.startsWith('@') ? aliases[alias.slice(1)] : alias;
+      if (typeof dir !== 'string') {
+        throw new TypeError(`components.json has no alias for ${file.target}`);
+      }
+      targets.add(path.join(dir.replace(/^@\//u, 'src/'), ...rest));
+    }
+  }
+  return [...targets];
+}
+
+// A pre-release sorts above its release.
+function latestTag(): string {
+  const tags = run('git', ['tag', '--list', 'v*', '--sort=-v:refname'], root);
+  const tag = tags.split('\n').find((name) => /^v\d+\.\d+\.\d+$/u.test(name));
+  if (tag === undefined) throw new Error('no release tag');
+  return tag;
+}
+
+function pointRegistry(app: string, dir: string) {
+  const file = path.join(app, 'components.json');
+  const config: unknown = JSON.parse(readFileSync(file, 'utf-8'));
+  if (!isItem(config)) throw new Error('components.json is not an object');
+  const registries = isItem(config.registries) ? config.registries : {};
+  config.registries = { ...registries, '@oakoss': namespaceUrl(dir) };
+  writeFileSync(file, JSON.stringify(config, undefined, 2));
+}
+
+function run(command: string, args: string[], cwd: string): string {
+  return execFileSync(command, args, { cwd, encoding: 'utf-8', stdio: 'pipe' });
+}
+
+function shadcnStep(app: string, name: string, args: string[]) {
+  return step(app, name, [...shadcn, ...args, '--yes']);
+}
+
+// Without a terminal, add without --overwrite (shadcn 4.24.1) exits 0 at the
+// first file that differs and writes nothing more, so it overwrites and
+// field.tsx goes back.
+async function upgrade(
+  origin: string,
+  items: string[],
+  fresh: string,
+  files: string[],
+) {
+  const tag = latestTag();
+  const app = await installFixture('upgrade');
+  const release = `${siteUrl}/${tag}/r`;
+  await shadcnStep(app, `shadcn init (${tag})`, [
+    'init',
+    `${release}/base.json`,
+  ]);
+  await addItems(
+    app,
+    itemNames(run('git', ['show', `${tag}:packages/ui/registry.json`], root)),
+  );
+  const field = path.join(app, 'src/components/ui/inputs/field.tsx');
+  const kept = `// Edited by the app.\n${readFileSync(field, 'utf-8')}`;
+  pointRegistry(app, `${origin}/r`);
+  await addItems(app, items, ['--overwrite']);
+  writeFileSync(field, kept);
+  const stale = files.filter((file) => {
+    const upgraded = path.join(app, file);
+    if (upgraded === field) return false;
+    return (
+      !existsSync(upgraded) ||
+      readFileSync(upgraded, 'utf-8') !==
+        readFileSync(path.join(fresh, file), 'utf-8')
+    );
+  });
+  if (stale.length > 0) {
+    throw new Error(`the upgrade left the release's ${stale.join(', ')}`);
+  }
+  await finish(app, origin);
+}

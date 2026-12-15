@@ -26,12 +26,34 @@ jobs:
     timeout-minutes: 5
     outputs:
       release-only: ${{ steps.release.outputs.release-only }}
+      install: ${{ steps.install.outputs.install }}
     steps:
-      - if: github.event_name == 'pull_request'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
           persist-credentials: false
+
+      # The install test runs only for a change to what an app installs or to
+      # the test itself. A PR diffs against its base (HEAD^1), a push against
+      # the commit before it; a diff that can't run, or a manual run, runs it.
+      - id: install
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          paths='^((packages/ui/)?registry\.json|packages/ui/(src/|package\.json)|apps/docs/(package\.json|src/(test-install\.ts|lib/(install-app|registry-release|site)\.ts|components/demos/))|tooling/install-fixture/|package\.json|pnpm-(workspace|lock)\.yaml|\.github/(workflows/ci\.yml|actions/setup/))'
+          base=HEAD^1
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            base=$BEFORE
+            git fetch --quiet --depth=1 origin "$base" || base=
+          fi
+          install=true
+          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ] && [ -n "$base" ] &&
+            changed=$(git diff --no-renames --name-only "$base" HEAD) &&
+            ! grep -qE "$paths" <<< "$changed"; then
+            install=false
+          fi
+          echo "install=$install" >> "$GITHUB_OUTPUT"
 
       - id: release
         if: github.event_name == 'pull_request'
@@ -130,6 +152,25 @@ jobs:
           turbo-cache: storybook-${{ matrix.shard }}
 
       - run: pnpm turbo run test --filter=@oakoss/storybook -- --shard=${{ matrix.shard }}/2
+
+  install:
+    name: Install
+    needs: changes
+    if: needs.changes.outputs.install == 'true' && needs.changes.outputs.release-only != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The upgrade case installs the latest release tag first.
+          fetch-tags: true
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+        with:
+          playwright: '@oakoss/docs'
+
+      - run: pnpm test:install
 
   # A squash merge's message is built from the PR's commits and, when there
   # are several, its title; the commit-msg hook never sees it. Steps skip on
@@ -298,7 +339,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     if: always()
-    needs: [changes, check, commitlint, docs, oakum, storybook, workflows]
+    needs:
+      [changes, check, commitlint, docs, install, oakum, storybook, workflows]
     steps:
       # Gates every job in `needs`; a job left out of `needs` is not gated.
       - name: Gate on all required jobs

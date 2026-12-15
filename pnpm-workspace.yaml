@@ -2,6 +2,8 @@ packages:
   - apps/*
   - packages/*
   - tooling/*
+  # Installed apart, so an item's missing dependency can't resolve from ours.
+  - '!tooling/install-fixture'
 
 catalog:
   # Exact: a new release changes the generated Catppuccin colors.

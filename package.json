@@ -29,6 +29,7 @@
     "lint:oxlint:fix": "oxlint --fix",
     "storybook": "pnpm --filter @oakoss/storybook storybook",
     "test": "turbo run test",
+    "test:install": "pnpm --filter @oakoss/docs test:install",
     "typecheck": "turbo run typecheck && tsc --noEmit"
   },
   "devDependencies": {
