@@ -12,7 +12,7 @@ import {
 import { createServer, type Server } from 'node:http';
 import path from 'node:path';
 
-import { isItem } from '#/lib/registry-release';
+import { isItem, packageVersion } from '#/lib/registry-release';
 
 const types: Partial<Record<string, string>> = {
   '.css': 'text/css',
@@ -35,6 +35,28 @@ const demos = [
   'text-field-demo',
   'toast-demo',
 ];
+
+// The pinned React packages and their types, checked after shadcn add, which
+// installs dependencies too.
+export function checkReact(app: string, version: string) {
+  const minor = `${version.split('.').slice(0, 2).join('.')}.`;
+  const expected = [
+    ['react', version],
+    ['react-dom', version],
+    ['@types/react', minor],
+    ['@types/react-dom', minor],
+  ];
+  for (const [name = '', want = ''] of expected) {
+    const file = path.join(app, 'node_modules', name, 'package.json');
+    const installed = packageVersion(readFileSync(file, 'utf-8'));
+    const isPinned = want.endsWith('.')
+      ? installed.startsWith(want)
+      : installed === want;
+    if (!isPinned) {
+      throw new Error(`the app has ${name} ${installed}, not ${want}`);
+    }
+  }
+}
 
 // The toast and Form checks cross modules: the toast store from demo to
 // Toaster, and Form's error timing, focus and pending state to its fields
@@ -96,6 +118,37 @@ export function listen(target: Server): Promise<number> {
       resolve(address.port);
     });
   });
+}
+
+// The exact version INSTALL_REACT names, or the floor of packages/ui's react
+// peer range for "floor", so the test follows the range as it changes.
+export function pinnedReact(root: string, value: string): string | undefined {
+  if (value === '') return undefined;
+  if (value !== 'floor') {
+    if (!/^\d+\.\d+\.\d+$/u.test(value)) {
+      throw new Error(`INSTALL_REACT is "floor" or a version, not ${value}`);
+    }
+    return value;
+  }
+  const manifest: unknown = JSON.parse(
+    readFileSync(path.join(root, 'packages/ui/package.json'), 'utf-8'),
+  );
+  const peers = isItem(manifest) ? manifest.peerDependencies : undefined;
+  const range = String(isItem(peers) ? peers.react : undefined);
+  const floor = /^\^(\d+\.\d+\.\d+)$/u.exec(range)?.[1];
+  if (floor === undefined) throw new Error(`no floor in react ${range}`);
+  return floor;
+}
+
+// React and its types at the same minor, so the typecheck tests the floor too.
+export function reactPins(version: string): string[] {
+  const types = `~${version.split('.').slice(0, 2).join('.')}`;
+  return [
+    `react@${version}`,
+    `react-dom@${version}`,
+    `@types/react@${types}`,
+    `@types/react-dom@${types}`,
+  ];
 }
 
 // No size fails the run.
