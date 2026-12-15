@@ -26,12 +26,26 @@ jobs:
     timeout-minutes: 5
     outputs:
       release-only: ${{ steps.release.outputs.release-only }}
+      install: ${{ steps.install.outputs.install }}
     steps:
-      - if: github.event_name == 'pull_request'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
           persist-credentials: false
+
+      # The install test runs only for a change to what an app installs or to
+      # the test itself. HEAD^1 is a PR's base, or on main the commit before a
+      # squash merge; a manual run always runs it.
+      - id: install
+        run: |
+          set -euo pipefail
+          paths='^(packages/ui/(src/|registry\.json|package\.json)|apps/docs/(package\.json|src/test-install\.ts|src/lib/registry-release\.ts)|tooling/install-fixture/|pnpm-(workspace|lock)\.yaml|\.github/workflows/ci\.yml)'
+          install=true
+          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ] &&
+            ! grep -qE "$paths" <<< "$(git diff --name-only HEAD^1 HEAD)"; then
+            install=false
+          fi
+          echo "install=$install" >> "$GITHUB_OUTPUT"
 
       - id: release
         if: github.event_name == 'pull_request'
@@ -130,6 +144,23 @@ jobs:
           turbo-cache: storybook-${{ matrix.shard }}
 
       - run: pnpm turbo run test --filter=@oakoss/storybook -- --shard=${{ matrix.shard }}/2
+
+  # Installs every registry item into a fresh app outside the workspace,
+  # then typechecks and builds it (apps/docs/src/test-install.ts).
+  install:
+    name: Install
+    needs: changes
+    if: needs.changes.outputs.install == 'true' && needs.changes.outputs.release-only != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+
+      - run: pnpm test:install
 
   # A squash merge's message is built from the PR's commits and, when there
   # are several, its title; the commit-msg hook never sees it. Steps skip on
@@ -298,7 +329,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     if: always()
-    needs: [changes, check, commitlint, docs, oakum, storybook, workflows]
+    needs:
+      [changes, check, commitlint, docs, install, oakum, storybook, workflows]
     steps:
       # Gates every job in `needs`; a job left out of `needs` is not gated.
       - name: Gate on all required jobs

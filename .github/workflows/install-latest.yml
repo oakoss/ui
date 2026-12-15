@@ -1,0 +1,31 @@
+name: Install latest
+
+# Apps run shadcn@latest and get the newest packages, so a release outside
+# this repo can break installs with no commit here. CI's install job pins
+# both; this run doesn't. A failure shows in Actions.
+on:
+  schedule:
+    - cron: '0 13 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  TURBO_TELEMETRY_DISABLED: '1'
+
+jobs:
+  install:
+    name: Install with shadcn@latest
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+
+      - run: pnpm test:install
+        env:
+          INSTALL_LATEST: '1'
