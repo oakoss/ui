@@ -5651,11 +5651,6 @@
           "target": "@lib/cookies.ts"
         },
         {
-          "path": "src/hooks/use-media-query.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-media-query.ts"
-        },
-        {
           "path": "src/hooks/use-scroll-region.ts",
           "type": "registry:hook",
           "target": "@hooks/use-scroll-region.ts"
