@@ -159,6 +159,8 @@ jobs:
           persist-credentials: false
 
       - uses: ./.github/actions/setup
+        with:
+          playwright: '@oakoss/docs'
 
       - run: pnpm test:install
 

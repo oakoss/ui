@@ -1,3 +1,4 @@
+import { chromium } from '@playwright/test';
 // Installs every registry item into a fresh copy of tooling/install-fixture
 // the way the installation page says, then typechecks and builds it, so an
 // item that ships a broken file or misses a dependency fails here. The
@@ -7,6 +8,7 @@
 // See docs/research/0013-code-layout-and-strings.md.
 import { execFile, execFileSync } from 'node:child_process';
 import {
+  appendFileSync,
   cpSync,
   existsSync,
   mkdirSync,
@@ -14,6 +16,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from 'node:fs';
 import { createServer, type Server } from 'node:http';
@@ -33,20 +36,45 @@ const work = mkdtempSync(path.join(tmpdir(), 'oakoss-install-'));
 const served = path.join(work, 'served');
 const app = path.join(work, 'app');
 
-// The server answers while the steps run, so they run asynchronously.
+// Serves the registry under /r/ and, once built, the app at /. It answers
+// while the steps run, so they run asynchronously.
 const server = createServer((request, response) => {
   const { pathname } = new URL(request.url ?? '/', 'http://127.0.0.1');
-  const file = path.join(served, path.normalize(pathname));
+  const page = pathname.endsWith('/') ? `${pathname}index.html` : pathname;
+  const file = path.join(served, path.normalize(page));
   if (!file.startsWith(served) || !existsSync(file)) {
     response.writeHead(404).end();
     return;
   }
-  response.writeHead(200, { 'content-type': 'application/json' });
+  response.writeHead(200, { 'content-type': types[path.extname(file)] ?? '' });
   response.end(readFileSync(file));
 });
 
+const types: Partial<Record<string, string>> = {
+  '.css': 'text/css',
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.json': 'application/json',
+  '.svg': 'image/svg+xml',
+};
+
+// Docs demos the smoke page renders: a field with Form, overlays, a toast,
+// a data table and a chart, as a visitor copies them.
+const demos = [
+  'chart-demo',
+  'combobox-demo',
+  'data-table-demo',
+  'date-picker-demo',
+  'dialog-demo',
+  'form-demo',
+  'select-demo',
+  'text-field-demo',
+  'toast-demo',
+];
+
 try {
-  const dir = `http://127.0.0.1:${String(await listen(server))}/r`;
+  const origin = `http://127.0.0.1:${String(await listen(server))}`;
+  const dir = `${origin}/r`;
   const items = buildRegistry(dir);
   cpSync(fixture, app, {
     filter: (source) =>
@@ -69,8 +97,12 @@ try {
     ...items.map((name) => `@oakoss/${name}`),
     '--yes',
   ]);
+  writeSmoke();
   await step('typecheck', ['pnpm', 'exec', 'tsc', '--noEmit']);
   await step('build', ['pnpm', 'exec', 'vite', 'build']);
+  reportSizes();
+  cpSync(path.join(app, 'dist'), served, { recursive: true });
+  await checkRender(`${origin}/`);
 } finally {
   server.close();
   if (process.env.KEEP_INSTALL === '1') {
@@ -107,6 +139,39 @@ function buildRegistry(dir: string): string[] {
     .map((item) => (isItem(item) ? String(item.name) : ''));
 }
 
+// Every demo renders without an error, and a toast shows, which crosses the
+// toast store's module from the demo to the Toaster.
+async function checkRender(url: string) {
+  process.stdout.write('- render\n');
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    const errors: string[] = [];
+    page.on('pageerror', (error) => {
+      errors.push(error.message);
+    });
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+    await page.goto(url);
+    const counts = await Promise.all(
+      demos.map((demo) => page.locator(`[data-demo="${demo}"] *`).count()),
+    );
+    for (const [index, demo] of demos.entries()) {
+      if (counts[index] === 0) errors.push(`${demo} rendered nothing`);
+    }
+    if (errors.length > 0) throw new Error(errors.join('\n'));
+    await page
+      .locator('[data-demo="toast-demo"]')
+      .getByRole('button', { name: 'Save' })
+      .click();
+    await page.getByText('Changes saved').waitFor({ timeout: 5000 });
+    if (errors.length > 0) throw new Error(errors.join('\n'));
+  } finally {
+    await browser.close();
+  }
+}
+
 function listen(target: Server): Promise<number> {
   return new Promise((resolve, reject) => {
     target.once('error', reject);
@@ -119,6 +184,29 @@ function listen(target: Server): Promise<number> {
       resolve(address.port);
     });
   });
+}
+
+// The smoke page's built assets, in CI's job summary, to see what a change
+// does to an app's bundle. No size fails the run.
+function reportSizes() {
+  const summary = process.env.GITHUB_STEP_SUMMARY;
+  if (summary === undefined || summary === '') return;
+  const assets = path.join(app, 'dist/assets');
+  const rows = readdirSync(assets).map((file) => {
+    const kb = (statSync(path.join(assets, file)).size / 1024).toFixed(1);
+    return `| ${file} | ${kb} KB |`;
+  });
+  appendFileSync(
+    summary,
+    [
+      '### Smoke page assets',
+      '',
+      '| File | Size |',
+      '| --- | --- |',
+      ...rows,
+      '',
+    ].join('\n'),
+  );
 }
 
 function run(command: string, args: string[], cwd: string): string {
@@ -139,4 +227,44 @@ function step(name: string, [command = '', ...args]: string[]): Promise<void> {
       reject(new Error(`${name} failed`, { cause: error }));
     });
   });
+}
+
+// Copies the demos in with the app's import paths, and a page that renders
+// each in its own section beside a Toaster.
+function writeSmoke() {
+  const target = path.join(app, 'src/demos');
+  mkdirSync(target, { recursive: true });
+  const parts = demos.map((demo) => {
+    const source = readFileSync(
+      path.join(docs, 'src/components/demos', `${demo}.tsx`),
+      'utf-8',
+    );
+    writeFileSync(
+      path.join(target, `${demo}.tsx`),
+      source.replaceAll("'@oakoss/ui/", "'@/"),
+    );
+    const name = /export function (\w+)/u.exec(source)?.[1];
+    if (name === undefined) throw new Error(`${demo} exports no component`);
+    return { demo, name };
+  });
+  const smoke = [
+    "import { Toaster } from '@/components/ui/feedback/toast/toast';",
+    ...parts.map(
+      ({ demo, name }) => `import { ${name} } from './demos/${demo}';`,
+    ),
+    '',
+    'export function Smoke() {',
+    '  return (',
+    '    <main>',
+    ...parts.map(
+      ({ demo, name }) =>
+        `      <section data-demo="${demo}"><${name} /></section>`,
+    ),
+    '      <Toaster />',
+    '    </main>',
+    '  );',
+    '}',
+    '',
+  ];
+  writeFileSync(path.join(app, 'src/smoke.tsx'), smoke.join('\n'));
 }
