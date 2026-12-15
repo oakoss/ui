@@ -4,6 +4,7 @@ import {
   type RefObject,
   use,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
 } from 'react';
 import {
@@ -23,7 +24,6 @@ import {
 } from '#/components/ui/inputs/field';
 import { Input, type InputSize } from '#/components/ui/inputs/input';
 import { InputGroup } from '#/components/ui/inputs/input-group';
-import { useLatest } from '#/hooks/use-latest';
 import { requiredFields, useRequiredValue } from '#/hooks/use-required-value';
 import { cn, cx } from '#/lib/cx';
 import { fieldForm, isSubmitAttempt } from '#/lib/form-controls';
@@ -157,7 +157,7 @@ function TrackTyped({
   liveRef: RefObject<{ value: number } | null>;
 }) {
   const state = use(NumberFieldStateContext);
-  const latest = useLatest(state);
+  const readState = useEffectEvent(() => state);
   useLayoutEffect(() => {
     liveRef.current = state === null ? null : { value: state.numberValue };
   });
@@ -165,7 +165,7 @@ function TrackTyped({
     const root = fieldRef.current?.getRootNode() ?? document;
     const commit = (event: Event) => {
       const field = fieldRef.current;
-      const typed = latest.current;
+      const typed = readState();
       if (!field || !typed || event.target !== fieldForm(field)) return;
       if (isSubmitAttempt(event) && Number.isNaN(typed.numberValue)) {
         typed.commit();
@@ -175,6 +175,6 @@ function TrackTyped({
     return () => {
       root.removeEventListener('submit', commit, { capture: true });
     };
-  }, [fieldRef, latest]);
+  }, [fieldRef]);
   return null;
 }

@@ -2850,11 +2850,6 @@
           "target": "@hooks/use-missing-on-submit.ts"
         },
         {
-          "path": "src/hooks/use-latest.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-latest.ts"
-        },
-        {
           "path": "src/lib/form-controls.ts",
           "type": "registry:lib",
           "target": "@lib/form-controls.ts"
@@ -2975,11 +2970,6 @@
           "path": "src/hooks/use-missing-on-submit.ts",
           "type": "registry:hook",
           "target": "@hooks/use-missing-on-submit.ts"
-        },
-        {
-          "path": "src/hooks/use-latest.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-latest.ts"
         },
         {
           "path": "src/lib/form-controls.ts",
@@ -3485,11 +3475,6 @@
           "target": "@hooks/use-missing-on-submit.ts"
         },
         {
-          "path": "src/hooks/use-latest.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-latest.ts"
-        },
-        {
           "path": "src/lib/form-controls.ts",
           "type": "registry:lib",
           "target": "@lib/form-controls.ts"
@@ -3685,11 +3670,6 @@
           "target": "@hooks/use-toast-lifecycle.ts"
         },
         {
-          "path": "src/hooks/use-css-vars.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-css-vars.ts"
-        },
-        {
           "path": "src/hooks/use-toast-region.ts",
           "type": "registry:hook",
           "target": "@hooks/use-toast-region.ts"
@@ -3703,11 +3683,6 @@
           "path": "src/hooks/use-toast-swipe.ts",
           "type": "registry:hook",
           "target": "@hooks/use-toast-swipe.ts"
-        },
-        {
-          "path": "src/hooks/use-latest.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-latest.ts"
         },
         {
           "path": "src/lib/empty-node.ts",
@@ -3912,11 +3887,6 @@
           "target": "@hooks/use-missing-on-submit.ts"
         },
         {
-          "path": "src/hooks/use-latest.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-latest.ts"
-        },
-        {
           "path": "src/lib/form-controls.ts",
           "type": "registry:lib",
           "target": "@lib/form-controls.ts"
@@ -3988,11 +3958,6 @@
           "path": "src/lib/form-controls.ts",
           "type": "registry:lib",
           "target": "@lib/form-controls.ts"
-        },
-        {
-          "path": "src/hooks/use-latest.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-latest.ts"
         },
         {
           "path": "src/lib/value-missing.ts",
@@ -4165,11 +4130,6 @@
           "target": "@lib/form-controls.ts"
         },
         {
-          "path": "src/hooks/use-latest.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-latest.ts"
-        },
-        {
           "path": "src/lib/value-missing.ts",
           "type": "registry:lib",
           "target": "@lib/value-missing.ts"
@@ -4321,11 +4281,6 @@
           "target": "@lib/form-controls.ts"
         },
         {
-          "path": "src/hooks/use-latest.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-latest.ts"
-        },
-        {
           "path": "src/lib/value-missing.ts",
           "type": "registry:lib",
           "target": "@lib/value-missing.ts"
@@ -4428,11 +4383,6 @@
           "path": "src/hooks/use-missing-on-submit.ts",
           "type": "registry:hook",
           "target": "@hooks/use-missing-on-submit.ts"
-        },
-        {
-          "path": "src/hooks/use-latest.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-latest.ts"
         },
         {
           "path": "src/lib/form-controls.ts",
@@ -5080,11 +5030,6 @@
           "target": "@hooks/use-missing-on-submit.ts"
         },
         {
-          "path": "src/hooks/use-latest.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-latest.ts"
-        },
-        {
           "path": "src/lib/form-controls.ts",
           "type": "registry:lib",
           "target": "@lib/form-controls.ts"
@@ -5160,11 +5105,6 @@
           "target": "@hooks/use-missing-on-submit.ts"
         },
         {
-          "path": "src/hooks/use-latest.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-latest.ts"
-        },
-        {
           "path": "src/lib/form-controls.ts",
           "type": "registry:lib",
           "target": "@lib/form-controls.ts"
@@ -5232,11 +5172,6 @@
           "path": "src/lib/form-controls.ts",
           "type": "registry:lib",
           "target": "@lib/form-controls.ts"
-        },
-        {
-          "path": "src/hooks/use-latest.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-latest.ts"
         },
         {
           "path": "src/lib/value-missing.ts",
@@ -5421,11 +5356,6 @@
           "target": "@lib/form-controls.ts"
         },
         {
-          "path": "src/hooks/use-latest.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-latest.ts"
-        },
-        {
           "path": "src/lib/value-missing.ts",
           "type": "registry:lib",
           "target": "@lib/value-missing.ts"
@@ -5489,11 +5419,6 @@
           "path": "src/lib/form-controls.ts",
           "type": "registry:lib",
           "target": "@lib/form-controls.ts"
-        },
-        {
-          "path": "src/hooks/use-latest.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-latest.ts"
         },
         {
           "path": "src/lib/value-missing.ts",
@@ -5563,11 +5488,6 @@
           "path": "src/lib/form-controls.ts",
           "type": "registry:lib",
           "target": "@lib/form-controls.ts"
-        },
-        {
-          "path": "src/hooks/use-latest.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-latest.ts"
         },
         {
           "path": "src/lib/value-missing.ts",
@@ -5653,11 +5573,6 @@
           "target": "@lib/form-controls.ts"
         },
         {
-          "path": "src/hooks/use-latest.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-latest.ts"
-        },
-        {
           "path": "src/lib/value-missing.ts",
           "type": "registry:lib",
           "target": "@lib/value-missing.ts"
@@ -5734,11 +5649,6 @@
           "path": "src/lib/cookies.ts",
           "type": "registry:lib",
           "target": "@lib/cookies.ts"
-        },
-        {
-          "path": "src/hooks/use-media-query.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-media-query.ts"
         },
         {
           "path": "src/hooks/use-scroll-region.ts",
@@ -5853,11 +5763,6 @@
           "path": "src/hooks/use-data-table-state.ts",
           "type": "registry:hook",
           "target": "@hooks/use-data-table-state.ts"
-        },
-        {
-          "path": "src/hooks/use-latest.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-latest.ts"
         },
         {
           "path": "src/lib/data-table-headers.ts",

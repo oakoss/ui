@@ -1,4 +1,10 @@
-import { type ReactNode, type RefObject, useEffect, useRef } from 'react';
+import {
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useRef,
+} from 'react';
 import { mergeProps } from 'react-aria/mergeProps';
 import { type ToastAria, useToast } from 'react-aria/useToast';
 import { tv } from 'tailwind-variants/lite';
@@ -13,7 +19,7 @@ import {
 } from '#/components/ui/feedback/toast/toast-body';
 import { ToastClose } from '#/components/ui/feedback/toast/toast-buttons';
 import { useToastLifecycle } from '#/hooks/use-toast-lifecycle';
-import { useStackSlot } from '#/hooks/use-toast-stack';
+import { useToastHeight } from '#/hooks/use-toast-stack';
 import { useToastSwipe } from '#/hooks/use-toast-swipe';
 import { cn } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
@@ -57,51 +63,42 @@ const styles = tv({
   },
 });
 
+type SlotStyle = CSSProperties &
+  Record<'--toast-offset' | '--toast-scale' | '--toast-z', string>;
+
 // A non-modal alertdialog for keyboard reach; announcing is the Toaster's
 // live regions' job, so none of its content is a live region.
-export function ToastItemView({
-  align,
-  closeLabel,
-  icons,
-  item,
-  onAnnounce,
-  onHeight,
-  pendingLabel,
-  side,
-  slot,
-  store,
-}: ToastItemProps) {
-  const {
-    aria,
-    descriptionRef,
-    innerRef,
-    isEntering,
-    keyboardProps,
-    ref,
-    swipeProps,
-    titleRef,
-  } = useToastParts({ align, item, onAnnounce, onHeight, side, slot, store });
+export function ToastItemView(props: ToastItemProps) {
+  const { closeLabel, icons, item, pendingLabel, side, slot, store } = props;
+  const parts = useToastParts(props);
+  const { aria } = parts;
   const s = styles({ side });
+  const style: SlotStyle = {
+    '--toast-offset': `${String(slot.offset)}px`,
+    '--toast-scale': String(slot.scale),
+    '--toast-z': String(slot.z),
+  };
 
   return (
     <div
-      {...mergeProps(aria.toastProps, keyboardProps, swipeProps)}
+      {...mergeProps(aria.toastProps, parts.keyboardProps, parts.swipeProps)}
       {...labelling(item.content, aria.toastProps)}
-      {...stateAttributes(item, slot, isEntering)}
+      {...stateAttributes(item, slot, parts.isEntering)}
       className={cn(s.toast())}
       data-slot="toast"
-      ref={ref}
+      ref={parts.ref}
+      style={style}
     >
       <ToastInner
         aria={aria}
         closeLabel={closeLabel}
-        descriptionRef={descriptionRef}
+        descriptionRef={parts.descriptionRef}
         icons={icons}
-        innerRef={innerRef}
+        innerRef={parts.innerRef}
         item={item}
         pendingLabel={pendingLabel}
         store={store}
-        titleRef={titleRef}
+        titleRef={parts.titleRef}
       />
     </div>
   );
@@ -242,7 +239,7 @@ function useToastParts({
   const aria = useToast({ toast: item }, store, ref);
   const { isEntering, keyboardProps } = useToastLifecycle(ref, item, store);
   useAnnouncement(item, onAnnounce, titleRef, descriptionRef);
-  useStackSlot({ inner: innerRef, onHeight, outer: ref, slot });
+  useToastHeight({ inner: innerRef, onHeight, outer: ref });
   const swipeProps = useToastSwipe({
     align,
     isDisabled: item.isExiting || slot.isHidden,

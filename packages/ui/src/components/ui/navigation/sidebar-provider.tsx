@@ -10,10 +10,10 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react';
 
 import { useCookieState } from '#/hooks/use-cookie-state';
-import { useMediaQuery } from '#/hooks/use-media-query';
 import { cn } from '#/lib/cx';
 
 export type SidebarCollapsible = 'icon' | 'none' | 'offcanvas';
@@ -196,6 +196,24 @@ function isEditable(target: EventTarget | null) {
     target instanceof HTMLElement &&
     (target.isContentEditable ||
       target.closest('input, textarea, select') !== null)
+  );
+}
+
+// Read during render, so a client's first render is right; a server renders
+// false, and hydration switches to the browser's answer without a mismatch.
+function useMediaQuery(query: string) {
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const list = matchMedia(query);
+      list.addEventListener('change', onChange);
+      return () => list.removeEventListener('change', onChange);
+    },
+    [query],
+  );
+  return useSyncExternalStore(
+    subscribe,
+    () => matchMedia(query).matches,
+    () => false,
   );
 }
 

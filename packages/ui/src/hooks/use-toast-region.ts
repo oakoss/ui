@@ -10,7 +10,6 @@ import { useToastRegion } from 'react-aria/useToast';
 
 import type { ToastItem, ToastStore } from '#/lib/toast/toast-store';
 
-import { useCssVars } from '#/hooks/use-css-vars';
 import { useToastStack } from '#/hooks/use-toast-stack';
 import { toasterInset } from '#/lib/toast/toast-stack';
 
@@ -42,11 +41,6 @@ export function useToastRegionParts({
     },
     [store],
   );
-  useCssVars(ref, {
-    '--toast-front-height':
-      stack.frontHeight > 0 ? `${String(stack.frontHeight)}px` : undefined,
-    '--toaster-height': `${String(stack.height + toasterInset)}px`,
-  });
   const isScrollable = useOverflows(ref, stack.height + toasterInset);
   return {
     ref,

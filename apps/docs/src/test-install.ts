@@ -1,7 +1,9 @@
 // docs/best-practices/registry.md says what this checks. KEEP_INSTALL=1
 // keeps both apps. INSTALL_LATEST=1, the weekly run, uses shadcn@latest and
 // drops the fixture's lockfile, as a new app gets them, and skips the
-// upgrade. See docs/research/0013-code-layout-and-strings.md.
+// upgrade. INSTALL_REACT=floor, or an exact version, pins the fresh app's
+// React and its types and skips the upgrade, which no React version changes.
+// See docs/research/0013-code-layout-and-strings.md.
 import { execFileSync } from 'node:child_process';
 import {
   cpSync,
@@ -17,9 +19,12 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import {
+  checkReact,
   checkRender,
   itemNames,
   listen,
+  pinnedReact,
+  reactPins,
   reportSizes,
   serve,
   step,
@@ -34,6 +39,7 @@ const shadcn = isLatest
   ? ['pnpm', 'dlx', 'shadcn@latest']
   : [path.join(docs, 'node_modules/.bin/shadcn')];
 const root = run('git', ['rev-parse', '--show-toplevel'], docs).trim();
+const react = pinnedReact(root, process.env.INSTALL_REACT ?? '');
 const work = mkdtempSync(path.join(tmpdir(), 'oakoss-install-'));
 const served = path.join(work, 'served');
 const server = serve(served);
@@ -49,8 +55,11 @@ try {
   if (missing.length > 0) {
     throw new Error(`shadcn add didn't write ${missing.join(', ')}`);
   }
+  if (react !== undefined) checkReact(fresh, react);
   await finish(fresh, origin);
-  if (!isLatest) await upgrade(origin, items, fresh, files);
+  if (!isLatest && react === undefined) {
+    await upgrade(origin, items, fresh, files);
+  }
 } finally {
   server.close();
   if (process.env.KEEP_INSTALL === '1') {
@@ -121,6 +130,14 @@ async function installFixture(name: string): Promise<string> {
     await step(app, 'install the fixture', install);
   } catch {
     await step(app, 'install the fixture, again', install);
+  }
+  if (react !== undefined) {
+    const pin = ['pnpm', 'add', '--ignore-workspace', ...reactPins(react)];
+    try {
+      await step(app, `pin React ${react}`, pin);
+    } catch {
+      await step(app, `pin React ${react}, again`, pin);
+    }
   }
   return app;
 }

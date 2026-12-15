@@ -1,6 +1,5 @@
-import { type RefObject, useEffect, useState } from 'react';
+import { type RefObject, useEffect, useEffectEvent, useState } from 'react';
 
-import { useLatest } from '#/hooks/use-latest';
 import { fieldForm, formControls, isSubmitAttempt } from '#/lib/form-controls';
 
 // Whether the form's last submit attempt found the field missing, by
@@ -11,7 +10,7 @@ export function useMissingAttempt(
   isMissing: () => boolean,
 ): boolean {
   const [isFlagged, setFlagged] = useState(false);
-  const missing = useLatest(isMissing);
+  const isMissingNow = useEffectEvent(isMissing);
   useEffect(() => {
     const root = ref.current?.getRootNode() ?? document;
     // Read at each event: the form can mount or change after this effect.
@@ -22,7 +21,7 @@ export function useMissingAttempt(
     };
     const attempt = (event: Event) => {
       if (isOwnForm(event) && isSubmitAttempt(event)) {
-        setFlagged(missing.current());
+        setFlagged(isMissingNow());
       }
     };
     const reset = (event: Event) => {
@@ -37,7 +36,7 @@ export function useMissingAttempt(
       root.removeEventListener('invalid', attempt, options);
       root.removeEventListener('reset', reset, options);
     };
-  }, [missing, ref]);
+  }, [ref]);
   return isFlagged;
 }
 

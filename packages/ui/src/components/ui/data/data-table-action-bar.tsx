@@ -1,4 +1,10 @@
-import { type ReactNode, type RefObject, useLayoutEffect, useRef } from 'react';
+import {
+  type ReactNode,
+  type RefObject,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+} from 'react';
 import { Toolbar, type ToolbarProps } from 'react-aria-components';
 
 import type { DataTableSelection } from '#/lib/data-table-selection';
@@ -8,7 +14,6 @@ import {
   type DataTableSelectionSummary,
   useDataTableSelection,
 } from '#/hooks/use-data-table-selection';
-import { useLatest } from '#/hooks/use-latest';
 import { cn } from '#/lib/cx';
 
 export type DataTableActionBarProps = {
@@ -177,12 +182,12 @@ function SelectionStatus({
 // React Aria's Toolbar takes no key handlers. Focus left in the bar, or in a
 // dialog whose trigger went with it, would drop to the page.
 function useBarFocus(ref: RefObject<HTMLDivElement | null>, clear: () => void) {
-  const clearRef = useLatest(clear);
+  const onEscape = useEffectEvent(clear);
   useLayoutEffect(() => {
     const bar = ref.current;
     const root = bar?.closest('[data-slot=data-table]');
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') clearRef.current();
+      if (event.key === 'Escape') onEscape();
     };
     bar?.addEventListener('keydown', onKeyDown);
     return () => {
@@ -198,5 +203,5 @@ function useBarFocus(ref: RefObject<HTMLDivElement | null>, clear: () => void) {
         }
       });
     };
-  }, [clearRef, ref]);
+  }, [ref]);
 }

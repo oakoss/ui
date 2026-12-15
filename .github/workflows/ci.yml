@@ -154,11 +154,16 @@ jobs:
       - run: pnpm turbo run test --filter=@oakoss/storybook -- --shard=${{ matrix.shard }}/2
 
   install:
-    name: Install
+    name: Install${{ matrix.react && format(' (React {0})', matrix.react) || '' }}
     needs: changes
     if: needs.changes.outputs.install == 'true' && needs.changes.outputs.release-only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # The fixture's React, then packages/ui's react peer range's floor.
+        react: ['', floor]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -171,6 +176,8 @@ jobs:
           playwright: '@oakoss/docs'
 
       - run: pnpm test:install
+        env:
+          INSTALL_REACT: ${{ matrix.react }}
 
   # A squash merge's message is built from the PR's commits and, when there
   # are several, its title; the commit-msg hook never sees it. Steps skip on

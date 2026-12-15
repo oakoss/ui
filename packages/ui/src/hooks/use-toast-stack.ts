@@ -4,6 +4,7 @@ import {
   type PointerEvent,
   type RefObject,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useReducer,
   useState,
@@ -16,9 +17,7 @@ import { useInteractOutside } from 'react-aria/useInteractOutside';
 
 import type { ToastItem, ToastStore } from '#/lib/toast/toast-store';
 
-import { useCssVars } from '#/hooks/use-css-vars';
-import { useLatest } from '#/hooks/use-latest';
-import { stackToasts, type ToastSlot } from '#/lib/toast/toast-stack';
+import { stackToasts } from '#/lib/toast/toast-stack';
 import {
   closedStack,
   nextStackOpen,
@@ -26,27 +25,24 @@ import {
 } from '#/lib/toast/toast-stack-open';
 import { isOnControl } from '#/lib/toast/toast-swipe';
 
-// Places a toast in the stack and reports its natural height, measured from
-// its inner part, which a collapsed stack never clips.
-export function useStackSlot({
+// Measures the inner part, which a collapsed stack never clips.
+export function useToastHeight({
   inner,
   onHeight,
   outer,
-  slot,
 }: {
   inner: RefObject<HTMLElement | null>;
   onHeight: (height: number) => void;
   outer: RefObject<HTMLElement | null>;
-  slot: ToastSlot;
 }) {
-  const onHeightRef = useLatest(onHeight);
+  const reportHeight = useEffectEvent(onHeight);
   useLayoutEffect(() => {
     const report = () => {
       const content = inner.current;
       const card = outer.current;
       if (!content || !card) return;
       const border = card.offsetHeight - card.clientHeight;
-      onHeightRef.current(content.offsetHeight + border);
+      reportHeight(content.offsetHeight + border);
     };
     report();
     const observer = new ResizeObserver(report);
@@ -54,12 +50,7 @@ export function useStackSlot({
     return () => {
       observer.disconnect();
     };
-  }, [inner, onHeightRef, outer]);
-  useCssVars(outer, {
-    '--toast-offset': `${String(slot.offset)}px`,
-    '--toast-scale': String(slot.scale),
-    '--toast-z': String(slot.z),
-  });
+  }, [inner, outer]);
 }
 
 export function useToastStack({

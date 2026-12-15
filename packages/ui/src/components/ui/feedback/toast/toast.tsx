@@ -1,4 +1,9 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import {
+  type CSSProperties,
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { tv } from 'tailwind-variants/lite';
 
@@ -19,6 +24,7 @@ import {
   defaultToastLimit,
   defaultToastVisible,
 } from '#/lib/toast/toast-content';
+import { toasterInset } from '#/lib/toast/toast-stack';
 
 export { toast } from '#/lib/toast/toast-api';
 
@@ -92,6 +98,12 @@ const styles = tv({
   },
 });
 
+// React leaves an undefined custom property unset, so toasts behind keep their
+// own height until the front one is measured.
+type RegionStyle = CSSProperties &
+  Record<'--toast-front-height', string | undefined> &
+  Record<'--toaster-height', string>;
+
 // Renders the store's toasts. It sits on the body, like React Aria's
 // overlays, so an open modal never hides it.
 export function Toaster({
@@ -159,26 +171,22 @@ function subscribeNever() {
 }
 
 // A landmark only while it holds toasts, so F6 never stops on an empty one.
-function ToastRegion({
-  className,
-  icons,
-  isExpanded,
-  items,
-  messages,
-  onAnnounce,
-  placement,
-  store,
-  visible,
-}: ToastRegionProps) {
+function ToastRegion(props: ToastRegionProps) {
+  const { className, icons, items, messages, placement, store } = props;
   const { align, side } = placements[placement];
   const { ref, regionProps, stack } = useToastRegionParts({
-    isExpanded,
+    isExpanded: props.isExpanded,
     items,
     label: messages?.region?.(items.length),
     side,
     store,
-    visible,
+    visible: props.visible,
   });
+  const style: RegionStyle = {
+    '--toast-front-height':
+      stack.frontHeight > 0 ? `${String(stack.frontHeight)}px` : undefined,
+    '--toaster-height': `${String(stack.height + toasterInset)}px`,
+  };
   return (
     <div
       {...regionProps}
@@ -186,6 +194,7 @@ function ToastRegion({
       data-placement={placement}
       data-slot="toast-viewport"
       ref={ref}
+      style={style}
     >
       <div className="relative h-(--toaster-height) w-full shrink-0">
         {stack.placed.map(({ item, slot }) => (
@@ -195,7 +204,7 @@ function ToastRegion({
             icons={icons}
             item={item}
             key={item.instance}
-            onAnnounce={onAnnounce}
+            onAnnounce={props.onAnnounce}
             onHeight={(height) => {
               stack.onHeight(item.instance, height);
             }}
