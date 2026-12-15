@@ -49,7 +49,7 @@ jobs:
           fi
           install=true
           if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ] && [ -n "$base" ] &&
-            changed=$(git diff --name-only "$base" HEAD) &&
+            changed=$(git diff --no-renames --name-only "$base" HEAD) &&
             ! grep -qE "$paths" <<< "$changed"; then
             install=false
           fi

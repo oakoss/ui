@@ -223,10 +223,11 @@ async function checkPending(page: Page) {
   await form.getByRole('textbox', { name: /^Username/u }).fill('ada');
   const submit = form.getByRole('button', { name: 'Sign up' });
   await submit.click();
-  await form.locator('button[data-pending]').waitFor({ timeout: 5000 });
-  await form.getByText('That username is taken.').waitFor({ timeout: 5000 });
-  if ((await form.locator('button[data-pending]').count()) > 0) {
-    throw new Error('the submit stayed pending after the server answered');
+  const pending = form.locator('button[data-pending]');
+  await pending.waitFor({ timeout: 5000 });
+  await pending.waitFor({ state: 'detached', timeout: 5000 });
+  if ((await form.getByText('That username is taken.').count()) === 0) {
+    throw new Error('the submit stopped pending before the server answered');
   }
 }
 
