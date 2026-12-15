@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.0 (2026-12-15)
+
+### Added
+
+Fields under aria validation show their errors once the user commits a value (leaves a typed field, or picks an option, date or box) or submits, not at the first keystroke; once shown, they clear and return as the value changes. `errorTiming` on `Form` or a field picks `"commit"` (the default), `"change"` or `"submit"`. An `isInvalid` you pass, and `Form`'s `validationErrors` for a field, still show at once. To keep showing errors as the user types, set `errorTiming="change"`.
+
+`Form` announces, through a polite live region, an error that shows after the user has left its field, with the field's label, so screen reader users hear it after moving on. Errors a submit shows aren't announced, since focus moves to the first one; with `focusInvalid={false}`, the first is read out instead. The `Form` must use `validationBehavior="aria"`.
+
 ## 0.9.0 (2026-12-14)
 
 ### Added
