@@ -29,7 +29,8 @@ const noOlives = (value: string[]) =>
   value.includes('olives') ? 'No olives today.' : null;
 
 // The group's errors come from its errors prop, its errorMessage, or its
-// validate function, which aria validation shows without a submit.
+// validate function, which aria validation under errorTiming="change" shows
+// without a submit.
 export const Errors: Story = {
   play: async ({ canvas }) => {
     const [fromErrors, fromMessage, fromValidate] =
@@ -48,6 +49,7 @@ export const Errors: Story = {
       </CheckboxGroup>
       <CheckboxGroup
         defaultValue={['olives']}
+        errorTiming="change"
         label="Validate"
         validate={noOlives}
         validationBehavior="aria"

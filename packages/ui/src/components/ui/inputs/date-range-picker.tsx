@@ -7,6 +7,7 @@ import {
 } from 'react-aria-components';
 
 import type { Shortcut } from '#/components/ui/inputs/field';
+import type { ErrorTiming } from '#/hooks/use-error-timing';
 
 import { RangeCalendar } from '#/components/ui/inputs/calendar';
 import {
@@ -38,6 +39,7 @@ export type DateRangePickerLayoutProps = {
 } & Omit<DatePickerLayoutProps, 'timeLabel'>;
 
 export type DateRangePickerProps<T extends DateValue = DateValue> = {
+  errorTiming?: ErrorTiming;
   granularity?: GranularityOf<T>;
   ref?: Ref<HTMLDivElement>;
   requiredLabel?: string;

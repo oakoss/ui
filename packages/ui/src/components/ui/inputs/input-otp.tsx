@@ -22,6 +22,7 @@ import {
 import { tv } from 'tailwind-variants/lite';
 
 import type { InputSize } from '#/components/ui/inputs/input';
+import type { ErrorTiming } from '#/hooks/use-error-timing';
 
 import * as Icon from '#/components/icons';
 import { fieldLayout, type FieldMessages } from '#/components/ui/inputs/field';
@@ -36,6 +37,7 @@ export type InputOTPProps = Omit<
   'children' | 'inputMode' | 'maxLength' | 'minLength' | 'pattern' | 'type'
 > & {
   characters?: InputOTPCharacters;
+  errorTiming?: ErrorTiming;
   length?: number;
   // For the style tag input-otp adds, under a Content Security Policy.
   nonce?: string;
@@ -90,7 +92,6 @@ export function InputOTP({
   groupSize,
   length = 6,
   nonce,
-  onChange,
   onComplete,
   pasteTransformer,
   placeholder,
@@ -99,8 +100,10 @@ export function InputOTP({
   value,
   ...props
 }: InputOTPProps) {
-  const code = useCode({ characters, defaultValue, onChange, value });
   const required = useRequiredValue(requiredFields.text, props);
+  // Every change, a paste included, goes through the gate's onChange.
+  const { onChange } = required.props;
+  const code = useCode({ characters, defaultValue, onChange, value });
   const options: OTPOptions = {
     characters,
     length,

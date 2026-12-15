@@ -8,6 +8,8 @@ import {
 } from 'react-aria-components';
 import { tv } from 'tailwind-variants/lite';
 
+import type { ErrorTiming } from '#/hooks/use-error-timing';
+
 import {
   FieldDescription,
   FieldError,
@@ -23,6 +25,7 @@ export type SwitchProps = {
   description?: ReactNode;
   errorMessage?: FieldErrorProps['children'];
   errors?: FieldErrorProps['errors'];
+  errorTiming?: ErrorTiming;
   // `start` puts the label first and the switch at the row's end, as in a
   // settings list.
   labelPlacement?: 'end' | 'start';

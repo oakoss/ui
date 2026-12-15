@@ -13,6 +13,8 @@ import {
   NumberFieldStateContext,
 } from 'react-aria-components';
 
+import type { ErrorTiming } from '#/hooks/use-error-timing';
+
 import * as Icon from '#/components/icons';
 import {
   fieldLayout,
@@ -28,6 +30,7 @@ import { fieldForm, isSubmitAttempt } from '#/lib/form-controls';
 import { stateLayer } from '#/lib/recipes';
 
 export type NumberFieldProps = {
+  errorTiming?: ErrorTiming;
   ref?: Ref<HTMLDivElement>;
   requiredLabel?: string;
 } & Omit<AriaNumberFieldProps, 'children'> &

@@ -26,6 +26,7 @@ import {
   type FieldMessages,
   requiredMessage,
 } from '#/components/ui/inputs/field';
+import { type ErrorTiming, useErrorGate } from '#/hooks/use-error-timing';
 import { useMissingOnSubmit } from '#/hooks/use-missing-on-submit';
 import { cn, cx } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
@@ -38,6 +39,7 @@ export type CheckboxGroupItemProps = {
 
 export type CheckboxGroupProps = {
   children?: ReactNode;
+  errorTiming?: ErrorTiming;
   orientation?: 'horizontal' | 'vertical';
   ref?: Ref<HTMLDivElement>;
   requiredLabel?: string;
@@ -62,6 +64,7 @@ export function CheckboxGroup({
   description,
   errorMessage,
   errors,
+  errorTiming,
   label,
   orientation = 'vertical',
   ref,
@@ -72,9 +75,10 @@ export function CheckboxGroup({
 }: CheckboxGroupProps) {
   const groupRef = useObjectRef(ref);
   const requiredLabel = labelOr(requiredLabelProp, defaultRequiredLabel);
+  const gated = { ...props, ...useGroupGate(groupRef, props, errorTiming) };
   return (
     <AriaCheckboxGroup
-      {...props}
+      {...gated}
       className={cx('group/checkbox-group flex flex-col gap-2', className)}
       data-orientation={orientation}
       data-slot="checkbox-group"
@@ -120,13 +124,7 @@ function ReportValueMissing({
   validationBehavior: AriaCheckboxGroupProps['validationBehavior'];
 }) {
   const state = use(CheckboxGroupStateContext);
-  const context = useSlottedContext(CheckboxGroupContext, slot);
-  const form = useSlottedContext(FormContext);
-  const behavior =
-    validationBehavior ??
-    context?.validationBehavior ??
-    form?.validationBehavior ??
-    'native';
+  const behavior = useBehavior({ slot, validationBehavior });
   // React Aria's isRequired holds only while nothing is checked.
   const isEmpty =
     state?.isRequired === true && !state.isDisabled && !state.isReadOnly;
@@ -139,6 +137,37 @@ function ReportValueMissing({
 }
 
 const reportKey = '@oakoss/ui:value-missing';
+
+// Resolved as React Aria does: prop, then context, then Form.
+function useBehavior({
+  slot,
+  validationBehavior,
+}: Pick<AriaCheckboxGroupProps, 'slot' | 'validationBehavior'>) {
+  const context = useSlottedContext(CheckboxGroupContext, slot);
+  const form = useSlottedContext(FormContext);
+  return (
+    validationBehavior ??
+    context?.validationBehavior ??
+    form?.validationBehavior ??
+    'native'
+  );
+}
+
+// A context's isInvalid or name counts as in useFieldRequirement's `gated`.
+function useGroupGate(
+  groupRef: RefObject<HTMLDivElement | null>,
+  props: AriaCheckboxGroupProps,
+  timing: ErrorTiming | undefined,
+) {
+  const isAria = useBehavior(props) === 'aria';
+  const context = useSlottedContext(CheckboxGroupContext, props.slot);
+  const own = {
+    isInvalid: props.isInvalid ?? context?.isInvalid,
+    name: props.name ?? context?.name,
+    onChange: props.onChange,
+  };
+  return useErrorGate(groupRef, own, { commitOn: 'change', isAria, timing });
+}
 
 const cardStyles =
   'relative rounded-lg border border-input p-4 transition-colors has-data-focus-visible:outline-(length:--ring-width) has-data-focus-visible:outline-offset-2 has-data-focus-visible:outline-ring has-data-focus-visible:outline-solid selected:border-primary disabled:opacity-50 forced-colors:selected:border-[Highlight]';

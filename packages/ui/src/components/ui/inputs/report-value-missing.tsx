@@ -91,12 +91,14 @@ export const missingFields = {
     stateContext: DateRangePickerStateContext,
   }),
   radioGroup: missingField({
+    commitOn: 'change',
     context: RadioGroupContext,
     defaultLabel: 'Select an option.',
     isEmpty: (state) => state.selectedValue === null,
     stateContext: RadioGroupStateContext,
   }),
   select: missingField({
+    commitOn: 'change',
     context: SelectContext,
     defaultLabel: 'Select an option.',
     isEmpty: isNoSelection,

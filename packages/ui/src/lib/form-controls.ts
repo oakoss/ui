@@ -26,6 +26,20 @@ export function formControls(form: HTMLFormElement): readonly unknown[] {
 // How each Form reads whether its submit is running.
 const pendingReaders = new WeakMap<HTMLFormElement, () => boolean>();
 
+// Whether focus is on the field or inside it, in its document or shadow root.
+export function hasFocusWithin(field: Element | null): boolean {
+  const root = field?.getRootNode();
+  const active = root && 'activeElement' in root ? root.activeElement : null;
+  return isNode(active) && field?.contains(active) === true;
+}
+
+export function isDocumentOrShadow(node: Node): node is Document | ShadowRoot {
+  return (
+    node.nodeType === Node.DOCUMENT_NODE ||
+    node.nodeType === Node.DOCUMENT_FRAGMENT_NODE
+  );
+}
+
 // Whether Form reports the form's submit as running, so it blocks another.
 // Only Form reports, so in any other form a submit is never blocked.
 export function isFormPending(form: HTMLFormElement): boolean {
@@ -40,6 +54,19 @@ export function isHTMLElement(value: unknown): value is HTMLElement {
     'dataset' in value &&
     'focus' in value
   );
+}
+
+// By shape, since a node in an iframe has that window's Node.
+export function isNode(value: unknown): value is Node {
+  return typeof value === 'object' && value !== null && 'nodeType' in value;
+}
+
+const modifiers = new Set(['Alt', 'Control', 'Meta', 'Shift']);
+
+// A modifier key alone, which a screen reader's commands send too, so it
+// doesn't count as the user acting on the form.
+export function isModifierPress(event: Event): boolean {
+  return modifiers.has(String(Reflect.get(event, 'key')));
 }
 
 // Whether an event is an attempt to submit its form: any `invalid`, or a

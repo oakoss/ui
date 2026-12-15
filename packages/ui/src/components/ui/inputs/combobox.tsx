@@ -13,6 +13,7 @@ import {
 
 import type { FieldMessages } from '#/components/ui/inputs/field';
 import type { PopoverContentProps } from '#/components/ui/overlays/popover';
+import type { ErrorTiming } from '#/hooks/use-error-timing';
 
 import * as Icon from '#/components/icons';
 import { Spinner } from '#/components/ui/feedback/spinner';
@@ -56,6 +57,7 @@ export type ComboboxListProps<T extends object> = {
 // The children are the options, filtered by what's typed unless items is
 // given.
 export type ComboboxProps<T extends object> = {
+  errorTiming?: ErrorTiming;
   ref?: Ref<HTMLDivElement>;
   requiredLabel?: string;
 } & FieldMessages &

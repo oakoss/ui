@@ -15,11 +15,14 @@ import {
 import { useFormStatus } from 'react-dom';
 
 import { FormPendingContext } from '#/components/ui/inputs/button';
+import { useAnnounceErrors } from '#/hooks/use-announce-errors';
+import { type ErrorTiming, ErrorTimingContext } from '#/hooks/use-error-timing';
 import { useFocusInvalid } from '#/hooks/use-focus-invalid';
 import { cn } from '#/lib/cx';
 import { isFormPending, reportFormPending } from '#/lib/form-controls';
 
 export type FormProps = {
+  errorTiming?: ErrorTiming;
   focusInvalid?: boolean;
   isPending?: boolean;
   ref?: Ref<HTMLFormElement>;
@@ -28,6 +31,7 @@ export type FormProps = {
 export function Form({
   children,
   className,
+  errorTiming,
   focusInvalid = true,
   isPending,
   ref,
@@ -39,7 +43,12 @@ export function Form({
   const formRef = useRef<HTMLFormElement>(null);
   const mergedRef = useMemo(() => mergeRefs(formRef, ref), [ref]);
   const pendingRef = useRef(false);
+  const regionRef = useRef<HTMLDivElement>(null);
   useFocusInvalid(formRef, { isEnabled: focusInvalid, validationErrors });
+  useAnnounceErrors(formRef, regionRef, {
+    doesFocusInvalid: focusInvalid,
+    isEnabled: props.validationBehavior === 'aria',
+  });
   useNoSubmitWhilePending(formRef, pendingRef);
   return (
     <AriaForm
@@ -54,8 +63,14 @@ export function Form({
         isPending={isPending}
         pendingRef={pendingRef}
       >
-        {children}
+        <ErrorTimingContext value={errorTiming}>{children}</ErrorTimingContext>
       </FormPending>
+      <div
+        aria-live="polite"
+        className="sr-only"
+        data-slot="form-announcer"
+        ref={regionRef}
+      />
     </AriaForm>
   );
 }

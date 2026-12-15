@@ -11,6 +11,11 @@ import {
   type FieldMessages,
   requiredMessage,
 } from '#/components/ui/inputs/field';
+import {
+  type CommitOn,
+  type ErrorTiming,
+  useErrorGate,
+} from '#/hooks/use-error-timing';
 import { labelOr } from '#/lib/value-missing';
 
 // InputGroup's slots, named here so a field needn't install InputGroup.
@@ -31,6 +36,7 @@ export type FieldValidation = {
 };
 
 export type Requirement<T, E> = Readonly<{
+  commitOn?: CommitOn;
   context: Context<ContextValue<T, E>>;
   defaultLabel: string;
   // Native validation keeps the browser's own, translated message unless
@@ -40,10 +46,16 @@ export type Requirement<T, E> = Readonly<{
 
 export type RequirementProps = {
   allowsCustomValue?: boolean;
+  endName?: string;
+  errorTiming?: ErrorTiming;
   isDisabled?: boolean;
+  isInvalid?: boolean;
   isReadOnly?: boolean;
   isRequired?: boolean;
+  name?: string;
+  onChange?: (...args: never[]) => void;
   slot?: null | string;
+  startName?: string;
   validationBehavior?: 'aria' | 'native';
 };
 
@@ -55,24 +67,31 @@ export function useFieldRequirement<
   E extends Element,
   P extends FieldRequirementProps,
 >(
-  { context, defaultLabel, rewordsNative }: Requirement<T, E>,
+  requirement: Requirement<T, E>,
   {
     description,
     end,
     errorMessage,
     errors,
+    errorTiming,
     label,
     ref,
     requiredLabel,
     start,
-    ...props
+    ...rest
   }: P,
 ) {
   const fieldRef = useObjectRef(ref);
-  const missingLabel = labelOr(requiredLabel, defaultLabel);
-  const own = useSlottedContext(context, props.slot);
-  const validation = useValidation(props, own);
-  const isReworded = rewordsNative === true || missingLabel === requiredLabel;
+  const missingLabel = labelOr(requiredLabel, requirement.defaultLabel);
+  const own = useSlottedContext(requirement.context, rest.slot);
+  const validation = useValidation(rest, own);
+  const isReworded =
+    requirement.rewordsNative === true || missingLabel === requiredLabel;
+  const gate = useErrorGate(fieldRef, gated(rest, own), {
+    commitOn: requirement.commitOn ?? 'blur',
+    isAria: validation.isAria,
+    timing: errorTiming,
+  });
   return {
     fieldRef,
     isReported: isReported(validation),
@@ -88,8 +107,22 @@ export function useFieldRequirement<
     },
     missingLabel,
     own,
-    props,
+    props: { ...rest, ...gate },
     validation,
+  };
+}
+
+// A context's isInvalid or name counts as the consumer's own.
+function gated(
+  props: RequirementProps,
+  own: null | RequirementProps | undefined,
+) {
+  return {
+    endName: props.endName ?? own?.endName,
+    isInvalid: props.isInvalid ?? own?.isInvalid,
+    name: props.name ?? own?.name,
+    onChange: props.onChange,
+    startName: props.startName ?? own?.startName,
   };
 }
 

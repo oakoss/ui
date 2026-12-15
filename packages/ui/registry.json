@@ -2835,6 +2835,26 @@
           "target": "@hooks/use-focus-invalid.ts"
         },
         {
+          "path": "src/hooks/use-announce-errors.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-announce-errors.ts"
+        },
+        {
+          "path": "src/hooks/use-error-timing.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-error-timing.ts"
+        },
+        {
+          "path": "src/hooks/use-missing-on-submit.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-missing-on-submit.ts"
+        },
+        {
+          "path": "src/hooks/use-latest.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-latest.ts"
+        },
+        {
           "path": "src/lib/form-controls.ts",
           "type": "registry:lib",
           "target": "@lib/form-controls.ts"
@@ -2945,6 +2965,11 @@
           "path": "src/hooks/use-field-requirement.ts",
           "type": "registry:hook",
           "target": "@hooks/use-field-requirement.ts"
+        },
+        {
+          "path": "src/hooks/use-error-timing.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-error-timing.ts"
         },
         {
           "path": "src/hooks/use-missing-on-submit.ts",
@@ -3450,6 +3475,11 @@
           "target": "@hooks/use-field-requirement.ts"
         },
         {
+          "path": "src/hooks/use-error-timing.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-error-timing.ts"
+        },
+        {
           "path": "src/hooks/use-missing-on-submit.ts",
           "type": "registry:hook",
           "target": "@hooks/use-missing-on-submit.ts"
@@ -3872,6 +3902,11 @@
           "target": "@hooks/use-field-requirement.ts"
         },
         {
+          "path": "src/hooks/use-error-timing.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-error-timing.ts"
+        },
+        {
           "path": "src/hooks/use-missing-on-submit.ts",
           "type": "registry:hook",
           "target": "@hooks/use-missing-on-submit.ts"
@@ -3938,6 +3973,11 @@
           "path": "src/hooks/use-field-requirement.ts",
           "type": "registry:hook",
           "target": "@hooks/use-field-requirement.ts"
+        },
+        {
+          "path": "src/hooks/use-error-timing.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-error-timing.ts"
         },
         {
           "path": "src/hooks/use-missing-on-submit.ts",
@@ -4110,6 +4150,11 @@
           "target": "@hooks/use-field-requirement.ts"
         },
         {
+          "path": "src/hooks/use-error-timing.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-error-timing.ts"
+        },
+        {
           "path": "src/hooks/use-missing-on-submit.ts",
           "type": "registry:hook",
           "target": "@hooks/use-missing-on-submit.ts"
@@ -4261,6 +4306,11 @@
           "target": "@hooks/use-field-requirement.ts"
         },
         {
+          "path": "src/hooks/use-error-timing.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-error-timing.ts"
+        },
+        {
           "path": "src/hooks/use-missing-on-submit.ts",
           "type": "registry:hook",
           "target": "@hooks/use-missing-on-submit.ts"
@@ -4368,6 +4418,11 @@
           "path": "src/hooks/use-field-requirement.ts",
           "type": "registry:hook",
           "target": "@hooks/use-field-requirement.ts"
+        },
+        {
+          "path": "src/hooks/use-error-timing.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-error-timing.ts"
         },
         {
           "path": "src/hooks/use-missing-on-submit.ts",
@@ -5015,6 +5070,11 @@
           "target": "@hooks/use-field-requirement.ts"
         },
         {
+          "path": "src/hooks/use-error-timing.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-error-timing.ts"
+        },
+        {
           "path": "src/hooks/use-missing-on-submit.ts",
           "type": "registry:hook",
           "target": "@hooks/use-missing-on-submit.ts"
@@ -5088,6 +5148,11 @@
           "path": "src/hooks/use-field-requirement.ts",
           "type": "registry:hook",
           "target": "@hooks/use-field-requirement.ts"
+        },
+        {
+          "path": "src/hooks/use-error-timing.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-error-timing.ts"
         },
         {
           "path": "src/hooks/use-missing-on-submit.ts",
@@ -5341,6 +5406,11 @@
           "target": "@hooks/use-field-requirement.ts"
         },
         {
+          "path": "src/hooks/use-error-timing.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-error-timing.ts"
+        },
+        {
           "path": "src/hooks/use-missing-on-submit.ts",
           "type": "registry:hook",
           "target": "@hooks/use-missing-on-submit.ts"
@@ -5404,6 +5474,11 @@
           "path": "src/hooks/use-field-requirement.ts",
           "type": "registry:hook",
           "target": "@hooks/use-field-requirement.ts"
+        },
+        {
+          "path": "src/hooks/use-error-timing.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-error-timing.ts"
         },
         {
           "path": "src/hooks/use-missing-on-submit.ts",
@@ -5473,6 +5548,11 @@
           "path": "src/hooks/use-field-requirement.ts",
           "type": "registry:hook",
           "target": "@hooks/use-field-requirement.ts"
+        },
+        {
+          "path": "src/hooks/use-error-timing.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-error-timing.ts"
         },
         {
           "path": "src/hooks/use-missing-on-submit.ts",
@@ -5556,6 +5636,11 @@
           "path": "src/hooks/use-field-requirement.ts",
           "type": "registry:hook",
           "target": "@hooks/use-field-requirement.ts"
+        },
+        {
+          "path": "src/hooks/use-error-timing.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-error-timing.ts"
         },
         {
           "path": "src/hooks/use-missing-on-submit.ts",

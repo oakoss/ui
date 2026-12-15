@@ -6,6 +6,7 @@ import {
 } from 'react-aria-components';
 
 import type { FieldMessages, Shortcut } from '#/components/ui/inputs/field';
+import type { ErrorTiming } from '#/hooks/use-error-timing';
 
 import { Input, type InputSize } from '#/components/ui/inputs/input';
 import {
@@ -33,7 +34,11 @@ export type TextFieldProps = Omit<AriaTextFieldProps, 'children'> &
 type LayoutProps = { placeholder?: string; size?: InputSize } & FieldMessages &
   InputGroupSlots;
 
-type RequiredProps = { ref?: Ref<HTMLDivElement>; requiredLabel?: string };
+type RequiredProps = {
+  errorTiming?: ErrorTiming;
+  ref?: Ref<HTMLDivElement>;
+  requiredLabel?: string;
+};
 
 export function TextareaField({
   autoGrow,
