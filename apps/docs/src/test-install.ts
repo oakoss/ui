@@ -184,8 +184,7 @@ function shadcnStep(app: string, name: string, args: string[]) {
 }
 
 // Without a terminal, add without --overwrite (shadcn 4.24.1) exits 0 at the
-// first file that differs and writes nothing more, so it overwrites and the
-// app's field.tsx goes back.
+// first file that differs and writes nothing more, so it overwrites.
 async function upgrade(
   origin: string,
   items: string[],
