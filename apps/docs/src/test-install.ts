@@ -184,8 +184,8 @@ function shadcnStep(app: string, name: string, args: string[]) {
 }
 
 // Without a terminal, add without --overwrite (shadcn 4.24.1) exits 0 at the
-// first file that differs and writes nothing more, so it overwrites and
-// field.tsx goes back.
+// first file that differs and writes nothing more, so it overwrites and the
+// app's field.tsx goes back.
 async function upgrade(
   origin: string,
   items: string[],
@@ -204,13 +204,22 @@ async function upgrade(
     itemNames(run('git', ['show', `${tag}:packages/ui/registry.json`], root)),
   );
   const field = path.join(app, 'src/components/ui/inputs/field.tsx');
-  const kept = `// Edited by the app.\n${readFileSync(field, 'utf-8')}`;
+  const released = readFileSync(field, 'utf-8');
   pointRegistry(app, `${origin}/r`);
   await addItems(app, items, ['--overwrite']);
-  writeFileSync(field, kept);
+  // An app can keep its edited copy only while ours hasn't changed; once it
+  // has, the app must take the new one, so the run says so instead of failing.
+  const isKept = readFileSync(field, 'utf-8') === released;
+  if (isKept) {
+    writeFileSync(field, `// Edited by the app.\n${released}`);
+  } else {
+    process.stdout.write(
+      `::notice title=Upgrade::field.tsx changed since ${tag}: apps that edited it must merge the new copy\n`,
+    );
+  }
   const stale = files.filter((file) => {
     const upgraded = path.join(app, file);
-    if (upgraded === field) return false;
+    if (isKept && upgraded === field) return false;
     return (
       !existsSync(upgraded) ||
       readFileSync(upgraded, 'utf-8') !==
