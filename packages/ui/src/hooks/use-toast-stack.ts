@@ -17,8 +17,7 @@ import { useInteractOutside } from 'react-aria/useInteractOutside';
 
 import type { ToastItem, ToastStore } from '#/lib/toast/toast-store';
 
-import { useCssVars } from '#/hooks/use-css-vars';
-import { stackToasts, type ToastSlot } from '#/lib/toast/toast-stack';
+import { stackToasts } from '#/lib/toast/toast-stack';
 import {
   closedStack,
   nextStackOpen,
@@ -26,18 +25,15 @@ import {
 } from '#/lib/toast/toast-stack-open';
 import { isOnControl } from '#/lib/toast/toast-swipe';
 
-// Places a toast in the stack and reports its natural height, measured from
-// its inner part, which a collapsed stack never clips.
-export function useStackSlot({
+// Measures the inner part, which a collapsed stack never clips.
+export function useToastHeight({
   inner,
   onHeight,
   outer,
-  slot,
 }: {
   inner: RefObject<HTMLElement | null>;
   onHeight: (height: number) => void;
   outer: RefObject<HTMLElement | null>;
-  slot: ToastSlot;
 }) {
   const reportHeight = useEffectEvent(onHeight);
   useLayoutEffect(() => {
@@ -55,11 +51,6 @@ export function useStackSlot({
       observer.disconnect();
     };
   }, [inner, outer]);
-  useCssVars(outer, {
-    '--toast-offset': `${String(slot.offset)}px`,
-    '--toast-scale': String(slot.scale),
-    '--toast-z': String(slot.z),
-  });
 }
 
 export function useToastStack({

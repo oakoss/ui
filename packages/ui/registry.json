@@ -3670,11 +3670,6 @@
           "target": "@hooks/use-toast-lifecycle.ts"
         },
         {
-          "path": "src/hooks/use-css-vars.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-css-vars.ts"
-        },
-        {
           "path": "src/hooks/use-toast-region.ts",
           "type": "registry:hook",
           "target": "@hooks/use-toast-region.ts"
