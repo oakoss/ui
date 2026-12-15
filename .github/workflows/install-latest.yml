@@ -2,7 +2,7 @@ name: Install latest
 
 # Apps run shadcn@latest and get the newest packages, so a release outside
 # this repo can break installs with no commit here. CI's install job pins
-# both; this run doesn't. A failure shows in Actions.
+# both; this run doesn't.
 on:
   schedule:
     - cron: '0 13 * * 1'

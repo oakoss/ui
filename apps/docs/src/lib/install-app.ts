@@ -1,6 +1,4 @@
 import { chromium, type Page } from '@playwright/test';
-// Helpers for test-install.ts: serving the registry and the built app,
-// running an app's commands, and checking the page it renders.
 import { execFile } from 'node:child_process';
 import {
   appendFileSync,
@@ -24,8 +22,7 @@ const types: Partial<Record<string, string>> = {
   '.svg': 'image/svg+xml',
 };
 
-// Docs demos the smoke page renders: a field with Form, overlays, a toast,
-// a data table and a chart, as a visitor copies them.
+// Docs demos the smoke page renders, as a visitor copies them.
 const demos = [
   'chart-demo',
   'combobox-demo',
@@ -33,15 +30,15 @@ const demos = [
   'date-picker-demo',
   'dialog-demo',
   'form-demo',
+  'form-server-errors',
   'select-demo',
   'text-field-demo',
   'toast-demo',
 ];
 
-// Every demo renders without an error; a toast shows, which crosses the
-// toast store's module from the demo to the Toaster; and an empty submit
-// shows the form's missing-value error and focuses its field, which Form and
-// the fields share through their own modules.
+// The toast and Form checks cross modules: the toast store from demo to
+// Toaster, and Form's error timing, focus and pending state to its fields
+// and Button.
 export async function checkRender(url: string) {
   const browser = await chromium.launch();
   try {
@@ -69,15 +66,22 @@ export async function checkRender(url: string) {
   }
 }
 
-// The registry's items, but the base, which `init` installs.
+// The registry's items except the base, which `init` installs.
 export function itemNames(registryJson: string): string[] {
   const index: unknown = JSON.parse(registryJson);
   if (!isItem(index) || !Array.isArray(index.items)) {
     throw new Error('registry.json has no items');
   }
-  return index.items
-    .filter((item) => isItem(item) && item.type !== 'registry:base')
-    .map((item) => (isItem(item) ? String(item.name) : ''));
+  const names: string[] = [];
+  for (const item of index.items) {
+    if (!isItem(item) || typeof item.name !== 'string' || item.name === '') {
+      throw new Error('registry.json has an item with no name');
+    }
+    if (item.type !== 'registry:base') names.push(item.name);
+  }
+  // shadcn add with no names exits 0 having installed nothing.
+  if (names.length === 0) throw new Error('registry.json has no items to add');
+  return names;
 }
 
 export function listen(target: Server): Promise<number> {
@@ -94,8 +98,7 @@ export function listen(target: Server): Promise<number> {
   });
 }
 
-// A built app's assets, in CI's job summary, to see what a change does to an
-// app's bundle. No size fails the run.
+// No size fails the run.
 export function reportSizes(app: string, title: string) {
   const summary = process.env.GITHUB_STEP_SUMMARY;
   if (summary === undefined || summary === '') return;
@@ -108,8 +111,7 @@ export function reportSizes(app: string, title: string) {
   appendFileSync(summary, [...table, ...rows, ''].join('\n'));
 }
 
-// Serves `dir`; a path ending in a slash gets its index.html. It answers
-// while an app's commands run, so they run asynchronously.
+// It answers while an app's commands run, so `step` runs them asynchronously.
 export function serve(dir: string): Server {
   return createServer((request, response) => {
     const { pathname } = new URL(request.url ?? '/', 'http://127.0.0.1');
@@ -126,8 +128,7 @@ export function serve(dir: string): Server {
   });
 }
 
-// Shows a command's output only when it fails, as build-registry does. Its
-// stdin is closed, so a prompt (shadcn's overwrite question) takes its
+// Stdin is closed, so a prompt (shadcn's overwrite question) takes its
 // default, as without a terminal.
 export function step(
   app: string,
@@ -149,8 +150,6 @@ export function step(
   });
 }
 
-// Copies the demos in with the app's import paths, and a page that renders
-// each in its own section beside a Toaster.
 export function writeSmoke(app: string, docs: string) {
   const target = path.join(app, 'src/demos');
   mkdirSync(target, { recursive: true });
@@ -191,6 +190,9 @@ export function writeSmoke(app: string, docs: string) {
 
 async function checkForm(page: Page) {
   const form = page.locator('[data-demo="form-demo"]');
+  if ((await form.getByText('Enter your name.').count()) > 0) {
+    throw new Error('the form showed its error before a submit');
+  }
   await form.getByRole('button', { name: 'Save' }).click();
   await form.getByText('Enter your name.').waitFor({ timeout: 5000 });
   // Form moves focus a frame after the error shows.
@@ -212,6 +214,20 @@ async function checkForm(page: Page) {
   await form
     .getByText('Enter your name.')
     .waitFor({ state: 'detached', timeout: 5000 });
+  await checkPending(page);
+}
+
+// The demo's submit button shows pending until its delayed request answers.
+async function checkPending(page: Page) {
+  const form = page.locator('[data-demo="form-server-errors"]');
+  await form.getByRole('textbox', { name: /^Username/u }).fill('ada');
+  const submit = form.getByRole('button', { name: 'Sign up' });
+  await submit.click();
+  await form.locator('button[data-pending]').waitFor({ timeout: 5000 });
+  await form.getByText('That username is taken.').waitFor({ timeout: 5000 });
+  if ((await form.locator('button[data-pending]').count()) > 0) {
+    throw new Error('the submit stayed pending after the server answered');
+  }
 }
 
 async function checkToast(page: Page) {

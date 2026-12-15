@@ -1,15 +1,11 @@
-// Installs every registry item into a fresh copy of tooling/install-fixture
-// the way the installation page says, then typechecks, builds and renders
-// it, so an item that ships a broken file or misses a dependency fails here.
-// The registry is this tree's, served from 127.0.0.1. A second app installs
-// the latest release from the site, edits a file, then adds this tree's
-// items without overwriting, as an app that upgrades does. KEEP_INSTALL=1
-// keeps both apps for a look afterwards. INSTALL_LATEST=1, the weekly run,
-// uses shadcn@latest and drops the fixture's lockfile, as a new app gets
-// them, and skips the upgrade. See docs/research/0013-code-layout-and-strings.md.
+// docs/best-practices/registry.md says what this checks. KEEP_INSTALL=1
+// keeps both apps. INSTALL_LATEST=1, the weekly run, uses shadcn@latest and
+// drops the fixture's lockfile, as a new app gets them, and skips the
+// upgrade. See docs/research/0013-code-layout-and-strings.md.
 import { execFileSync } from 'node:child_process';
 import {
   cpSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -41,8 +37,6 @@ const root = run('git', ['rev-parse', '--show-toplevel'], docs).trim();
 const work = mkdtempSync(path.join(tmpdir(), 'oakoss-install-'));
 const served = path.join(work, 'served');
 const server = serve(served);
-// The upgraded app keeps this line in the file it edited.
-const edit = '// Edited by the app.';
 
 try {
   const origin = `http://127.0.0.1:${String(await listen(server))}`;
@@ -50,8 +44,13 @@ try {
   const fresh = await installFixture('fresh');
   await shadcnStep(fresh, 'shadcn init', ['init', `${origin}/r/base.json`]);
   await addItems(fresh, items);
+  const files = itemFiles(fresh);
+  const missing = files.filter((file) => !existsSync(path.join(fresh, file)));
+  if (missing.length > 0) {
+    throw new Error(`shadcn add didn't write ${missing.join(', ')}`);
+  }
   await finish(fresh, origin);
-  if (!isLatest) await upgrade(origin, items);
+  if (!isLatest) await upgrade(origin, items, fresh, files);
 } finally {
   server.close();
   if (process.env.KEEP_INSTALL === '1') {
@@ -61,11 +60,12 @@ try {
   }
 }
 
-function addItems(app: string, items: string[]) {
+function addItems(app: string, items: string[], flags: string[] = []) {
   const names = items.map((name) => `@oakoss/${name}`);
   return shadcnStep(app, `shadcn add ${String(items.length)} items`, [
     'add',
     ...names,
+    ...flags,
   ]);
 }
 
@@ -88,7 +88,6 @@ function buildRegistry(dir: string): string[] {
   );
 }
 
-// Typechecks, builds under /<name>/ and renders the app.
 async function finish(app: string, origin: string) {
   const name = path.basename(app);
   writeSmoke(app, docs);
@@ -126,10 +125,44 @@ async function installFixture(name: string): Promise<string> {
   return app;
 }
 
+// Each registry file target as a path in the app, via its components.json
+// aliases.
+function itemFiles(app: string): string[] {
+  const config: unknown = JSON.parse(
+    readFileSync(path.join(app, 'components.json'), 'utf-8'),
+  );
+  const aliases =
+    isItem(config) && isItem(config.aliases) ? config.aliases : {};
+  const registry: unknown = JSON.parse(
+    readFileSync(path.join(root, 'packages/ui/registry.json'), 'utf-8'),
+  );
+  if (!isItem(registry) || !Array.isArray(registry.items)) {
+    throw new Error('registry.json has no items');
+  }
+  const targets = new Set<string>();
+  for (const item of registry.items) {
+    if (!isItem(item) || item.type === 'registry:base') continue;
+    const itemFiles = Array.isArray(item.files) ? item.files : [];
+    for (const file of itemFiles) {
+      if (!isItem(file) || typeof file.target !== 'string') {
+        throw new TypeError(`${String(item.name)} has a file with no target`);
+      }
+      const [alias = '', ...rest] = file.target.split('/');
+      const dir = alias.startsWith('@') ? aliases[alias.slice(1)] : alias;
+      if (typeof dir !== 'string') {
+        throw new TypeError(`components.json has no alias for ${file.target}`);
+      }
+      targets.add(path.join(dir.replace(/^@\//u, 'src/'), ...rest));
+    }
+  }
+  return [...targets];
+}
+
+// A pre-release sorts above its release.
 function latestTag(): string {
   const tags = run('git', ['tag', '--list', 'v*', '--sort=-v:refname'], root);
-  const [tag] = tags.split('\n', 1);
-  if (tag === undefined || tag === '') throw new Error('no release tag');
+  const tag = tags.split('\n').find((name) => /^v\d+\.\d+\.\d+$/u.test(name));
+  if (tag === undefined) throw new Error('no release tag');
   return tag;
 }
 
@@ -150,10 +183,15 @@ function shadcnStep(app: string, name: string, args: string[]) {
   return step(app, name, [...shadcn, ...args, '--yes']);
 }
 
-// The latest release from the site, an edit to an installed file, then this
-// tree's items from 127.0.0.1 without --overwrite, so a file the app changed
-// keeps its copy.
-async function upgrade(origin: string, items: string[]) {
+// Without a terminal, add without --overwrite (shadcn 4.24.1) exits 0 at the
+// first file that differs and writes nothing more, so it overwrites and
+// field.tsx goes back.
+async function upgrade(
+  origin: string,
+  items: string[],
+  fresh: string,
+  files: string[],
+) {
   const tag = latestTag();
   const app = await installFixture('upgrade');
   const release = `${siteUrl}/${tag}/r`;
@@ -166,11 +204,21 @@ async function upgrade(origin: string, items: string[]) {
     itemNames(run('git', ['show', `${tag}:packages/ui/registry.json`], root)),
   );
   const field = path.join(app, 'src/components/ui/inputs/field.tsx');
-  writeFileSync(field, `${edit}\n${readFileSync(field, 'utf-8')}`);
+  const kept = `// Edited by the app.\n${readFileSync(field, 'utf-8')}`;
   pointRegistry(app, `${origin}/r`);
-  await addItems(app, items);
-  if (!readFileSync(field, 'utf-8').startsWith(edit)) {
-    throw new Error('adding items replaced field.tsx the app had edited');
+  await addItems(app, items, ['--overwrite']);
+  writeFileSync(field, kept);
+  const stale = files.filter((file) => {
+    const upgraded = path.join(app, file);
+    if (upgraded === field) return false;
+    return (
+      !existsSync(upgraded) ||
+      readFileSync(upgraded, 'utf-8') !==
+        readFileSync(path.join(fresh, file), 'utf-8')
+    );
+  });
+  if (stale.length > 0) {
+    throw new Error(`the upgrade left the release's ${stale.join(', ')}`);
   }
   await finish(app, origin);
 }
