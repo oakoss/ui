@@ -3,6 +3,7 @@ import type { RowData } from '@tanstack/react-table';
 import {
   type ComponentProps,
   useEffect,
+  useEffectEvent,
   useMemo,
   useRef,
   useState,
@@ -29,7 +30,6 @@ import {
   useDataTableContext,
 } from '#/hooks/use-data-table';
 import { DataTableClearsContext } from '#/hooks/use-data-table-filters';
-import { useLatest } from '#/hooks/use-latest';
 import { cn } from '#/lib/cx';
 import { headerCells } from '#/lib/data-table-headers';
 import {
@@ -195,7 +195,9 @@ function RetryAnnouncer({
 // paging away afterwards stays put. Server pages are the app's to fetch.
 function useLinkedRow(linkedRowId: string | undefined, isLoading: boolean) {
   const table = useDataTableContext();
-  const latestTable = useLatest(table);
+  const showPage = useEffectEvent((next: number) => {
+    table.setPageIndex(next);
+  });
   const tableRef = useRef<HTMLTableElement>(null);
   const shownRef = useRef<null | string>(null);
   const { pageIndex, pageSize } = table.state.pagination;
@@ -214,7 +216,7 @@ function useLinkedRow(linkedRowId: string | undefined, isLoading: boolean) {
   useEffect(() => {
     if (linkedRowId === undefined || shownRef.current === linkedRowId) return;
     if (page !== pageIndex) {
-      latestTable.current.setPageIndex(page);
+      showPage(page);
       return;
     }
     const row = tableRef.current?.querySelector<HTMLElement>(
@@ -226,7 +228,7 @@ function useLinkedRow(linkedRowId: string | undefined, isLoading: boolean) {
     row
       .querySelector<HTMLElement>(':scope > th[scope="row"]')
       ?.focus({ preventScroll: true });
-  }, [index, isShown, latestTable, linkedRowId, page, pageIndex]);
+  }, [index, isShown, linkedRowId, page, pageIndex]);
 
   return tableRef;
 }

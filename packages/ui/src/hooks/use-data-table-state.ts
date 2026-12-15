@@ -9,7 +9,6 @@ import type {
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import { useLatest } from '#/hooks/use-latest';
 import {
   type DataTableSelection,
   nextSelection,
@@ -115,13 +114,12 @@ function useUpdate(
     latest.current = state;
   });
   const staleKey = stale === null ? null : selectionKey(stale);
-  const endRef = useLatest(() => {
-    ended.current = staleKey;
-    apply('selection', noSelection, onSelectionChange);
-  });
   useEffect(() => {
     if (staleKey === null) ended.current = null;
-    else if (staleKey !== ended.current) endRef.current();
+    else if (staleKey !== ended.current) {
+      ended.current = staleKey;
+      apply('selection', noSelection, onSelectionChange);
+    }
   });
 
   function apply<K extends keyof DataTableState>(

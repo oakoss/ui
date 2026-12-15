@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 
 import {
   SearchField,
@@ -6,7 +6,6 @@ import {
 } from '#/components/ui/inputs/search-field';
 import { useDataTableContext } from '#/hooks/use-data-table';
 import { useDataTableClears } from '#/hooks/use-data-table-filters';
-import { useLatest } from '#/hooks/use-latest';
 import { cx } from '#/lib/cx';
 
 export type DataTableSearchProps = {
@@ -33,7 +32,10 @@ export function DataTableSearch({
   ...props
 }: DataTableSearchProps) {
   const table = useDataTableContext();
-  const latestTable = useLatest(table);
+  const setFilter = useEffectEvent((value: string) => {
+    if (columnId === undefined) table.setGlobalFilter(value);
+    else table.getColumn(columnId)?.setFilterValue(value || undefined);
+  });
   const applied = filterText(
     columnId === undefined
       ? table.state.globalFilter
@@ -47,12 +49,11 @@ export function DataTableSearch({
     const timer = setTimeout(() => {
       if (text === applied) return;
       noteWrite(text);
-      const current = latestTable.current;
-      if (columnId === undefined) current.setGlobalFilter(text);
-      else current.getColumn(columnId)?.setFilterValue(text || undefined);
+      setFilter(text);
     }, delay);
     return () => clearTimeout(timer);
-  }, [applied, columnId, delay, latestTable, noteWrite, text]);
+    // A new column restarts the wait; the text then applies to that column.
+  }, [applied, columnId, delay, noteWrite, text]);
 
   return (
     <SearchField

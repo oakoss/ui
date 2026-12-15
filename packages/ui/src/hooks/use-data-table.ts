@@ -33,14 +33,20 @@ import {
   type Updater,
   useTable,
 } from '@tanstack/react-table';
-import { createContext, type ReactNode, use, useEffect, useMemo } from 'react';
+import {
+  createContext,
+  type ReactNode,
+  use,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+} from 'react';
 
 import {
   type DataTableChangeHandlers,
   type DataTableState,
   useDataTableState,
 } from '#/hooks/use-data-table-state';
-import { useLatest } from '#/hooks/use-latest';
 import {
   type DataTableSelection,
   rowSelectionOf,
@@ -267,18 +273,17 @@ function usePageInRange<TData extends RowData>(
   table: DataTableInstance<TData>,
   isServer: boolean,
 ) {
-  const tableRef = useLatest(table);
+  // Builds on the latest page, which a linked row may have moved this commit.
+  const clampPage = useEffectEvent((last: number) => {
+    table.setPageIndex((index) => Math.min(Math.max(index, 0), last));
+  });
   const { pageIndex } = table.state.pagination;
   const pageCount = table.getPageCount();
   useEffect(() => {
-    // Both build on the latest page, which a linked row may have moved this
-    // commit.
-    if (pageIndex < 0)
-      tableRef.current.setPageIndex((index) => Math.max(index, 0));
-    else if (!isServer && pageCount > 0 && pageIndex >= pageCount) {
-      tableRef.current.setPageIndex((index) => Math.min(index, pageCount - 1));
-    }
-  }, [isServer, pageCount, pageIndex, tableRef]);
+    if (pageIndex < 0) clampPage(Infinity);
+    else if (!isServer && pageCount > 0 && pageIndex >= pageCount)
+      clampPage(pageCount - 1);
+  }, [isServer, pageCount, pageIndex]);
 }
 
 // TanStack picks a text filter for text values, which would match "paid"

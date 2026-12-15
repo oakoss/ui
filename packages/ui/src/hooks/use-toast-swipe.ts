@@ -7,7 +7,6 @@ import {
 } from 'react';
 import { useLocale } from 'react-aria/I18nProvider';
 
-import { useLatest } from '#/hooks/use-latest';
 import {
   endSwipe,
   exitTransform,
@@ -39,7 +38,7 @@ export function useToastSwipe({
     isRtl: direction === 'rtl',
     side,
   });
-  const onSwipeRef = useLatest(onSwipe);
+  const onSwipeRef = useCurrent(onSwipe);
   const cancelRef = useRef<(() => void) | null>(null);
   // A toast that closes or hides mid-swipe springs back, and its own
   // transitions run.
@@ -115,4 +114,14 @@ function trackSwipe(
     stop();
     show('translate(0, 0)');
   };
+}
+
+// A ref, not useEffectEvent: the tracker starts in onPointerDown, and React
+// lets only effects call an Effect Event.
+function useCurrent<T>(value: T) {
+  const ref = useRef(value);
+  useLayoutEffect(() => {
+    ref.current = value;
+  });
+  return ref;
 }

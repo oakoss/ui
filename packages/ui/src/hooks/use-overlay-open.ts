@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 type OverlayOpenProps = {
   defaultOpen?: boolean;
@@ -25,16 +25,11 @@ export function useOverlayOpen({
     setWasDisabled(isDisabled);
     if (isDisabled) setOpen(false);
   }
-  // A ref rather than useEffectEvent, which needs React 19.2. Effects run in
-  // order, so the callback is current before the close is reported, and the
-  // shown state updates after.
-  const onOpenChangeRef = useRef(onOpenChange);
+  // The shown state updates after the close is reported.
+  const reportClose = useEffectEvent(() => onOpenChange?.(false));
   const shownRef = useRef(isShown && !isDisabled);
   useEffect(() => {
-    onOpenChangeRef.current = onOpenChange;
-  });
-  useEffect(() => {
-    if (isDisabled && shownRef.current) onOpenChangeRef.current?.(false);
+    if (isDisabled && shownRef.current) reportClose();
   }, [isDisabled]);
   useEffect(() => {
     shownRef.current = isShown && !isDisabled;
