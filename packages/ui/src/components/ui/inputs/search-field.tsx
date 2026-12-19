@@ -18,7 +18,10 @@ import {
   type InputGroupSlots,
   useFieldShortcut,
 } from '#/components/ui/inputs/input-group';
-import { requiredFields, useRequiredValue } from '#/hooks/use-required-value';
+import {
+  requiredFields,
+  useRequiredValue,
+} from '#/components/ui/inputs/report-value-missing';
 import { cn, cx } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
 import { stateLayer } from '#/lib/recipes';

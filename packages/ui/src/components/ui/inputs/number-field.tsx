@@ -24,7 +24,10 @@ import {
 } from '#/components/ui/inputs/field';
 import { Input, type InputSize } from '#/components/ui/inputs/input';
 import { InputGroup } from '#/components/ui/inputs/input-group';
-import { requiredFields, useRequiredValue } from '#/hooks/use-required-value';
+import {
+  requiredFields,
+  useRequiredValue,
+} from '#/components/ui/inputs/report-value-missing';
 import { cn, cx } from '#/lib/cx';
 import { fieldForm, isSubmitAttempt } from '#/lib/form-controls';
 import { stateLayer } from '#/lib/recipes';

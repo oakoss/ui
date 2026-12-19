@@ -14,8 +14,11 @@ import {
   type InputGroupSlots,
   useFieldShortcut,
 } from '#/components/ui/inputs/input-group';
+import {
+  requiredFields,
+  useRequiredValue,
+} from '#/components/ui/inputs/report-value-missing';
 import { Textarea, type TextareaProps } from '#/components/ui/inputs/textarea';
-import { requiredFields, useRequiredValue } from '#/hooks/use-required-value';
 import { cx } from '#/lib/cx';
 
 export type TextareaFieldProps = Omit<

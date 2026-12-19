@@ -26,8 +26,11 @@ import type { ErrorTiming } from '#/hooks/use-error-timing';
 
 import * as Icon from '#/components/icons';
 import { fieldLayout, type FieldMessages } from '#/components/ui/inputs/field';
+import {
+  requiredFields,
+  useRequiredValue,
+} from '#/components/ui/inputs/report-value-missing';
 import { useOTPPaste } from '#/hooks/use-otp-paste';
-import { requiredFields, useRequiredValue } from '#/hooks/use-required-value';
 import { cn, cx } from '#/lib/cx';
 
 export type InputOTPCharacters = 'alphanumeric' | 'digits';

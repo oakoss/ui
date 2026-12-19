@@ -2812,11 +2812,45 @@
       ]
     },
     {
+      "name": "field-validation",
+      "type": "registry:item",
+      "title": "Field Validation",
+      "description": "What Form and the fields share to time errors under aria validation: when a field's errors show, the submit attempt, and a required field's missing value.",
+      "registryDependencies": ["oakoss/ui/field"],
+      "dependencies": ["react-aria", "react-aria-components"],
+      "files": [
+        {
+          "path": "src/hooks/use-error-timing.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-error-timing.ts"
+        },
+        {
+          "path": "src/lib/form-controls.ts",
+          "type": "registry:lib",
+          "target": "@lib/form-controls.ts"
+        },
+        {
+          "path": "src/hooks/use-field-requirement.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-field-requirement.ts"
+        },
+        {
+          "path": "src/components/ui/inputs/report-value-missing.tsx",
+          "type": "registry:ui",
+          "target": "@ui/inputs/report-value-missing.tsx"
+        }
+      ]
+    },
+    {
       "name": "form",
       "type": "registry:ui",
       "title": "Form",
       "description": "React Aria form that focuses its first invalid field after a submit attempt or when server errors arrive, shows and blocks a pending submit, and spaces its fields.",
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/button"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/button",
+        "oakoss/ui/field-validation"
+      ],
       "dependencies": [
         "cn",
         "react-aria",
@@ -2828,31 +2862,6 @@
           "path": "src/components/ui/inputs/form.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/form.tsx"
-        },
-        {
-          "path": "src/hooks/use-focus-invalid.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-focus-invalid.ts"
-        },
-        {
-          "path": "src/hooks/use-announce-errors.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-announce-errors.ts"
-        },
-        {
-          "path": "src/hooks/use-error-timing.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-error-timing.ts"
-        },
-        {
-          "path": "src/hooks/use-missing-on-submit.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-missing-on-submit.ts"
-        },
-        {
-          "path": "src/lib/form-controls.ts",
-          "type": "registry:lib",
-          "target": "@lib/form-controls.ts"
         },
         {
           "path": "src/lib/cx.ts",
@@ -2940,6 +2949,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/field",
+        "oakoss/ui/field-validation",
         "oakoss/ui/input",
         "oakoss/ui/input-group",
         "oakoss/ui/textarea"
@@ -2950,36 +2960,6 @@
           "path": "src/components/ui/inputs/text-field.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/text-field.tsx"
-        },
-        {
-          "path": "src/hooks/use-required-value.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-required-value.ts"
-        },
-        {
-          "path": "src/hooks/use-field-requirement.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-field-requirement.ts"
-        },
-        {
-          "path": "src/hooks/use-error-timing.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-error-timing.ts"
-        },
-        {
-          "path": "src/hooks/use-missing-on-submit.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-missing-on-submit.ts"
-        },
-        {
-          "path": "src/lib/form-controls.ts",
-          "type": "registry:lib",
-          "target": "@lib/form-controls.ts"
-        },
-        {
-          "path": "src/lib/value-missing.ts",
-          "type": "registry:lib",
-          "target": "@lib/value-missing.ts"
         },
         {
           "path": "src/lib/cx.ts",
@@ -3441,7 +3421,11 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/checkbox.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/field"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/field",
+        "oakoss/ui/field-validation"
+      ],
       "dependencies": [
         "cn",
         "react-aria",
@@ -3453,36 +3437,6 @@
           "path": "src/components/ui/inputs/checkbox.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/checkbox.tsx"
-        },
-        {
-          "path": "src/hooks/use-required-value.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-required-value.ts"
-        },
-        {
-          "path": "src/hooks/use-field-requirement.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-field-requirement.ts"
-        },
-        {
-          "path": "src/hooks/use-error-timing.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-error-timing.ts"
-        },
-        {
-          "path": "src/hooks/use-missing-on-submit.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-missing-on-submit.ts"
-        },
-        {
-          "path": "src/lib/form-controls.ts",
-          "type": "registry:lib",
-          "target": "@lib/form-controls.ts"
-        },
-        {
-          "path": "src/lib/value-missing.ts",
-          "type": "registry:lib",
-          "target": "@lib/value-missing.ts"
         },
         {
           "path": "src/components/icons.tsx",
@@ -3853,7 +3807,11 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/switch.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/field"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/field",
+        "oakoss/ui/field-validation"
+      ],
       "dependencies": [
         "cn",
         "react-aria",
@@ -3865,36 +3823,6 @@
           "path": "src/components/ui/inputs/switch.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/switch.tsx"
-        },
-        {
-          "path": "src/hooks/use-required-value.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-required-value.ts"
-        },
-        {
-          "path": "src/hooks/use-field-requirement.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-field-requirement.ts"
-        },
-        {
-          "path": "src/hooks/use-error-timing.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-error-timing.ts"
-        },
-        {
-          "path": "src/hooks/use-missing-on-submit.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-missing-on-submit.ts"
-        },
-        {
-          "path": "src/lib/form-controls.ts",
-          "type": "registry:lib",
-          "target": "@lib/form-controls.ts"
-        },
-        {
-          "path": "src/lib/value-missing.ts",
-          "type": "registry:lib",
-          "target": "@lib/value-missing.ts"
         },
         {
           "path": "src/lib/recipes.ts",
@@ -3921,7 +3849,11 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/radio-group.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/field"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/field",
+        "oakoss/ui/field-validation"
+      ],
       "dependencies": [
         "cn",
         "react-aria",
@@ -3933,36 +3865,6 @@
           "path": "src/components/ui/inputs/radio-group.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/radio-group.tsx"
-        },
-        {
-          "path": "src/components/ui/inputs/report-value-missing.tsx",
-          "type": "registry:ui",
-          "target": "@ui/inputs/report-value-missing.tsx"
-        },
-        {
-          "path": "src/hooks/use-field-requirement.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-field-requirement.ts"
-        },
-        {
-          "path": "src/hooks/use-error-timing.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-error-timing.ts"
-        },
-        {
-          "path": "src/hooks/use-missing-on-submit.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-missing-on-submit.ts"
-        },
-        {
-          "path": "src/lib/form-controls.ts",
-          "type": "registry:lib",
-          "target": "@lib/form-controls.ts"
-        },
-        {
-          "path": "src/lib/value-missing.ts",
-          "type": "registry:lib",
-          "target": "@lib/value-missing.ts"
         },
         {
           "path": "src/lib/recipes.ts",
@@ -4087,6 +3989,7 @@
         "oakoss/ui/theme",
         "oakoss/ui/button",
         "oakoss/ui/field",
+        "oakoss/ui/field-validation",
         "oakoss/ui/input",
         "oakoss/ui/input-group",
         "oakoss/ui/popover",
@@ -4103,36 +4006,6 @@
           "path": "src/components/ui/inputs/combobox.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/combobox.tsx"
-        },
-        {
-          "path": "src/components/ui/inputs/report-value-missing.tsx",
-          "type": "registry:ui",
-          "target": "@ui/inputs/report-value-missing.tsx"
-        },
-        {
-          "path": "src/hooks/use-field-requirement.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-field-requirement.ts"
-        },
-        {
-          "path": "src/hooks/use-error-timing.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-error-timing.ts"
-        },
-        {
-          "path": "src/hooks/use-missing-on-submit.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-missing-on-submit.ts"
-        },
-        {
-          "path": "src/lib/form-controls.ts",
-          "type": "registry:lib",
-          "target": "@lib/form-controls.ts"
-        },
-        {
-          "path": "src/lib/value-missing.ts",
-          "type": "registry:lib",
-          "target": "@lib/value-missing.ts"
         },
         {
           "path": "src/hooks/use-delayed.ts",
@@ -4239,6 +4112,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/field",
+        "oakoss/ui/field-validation",
         "oakoss/ui/input",
         "oakoss/ui/input-group",
         "oakoss/ui/popover"
@@ -4254,36 +4128,6 @@
           "path": "src/components/ui/inputs/select.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/select.tsx"
-        },
-        {
-          "path": "src/components/ui/inputs/report-value-missing.tsx",
-          "type": "registry:ui",
-          "target": "@ui/inputs/report-value-missing.tsx"
-        },
-        {
-          "path": "src/hooks/use-field-requirement.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-field-requirement.ts"
-        },
-        {
-          "path": "src/hooks/use-error-timing.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-error-timing.ts"
-        },
-        {
-          "path": "src/hooks/use-missing-on-submit.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-missing-on-submit.ts"
-        },
-        {
-          "path": "src/lib/form-controls.ts",
-          "type": "registry:lib",
-          "target": "@lib/form-controls.ts"
-        },
-        {
-          "path": "src/lib/value-missing.ts",
-          "type": "registry:lib",
-          "target": "@lib/value-missing.ts"
         },
         {
           "path": "src/components/ui/inputs/list-box.tsx",
@@ -4338,6 +4182,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/field",
+        "oakoss/ui/field-validation",
         "oakoss/ui/input"
       ],
       "dependencies": [
@@ -4363,36 +4208,6 @@
           "path": "src/components/ui/inputs/input-otp.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/input-otp.tsx"
-        },
-        {
-          "path": "src/hooks/use-required-value.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-required-value.ts"
-        },
-        {
-          "path": "src/hooks/use-field-requirement.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-field-requirement.ts"
-        },
-        {
-          "path": "src/hooks/use-error-timing.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-error-timing.ts"
-        },
-        {
-          "path": "src/hooks/use-missing-on-submit.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-missing-on-submit.ts"
-        },
-        {
-          "path": "src/lib/form-controls.ts",
-          "type": "registry:lib",
-          "target": "@lib/form-controls.ts"
-        },
-        {
-          "path": "src/lib/value-missing.ts",
-          "type": "registry:lib",
-          "target": "@lib/value-missing.ts"
         },
         {
           "path": "src/hooks/use-otp-paste.ts",
@@ -4999,6 +4814,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/field",
+        "oakoss/ui/field-validation",
         "oakoss/ui/input",
         "oakoss/ui/input-group"
       ],
@@ -5008,36 +4824,6 @@
           "path": "src/components/ui/inputs/number-field.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/number-field.tsx"
-        },
-        {
-          "path": "src/hooks/use-required-value.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-required-value.ts"
-        },
-        {
-          "path": "src/hooks/use-field-requirement.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-field-requirement.ts"
-        },
-        {
-          "path": "src/hooks/use-error-timing.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-error-timing.ts"
-        },
-        {
-          "path": "src/hooks/use-missing-on-submit.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-missing-on-submit.ts"
-        },
-        {
-          "path": "src/lib/form-controls.ts",
-          "type": "registry:lib",
-          "target": "@lib/form-controls.ts"
-        },
-        {
-          "path": "src/lib/value-missing.ts",
-          "type": "registry:lib",
-          "target": "@lib/value-missing.ts"
         },
         {
           "path": "src/components/icons.tsx",
@@ -5074,6 +4860,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/field",
+        "oakoss/ui/field-validation",
         "oakoss/ui/input",
         "oakoss/ui/input-group"
       ],
@@ -5083,36 +4870,6 @@
           "path": "src/components/ui/inputs/search-field.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/search-field.tsx"
-        },
-        {
-          "path": "src/hooks/use-required-value.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-required-value.ts"
-        },
-        {
-          "path": "src/hooks/use-field-requirement.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-field-requirement.ts"
-        },
-        {
-          "path": "src/hooks/use-error-timing.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-error-timing.ts"
-        },
-        {
-          "path": "src/hooks/use-missing-on-submit.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-missing-on-submit.ts"
-        },
-        {
-          "path": "src/lib/form-controls.ts",
-          "type": "registry:lib",
-          "target": "@lib/form-controls.ts"
-        },
-        {
-          "path": "src/lib/value-missing.ts",
-          "type": "registry:lib",
-          "target": "@lib/value-missing.ts"
         },
         {
           "path": "src/components/icons.tsx",
@@ -5154,6 +4911,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/field",
+        "oakoss/ui/field-validation",
         "oakoss/ui/checkbox"
       ],
       "dependencies": ["cn", "react-aria", "react-aria-components@^1.23"],
@@ -5162,21 +4920,6 @@
           "path": "src/components/ui/inputs/checkbox-group.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/checkbox-group.tsx"
-        },
-        {
-          "path": "src/hooks/use-missing-on-submit.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-missing-on-submit.ts"
-        },
-        {
-          "path": "src/lib/form-controls.ts",
-          "type": "registry:lib",
-          "target": "@lib/form-controls.ts"
-        },
-        {
-          "path": "src/lib/value-missing.ts",
-          "type": "registry:lib",
-          "target": "@lib/value-missing.ts"
         },
         {
           "path": "src/lib/cx.ts",
@@ -5315,6 +5058,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/field",
+        "oakoss/ui/field-validation",
         "oakoss/ui/input",
         "oakoss/ui/input-group"
       ],
@@ -5329,36 +5073,6 @@
           "path": "src/components/ui/inputs/date-field.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/date-field.tsx"
-        },
-        {
-          "path": "src/components/ui/inputs/report-value-missing.tsx",
-          "type": "registry:ui",
-          "target": "@ui/inputs/report-value-missing.tsx"
-        },
-        {
-          "path": "src/hooks/use-field-requirement.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-field-requirement.ts"
-        },
-        {
-          "path": "src/hooks/use-error-timing.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-error-timing.ts"
-        },
-        {
-          "path": "src/hooks/use-missing-on-submit.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-missing-on-submit.ts"
-        },
-        {
-          "path": "src/lib/form-controls.ts",
-          "type": "registry:lib",
-          "target": "@lib/form-controls.ts"
-        },
-        {
-          "path": "src/lib/value-missing.ts",
-          "type": "registry:lib",
-          "target": "@lib/value-missing.ts"
         },
         {
           "path": "src/lib/cx.ts",
@@ -5381,6 +5095,7 @@
         "oakoss/ui/theme",
         "oakoss/ui/date-field",
         "oakoss/ui/field",
+        "oakoss/ui/field-validation",
         "oakoss/ui/input-group"
       ],
       "dependencies": [
@@ -5394,36 +5109,6 @@
           "path": "src/components/ui/inputs/time-field.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/time-field.tsx"
-        },
-        {
-          "path": "src/components/ui/inputs/report-value-missing.tsx",
-          "type": "registry:ui",
-          "target": "@ui/inputs/report-value-missing.tsx"
-        },
-        {
-          "path": "src/hooks/use-field-requirement.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-field-requirement.ts"
-        },
-        {
-          "path": "src/hooks/use-error-timing.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-error-timing.ts"
-        },
-        {
-          "path": "src/hooks/use-missing-on-submit.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-missing-on-submit.ts"
-        },
-        {
-          "path": "src/lib/form-controls.ts",
-          "type": "registry:lib",
-          "target": "@lib/form-controls.ts"
-        },
-        {
-          "path": "src/lib/value-missing.ts",
-          "type": "registry:lib",
-          "target": "@lib/value-missing.ts"
         },
         {
           "path": "src/lib/cx.ts",
@@ -5448,6 +5133,7 @@
         "oakoss/ui/calendar",
         "oakoss/ui/date-field",
         "oakoss/ui/field",
+        "oakoss/ui/field-validation",
         "oakoss/ui/input-group",
         "oakoss/ui/popover",
         "oakoss/ui/time-field"
@@ -5463,36 +5149,6 @@
           "path": "src/components/ui/inputs/date-picker.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/date-picker.tsx"
-        },
-        {
-          "path": "src/components/ui/inputs/report-value-missing.tsx",
-          "type": "registry:ui",
-          "target": "@ui/inputs/report-value-missing.tsx"
-        },
-        {
-          "path": "src/hooks/use-field-requirement.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-field-requirement.ts"
-        },
-        {
-          "path": "src/hooks/use-error-timing.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-error-timing.ts"
-        },
-        {
-          "path": "src/hooks/use-missing-on-submit.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-missing-on-submit.ts"
-        },
-        {
-          "path": "src/lib/form-controls.ts",
-          "type": "registry:lib",
-          "target": "@lib/form-controls.ts"
-        },
-        {
-          "path": "src/lib/value-missing.ts",
-          "type": "registry:lib",
-          "target": "@lib/value-missing.ts"
         },
         {
           "path": "src/components/icons.tsx",
@@ -5532,6 +5188,7 @@
         "oakoss/ui/date-field",
         "oakoss/ui/date-picker",
         "oakoss/ui/field",
+        "oakoss/ui/field-validation",
         "oakoss/ui/input-group",
         "oakoss/ui/time-field"
       ],
@@ -5546,36 +5203,6 @@
           "path": "src/components/ui/inputs/date-range-picker.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/date-range-picker.tsx"
-        },
-        {
-          "path": "src/components/ui/inputs/report-value-missing.tsx",
-          "type": "registry:ui",
-          "target": "@ui/inputs/report-value-missing.tsx"
-        },
-        {
-          "path": "src/hooks/use-field-requirement.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-field-requirement.ts"
-        },
-        {
-          "path": "src/hooks/use-error-timing.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-error-timing.ts"
-        },
-        {
-          "path": "src/hooks/use-missing-on-submit.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-missing-on-submit.ts"
-        },
-        {
-          "path": "src/lib/form-controls.ts",
-          "type": "registry:lib",
-          "target": "@lib/form-controls.ts"
-        },
-        {
-          "path": "src/lib/value-missing.ts",
-          "type": "registry:lib",
-          "target": "@lib/value-missing.ts"
         },
         {
           "path": "src/lib/cx.ts",

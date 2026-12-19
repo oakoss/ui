@@ -3,6 +3,7 @@ import {
   type ReactNode,
   type Ref,
   type RefObject,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -11,15 +12,28 @@ import { mergeRefs } from 'react-aria';
 import {
   Form as AriaForm,
   type FormProps as AriaFormProps,
+  setInteractionModality,
 } from 'react-aria-components';
 import { useFormStatus } from 'react-dom';
 
 import { FormPendingContext } from '#/components/ui/inputs/button';
-import { useAnnounceErrors } from '#/hooks/use-announce-errors';
 import { type ErrorTiming, ErrorTimingContext } from '#/hooks/use-error-timing';
-import { useFocusInvalid } from '#/hooks/use-focus-invalid';
 import { cn } from '#/lib/cx';
-import { isFormPending, reportFormPending } from '#/lib/form-controls';
+import {
+  fieldForm,
+  hasFocusWithin,
+  isDocumentOrShadow,
+  isFormPending,
+  isHTMLElement,
+  isModifierPress,
+  isSubmitAttempt,
+  reportFormPending,
+} from '#/lib/form-controls';
+
+export type FocusInvalidOptions = {
+  isEnabled?: boolean;
+  validationErrors?: AriaFormProps['validationErrors'];
+};
 
 export type FormProps = {
   errorTiming?: ErrorTiming;
@@ -139,4 +153,297 @@ function useNoSubmitWhilePending(
     const form = ref.current;
     return form ? blockSubmitsWhilePending(form, pendingRef) : undefined;
   }, [pendingRef, ref]);
+}
+
+const invalid = '[data-invalid], [aria-invalid="true"]';
+
+const tabbable = [
+  'input:not([type="hidden"])',
+  'select',
+  'textarea',
+  'button',
+  '[tabindex]',
+]
+  .map((selector) => `${selector}:not([tabindex="-1"]):not(:disabled)`)
+  .join(', ');
+
+// After a submit attempt on the form, focuses its first visible invalid field
+// once one shows, and again when `validationErrors` changes, until the user's
+// next key or pointer press. See components.md.
+export function useFocusInvalid(
+  ref: RefObject<HTMLFormElement | null>,
+  { isEnabled = true, validationErrors }: FocusInvalidOptions = {},
+): void {
+  const watchAgainRef = useRef<() => void>(undefined);
+  useEffect(() => {
+    const form = isEnabled ? ref.current : null;
+    const watcher = form ? watchSubmits(form) : undefined;
+    watchAgainRef.current = watcher?.again;
+    return (
+      watcher &&
+      (() => {
+        watchAgainRef.current = undefined;
+        watcher.stop();
+      })
+    );
+  }, [isEnabled, ref]);
+  // By content, so an inline object, new every render, doesn't re-arm.
+  const errorsKey = JSON.stringify(validationErrors ?? null);
+  useEffect(() => {
+    watchAgainRef.current?.();
+  }, [errorsKey]);
+}
+
+function announce(region: HTMLElement, field: Element) {
+  const lines = [labelText(field), field.querySelector(errorPart)]
+    .map((part) => (typeof part === 'string' ? part : textOf(part)))
+    .filter((line) => line !== '');
+  // Emptied first, so the same error announced twice still reads as a change.
+  region.replaceChildren();
+  requestAnimationFrame(() => {
+    region.replaceChildren(
+      ...lines.map((line) => {
+        const element = region.ownerDocument.createElement('p');
+        element.textContent = line;
+        return element;
+      }),
+    );
+  });
+}
+
+// The form's first visible invalid field, in page order.
+function firstInvalidField(form: HTMLFormElement): Element | undefined {
+  const root = form.getRootNode();
+  if (!isDocumentOrShadow(root)) return undefined;
+  return [...root.querySelectorAll(invalid)].find(
+    (field) => fieldForm(field) === form && focusTarget(field) !== undefined,
+  );
+}
+
+function focusField(field: Element) {
+  const target = focusTarget(field);
+  if (!target) return;
+  setInteractionModality('keyboard');
+  target.focus({ preventScroll: true });
+  field.scrollIntoView({ block: 'nearest' });
+}
+
+// A radio group's enabled checked radio, a date's first empty segment, else
+// the field's first control a Tab would reach, else its first enabled radio.
+function focusTarget(field: Element): HTMLElement | undefined {
+  return [
+    ...(field.matches(tabbable) ? [field] : []),
+    ...field.querySelectorAll(
+      'input[type="radio"]:checked:not(:disabled), [role="spinbutton"][data-placeholder]',
+    ),
+    ...field.querySelectorAll(tabbable),
+    // React Aria takes every unchecked radio out of the tab order.
+    ...field.querySelectorAll('input[type="radio"]:not(:disabled)'),
+  ].find(
+    (element): element is HTMLElement =>
+      isHTMLElement(element) && isShown(element),
+  );
+}
+
+// Focuses the first invalid field at the next frame, or once one shows.
+function focusWhenInvalid(form: HTMLFormElement, root: Node) {
+  let observer: MutationObserver | undefined;
+  let frame = 0;
+  const stop = () => {
+    observer?.disconnect();
+    observer = undefined;
+    cancelAnimationFrame(frame);
+  };
+  const check = () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const field = firstInvalidField(form);
+      if (!field) return;
+      stop();
+      focusField(field);
+    });
+  };
+  const start = () => {
+    stop();
+    observer = new MutationObserver(check);
+    observer.observe(root, {
+      attributeFilter: ['aria-invalid', 'data-invalid'],
+      attributes: true,
+      childList: true,
+      subtree: true,
+    });
+    check();
+  };
+  return { start, stop };
+}
+
+function isShown(element: Element): boolean {
+  return (
+    element.checkVisibility({ visibilityProperty: true }) &&
+    !element.closest('[aria-hidden="true"], [inert]')
+  );
+}
+
+// Announces a field that turns invalid while focus is elsewhere, since the
+// user's screen reader has moved on. See components.md.
+function useAnnounceErrors(
+  formRef: RefObject<HTMLFormElement | null>,
+  regionRef: RefObject<HTMLElement | null>,
+  {
+    doesFocusInvalid,
+    isEnabled,
+  }: { doesFocusInvalid: boolean; isEnabled: boolean },
+): void {
+  useEffect(() => {
+    const form = formRef.current;
+    const region = regionRef.current;
+    return isEnabled && form && region
+      ? watchErrors(form, region, doesFocusInvalid)
+      : undefined;
+  }, [doesFocusInvalid, formRef, isEnabled, regionRef]);
+}
+
+// Arms on a submit and disarms on the user's next key or pointer press, but
+// not a modifier alone, which a screen reader's commands send too; `again`
+// re-arms only if a submit came since that press.
+function watchSubmits(form: HTMLFormElement) {
+  const root = form.getRootNode();
+  const focus = focusWhenInvalid(form, root);
+  let isAttempted = false;
+  const onSubmit = (event: Event) => {
+    if (event.target !== form || !isSubmitAttempt(event)) return;
+    isAttempted = true;
+    focus.start();
+  };
+  const onInput = (event: Event) => {
+    if (isModifierPress(event)) return;
+    isAttempted = false;
+    focus.stop();
+  };
+  const capture = { capture: true };
+  root.addEventListener('submit', onSubmit, capture);
+  root.addEventListener('keydown', onInput, capture);
+  root.addEventListener('pointerdown', onInput, capture);
+  return {
+    again: () => {
+      if (isAttempted) focus.start();
+    },
+    stop: () => {
+      focus.stop();
+      root.removeEventListener('submit', onSubmit, capture);
+      root.removeEventListener('keydown', onInput, capture);
+      root.removeEventListener('pointerdown', onInput, capture);
+    },
+  };
+}
+
+const errorPart = '[data-slot="field-error"]';
+
+// The field's name, from the first labelled element in it, without the
+// required asterisk, which is hidden from screen readers.
+function labelText(field: Element) {
+  const root = field.getRootNode();
+  if (!isDocumentOrShadow(root)) return '';
+  const labelled = field.matches('[aria-labelledby]')
+    ? field
+    : field.querySelector('[aria-labelledby]');
+  const ids = labelled?.getAttribute('aria-labelledby')?.split(/\s+/u) ?? [];
+  return ids
+    .map((id) => textOf(root.querySelector(`#${CSS.escape(id)}`)))
+    .filter((text) => text !== '')
+    .join(' ');
+}
+
+function listen(
+  root: Node,
+  observer: MutationObserver,
+  {
+    onPress,
+    onSubmit,
+  }: { onPress: (event: Event) => void; onSubmit: (event: Event) => void },
+) {
+  // Insertions too, for a field that mounts already invalid after a submit.
+  observer.observe(root, {
+    attributeFilter: ['data-invalid'],
+    attributeOldValue: true,
+    childList: true,
+    subtree: true,
+  });
+  const capture = { capture: true };
+  root.addEventListener('submit', onSubmit, capture);
+  root.addEventListener('keydown', onPress, capture);
+  root.addEventListener('pointerdown', onPress, capture);
+  return () => {
+    observer.disconnect();
+    root.removeEventListener('submit', onSubmit, capture);
+    root.removeEventListener('keydown', onPress, capture);
+    root.removeEventListener('pointerdown', onPress, capture);
+  };
+}
+
+function textOf(element: Element | null) {
+  if (!element) return '';
+  const copy = element.cloneNode(true);
+  if (!isHTMLElement(copy)) return '';
+  for (const hidden of copy.querySelectorAll('[aria-hidden="true"]')) {
+    hidden.remove();
+  }
+  return copy.textContent.replaceAll(/\s+/gu, ' ').trim();
+}
+
+// A field's root, the element that holds its error, as it gains data-invalid.
+function turnedInvalid({ oldValue, target, type }: MutationRecord): Element[] {
+  const isNew =
+    type === 'attributes' && oldValue === null && isHTMLElement(target);
+  return isNew &&
+    Object.hasOwn(target.dataset, 'invalid') &&
+    target.querySelector(errorPart)
+    ? [target]
+    : [];
+}
+
+function watchErrors(
+  form: HTMLFormElement,
+  region: HTMLElement,
+  doesFocusInvalid: boolean,
+) {
+  const root = form.getRootNode();
+  // From a submit attempt to the user's next key or pointer press. Form
+  // focuses the first invalid field then; without focusInvalid, the first is
+  // announced once, in page order, however its errors arrive.
+  let attempt: 'announce' | 'none' | 'quiet' = 'none';
+  let frame = 0;
+  // At the next frame, so errors arriving together are judged in page order.
+  const announceFirst = () => {
+    if (frame !== 0) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      const field = attempt === 'announce' ? firstInvalidField(form) : null;
+      if (!field) return;
+      attempt = 'quiet';
+      announce(region, field);
+    });
+  };
+  const observer = new MutationObserver((records) => {
+    if (attempt === 'announce') announceFirst();
+    if (attempt !== 'none') return;
+    // A field that turns invalid while focused shows its own error.
+    const field = records
+      .flatMap((record) => turnedInvalid(record))
+      .find((each) => fieldForm(each) === form && !hasFocusWithin(each));
+    if (field) announce(region, field);
+  });
+  const onSubmit = (event: Event) => {
+    if (event.target !== form || !isSubmitAttempt(event)) return;
+    attempt = doesFocusInvalid ? 'quiet' : 'announce';
+    announceFirst();
+  };
+  const onPress = (event: Event) => {
+    if (!isModifierPress(event)) attempt = 'none';
+  };
+  const stopListening = listen(root, observer, { onPress, onSubmit });
+  return () => {
+    cancelAnimationFrame(frame);
+    stopListening();
+  };
 }

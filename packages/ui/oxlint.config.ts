@@ -288,6 +288,11 @@ const componentVariables = defineConfig({
       rules: { 'jsx-a11y/no-autofocus': 'off' },
     },
     {
+      // Component code splits by reason, not length; see components.md.
+      files: ['src/**/*.{ts,tsx}'],
+      rules: { 'max-lines': ['error', { max: 600 }] },
+    },
+    {
       // shadcn swaps only literal IconPlaceholder elements, one per icon.
       files: ['src/components/icons.tsx'],
       rules: { 'max-lines': 'off' },
