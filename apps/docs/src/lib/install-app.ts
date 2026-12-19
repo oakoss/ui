@@ -289,5 +289,8 @@ async function checkToast(page: Page) {
     .locator('[data-demo="toast-demo"]')
     .getByRole('button', { name: 'Save' })
     .click();
-  await page.getByText('Changes saved').waitFor({ timeout: 5000 });
+  // The Toaster's live region repeats the title with its description.
+  await page
+    .getByText('Changes saved', { exact: true })
+    .waitFor({ timeout: 5000 });
 }
