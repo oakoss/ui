@@ -28,10 +28,11 @@ import {
 } from '#/components/ui/inputs/field';
 import {
   type ErrorTiming,
+  labelOr,
+  missingResult,
   useErrorGate,
   useMissingOnSubmit,
-} from '#/hooks/use-error-timing';
-import { labelOr, missingResult } from '#/hooks/use-field-requirement';
+} from '#/hooks/use-field-validation';
 import { cn, cx } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
 

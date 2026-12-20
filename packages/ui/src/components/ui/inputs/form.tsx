@@ -17,9 +17,9 @@ import {
 import { useFormStatus } from 'react-dom';
 
 import { FormPendingContext } from '#/components/ui/inputs/button';
-import { type ErrorTiming, ErrorTimingContext } from '#/hooks/use-error-timing';
-import { cn } from '#/lib/cx';
 import {
+  type ErrorTiming,
+  ErrorTimingContext,
   fieldForm,
   hasFocusWithin,
   isDocumentOrShadow,
@@ -28,7 +28,8 @@ import {
   isModifierPress,
   isSubmitAttempt,
   reportFormPending,
-} from '#/lib/form-controls';
+} from '#/hooks/use-field-validation';
+import { cn } from '#/lib/cx';
 
 export type FocusInvalidOptions = {
   isEnabled?: boolean;

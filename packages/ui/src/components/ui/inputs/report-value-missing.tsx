@@ -30,17 +30,15 @@ import {
 } from 'react-aria-components';
 
 import {
-  useMissingAttempt,
-  useMissingOnSubmit,
-} from '#/hooks/use-error-timing';
-import {
   type FieldRequirementProps,
   type FieldValidation,
   missingResult,
   type Requirement,
   type RequirementProps,
   useFieldRequirement,
-} from '#/hooks/use-field-requirement';
+  useMissingAttempt,
+  useMissingOnSubmit,
+} from '#/hooks/use-field-validation';
 
 type MissingField<S, T, E> = Readonly<{
   isEmpty: (state: S, validation: FieldValidation) => boolean;

@@ -14,8 +14,6 @@ import {
   NumberFieldStateContext,
 } from 'react-aria-components';
 
-import type { ErrorTiming } from '#/hooks/use-error-timing';
-
 import * as Icon from '#/components/icons';
 import {
   fieldLayout,
@@ -28,8 +26,12 @@ import {
   requiredFields,
   useRequiredValue,
 } from '#/components/ui/inputs/report-value-missing';
+import {
+  type ErrorTiming,
+  fieldForm,
+  isSubmitAttempt,
+} from '#/hooks/use-field-validation';
 import { cn, cx } from '#/lib/cx';
-import { fieldForm, isSubmitAttempt } from '#/lib/form-controls';
 import { stateLayer } from '#/lib/recipes';
 
 export type NumberFieldProps = {

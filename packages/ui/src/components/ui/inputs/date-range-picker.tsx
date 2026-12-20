@@ -7,7 +7,7 @@ import {
 } from 'react-aria-components';
 
 import type { Shortcut } from '#/components/ui/inputs/field';
-import type { ErrorTiming } from '#/hooks/use-error-timing';
+import type { ErrorTiming } from '#/hooks/use-field-validation';
 
 import { RangeCalendar } from '#/components/ui/inputs/calendar';
 import {

@@ -8,7 +8,7 @@ import {
 } from 'react-aria-components';
 import { tv } from 'tailwind-variants/lite';
 
-import type { ErrorTiming } from '#/hooks/use-error-timing';
+import type { ErrorTiming } from '#/hooks/use-field-validation';
 
 import * as Icon from '#/components/icons';
 import {
