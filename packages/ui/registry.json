@@ -2774,6 +2774,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/empty-node",
         "oakoss/ui/separator",
         "oakoss/ui/input"
       ],
@@ -2783,11 +2784,6 @@
           "path": "src/components/ui/inputs/field.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/field.tsx"
-        },
-        {
-          "path": "src/lib/empty-node.ts",
-          "type": "registry:lib",
-          "target": "@lib/empty-node.ts"
         }
       ]
     },
@@ -2827,6 +2823,19 @@
           "path": "src/lib/cn-config.ts",
           "type": "registry:lib",
           "target": "@lib/cn-config.ts"
+        }
+      ]
+    },
+    {
+      "name": "empty-node",
+      "type": "registry:item",
+      "title": "Empty Node",
+      "description": "isEmptyNode: whether a React node renders nothing (undefined, null, booleans, '', and fragments or arrays of those), so a component can skip a part or show its default content.",
+      "files": [
+        {
+          "path": "src/lib/empty-node.ts",
+          "type": "registry:lib",
+          "target": "@lib/empty-node.ts"
         }
       ]
     },
@@ -3170,7 +3179,11 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/progress.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/empty-node"
+      ],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "cssVars": {
         "theme": {
@@ -3188,11 +3201,6 @@
           "path": "src/components/ui/feedback/progress.tsx",
           "type": "registry:ui",
           "target": "@ui/feedback/progress.tsx"
-        },
-        {
-          "path": "src/lib/empty-node.ts",
-          "type": "registry:lib",
-          "target": "@lib/empty-node.ts"
         }
       ]
     },
@@ -3201,18 +3209,17 @@
       "type": "registry:ui",
       "title": "Meter",
       "description": "Meter for a value within a known range, such as storage used, with a label and formatted value, or parts to lay out your own, in primary, success, warning, destructive and info intents.",
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/empty-node"
+      ],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/feedback/meter.tsx",
           "type": "registry:ui",
           "target": "@ui/feedback/meter.tsx"
-        },
-        {
-          "path": "src/lib/empty-node.ts",
-          "type": "registry:lib",
-          "target": "@lib/empty-node.ts"
         }
       ]
     },
@@ -3281,6 +3288,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/empty-node",
         "oakoss/ui/field",
         "oakoss/ui/field-validation"
       ],
@@ -3334,18 +3342,17 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/alert.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/empty-node"
+      ],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/feedback/alert.tsx",
           "type": "registry:ui",
           "target": "@ui/feedback/alert.tsx"
-        },
-        {
-          "path": "src/lib/empty-node.ts",
-          "type": "registry:lib",
-          "target": "@lib/empty-node.ts"
         },
         {
           "path": "src/components/icons.tsx",
@@ -3367,6 +3374,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/empty-node",
         "oakoss/ui/button",
         "oakoss/ui/spinner"
       ],
@@ -3401,11 +3409,6 @@
           "path": "src/components/ui/feedback/toast/toast-core.ts",
           "type": "registry:lib",
           "target": "@ui/feedback/toast/toast-core.ts"
-        },
-        {
-          "path": "src/lib/empty-node.ts",
-          "type": "registry:lib",
-          "target": "@lib/empty-node.ts"
         }
       ]
     },
@@ -3471,6 +3474,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/empty-node",
         "oakoss/ui/collection",
         "oakoss/ui/field"
       ],
@@ -3504,6 +3508,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/empty-node",
         "oakoss/ui/field",
         "oakoss/ui/field-validation"
       ],
@@ -3532,6 +3537,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/empty-node",
         "oakoss/ui/field",
         "oakoss/ui/field-validation"
       ],
@@ -3560,6 +3566,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/empty-node",
         "oakoss/ui/field"
       ],
       "dependencies": ["cn", "react-aria-components"],
@@ -3671,6 +3678,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/empty-node",
         "oakoss/ui/field",
         "oakoss/ui/input"
       ],
@@ -3802,6 +3810,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/empty-node",
         "oakoss/ui/button",
         "oakoss/ui/field",
         "oakoss/ui/input"
@@ -4223,6 +4232,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/empty-node",
         "oakoss/ui/field",
         "oakoss/ui/field-validation",
         "oakoss/ui/input",
@@ -4244,11 +4254,6 @@
           "path": "src/components/icon-placeholder.tsx",
           "type": "registry:component",
           "target": "@components/icon-placeholder.tsx"
-        },
-        {
-          "path": "src/lib/empty-node.ts",
-          "type": "registry:lib",
-          "target": "@lib/empty-node.ts"
         }
       ]
     },
@@ -4260,6 +4265,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/empty-node",
         "oakoss/ui/field",
         "oakoss/ui/field-validation",
         "oakoss/ui/checkbox"
@@ -4284,6 +4290,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/empty-node",
         "oakoss/ui/button",
         "oakoss/ui/spinner"
       ],
@@ -4298,11 +4305,6 @@
           "path": "src/components/ui/inputs/calendar.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/calendar.tsx"
-        },
-        {
-          "path": "src/lib/empty-node.ts",
-          "type": "registry:lib",
-          "target": "@lib/empty-node.ts"
         },
         {
           "path": "src/components/icons.tsx",
@@ -4423,6 +4425,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/empty-node",
         "oakoss/ui/button",
         "oakoss/ui/calendar",
         "oakoss/ui/date-field",
@@ -4453,11 +4456,6 @@
           "path": "src/components/icon-placeholder.tsx",
           "type": "registry:component",
           "target": "@components/icon-placeholder.tsx"
-        },
-        {
-          "path": "src/lib/empty-node.ts",
-          "type": "registry:lib",
-          "target": "@lib/empty-node.ts"
         }
       ]
     },
