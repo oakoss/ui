@@ -1,6 +1,5 @@
 import { useScrollRegion } from '@oakoss/ui/hooks/use-scroll-region';
 import { cn } from '@oakoss/ui/lib/cx';
-import { focusRing } from '@oakoss/ui/lib/recipes';
 import {
   type CodeBlockProps,
   CodeBlockTabs,
@@ -18,6 +17,10 @@ import {
   use,
   useId,
 } from 'react';
+
+const focusRing = cn(
+  'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+);
 
 const CodeTabsContext = createContext(false);
 

@@ -2758,11 +2758,6 @@
           "target": "@ui/inputs/button.tsx"
         },
         {
-          "path": "src/lib/recipes.ts",
-          "type": "registry:lib",
-          "target": "@lib/recipes.ts"
-        },
-        {
           "path": "src/lib/cx.ts",
           "type": "registry:lib",
           "target": "@lib/cx.ts"
@@ -2921,11 +2916,6 @@
           "target": "@ui/inputs/input.tsx"
         },
         {
-          "path": "src/lib/recipes.ts",
-          "type": "registry:lib",
-          "target": "@lib/recipes.ts"
-        },
-        {
           "path": "src/lib/cx.ts",
           "type": "registry:lib",
           "target": "@lib/cx.ts"
@@ -2952,11 +2942,6 @@
           "path": "src/components/ui/inputs/textarea.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/textarea.tsx"
-        },
-        {
-          "path": "src/lib/recipes.ts",
-          "type": "registry:lib",
-          "target": "@lib/recipes.ts"
         },
         {
           "path": "src/lib/cx.ts",
@@ -3472,11 +3457,6 @@
           "target": "@components/icon-placeholder.tsx"
         },
         {
-          "path": "src/lib/recipes.ts",
-          "type": "registry:lib",
-          "target": "@lib/recipes.ts"
-        },
-        {
           "path": "src/lib/cx.ts",
           "type": "registry:lib",
           "target": "@lib/cx.ts"
@@ -3607,11 +3587,6 @@
           "target": "@lib/empty-node.ts"
         },
         {
-          "path": "src/lib/recipes.ts",
-          "type": "registry:lib",
-          "target": "@lib/recipes.ts"
-        },
-        {
           "path": "src/lib/cx.ts",
           "type": "registry:lib",
           "target": "@lib/cx.ts"
@@ -3696,11 +3671,6 @@
           "target": "@ui/data/badge.tsx"
         },
         {
-          "path": "src/lib/recipes.ts",
-          "type": "registry:lib",
-          "target": "@lib/recipes.ts"
-        },
-        {
           "path": "src/lib/cx.ts",
           "type": "registry:lib",
           "target": "@lib/cx.ts"
@@ -3740,11 +3710,6 @@
           "target": "@components/icon-placeholder.tsx"
         },
         {
-          "path": "src/lib/recipes.ts",
-          "type": "registry:lib",
-          "target": "@lib/recipes.ts"
-        },
-        {
           "path": "src/lib/cx.ts",
           "type": "registry:lib",
           "target": "@lib/cx.ts"
@@ -3780,11 +3745,6 @@
           "path": "src/components/ui/inputs/switch.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/switch.tsx"
-        },
-        {
-          "path": "src/lib/recipes.ts",
-          "type": "registry:lib",
-          "target": "@lib/recipes.ts"
         },
         {
           "path": "src/lib/cx.ts",
@@ -3824,11 +3784,6 @@
           "target": "@ui/inputs/radio-group.tsx"
         },
         {
-          "path": "src/lib/recipes.ts",
-          "type": "registry:lib",
-          "target": "@lib/recipes.ts"
-        },
-        {
           "path": "src/lib/cx.ts",
           "type": "registry:lib",
           "target": "@lib/cx.ts"
@@ -3857,11 +3812,6 @@
           "target": "@ui/inputs/slider.tsx"
         },
         {
-          "path": "src/lib/recipes.ts",
-          "type": "registry:lib",
-          "target": "@lib/recipes.ts"
-        },
-        {
           "path": "src/lib/cx.ts",
           "type": "registry:lib",
           "target": "@lib/cx.ts"
@@ -3888,11 +3838,6 @@
           "path": "src/components/ui/navigation/tabs.tsx",
           "type": "registry:ui",
           "target": "@ui/navigation/tabs.tsx"
-        },
-        {
-          "path": "src/lib/recipes.ts",
-          "type": "registry:lib",
-          "target": "@lib/recipes.ts"
         },
         {
           "path": "src/lib/cx.ts",
@@ -3981,11 +3926,6 @@
           "target": "@components/icon-placeholder.tsx"
         },
         {
-          "path": "src/lib/recipes.ts",
-          "type": "registry:lib",
-          "target": "@lib/recipes.ts"
-        },
-        {
           "path": "src/lib/cx.ts",
           "type": "registry:lib",
           "target": "@lib/cx.ts"
@@ -4026,11 +3966,6 @@
           "path": "src/components/icon-placeholder.tsx",
           "type": "registry:component",
           "target": "@components/icon-placeholder.tsx"
-        },
-        {
-          "path": "src/lib/recipes.ts",
-          "type": "registry:lib",
-          "target": "@lib/recipes.ts"
         },
         {
           "path": "src/lib/cx.ts",
@@ -4087,11 +4022,6 @@
           "path": "src/components/icon-placeholder.tsx",
           "type": "registry:component",
           "target": "@components/icon-placeholder.tsx"
-        },
-        {
-          "path": "src/lib/recipes.ts",
-          "type": "registry:lib",
-          "target": "@lib/recipes.ts"
         },
         {
           "path": "src/lib/cx.ts",
@@ -4289,11 +4219,6 @@
           "target": "@components/icon-placeholder.tsx"
         },
         {
-          "path": "src/lib/recipes.ts",
-          "type": "registry:lib",
-          "target": "@lib/recipes.ts"
-        },
-        {
           "path": "src/lib/cx.ts",
           "type": "registry:lib",
           "target": "@lib/cx.ts"
@@ -4320,11 +4245,6 @@
           "path": "src/components/ui/layout/collapsible.tsx",
           "type": "registry:ui",
           "target": "@ui/layout/collapsible.tsx"
-        },
-        {
-          "path": "src/lib/recipes.ts",
-          "type": "registry:lib",
-          "target": "@lib/recipes.ts"
         },
         {
           "path": "src/lib/cx.ts",
@@ -4483,11 +4403,6 @@
           "target": "@hooks/use-scroll-region.ts"
         },
         {
-          "path": "src/lib/recipes.ts",
-          "type": "registry:lib",
-          "target": "@lib/recipes.ts"
-        },
-        {
           "path": "src/lib/cx.ts",
           "type": "registry:lib",
           "target": "@lib/cx.ts"
@@ -4519,11 +4434,6 @@
           "path": "src/hooks/use-scroll-region.ts",
           "type": "registry:hook",
           "target": "@hooks/use-scroll-region.ts"
-        },
-        {
-          "path": "src/lib/recipes.ts",
-          "type": "registry:lib",
-          "target": "@lib/recipes.ts"
         },
         {
           "path": "src/lib/cx.ts",
@@ -4578,11 +4488,6 @@
           "target": "@components/icon-placeholder.tsx"
         },
         {
-          "path": "src/lib/recipes.ts",
-          "type": "registry:lib",
-          "target": "@lib/recipes.ts"
-        },
-        {
           "path": "src/lib/cx.ts",
           "type": "registry:lib",
           "target": "@lib/cx.ts"
@@ -4635,11 +4540,6 @@
           "target": "@components/icon-placeholder.tsx"
         },
         {
-          "path": "src/lib/recipes.ts",
-          "type": "registry:lib",
-          "target": "@lib/recipes.ts"
-        },
-        {
           "path": "src/lib/cx.ts",
           "type": "registry:lib",
           "target": "@lib/cx.ts"
@@ -4688,11 +4588,6 @@
           "target": "@components/icon-placeholder.tsx"
         },
         {
-          "path": "src/lib/recipes.ts",
-          "type": "registry:lib",
-          "target": "@lib/recipes.ts"
-        },
-        {
           "path": "src/lib/cx.ts",
           "type": "registry:lib",
           "target": "@lib/cx.ts"
@@ -4732,11 +4627,6 @@
           "path": "src/components/icon-placeholder.tsx",
           "type": "registry:component",
           "target": "@components/icon-placeholder.tsx"
-        },
-        {
-          "path": "src/lib/recipes.ts",
-          "type": "registry:lib",
-          "target": "@lib/recipes.ts"
         },
         {
           "path": "src/lib/cx.ts",
@@ -4783,11 +4673,6 @@
           "path": "src/lib/empty-node.ts",
           "type": "registry:lib",
           "target": "@lib/empty-node.ts"
-        },
-        {
-          "path": "src/lib/recipes.ts",
-          "type": "registry:lib",
-          "target": "@lib/recipes.ts"
         },
         {
           "path": "src/lib/cx.ts",
@@ -4925,11 +4810,6 @@
           "path": "src/hooks/use-scroll-region.ts",
           "type": "registry:hook",
           "target": "@hooks/use-scroll-region.ts"
-        },
-        {
-          "path": "src/lib/recipes.ts",
-          "type": "registry:lib",
-          "target": "@lib/recipes.ts"
         },
         {
           "path": "src/lib/cx.ts",
@@ -5177,11 +5057,6 @@
           "target": "@components/icon-placeholder.tsx"
         },
         {
-          "path": "src/lib/recipes.ts",
-          "type": "registry:lib",
-          "target": "@lib/recipes.ts"
-        },
-        {
           "path": "src/lib/cx.ts",
           "type": "registry:lib",
           "target": "@lib/cx.ts"
@@ -5329,11 +5204,6 @@
           "path": "src/components/ui/data/chart/chart-core.ts",
           "type": "registry:lib",
           "target": "@ui/data/chart/chart-core.ts"
-        },
-        {
-          "path": "src/lib/recipes.ts",
-          "type": "registry:lib",
-          "target": "@lib/recipes.ts"
         },
         {
           "path": "src/lib/cx.ts",

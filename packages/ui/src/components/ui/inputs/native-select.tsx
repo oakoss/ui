@@ -27,10 +27,13 @@ import {
 } from '#/components/ui/inputs/field';
 import { cn } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
-import { fieldControl } from '#/lib/recipes';
 
 const selectStyles = tv({
-  base: [fieldControl, 'peer cursor-default appearance-none py-1'],
+  base: [
+    'outline-hidden focus:outline-(length:--ring-width) focus:outline-offset-2 focus:outline-ring focus:outline-solid',
+    'w-full min-w-0 rounded-control border border-input bg-field px-control-x text-ui text-foreground transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 data-invalid:border-destructive-text forced-colors:disabled:opacity-100',
+    'peer cursor-default appearance-none py-1',
+  ],
   defaultVariants: { multiple: false, size: 'md' },
   variants: {
     // A list box shows its own options, so it has no chevron to clear; its

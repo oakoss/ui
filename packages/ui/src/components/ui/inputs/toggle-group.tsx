@@ -15,7 +15,6 @@ import {
   type ToggleVariant,
 } from '#/components/ui/inputs/toggle';
 import { cx } from '#/lib/cx';
-import { joined } from '#/lib/recipes';
 
 // An item without an id isn't part of the group's selection, so it's
 // required. An item can't see its group's size, so an icon item's name isn't
@@ -44,9 +43,17 @@ const ToggleGroupContext = createContext<GroupStyle>({
   variant: 'ghost',
 });
 
+// Joins a group's direct children along its data-orientation: shared edges
+// overlap by 1px, inner corners go square, the focused child rises over its
+// neighbors, and pressing doesn't shrink a child away from them.
 const groupStyles = tv({
   base: 'flex w-fit items-center orientation-vertical:flex-col orientation-vertical:items-stretch',
-  variants: { joined: { false: 'gap-2', true: joined } },
+  variants: {
+    joined: {
+      false: 'gap-2',
+      true: '*:focus-visible:z-10 *:not-data-rac:active:scale-100 orientation-horizontal:*:not-first:-ms-px orientation-horizontal:*:not-first:rounded-s-none orientation-horizontal:*:not-last:rounded-e-none orientation-vertical:*:not-first:-mt-px orientation-vertical:*:not-first:rounded-t-none orientation-vertical:*:not-last:rounded-b-none *:pressed:scale-100',
+    },
+  },
 });
 
 // A selected joined item keeps a contrasting border so selected neighbors

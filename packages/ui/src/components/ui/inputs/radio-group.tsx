@@ -22,7 +22,6 @@ import {
 } from '#/components/ui/inputs/report-value-missing';
 import { cn, cx } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
-import { targetSize as targetSizeStyles } from '#/lib/recipes';
 
 export type RadioGroupItemProps = {
   children?: ReactNode;
@@ -174,7 +173,8 @@ function Dot({
           isInvalid: state.isInvalid,
           isSelected: state.isSelected,
         }),
-        targetSize && targetSizeStyles,
+        targetSize &&
+          'relative after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-1/2',
       )}
       data-slot="radio-group-indicator"
     />

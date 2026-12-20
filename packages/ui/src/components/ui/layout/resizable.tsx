@@ -11,7 +11,10 @@ import * as ResizablePrimitive from 'react-resizable-panels';
 import { useCookie, writeCookie } from '#/hooks/use-cookie-state';
 import { useScrollContainer } from '#/hooks/use-scroll-region';
 import { cn } from '#/lib/cx';
-import { focusRing } from '#/lib/recipes';
+
+const focusRing = cn(
+  'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+);
 
 export type ResizableHandleProps = (
   | { 'aria-label': string; 'aria-labelledby'?: string }

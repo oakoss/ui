@@ -8,7 +8,6 @@ import { createPortal } from 'react-dom';
 import { tv } from 'tailwind-variants/lite';
 
 import { cn } from '#/lib/cx';
-import { focusRing } from '#/lib/recipes';
 
 import {
   announce,
@@ -84,7 +83,7 @@ const placements = {
 // into place past its edge isn't cut off.
 const styles = tv({
   base: [
-    focusRing,
+    'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
     'fixed z-(--z-toast) flex h-(--toaster-height) max-h-[calc(var(--toaster-viewport,100dvh)-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-full max-w-sm overflow-x-clip overscroll-contain px-[max(env(safe-area-inset-left),env(safe-area-inset-right))] focus-visible:-outline-offset-3 data-scrollable:overflow-x-hidden data-scrollable:overflow-y-auto max-sm:inset-x-0 max-sm:max-w-none',
   ],
   variants: {

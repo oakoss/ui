@@ -10,7 +10,6 @@ import { tv } from 'tailwind-variants/lite';
 
 import { useScrollRegion } from '#/hooks/use-scroll-region';
 import { cn } from '#/lib/cx';
-import { focusRing } from '#/lib/recipes';
 
 export type TableCellProps = { align?: Align; isSticky?: boolean } & Omit<
   ComponentProps<'td'>,
@@ -267,7 +266,7 @@ function TableContainer({
   return (
     <div
       className={cn(
-        focusRing,
+        'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
         'relative w-full overflow-auto focus-visible:-outline-offset-3',
         containerClassName,
       )}

@@ -21,7 +21,10 @@ import {
   useSidebarLayout,
 } from '#/components/ui/navigation/sidebar-provider';
 import { cn, cx } from '#/lib/cx';
-import { focusRing } from '#/lib/recipes';
+
+const focusRing = cn(
+  'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+);
 
 export type SidebarGroupActionProps = (
   | { 'aria-label': string }

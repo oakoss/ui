@@ -24,7 +24,6 @@ import {
 } from '#/components/ui/inputs/report-value-missing';
 import { cn, cx } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
-import { stateLayer } from '#/lib/recipes';
 
 const defaultSearchLabel = 'Search';
 
@@ -98,7 +97,7 @@ export function SearchFieldClear() {
     <span className="contents">
       <AriaButton
         className={cn(
-          stateLayer,
+          'bg-linear-to-b from-transparent to-transparent hover:from-current/8 hover:to-current/8 not-data-rac:active:from-current/12 not-data-rac:active:to-current/12 pressed:from-current/12 pressed:to-current/12',
           'order-last flex aspect-square shrink-0 items-center justify-center self-stretch text-muted-foreground outline-hidden transition-colors select-none group-data-empty/search-field:invisible group-data-readonly/search-field:invisible hover:text-foreground max-sm:min-w-11 [&>svg]:size-4',
         )}
         data-slot="search-field-clear"

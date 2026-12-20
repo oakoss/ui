@@ -8,7 +8,6 @@ import {
 import { currentPage } from '#/components/ui/navigation/sidebar-provider';
 import { useScrollContainer } from '#/hooks/use-scroll-region';
 import { cn, cx } from '#/lib/cx';
-import { focusRing } from '#/lib/recipes';
 
 // A focusable scroll region that brings the current page into view when it
 // mounts. One wrapper holds the groups, so a group opening anywhere resizes
@@ -25,7 +24,7 @@ export function SidebarContent({
       data-slot="sidebar-content"
       {...container}
       className={cn(
-        focusRing,
+        'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
         'min-h-0 flex-1 overflow-x-hidden overflow-y-auto focus-visible:-outline-offset-3',
         className,
       )}

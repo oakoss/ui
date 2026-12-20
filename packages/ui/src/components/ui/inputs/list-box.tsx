@@ -23,7 +23,6 @@ import {
 } from '#/components/ui/overlays/popover';
 import { emptyState, itemTextValue } from '#/lib/collection';
 import { cn, cx } from '#/lib/cx';
-import { listItem } from '#/lib/recipes';
 
 export type ListBoxItemProps<T extends object = object> = {
   children?: ReactNode;
@@ -116,7 +115,16 @@ export function ListBoxItem<T extends object>({
 }: { kind: ListKind } & ListBoxItemProps<T>) {
   return (
     <AriaListBoxItem
-      className={cx([listItem, 'pe-8'], className)}
+      className={cx(
+        [
+          // Forced colors' backplate would cover the focused option's text.
+          // A description stays muted until its own option has focus, not
+          // the list.
+          'relative flex w-full cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground disabled:opacity-50 forced-colors:focus:bg-[Highlight] forced-colors:focus:text-[HighlightText] forced-colors:focus:forced-color-adjust-none forced-colors:disabled:text-[GrayText] forced-colors:disabled:opacity-100 [&_[slot=description]]:text-xs [&_[slot=description]]:text-muted-foreground focus:[&_[slot=description]]:text-inherit',
+          'pe-8',
+        ],
+        className,
+      )}
       data-slot={`${kind}-item`}
       textValue={itemTextValue(textValue, children)}
       {...props}
