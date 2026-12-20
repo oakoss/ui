@@ -5372,24 +5372,9 @@
           "target": "@ui/data/chart/chart.tsx"
         },
         {
-          "path": "src/components/ui/data/chart/chart-tooltip-content.tsx",
-          "type": "registry:ui",
-          "target": "@ui/data/chart/chart-tooltip-content.tsx"
-        },
-        {
           "path": "src/components/ui/data/chart/chart-legend.tsx",
           "type": "registry:ui",
           "target": "@ui/data/chart/chart-legend.tsx"
-        },
-        {
-          "path": "src/components/ui/data/chart/chart-plot-state.tsx",
-          "type": "registry:ui",
-          "target": "@ui/data/chart/chart-plot-state.tsx"
-        },
-        {
-          "path": "src/components/ui/data/chart/chart-table.tsx",
-          "type": "registry:ui",
-          "target": "@ui/data/chart/chart-table.tsx"
         },
         {
           "path": "src/components/ui/data/chart/use-chart.ts",

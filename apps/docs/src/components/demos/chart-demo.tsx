@@ -4,8 +4,10 @@ import {
   ChartContainer,
   ChartPlot,
 } from '@oakoss/ui/components/ui/data/chart/chart';
-import { ChartLegend } from '@oakoss/ui/components/ui/data/chart/chart-legend';
-import { ChartTable } from '@oakoss/ui/components/ui/data/chart/chart-table';
+import {
+  ChartLegend,
+  ChartTable,
+} from '@oakoss/ui/components/ui/data/chart/chart-legend';
 import { barY, defineChart, group } from '@tanstack/charts';
 import { scaleBand } from '@tanstack/charts/scales/band';
 import { scaleLinear } from '@tanstack/charts/scales/linear';

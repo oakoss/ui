@@ -5,7 +5,7 @@ import {
   ChartPlot,
   useChart,
 } from '@oakoss/ui/components/ui/data/chart/chart';
-import { ChartTable } from '@oakoss/ui/components/ui/data/chart/chart-table';
+import { ChartTable } from '@oakoss/ui/components/ui/data/chart/chart-legend';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { defineChart, lineY } from '@tanstack/charts';
 import { scaleLinear } from '@tanstack/charts/scales/linear';

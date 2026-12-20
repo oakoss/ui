@@ -3,8 +3,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   ChartContainer,
   ChartPlot,
+  ChartTooltipContent,
 } from '@oakoss/ui/components/ui/data/chart/chart';
-import { ChartTooltipContent } from '@oakoss/ui/components/ui/data/chart/chart-tooltip-content';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
 import { computedColor, flatBackground } from '#/helpers/color';

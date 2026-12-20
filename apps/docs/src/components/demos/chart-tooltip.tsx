@@ -2,8 +2,8 @@ import {
   type ChartConfig,
   ChartContainer,
   ChartPlot,
+  ChartTooltipContent,
 } from '@oakoss/ui/components/ui/data/chart/chart';
-import { ChartTooltipContent } from '@oakoss/ui/components/ui/data/chart/chart-tooltip-content';
 import { areaY, defineChart } from '@tanstack/charts';
 import { scaleLinear } from '@tanstack/charts/scales/linear';
 import { scalePoint } from '@tanstack/charts/scales/point';
