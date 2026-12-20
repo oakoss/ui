@@ -7,14 +7,15 @@ import {
 } from 'react';
 import { Toolbar, type ToolbarProps } from 'react-aria-components';
 
-import type { DataTableSelection } from '#/lib/data-table-selection';
-
 import { Button } from '#/components/ui/inputs/button';
-import {
-  type DataTableSelectionSummary,
-  useDataTableSelection,
-} from '#/hooks/use-data-table-selection';
 import { cn } from '#/lib/cx';
+
+import type {
+  DataTableSelection,
+  DataTableSelectionSummary,
+} from './data-table-core';
+
+import { useDataTableSelection } from './use-data-table';
 
 export type DataTableActionBarProps = {
   allSelectedLabel?: (count: number) => string;

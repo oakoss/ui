@@ -3,11 +3,9 @@ import { FlexRender, type Header, type RowData } from '@tanstack/react-table';
 import * as Icon from '#/components/icons';
 import { TableHead } from '#/components/ui/data/table';
 import { Button } from '#/components/ui/inputs/button';
-import {
-  type DataTableFeatures,
-  useDataTableContext,
-} from '#/hooks/use-data-table';
 import { cn } from '#/lib/cx';
+
+import { type DataTableFeatures, useDataTableContext } from './use-data-table';
 
 export type DataTableHeadProps = {
   header: Header<DataTableFeatures, RowData>;

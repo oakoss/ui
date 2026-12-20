@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import { headerCells } from '#/lib/data-table-headers';
+import { headerCells } from './data-table-core';
 
 function cells(rows: ReturnType<typeof head>[][]) {
   return headerCells(rows).map((row) =>

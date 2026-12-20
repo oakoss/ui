@@ -17,6 +17,7 @@ import {
   ListBoxPopover,
 } from '#/components/ui/inputs/list-box';
 import { SearchField } from '#/components/ui/inputs/search-field';
+
 import {
   columnLabel,
   type DataTableFeatures,
@@ -24,7 +25,7 @@ import {
   optionValues,
   useDataTableContext,
   valueText,
-} from '#/hooks/use-data-table';
+} from './use-data-table';
 
 export type DataTableFacetedFilterProps = {
   column: string;

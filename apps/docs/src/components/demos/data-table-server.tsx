@@ -1,15 +1,13 @@
 import {
   DataTable,
-  DataTableContent,
-} from '@oakoss/ui/components/ui/data/data-table';
-import { currencyColumn } from '@oakoss/ui/components/ui/data/data-table-columns';
-import { DataTablePagination } from '@oakoss/ui/components/ui/data/data-table-pagination';
-import {
   type DataTableColumn,
+  DataTableContent,
+  dataTableQuery,
   type DataTableState,
   useDataTable,
-} from '@oakoss/ui/hooks/use-data-table';
-import { dataTableQuery } from '@oakoss/ui/lib/data-table-query';
+} from '@oakoss/ui/components/ui/data/data-table/data-table';
+import { currencyColumn } from '@oakoss/ui/components/ui/data/data-table/data-table-columns';
+import { DataTablePagination } from '@oakoss/ui/components/ui/data/data-table/data-table-pagination';
 import { useState } from 'react';
 
 type Order = { id: string; total: number };

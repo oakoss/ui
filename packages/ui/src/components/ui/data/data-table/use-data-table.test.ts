@@ -1,12 +1,12 @@
 import { expect, test } from 'vitest';
 
-import type { DataTableError } from '#/components/ui/data/data-table-body';
+import type { DataTableError } from './data-table-core';
 
 import {
   optionValues,
   type UseDataTableOptions,
   valueText,
-} from '#/hooks/use-data-table';
+} from './use-data-table';
 
 type Payment = { amount: number; id: string };
 

@@ -5272,89 +5272,54 @@
       ],
       "files": [
         {
-          "path": "src/components/ui/data/data-table.tsx",
+          "path": "src/components/ui/data/data-table/data-table.tsx",
           "type": "registry:ui",
-          "target": "@ui/data/data-table.tsx"
+          "target": "@ui/data/data-table/data-table.tsx"
         },
         {
-          "path": "src/components/ui/data/data-table-action-bar.tsx",
+          "path": "src/components/ui/data/data-table/data-table-action-bar.tsx",
           "type": "registry:ui",
-          "target": "@ui/data/data-table-action-bar.tsx"
+          "target": "@ui/data/data-table/data-table-action-bar.tsx"
         },
         {
-          "path": "src/components/ui/data/data-table-announcer.tsx",
+          "path": "src/components/ui/data/data-table/data-table-announcer.tsx",
           "type": "registry:ui",
-          "target": "@ui/data/data-table-announcer.tsx"
+          "target": "@ui/data/data-table/data-table-announcer.tsx"
         },
         {
-          "path": "src/components/ui/data/data-table-body.tsx",
+          "path": "src/components/ui/data/data-table/data-table-body.tsx",
           "type": "registry:ui",
-          "target": "@ui/data/data-table-body.tsx"
+          "target": "@ui/data/data-table/data-table-body.tsx"
         },
         {
-          "path": "src/components/ui/data/data-table-columns.tsx",
+          "path": "src/components/ui/data/data-table/data-table-columns.tsx",
           "type": "registry:ui",
-          "target": "@ui/data/data-table-columns.tsx"
+          "target": "@ui/data/data-table/data-table-columns.tsx"
         },
         {
-          "path": "src/components/ui/data/data-table-header.tsx",
+          "path": "src/components/ui/data/data-table/data-table-header.tsx",
           "type": "registry:ui",
-          "target": "@ui/data/data-table-header.tsx"
+          "target": "@ui/data/data-table/data-table-header.tsx"
         },
         {
-          "path": "src/components/ui/data/data-table-pagination.tsx",
+          "path": "src/components/ui/data/data-table/data-table-pagination.tsx",
           "type": "registry:ui",
-          "target": "@ui/data/data-table-pagination.tsx"
+          "target": "@ui/data/data-table/data-table-pagination.tsx"
         },
         {
-          "path": "src/components/ui/data/data-table-view-options.tsx",
+          "path": "src/components/ui/data/data-table/data-table-view-options.tsx",
           "type": "registry:ui",
-          "target": "@ui/data/data-table-view-options.tsx"
+          "target": "@ui/data/data-table/data-table-view-options.tsx"
         },
         {
-          "path": "src/hooks/use-data-table.ts",
+          "path": "src/components/ui/data/data-table/use-data-table.ts",
           "type": "registry:hook",
-          "target": "@hooks/use-data-table.ts"
+          "target": "@ui/data/data-table/use-data-table.ts"
         },
         {
-          "path": "src/hooks/use-data-table-filters.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-data-table-filters.ts"
-        },
-        {
-          "path": "src/hooks/use-data-table-selection.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-data-table-selection.ts"
-        },
-        {
-          "path": "src/hooks/use-data-table-state.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-data-table-state.ts"
-        },
-        {
-          "path": "src/lib/data-table-headers.ts",
+          "path": "src/components/ui/data/data-table/data-table-core.ts",
           "type": "registry:lib",
-          "target": "@lib/data-table-headers.ts"
-        },
-        {
-          "path": "src/lib/data-table-query.ts",
-          "type": "registry:lib",
-          "target": "@lib/data-table-query.ts"
-        },
-        {
-          "path": "src/lib/data-table-selection.ts",
-          "type": "registry:lib",
-          "target": "@lib/data-table-selection.ts"
-        },
-        {
-          "path": "src/lib/data-table-state.ts",
-          "type": "registry:lib",
-          "target": "@lib/data-table-state.ts"
-        },
-        {
-          "path": "src/lib/data-table-status.ts",
-          "type": "registry:lib",
-          "target": "@lib/data-table-status.ts"
+          "target": "@ui/data/data-table/data-table-core.ts"
         },
         {
           "path": "src/components/icons.tsx",
@@ -5400,19 +5365,19 @@
       ],
       "files": [
         {
-          "path": "src/components/ui/data/data-table-faceted-filter.tsx",
+          "path": "src/components/ui/data/data-table/data-table-faceted-filter.tsx",
           "type": "registry:ui",
-          "target": "@ui/data/data-table-faceted-filter.tsx"
+          "target": "@ui/data/data-table/data-table-faceted-filter.tsx"
         },
         {
-          "path": "src/components/ui/data/data-table-filter-chips.tsx",
+          "path": "src/components/ui/data/data-table/data-table-filter-chips.tsx",
           "type": "registry:ui",
-          "target": "@ui/data/data-table-filter-chips.tsx"
+          "target": "@ui/data/data-table/data-table-filter-chips.tsx"
         },
         {
-          "path": "src/components/ui/data/data-table-search.tsx",
+          "path": "src/components/ui/data/data-table/data-table-search.tsx",
           "type": "registry:ui",
-          "target": "@ui/data/data-table-search.tsx"
+          "target": "@ui/data/data-table/data-table-search.tsx"
         }
       ]
     },

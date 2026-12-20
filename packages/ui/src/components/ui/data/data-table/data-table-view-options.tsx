@@ -7,7 +7,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '#/components/ui/overlays/dropdown-menu';
-import { columnLabel, useDataTableContext } from '#/hooks/use-data-table';
+
+import { columnLabel, useDataTableContext } from './use-data-table';
 
 export type DataTableViewOptionsProps = { label?: string };
 

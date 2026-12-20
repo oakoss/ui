@@ -9,7 +9,7 @@ import {
   selectionKey,
   selectionTest,
   summarizeSelection,
-} from '#/lib/data-table-selection';
+} from './data-table-core';
 
 const rows = ['a', 'b', 'c'];
 const allPaid: DataTableSelection = {

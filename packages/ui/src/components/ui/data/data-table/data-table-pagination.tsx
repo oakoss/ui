@@ -11,12 +11,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '#/components/ui/inputs/select';
+import { cn } from '#/lib/cx';
+
 import {
   defaultPageLabel,
   pageOf,
   useDataTableContext,
-} from '#/hooks/use-data-table';
-import { cn } from '#/lib/cx';
+} from './use-data-table';
 
 export type DataTablePaginationProps = {
   firstLabel?: string;

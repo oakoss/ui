@@ -1,12 +1,17 @@
 import {
   DataTable,
+  type DataTableColumn,
   DataTableContent,
+  type DataTableSelection,
+  type DataTableState,
   DataTableToolbar,
-} from '@oakoss/ui/components/ui/data/data-table';
-import { DataTableActionBar } from '@oakoss/ui/components/ui/data/data-table-action-bar';
-import { selectionColumn } from '@oakoss/ui/components/ui/data/data-table-columns';
-import { DataTablePagination } from '@oakoss/ui/components/ui/data/data-table-pagination';
-import { DataTableSearch } from '@oakoss/ui/components/ui/data/data-table-search';
+  selectionTest,
+  useDataTable,
+} from '@oakoss/ui/components/ui/data/data-table/data-table';
+import { DataTableActionBar } from '@oakoss/ui/components/ui/data/data-table/data-table-action-bar';
+import { selectionColumn } from '@oakoss/ui/components/ui/data/data-table/data-table-columns';
+import { DataTablePagination } from '@oakoss/ui/components/ui/data/data-table/data-table-pagination';
+import { DataTableSearch } from '@oakoss/ui/components/ui/data/data-table/data-table-search';
 import { Alert, AlertTitle } from '@oakoss/ui/components/ui/feedback/alert';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
@@ -18,13 +23,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@oakoss/ui/components/ui/overlays/alert-dialog';
-import {
-  type DataTableColumn,
-  type DataTableSelection,
-  type DataTableState,
-  useDataTable,
-} from '@oakoss/ui/hooks/use-data-table';
-import { selectionTest } from '@oakoss/ui/lib/data-table-selection';
 import { useState } from 'react';
 
 type Invoice = { id: string; status: 'draft' | 'sent' };

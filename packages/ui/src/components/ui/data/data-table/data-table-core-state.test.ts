@@ -7,7 +7,7 @@ import {
   isSelectionStale,
   nextDataTableState,
   withControlled,
-} from '#/lib/data-table-state';
+} from './data-table-core';
 
 const onPage3: DataTableState = {
   ...initialDataTableState,

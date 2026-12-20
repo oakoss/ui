@@ -2,9 +2,9 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 
-import { DataTable } from '#/components/ui/data/data-table';
-import { DataTableFacetedFilter } from '#/components/ui/data/data-table-faceted-filter';
-import { useDataTable } from '#/hooks/use-data-table';
+import { DataTable } from './data-table';
+import { DataTableFacetedFilter } from './data-table-faceted-filter';
+import { useDataTable } from './use-data-table';
 
 type Payment = { amount: number; id: string };
 

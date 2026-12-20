@@ -1,22 +1,20 @@
 import {
   DataTable,
+  type DataTableColumn,
   DataTableContent,
   DataTableToolbar,
-} from '@oakoss/ui/components/ui/data/data-table';
-import { DataTableActionBar } from '@oakoss/ui/components/ui/data/data-table-action-bar';
+  useDataTable,
+} from '@oakoss/ui/components/ui/data/data-table/data-table';
+import { DataTableActionBar } from '@oakoss/ui/components/ui/data/data-table/data-table-action-bar';
 import {
   actionsColumn,
   currencyColumn,
   dateColumn,
   selectionColumn,
-} from '@oakoss/ui/components/ui/data/data-table-columns';
-import { DataTablePagination } from '@oakoss/ui/components/ui/data/data-table-pagination';
-import { DataTableViewOptions } from '@oakoss/ui/components/ui/data/data-table-view-options';
+} from '@oakoss/ui/components/ui/data/data-table/data-table-columns';
+import { DataTablePagination } from '@oakoss/ui/components/ui/data/data-table/data-table-pagination';
+import { DataTableViewOptions } from '@oakoss/ui/components/ui/data/data-table/data-table-view-options';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
-import {
-  type DataTableColumn,
-  useDataTable,
-} from '@oakoss/ui/hooks/use-data-table';
 
 type Payment = {
   amount: number;

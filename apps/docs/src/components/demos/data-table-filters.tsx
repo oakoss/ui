@@ -1,17 +1,15 @@
 import {
   DataTable,
+  type DataTableColumn,
   DataTableContent,
   DataTableToolbar,
-} from '@oakoss/ui/components/ui/data/data-table';
-import { currencyColumn } from '@oakoss/ui/components/ui/data/data-table-columns';
-import { DataTableFacetedFilter } from '@oakoss/ui/components/ui/data/data-table-faceted-filter';
-import { DataTableFilterChips } from '@oakoss/ui/components/ui/data/data-table-filter-chips';
-import { DataTablePagination } from '@oakoss/ui/components/ui/data/data-table-pagination';
-import { DataTableSearch } from '@oakoss/ui/components/ui/data/data-table-search';
-import {
-  type DataTableColumn,
   useDataTable,
-} from '@oakoss/ui/hooks/use-data-table';
+} from '@oakoss/ui/components/ui/data/data-table/data-table';
+import { currencyColumn } from '@oakoss/ui/components/ui/data/data-table/data-table-columns';
+import { DataTableFacetedFilter } from '@oakoss/ui/components/ui/data/data-table/data-table-faceted-filter';
+import { DataTableFilterChips } from '@oakoss/ui/components/ui/data/data-table/data-table-filter-chips';
+import { DataTablePagination } from '@oakoss/ui/components/ui/data/data-table/data-table-pagination';
+import { DataTableSearch } from '@oakoss/ui/components/ui/data/data-table/data-table-search';
 
 type Order = { customer: string; id: string; status: string; total: number };
 

@@ -7,8 +7,6 @@ import {
   type RowData,
 } from '@tanstack/react-table';
 
-import type { DataTableError, DataTableStatus } from '#/lib/data-table-status';
-
 import {
   TableBody,
   TableCell,
@@ -17,14 +15,17 @@ import {
 } from '#/components/ui/data/table';
 import { Skeleton } from '#/components/ui/feedback/skeleton';
 import { Button } from '#/components/ui/inputs/button';
-import {
-  type DataTableFeatures,
-  useDataTableContext,
-} from '#/hooks/use-data-table';
-import { useClearFilters } from '#/hooks/use-data-table-filters';
 import { cn } from '#/lib/cx';
 
-export type { DataTableError } from '#/lib/data-table-status';
+import type { DataTableError, DataTableStatus } from './data-table-core';
+
+import {
+  type DataTableFeatures,
+  useClearFilters,
+  useDataTableContext,
+} from './use-data-table';
+
+export type { DataTableError } from './data-table-core';
 
 export type DataTableBodyLabels = {
   clearFiltersLabel?: string;

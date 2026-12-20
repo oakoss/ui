@@ -4,9 +4,9 @@ import {
   SearchField,
   type SearchFieldProps,
 } from '#/components/ui/inputs/search-field';
-import { useDataTableContext } from '#/hooks/use-data-table';
-import { useDataTableClears } from '#/hooks/use-data-table-filters';
 import { cx } from '#/lib/cx';
+
+import { useDataTableClears, useDataTableContext } from './use-data-table';
 
 export type DataTableSearchProps = {
   // Filters one column instead of the whole table.

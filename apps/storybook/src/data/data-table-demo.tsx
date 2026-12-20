@@ -1,29 +1,25 @@
 import {
   DataTable,
+  type DataTableColumn,
   DataTableContent,
   type DataTableContentProps,
+  type DataTableQuery,
+  dataTableQuery,
+  type DataTableState,
   DataTableToolbar,
-} from '@oakoss/ui/components/ui/data/data-table';
-import { DataTableActionBar } from '@oakoss/ui/components/ui/data/data-table-action-bar';
+  selectedRows,
+  useDataTable,
+} from '@oakoss/ui/components/ui/data/data-table/data-table';
+import { DataTableActionBar } from '@oakoss/ui/components/ui/data/data-table/data-table-action-bar';
 import {
   actionsColumn,
   currencyColumn,
   dateColumn,
   selectionColumn,
-} from '@oakoss/ui/components/ui/data/data-table-columns';
-import { DataTablePagination } from '@oakoss/ui/components/ui/data/data-table-pagination';
-import { DataTableViewOptions } from '@oakoss/ui/components/ui/data/data-table-view-options';
+} from '@oakoss/ui/components/ui/data/data-table/data-table-columns';
+import { DataTablePagination } from '@oakoss/ui/components/ui/data/data-table/data-table-pagination';
+import { DataTableViewOptions } from '@oakoss/ui/components/ui/data/data-table/data-table-view-options';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
-import {
-  type DataTableColumn,
-  type DataTableState,
-  useDataTable,
-} from '@oakoss/ui/hooks/use-data-table';
-import { selectedRows } from '@oakoss/ui/hooks/use-data-table-selection';
-import {
-  type DataTableQuery,
-  dataTableQuery,
-} from '@oakoss/ui/lib/data-table-query';
 import { useEffect, useState } from 'react';
 import { within } from 'storybook/test';
 

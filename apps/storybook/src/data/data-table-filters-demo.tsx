@@ -1,24 +1,22 @@
 import {
   DataTable,
+  type DataTableColumn,
   DataTableContent,
+  type DataTableState,
   DataTableToolbar,
-} from '@oakoss/ui/components/ui/data/data-table';
-import { DataTableActionBar } from '@oakoss/ui/components/ui/data/data-table-action-bar';
+  useDataTable,
+  useDataTableContext,
+} from '@oakoss/ui/components/ui/data/data-table/data-table';
+import { DataTableActionBar } from '@oakoss/ui/components/ui/data/data-table/data-table-action-bar';
 import {
   DataTableFacetedFilter,
   type DataTableFacetedFilterProps,
-} from '@oakoss/ui/components/ui/data/data-table-faceted-filter';
-import { DataTableFilterChips } from '@oakoss/ui/components/ui/data/data-table-filter-chips';
-import { DataTablePagination } from '@oakoss/ui/components/ui/data/data-table-pagination';
-import { DataTableSearch } from '@oakoss/ui/components/ui/data/data-table-search';
-import { DataTableViewOptions } from '@oakoss/ui/components/ui/data/data-table-view-options';
+} from '@oakoss/ui/components/ui/data/data-table/data-table-faceted-filter';
+import { DataTableFilterChips } from '@oakoss/ui/components/ui/data/data-table/data-table-filter-chips';
+import { DataTablePagination } from '@oakoss/ui/components/ui/data/data-table/data-table-pagination';
+import { DataTableSearch } from '@oakoss/ui/components/ui/data/data-table/data-table-search';
+import { DataTableViewOptions } from '@oakoss/ui/components/ui/data/data-table/data-table-view-options';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
-import {
-  type DataTableColumn,
-  type DataTableState,
-  useDataTable,
-  useDataTableContext,
-} from '@oakoss/ui/hooks/use-data-table';
 import { useMemo, useState } from 'react';
 import { SelectContext } from 'react-aria-components';
 import { screen, userEvent, within } from 'storybook/test';

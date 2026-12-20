@@ -3,16 +3,14 @@ import type { PaginationState } from '@tanstack/react-table';
 import {
   DataTable,
   DataTableContent,
-  DataTableToolbar,
-} from '@oakoss/ui/components/ui/data/data-table';
-import { DataTableActionBar } from '@oakoss/ui/components/ui/data/data-table-action-bar';
-import { DataTablePagination } from '@oakoss/ui/components/ui/data/data-table-pagination';
-import { Button } from '@oakoss/ui/components/ui/inputs/button';
-import {
   type DataTableInstance,
   type DataTableState,
+  DataTableToolbar,
   useDataTable,
-} from '@oakoss/ui/hooks/use-data-table';
+} from '@oakoss/ui/components/ui/data/data-table/data-table';
+import { DataTableActionBar } from '@oakoss/ui/components/ui/data/data-table/data-table-action-bar';
+import { DataTablePagination } from '@oakoss/ui/components/ui/data/data-table/data-table-pagination';
+import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { type Dispatch, type SetStateAction, useState } from 'react';
 
 import { type Payment, paymentColumns, payments } from './data-table-demo';

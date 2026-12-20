@@ -4,12 +4,13 @@ import { type ReactNode, useMemo, useRef } from 'react';
 import { Link, type LinkProps, useLocale } from 'react-aria-components';
 
 import { Checkbox } from '#/components/ui/inputs/checkbox';
+import { cn } from '#/lib/cx';
+
 import {
   type DataTableColumn,
   type DataTableFeatures,
   useDataTableContext,
-} from '#/hooks/use-data-table';
-import { cn } from '#/lib/cx';
+} from './use-data-table';
 
 type ColumnOptions = { header: string; id?: string };
 
