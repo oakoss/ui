@@ -32,6 +32,13 @@ const styles = tv({
     'forced-colors:disabled:text-[GrayText] forced-colors:disabled:opacity-100',
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   ],
+  compoundVariants: [
+    {
+      className:
+        'bg-linear-to-b from-transparent to-transparent hover:from-current/8 hover:to-current/8 not-data-rac:active:from-current/12 not-data-rac:active:to-current/12 pressed:from-current/12 pressed:to-current/12',
+      variant: ['ghost', 'outline', 'soft'],
+    },
+  ],
   defaultVariants: defaults,
   variants: {
     fullWidth: { false: '', true: 'w-full' },
@@ -61,19 +68,10 @@ const styles = tv({
       true: 'relative after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-1/2',
     },
     variant: {
-      ghost: [
-        'bg-linear-to-b from-transparent to-transparent hover:from-current/8 hover:to-current/8 not-data-rac:active:from-current/12 not-data-rac:active:to-current/12 pressed:from-current/12 pressed:to-current/12',
-        'text-(--btn-text)',
-      ],
+      ghost: 'text-(--btn-text)',
       link: 'text-(--btn-text) underline-offset-4 hover:underline',
-      outline: [
-        'bg-linear-to-b from-transparent to-transparent hover:from-current/8 hover:to-current/8 not-data-rac:active:from-current/12 not-data-rac:active:to-current/12 pressed:from-current/12 pressed:to-current/12',
-        'border-(--btn-border) bg-background text-(--btn-text)',
-      ],
-      soft: [
-        'bg-linear-to-b from-transparent to-transparent hover:from-current/8 hover:to-current/8 not-data-rac:active:from-current/12 not-data-rac:active:to-current/12 pressed:from-current/12 pressed:to-current/12',
-        'bg-(--btn-subtle) text-(--btn-text)',
-      ],
+      outline: 'border-(--btn-border) bg-background text-(--btn-text)',
+      soft: 'bg-(--btn-subtle) text-(--btn-text)',
       solid:
         'bg-(--btn-bg) text-(--btn-fg) hover:bg-(--btn-hover) not-data-rac:active:bg-(--btn-hover) pressed:bg-(--btn-hover)',
     },

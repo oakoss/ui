@@ -22,6 +22,10 @@ import {
 } from '#/components/ui/navigation/sidebar-provider';
 import { cn, cx } from '#/lib/cx';
 
+const focusRing = cn(
+  'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+);
+
 export type SidebarGroupActionProps = (
   | { 'aria-label': string }
   | { 'aria-labelledby': string }
@@ -106,7 +110,7 @@ export function SidebarGroupAction({
       {...props}
       className={cx(
         [
-          'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+          focusRing,
           'absolute end-3 top-3.5 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground transition-transform group-data-[collapsible=icon]:hidden after:absolute after:-inset-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground md:after:hidden [&>svg]:size-4 [&>svg]:shrink-0',
         ],
         className,
@@ -157,7 +161,7 @@ export function SidebarGroupLabel({
   return (
     <AriaButton
       className={cn(
-        'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+        focusRing,
         label,
         'group/label hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
         className,

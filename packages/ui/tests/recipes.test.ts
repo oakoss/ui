@@ -3,8 +3,9 @@ import { describe, expect, test } from 'vitest';
 
 // Class strings several components copy instead of importing, so each
 // installed file stands alone. To change one, change it here and in every
-// file it lists, with how many copies each holds. Each string is in the order
-// oxfmt sorts it to.
+// file it lists, with how many copies each holds; a file that applies a
+// recipe in several places keeps one copy in a `cn('…')` const. Each string
+// is in the order oxfmt sorts it to.
 const recipes = {
   fieldSurface: {
     classes:
@@ -20,12 +21,12 @@ const recipes = {
     classes:
       'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
     copies: {
-      'apps/docs/src/components/code-pre.tsx': 2,
+      'apps/docs/src/components/code-pre.tsx': 1,
       'apps/docs/src/components/prose-table.tsx': 1,
       'packages/ui/src/components/ui/data/badge.tsx': 1,
       'packages/ui/src/components/ui/data/chart/chart-legend.tsx': 1,
       'packages/ui/src/components/ui/data/table.tsx': 1,
-      'packages/ui/src/components/ui/data/tag-group.tsx': 3,
+      'packages/ui/src/components/ui/data/tag-group.tsx': 1,
       'packages/ui/src/components/ui/feedback/toast/toast-item.tsx': 1,
       'packages/ui/src/components/ui/feedback/toast/toast.tsx': 1,
       'packages/ui/src/components/ui/inputs/button.tsx': 1,
@@ -33,11 +34,11 @@ const recipes = {
       'packages/ui/src/components/ui/inputs/slider.tsx': 1,
       'packages/ui/src/components/ui/layout/accordion.tsx': 1,
       'packages/ui/src/components/ui/layout/collapsible.tsx': 1,
-      'packages/ui/src/components/ui/layout/resizable.tsx': 2,
+      'packages/ui/src/components/ui/layout/resizable.tsx': 1,
       'packages/ui/src/components/ui/layout/scroll-area.tsx': 1,
-      'packages/ui/src/components/ui/navigation/sidebar-group.tsx': 2,
+      'packages/ui/src/components/ui/navigation/sidebar-group.tsx': 1,
       'packages/ui/src/components/ui/navigation/sidebar-layout.tsx': 1,
-      'packages/ui/src/components/ui/navigation/sidebar-menu.tsx': 3,
+      'packages/ui/src/components/ui/navigation/sidebar-menu.tsx': 1,
       'packages/ui/src/components/ui/navigation/tabs.tsx': 1,
       'packages/ui/src/components/ui/overlays/dialog.tsx': 1,
     },
@@ -73,7 +74,7 @@ const recipes = {
     copies: {
       'packages/ui/src/components/ui/data/badge.tsx': 1,
       'packages/ui/src/components/ui/data/tag-group.tsx': 1,
-      'packages/ui/src/components/ui/inputs/button.tsx': 3,
+      'packages/ui/src/components/ui/inputs/button.tsx': 1,
       'packages/ui/src/components/ui/inputs/number-field.tsx': 1,
       'packages/ui/src/components/ui/inputs/search-field.tsx': 1,
     },

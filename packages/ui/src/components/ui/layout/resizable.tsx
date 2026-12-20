@@ -12,6 +12,10 @@ import { useCookie, writeCookie } from '#/hooks/use-cookie-state';
 import { useScrollContainer } from '#/hooks/use-scroll-region';
 import { cn } from '#/lib/cx';
 
+const focusRing = cn(
+  'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+);
+
 export type ResizableHandleProps = (
   | { 'aria-label': string; 'aria-labelledby'?: string }
   | { 'aria-label'?: string; 'aria-labelledby': string }
@@ -37,7 +41,7 @@ export function ResizableHandle({
       data-slot="resizable-handle"
       {...props}
       className={cn(
-        'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+        focusRing,
         'group/handle relative flex shrink-0 items-center justify-center border-input transition-colors aria-disabled:opacity-50 aria-[orientation=horizontal]:w-full aria-[orientation=horizontal]:border-t aria-[orientation=vertical]:border-s data-[separator=active]:border-ring data-[separator=hover]:border-ring',
         className,
       )}
@@ -152,7 +156,7 @@ function PanelContent({
     <div
       {...container}
       className={cn(
-        'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+        focusRing,
         'absolute inset-0 overflow-auto focus-visible:-outline-offset-3',
         className,
       )}
