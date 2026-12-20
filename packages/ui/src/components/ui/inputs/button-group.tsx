@@ -14,7 +14,6 @@ import {
   type SeparatorProps,
 } from '#/components/ui/layout/separator';
 import { cn, cx } from '#/lib/cx';
-import { joined } from '#/lib/recipes';
 
 export type ButtonGroupProps = {
   orientation?: 'horizontal' | 'vertical';
@@ -54,7 +53,11 @@ export function ButtonGroup({
           className={cx(
             [
               'flex w-fit items-stretch *:after:min-h-0 *:after:min-w-0 has-[>[data-slot=button-group]]:gap-2 orientation-vertical:flex-col',
-              joined,
+              // Joins a group's direct children along its data-orientation:
+              // shared edges overlap by 1px, inner corners go square, the
+              // focused child rises over its neighbors, and pressing doesn't
+              // shrink a child away from them.
+              '*:focus-visible:z-10 *:not-data-rac:active:scale-100 orientation-horizontal:*:not-first:-ms-px orientation-horizontal:*:not-first:rounded-s-none orientation-horizontal:*:not-last:rounded-e-none orientation-vertical:*:not-first:-mt-px orientation-vertical:*:not-first:rounded-t-none orientation-vertical:*:not-last:rounded-b-none *:pressed:scale-100',
             ],
             className,
           )}

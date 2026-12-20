@@ -11,7 +11,6 @@ import { tv, type VariantProps } from 'tailwind-variants/lite';
 
 import { Spinner } from '#/components/ui/feedback/spinner';
 import { cn, cx } from '#/lib/cx';
-import { focusRing, stateLayer, targetSize } from '#/lib/recipes';
 
 const defaults = {
   fullWidth: false,
@@ -23,7 +22,7 @@ const defaults = {
 
 const styles = tv({
   base: [
-    focusRing,
+    'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
     'relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-control border border-transparent text-ui font-medium whitespace-nowrap transition select-none',
     // React Aria keeps an open overlay's trigger pressed and places a popup from
     // its box as it opens, so an open trigger snaps to full size, unanimated.
@@ -57,15 +56,24 @@ const styles = tv({
       md: 'h-control px-control-x has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2',
       sm: 'h-control-sm gap-1.5 px-control-x has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5',
     },
-    targetSize: { false: '', true: targetSize },
+    targetSize: {
+      false: '',
+      true: 'relative after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-1/2',
+    },
     variant: {
-      ghost: [stateLayer, 'text-(--btn-text)'],
+      ghost: [
+        'bg-linear-to-b from-transparent to-transparent hover:from-current/8 hover:to-current/8 not-data-rac:active:from-current/12 not-data-rac:active:to-current/12 pressed:from-current/12 pressed:to-current/12',
+        'text-(--btn-text)',
+      ],
       link: 'text-(--btn-text) underline-offset-4 hover:underline',
       outline: [
-        stateLayer,
+        'bg-linear-to-b from-transparent to-transparent hover:from-current/8 hover:to-current/8 not-data-rac:active:from-current/12 not-data-rac:active:to-current/12 pressed:from-current/12 pressed:to-current/12',
         'border-(--btn-border) bg-background text-(--btn-text)',
       ],
-      soft: [stateLayer, 'bg-(--btn-subtle) text-(--btn-text)'],
+      soft: [
+        'bg-linear-to-b from-transparent to-transparent hover:from-current/8 hover:to-current/8 not-data-rac:active:from-current/12 not-data-rac:active:to-current/12 pressed:from-current/12 pressed:to-current/12',
+        'bg-(--btn-subtle) text-(--btn-text)',
+      ],
       solid:
         'bg-(--btn-bg) text-(--btn-fg) hover:bg-(--btn-hover) not-data-rac:active:bg-(--btn-hover) pressed:bg-(--btn-hover)',
     },

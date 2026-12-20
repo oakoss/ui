@@ -28,7 +28,6 @@ import {
 } from '#/components/ui/inputs/field';
 import { cn, cx } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
-import { focusRing } from '#/lib/recipes';
 
 export type SliderProps<T extends SliderValue = number> = Omit<
   AriaSliderProps<T>,
@@ -203,7 +202,7 @@ function Thumb({
     <AriaSliderThumb
       aria-label={label}
       className={cn(
-        focusRing,
+        'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
         'size-4 rounded-full border-2 border-primary bg-background forced-colors:border-[ButtonText]',
         isDisabled && 'forced-colors:border-[GrayText]',
         // React Aria places a thumb along the rail and pulls it back by half

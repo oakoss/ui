@@ -23,7 +23,6 @@ import {
 } from '#/components/ui/inputs/button';
 import { useScrollContainer } from '#/hooks/use-scroll-region';
 import { cn, cx } from '#/lib/cx';
-import { focusRing } from '#/lib/recipes';
 
 export type DialogCloseProps = DistributiveOmit<ButtonProps, 'slot'>;
 
@@ -152,7 +151,7 @@ export function DialogBody({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       className={cn(
-        focusRing,
+        'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
         '-mx-panel -my-2 min-h-0 flex-1 overflow-y-auto px-panel py-2 focus-visible:-outline-offset-3 [@container(max-height:31.25rem)]:flex-none [@container(max-height:31.25rem)]:overflow-visible',
         className,
       )}

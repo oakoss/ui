@@ -1,6 +1,5 @@
 import { useScrollRegion } from '@oakoss/ui/hooks/use-scroll-region';
 import { cn } from '@oakoss/ui/lib/cx';
-import { focusRing } from '@oakoss/ui/lib/recipes';
 import {
   type CodeBlockProps,
   CodeBlockTabs,
@@ -67,7 +66,7 @@ export function CodePre({
       <div
         {...region.props}
         className={cn(
-          focusRing,
+          'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
           'fd-scroll-container max-h-[600px] overflow-auto py-3.5 text-[0.8125rem] focus-visible:-outline-offset-3',
           !hasTitle && '[--padding-right:calc(var(--spacing)*8)]',
         )}
@@ -143,7 +142,7 @@ function CopyButton({ area }: { area: RefObject<HTMLDivElement | null> }) {
       aria-live="polite"
       className={cn(
         buttonVariants({ size: 'icon-xs' }),
-        focusRing,
+        'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
         'hover:text-fd-accent-foreground data-checked:text-fd-accent-foreground focus-visible:ring-0',
       )}
       data-checked={checked || undefined}

@@ -10,7 +10,6 @@ import { tv } from 'tailwind-variants/lite';
 import type { InputSize } from '#/components/ui/inputs/input';
 
 import { cx } from '#/lib/cx';
-import { fieldControl } from '#/lib/recipes';
 
 // One row is exactly an Input of the same size, with its text on the same
 // line. Auto-grow hides the resize handle where it works, since a drag fixes
@@ -18,7 +17,8 @@ import { fieldControl } from '#/lib/recipes';
 // box.
 const styles = tv({
   base: [
-    fieldControl,
+    'outline-hidden focus:outline-(length:--ring-width) focus:outline-offset-2 focus:outline-ring focus:outline-solid',
+    'w-full min-w-0 rounded-control border border-input bg-field px-control-x text-ui text-foreground transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 data-invalid:border-destructive-text forced-colors:disabled:opacity-100',
     // Without maxRows its variable is unset, so max-h computes to none.
     'max-h-[calc(var(--textarea-height)+(var(--textarea-max-rows)-1)*1lh)] min-h-[calc(var(--textarea-height)+(var(--textarea-min-rows)-1)*1lh)] py-[calc((var(--textarea-height)-1lh-2px)/2)] disabled:resize-none',
   ],

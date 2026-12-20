@@ -14,7 +14,6 @@ import {
 import { tv } from 'tailwind-variants/lite';
 
 import { cn, cx } from '#/lib/cx';
-import { focusRing } from '#/lib/recipes';
 
 export type TabsProps = { variant?: TabsVariant } & AriaTabsProps;
 
@@ -42,7 +41,7 @@ const listStyles = tv({
 // keep. A disabled tab stays gray, selected or not.
 const tabStyles = tv({
   base: [
-    focusRing,
+    'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
     'relative inline-flex flex-1 cursor-default items-center justify-center gap-1.5 rounded-md px-1.5 py-0.5 text-sm font-medium whitespace-nowrap text-foreground/60 transition-colors hover:text-foreground disabled:opacity-50 dark:text-muted-foreground forced-colors:disabled:text-[GrayText] selected:not-disabled:text-foreground',
     'group-orientation-vertical/tabs-list:w-full group-orientation-vertical/tabs-list:justify-start',
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -79,7 +78,7 @@ export function Tabs({ className, variant = 'default', ...props }: TabsProps) {
 
 // A panel with nothing focusable inside is a tab stop, so it shows the focus
 // outline, drawn inside its edge where a clipping parent can't hide it. It
-// isn't a control, so unlike focusRing it draws no outline at rest, which
+// isn't a control, so unlike the focus ring recipe it draws no outline at rest, which
 // forced colors would paint as a box.
 export function TabsContent({ className, ...props }: AriaTabPanelProps) {
   return (

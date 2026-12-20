@@ -20,7 +20,6 @@ import {
   CollapsibleTrigger,
 } from '#/components/ui/layout/collapsible';
 import { cn, cx } from '#/lib/cx';
-import { focusRing } from '#/lib/recipes';
 
 import {
   axisText,
@@ -170,7 +169,8 @@ function ChartLegendItem({ id, isHidden }: { id: string; isHidden: boolean }) {
   return (
     <ToggleButton
       className={cx(
-        `${focusRing} group flex min-h-6 min-w-6 cursor-default items-center gap-1.5 rounded-sm px-1 text-foreground not-data-selected:text-muted-foreground not-data-selected:line-through`,
+        'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+        'group flex min-h-6 min-w-6 cursor-default items-center gap-1.5 rounded-sm px-1 text-foreground not-data-selected:text-muted-foreground not-data-selected:line-through',
       )}
       data-slot="chart-legend-item"
       id={id}

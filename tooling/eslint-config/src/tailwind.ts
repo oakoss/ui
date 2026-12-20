@@ -23,6 +23,10 @@ export function tailwind({
               String.raw`(^|:)!?border-[bt](-|$)`,
               String.raw`(^|:)!?(max-|min-)?[hw]-`,
               String.raw`(^|:)!?size-`,
+              // A touch target's ::after centers with left-1/2 and a translate,
+              // which doesn't mirror, so inset-s-1/2 would shift it in
+              // right-to-left text.
+              String.raw`(^|:)after:left-1/2$`,
             ],
           },
         ],

@@ -4,7 +4,6 @@ import { tv } from 'tailwind-variants/lite';
 
 import { useScrollContainer } from '#/hooks/use-scroll-region';
 import { cn } from '#/lib/cx';
-import { focusRing } from '#/lib/recipes';
 
 export type ScrollAreaProps = {
   orientation?: 'both' | 'horizontal' | 'vertical';
@@ -32,7 +31,11 @@ export function ScrollArea({
     <div
       data-slot="scroll-area"
       {...container}
-      className={cn(focusRing, styles({ orientation }), className)}
+      className={cn(
+        'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+        styles({ orientation }),
+        className,
+      )}
       data-orientation={orientation}
     />
   );

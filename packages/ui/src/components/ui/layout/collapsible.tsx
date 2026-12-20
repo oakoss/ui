@@ -8,7 +8,6 @@ import {
 } from 'react-aria-components';
 
 import { cx } from '#/lib/cx';
-import { focusRing } from '#/lib/recipes';
 
 export function Collapsible(props: AriaDisclosureProps) {
   return <AriaDisclosure data-slot="collapsible" {...props} />;
@@ -39,7 +38,10 @@ export function CollapsibleTrigger({ className, ...props }: AriaButtonProps) {
     <AriaButton
       data-slot="collapsible-trigger"
       {...props}
-      className={cx(focusRing, className)}
+      className={cx(
+        'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+        className,
+      )}
       slot="trigger"
     />
   );

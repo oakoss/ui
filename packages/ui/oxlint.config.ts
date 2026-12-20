@@ -65,6 +65,14 @@ const valueFill = ['transition-[width]', 'forced-colors:bg-[Highlight]'];
 // A list scrolls within the height React Aria gives its popover.
 const scrollsInPopover = ['max-h-[inherit]'];
 
+// A focused option opts out of forced colors on a Highlight fill, and a
+// disabled one grays itself (the listItem recipe).
+const listOption = [
+  'forced-colors:focus:bg-[Highlight]',
+  'forced-colors:focus:text-[HighlightText]',
+  ...disabledGray,
+];
+
 // A disclosure panel animates the height React Aria sets, and no transition
 // utility covers height alone.
 const disclosurePanel = ['transition-[height]'];
@@ -195,6 +203,7 @@ const arbitraryValues: Record<string, string[]> = {
   // The list stays inside React Aria's 12px viewport padding on each side.
   'src/components/ui/inputs/list-box.tsx': [
     ...scrollsInPopover,
+    ...listOption,
     'max-w-[calc(100%-24px)]',
     'min-w-[min(var(--trigger-width),calc(100%-24px))]',
   ],
@@ -243,7 +252,10 @@ const arbitraryValues: Record<string, string[]> = {
     ...selectionStates,
     'motion-safe:transition-[width,height,translate]',
   ],
-  'src/components/ui/overlays/menu-item.tsx': colorVariables('menu'),
+  'src/components/ui/overlays/menu-item.tsx': [
+    ...colorVariables('menu'),
+    ...listOption,
+  ],
   'src/components/ui/overlays/menu.tsx': scrollsInPopover,
   'src/components/ui/overlays/popover.tsx': overlayArrow,
   // A bottom sheet clears the home indicator on notched phones.

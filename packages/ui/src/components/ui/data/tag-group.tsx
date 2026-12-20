@@ -16,14 +16,13 @@ import { FieldDescription, FieldLabel } from '#/components/ui/inputs/field';
 import { emptyState, itemTextValue } from '#/lib/collection';
 import { cn, cx } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
-import { focusRing, stateLayer } from '#/lib/recipes';
 
 // Resting tags are soft; a selected tag turns solid, so selection shows as a
 // fill and not as color alone. Hover and press tint only tags that act.
 const styles = tv({
   base: [
-    focusRing,
-    stateLayer,
+    'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+    'bg-linear-to-b from-transparent to-transparent hover:from-current/8 hover:to-current/8 not-data-rac:active:from-current/12 not-data-rac:active:to-current/12 pressed:from-current/12 pressed:to-current/12',
     'relative inline-flex h-6 max-w-full min-w-0 cursor-default items-center gap-1 rounded-badge border border-transparent bg-(--tag-subtle) px-2 text-xs font-medium whitespace-nowrap text-(--tag-text) tabular-nums transition-colors [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-3',
     'data-selection-mode:cursor-pointer selected:bg-(--tag-bg) selected:bg-none selected:text-(--tag-fg) selected:hover:bg-(--tag-hover) selected:pressed:bg-(--tag-hover)',
     // The selected text color would outrank GrayText on a disabled tag.
@@ -136,7 +135,10 @@ export function TagGroup<T extends object>({
       {isEmptyNode(label) ? null : <FieldLabel>{label}</FieldLabel>}
       <AriaTagList<T>
         // Focus lands on the list once the last tag is removed.
-        className={cn(focusRing, 'flex flex-wrap gap-1.5 rounded-sm')}
+        className={cn(
+          'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+          'flex flex-wrap gap-1.5 rounded-sm',
+        )}
         data-slot="tag-list"
         dependencies={dependencies}
         items={items}
@@ -167,7 +169,7 @@ function RemoveButton() {
   return (
     <AriaButton
       className={cx(
-        focusRing,
+        'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
         '-me-2 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-badge hover:bg-current/10 disabled:pointer-events-none forced-colors:focus-visible:outline-[Highlight] pressed:bg-current/15',
       )}
       data-slot="tag-remove"

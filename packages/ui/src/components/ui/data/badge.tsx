@@ -3,7 +3,6 @@ import type { ComponentProps } from 'react';
 import { tv, type VariantProps } from 'tailwind-variants/lite';
 
 import { cn } from '#/lib/cx';
-import { focusRing, stateLayer, targetSize } from '#/lib/recipes';
 
 const defaults = {
   intent: 'primary',
@@ -24,7 +23,12 @@ const styles = tv({
       interactive: true,
       variant: 'solid',
     },
-    { className: stateLayer, interactive: true, variant: ['outline', 'soft'] },
+    {
+      className:
+        'bg-linear-to-b from-transparent to-transparent hover:from-current/8 hover:to-current/8 not-data-rac:active:from-current/12 not-data-rac:active:to-current/12 pressed:from-current/12 pressed:to-current/12',
+      interactive: true,
+      variant: ['outline', 'soft'],
+    },
   ],
   defaultVariants: defaults,
   variants: {
@@ -44,11 +48,14 @@ const styles = tv({
     interactive: {
       false: '',
       true: [
-        focusRing,
+        'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
         'cursor-pointer transition-colors disabled:pointer-events-none disabled:opacity-50 forced-colors:disabled:text-[GrayText] forced-colors:disabled:opacity-100',
       ],
     },
-    targetSize: { false: '', true: targetSize },
+    targetSize: {
+      false: '',
+      true: 'relative after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-1/2',
+    },
     variant: {
       outline: 'border-(--badge-border) text-(--badge-text)',
       soft: 'bg-(--badge-subtle) text-(--badge-text)',
