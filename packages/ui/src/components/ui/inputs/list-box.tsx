@@ -21,10 +21,9 @@ import {
   PopoverContent,
   type PopoverContentProps,
 } from '#/components/ui/overlays/popover';
+import { emptyState, itemTextValue } from '#/lib/collection';
 import { cn, cx } from '#/lib/cx';
-import { emptyState } from '#/lib/empty-state';
 import { listItem } from '#/lib/recipes';
-import { itemTextValue } from '#/lib/text-value';
 
 export type ListBoxItemProps<T extends object = object> = {
   children?: ReactNode;

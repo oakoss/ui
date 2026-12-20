@@ -9,8 +9,8 @@ import {
 } from 'react';
 import * as ResizablePrimitive from 'react-resizable-panels';
 
+import { readCookie, writeCookie } from '#/hooks/use-cookie-state';
 import { useScrollContainer } from '#/hooks/use-scroll-region';
-import { readCookie, writeCookie } from '#/lib/cookies';
 import { cn } from '#/lib/cx';
 import { focusRing } from '#/lib/recipes';
 

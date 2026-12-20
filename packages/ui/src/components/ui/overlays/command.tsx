@@ -28,9 +28,8 @@ import {
   type MenuLabelProps,
   MenuSeparator,
 } from '#/components/ui/overlays/menu-item';
+import { emptyState, itemTextValue } from '#/lib/collection';
 import { cn, cx } from '#/lib/cx';
-import { emptyState } from '#/lib/empty-state';
-import { itemTextValue } from '#/lib/text-value';
 
 // title names the dialog, which shows no heading.
 export type CommandDialogProps = {
