@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import { withTickPrecision } from '#/hooks/use-chart-formatter';
+import { withTickPrecision } from './use-chart';
 
 function tick(value: number, options?: Intl.NumberFormatOptions) {
   return new Intl.NumberFormat('en-US', withTickPrecision(options)).format(

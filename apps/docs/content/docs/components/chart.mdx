@@ -26,8 +26,11 @@ import { scaleBand } from '@tanstack/charts/scales/band';
 import { scaleLinear } from '@tanstack/charts/scales/linear';
 import { tooltip } from '@tanstack/charts/tooltip';
 
-import { ChartContainer, ChartPlot } from '#/components/ui/data/chart';
-import type { ChartConfig } from '#/hooks/use-chart';
+import {
+  type ChartConfig,
+  ChartContainer,
+  ChartPlot,
+} from '#/components/ui/data/chart/chart';
 
 const config = {
   desktop: { color: 'var(--color-chart-1)', label: 'Desktop' },
@@ -255,7 +258,7 @@ number and date format, and the hidden series to the parts inside it.
 #### Props
 
 <auto-type-table
-  path="../../../../../packages/ui/src/components/ui/data/chart.tsx"
+  path="../../../../../packages/ui/src/components/ui/data/chart/chart.tsx"
   name="ChartContainerProps"
 />
 
@@ -288,7 +291,7 @@ spec it builds.
 #### Props
 
 <auto-type-table
-  path="../../../../../packages/ui/src/components/ui/data/chart.tsx"
+  path="../../../../../packages/ui/src/components/ui/data/chart/chart.tsx"
   name="ChartPlotProps"
 />
 
@@ -307,7 +310,7 @@ The plotted values in a [Table](/docs/components/table), behind a
 #### Props
 
 <auto-type-table
-  path="../../../../../packages/ui/src/components/ui/data/chart-table.tsx"
+  path="../../../../../packages/ui/src/components/ui/data/chart/chart-legend.tsx"
   name="ChartTableProps"
 />
 
@@ -324,7 +327,7 @@ The tooltip body, a `div` of one row per focused point.
 #### Props
 
 <auto-type-table
-  path="../../../../../packages/ui/src/components/ui/data/chart-tooltip-content.tsx"
+  path="../../../../../packages/ui/src/components/ui/data/chart/chart.tsx"
   name="ChartTooltipContentProps"
 />
 
@@ -345,7 +348,7 @@ buttons, or a `ul` given `isStatic` or a single series.
 #### Props
 
 <auto-type-table
-  path="../../../../../packages/ui/src/components/ui/data/chart-legend.tsx"
+  path="../../../../../packages/ui/src/components/ui/data/chart/chart-legend.tsx"
   name="ChartLegendProps"
 />
 

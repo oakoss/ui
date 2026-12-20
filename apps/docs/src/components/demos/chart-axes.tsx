@@ -1,6 +1,8 @@
-import type { ChartConfig } from '@oakoss/ui/hooks/use-chart';
-
-import { ChartContainer, ChartPlot } from '@oakoss/ui/components/ui/data/chart';
+import {
+  type ChartConfig,
+  ChartContainer,
+  ChartPlot,
+} from '@oakoss/ui/components/ui/data/chart/chart';
 import { defineChart, lineY } from '@tanstack/charts';
 import { scaleLinear } from '@tanstack/charts/scales/linear';
 import { scalePoint } from '@tanstack/charts/scales/point';

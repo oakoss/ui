@@ -10,7 +10,7 @@ import {
   configText,
   headingAxis,
   rowText,
-} from '#/lib/chart-tooltip';
+} from './chart-core';
 
 function point(fields: Partial<ChartPoint>): ChartPoint {
   return {

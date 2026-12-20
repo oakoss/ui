@@ -1,8 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { ChartContainer, ChartPlot } from '@oakoss/ui/components/ui/data/chart';
-import { ChartLegend } from '@oakoss/ui/components/ui/data/chart-legend';
-import { ChartTable } from '@oakoss/ui/components/ui/data/chart-table';
+import {
+  ChartContainer,
+  ChartPlot,
+} from '@oakoss/ui/components/ui/data/chart/chart';
+import {
+  ChartLegend,
+  ChartTable,
+} from '@oakoss/ui/components/ui/data/chart/chart-legend';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import {

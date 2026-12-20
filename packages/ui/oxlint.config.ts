@@ -90,11 +90,11 @@ const arbitraryValues: Record<string, string[]> = {
     neutralHover('badge'),
     ...disabledGray,
   ],
-  // The dashed tooltip indicator matches shadcn's.
-  'src/components/ui/data/chart-tooltip-content.tsx': ['border-[1.5px]'],
   // TanStack reads --ts-chart-*; SVG strokes keep --chart-focus* in forced
   // colors, so those take system colors there. The marker replaces the outline.
-  'src/components/ui/data/chart.tsx': [
+  // The dashed tooltip indicator matches shadcn's.
+  'src/components/ui/data/chart/chart.tsx': [
+    'border-[1.5px]',
     'not-has-data-[slot=chart-empty]:[&_svg]:outline-none',
     ...[1, 2, 3, 4, 5].map((n) => `[--ts-chart-${n}:var(--color-chart-${n})]`),
     '[--ts-chart-6:var(--color-muted-foreground)]',

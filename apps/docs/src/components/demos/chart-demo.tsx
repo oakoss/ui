@@ -1,9 +1,13 @@
-import type { ChartConfig } from '@oakoss/ui/hooks/use-chart';
-
-import { ChartContainer, ChartPlot } from '@oakoss/ui/components/ui/data/chart';
-import { ChartLegend } from '@oakoss/ui/components/ui/data/chart-legend';
-import { ChartTable } from '@oakoss/ui/components/ui/data/chart-table';
-import { chartBarStates } from '@oakoss/ui/lib/chart-series';
+import {
+  chartBarStates,
+  type ChartConfig,
+  ChartContainer,
+  ChartPlot,
+} from '@oakoss/ui/components/ui/data/chart/chart';
+import {
+  ChartLegend,
+  ChartTable,
+} from '@oakoss/ui/components/ui/data/chart/chart-legend';
 import { barY, defineChart, group } from '@tanstack/charts';
 import { scaleBand } from '@tanstack/charts/scales/band';
 import { scaleLinear } from '@tanstack/charts/scales/linear';

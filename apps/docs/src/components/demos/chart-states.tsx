@@ -1,7 +1,10 @@
-import type { ChartConfig } from '@oakoss/ui/hooks/use-chart';
 import type { Key } from 'react-aria-components';
 
-import { ChartContainer, ChartPlot } from '@oakoss/ui/components/ui/data/chart';
+import {
+  type ChartConfig,
+  ChartContainer,
+  ChartPlot,
+} from '@oakoss/ui/components/ui/data/chart/chart';
 import {
   ToggleGroup,
   ToggleGroupItem,

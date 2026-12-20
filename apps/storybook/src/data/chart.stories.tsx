@@ -1,7 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { ChartContainer, ChartPlot } from '@oakoss/ui/components/ui/data/chart';
-import { ChartTooltipContent } from '@oakoss/ui/components/ui/data/chart-tooltip-content';
+import {
+  ChartContainer,
+  ChartPlot,
+  ChartTooltipContent,
+} from '@oakoss/ui/components/ui/data/chart/chart';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
 import { computedColor, flatBackground } from '#/helpers/color';

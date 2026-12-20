@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import { chartColor, chartSeriesKeys } from '#/lib/chart-series';
+import { chartColor, chartSeriesKeys } from './chart-core';
 
 const config = {
   desktop: { color: 'red', label: 'Desktop' },
