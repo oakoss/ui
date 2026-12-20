@@ -2,9 +2,10 @@ import type { CSSProperties, ReactNode } from 'react';
 
 import { Alert, AlertTitle } from '#/components/ui/feedback/alert';
 import { Skeleton } from '#/components/ui/feedback/skeleton';
-import { useChart } from '#/hooks/use-chart';
-import { chartSeriesKeys } from '#/lib/chart-series';
 import { cn } from '#/lib/cx';
+
+import { chartSeriesKeys } from './chart-core';
+import { useChart } from './use-chart';
 
 export type ChartPlotLabels = {
   emptyLabel?: string;

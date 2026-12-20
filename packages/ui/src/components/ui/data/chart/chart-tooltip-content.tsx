@@ -1,9 +1,10 @@
 import type { ChartPoint, ChartValue } from '@tanstack/charts';
 import type { CSSProperties, ReactNode } from 'react';
 
-import { useChart } from '#/hooks/use-chart';
-import { axisText, axisValue, headingAxis, rowText } from '#/lib/chart-tooltip';
 import { cn } from '#/lib/cx';
+
+import { axisText, axisValue, headingAxis, rowText } from './chart-core';
+import { useChart } from './use-chart';
 
 export type ChartIndicator = 'dashed' | 'dot' | 'line';
 

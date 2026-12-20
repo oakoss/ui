@@ -16,15 +16,17 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '#/components/ui/layout/collapsible';
-import { useChart } from '#/hooks/use-chart';
-import { type ChartTableModel, chartTableModel } from '#/lib/chart-table-model';
+import { cn } from '#/lib/cx';
+
 import {
   axisText,
   categoryText,
+  type ChartTableModel,
+  chartTableModel,
   configText,
   seriesText,
-} from '#/lib/chart-tooltip';
-import { cn } from '#/lib/cx';
+} from './chart-core';
+import { useChart } from './use-chart';
 
 export type ChartTableProps = {
   // Heads the column of categories, such as months.

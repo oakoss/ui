@@ -5367,79 +5367,44 @@
       ],
       "files": [
         {
-          "path": "src/components/ui/data/chart.tsx",
+          "path": "src/components/ui/data/chart/chart.tsx",
           "type": "registry:ui",
-          "target": "@ui/data/chart.tsx"
+          "target": "@ui/data/chart/chart.tsx"
         },
         {
-          "path": "src/components/ui/data/chart-tooltip-content.tsx",
+          "path": "src/components/ui/data/chart/chart-tooltip-content.tsx",
           "type": "registry:ui",
-          "target": "@ui/data/chart-tooltip-content.tsx"
+          "target": "@ui/data/chart/chart-tooltip-content.tsx"
         },
         {
-          "path": "src/components/ui/data/chart-legend.tsx",
+          "path": "src/components/ui/data/chart/chart-legend.tsx",
           "type": "registry:ui",
-          "target": "@ui/data/chart-legend.tsx"
+          "target": "@ui/data/chart/chart-legend.tsx"
         },
         {
-          "path": "src/lib/chart-series.ts",
+          "path": "src/components/ui/data/chart/chart-plot-state.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data/chart/chart-plot-state.tsx"
+        },
+        {
+          "path": "src/components/ui/data/chart/chart-table.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data/chart/chart-table.tsx"
+        },
+        {
+          "path": "src/components/ui/data/chart/use-chart.ts",
+          "type": "registry:hook",
+          "target": "@ui/data/chart/use-chart.ts"
+        },
+        {
+          "path": "src/components/ui/data/chart/chart-core.ts",
           "type": "registry:lib",
-          "target": "@lib/chart-series.ts"
+          "target": "@ui/data/chart/chart-core.ts"
         },
         {
           "path": "src/lib/recipes.ts",
           "type": "registry:lib",
           "target": "@lib/recipes.ts"
-        },
-        {
-          "path": "src/hooks/use-chart.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-chart.ts"
-        },
-        {
-          "path": "src/hooks/use-chart-formatter.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-chart-formatter.ts"
-        },
-        {
-          "path": "src/lib/chart-tooltip.ts",
-          "type": "registry:lib",
-          "target": "@lib/chart-tooltip.ts"
-        },
-        {
-          "path": "src/components/ui/data/chart-plot-state.tsx",
-          "type": "registry:ui",
-          "target": "@ui/data/chart-plot-state.tsx"
-        },
-        {
-          "path": "src/components/ui/data/chart-table.tsx",
-          "type": "registry:ui",
-          "target": "@ui/data/chart-table.tsx"
-        },
-        {
-          "path": "src/hooks/use-chart-plot.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-chart-plot.ts"
-        },
-        {
-          "path": "src/hooks/use-chart-container.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-chart-container.ts"
-        },
-        {
-          "path": "src/hooks/use-stable-value.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-stable-value.ts"
-        },
-        {
-          "path": "src/lib/chart-definition.ts",
-          "type": "registry:lib",
-          "target": "@lib/chart-definition.ts"
-        },
-        {
-          "path": "src/lib/chart-table-model.ts",
-          "type": "registry:lib",
-          "target": "@lib/chart-table-model.ts"
         },
         {
           "path": "src/lib/cx.ts",

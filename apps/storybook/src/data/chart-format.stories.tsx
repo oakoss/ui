@@ -1,9 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { ChartContainer, ChartPlot } from '@oakoss/ui/components/ui/data/chart';
-import { ChartTable } from '@oakoss/ui/components/ui/data/chart-table';
+import {
+  ChartContainer,
+  ChartPlot,
+  useChart,
+} from '@oakoss/ui/components/ui/data/chart/chart';
+import { ChartTable } from '@oakoss/ui/components/ui/data/chart/chart-table';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
-import { useChart } from '@oakoss/ui/hooks/use-chart';
 import { defineChart, lineY } from '@tanstack/charts';
 import { scaleLinear } from '@tanstack/charts/scales/linear';
 import { useState } from 'react';

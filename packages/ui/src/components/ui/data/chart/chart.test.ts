@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
 
-import type { ChartContainerProps } from '#/components/ui/data/chart';
-import type { ChartLegendProps } from '#/components/ui/data/chart-legend';
+import type { ChartContainerProps } from './chart';
+import type { ChartLegendProps } from './chart-legend';
 
 const caption = {
   config: {},

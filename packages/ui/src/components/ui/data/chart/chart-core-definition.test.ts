@@ -11,7 +11,7 @@ import { scaleLinear } from '@tanstack/charts/scales/linear';
 import { tooltip } from '@tanstack/charts/tooltip';
 import { expect, test } from 'vitest';
 
-import { chartFocusRing, withChartDefaults } from '#/lib/chart-definition';
+import { chartFocusRing, withChartDefaults } from './chart-core';
 
 const control: ChartControl = { id: 'test', resolve: () => ({}) };
 const color: ChartColorOptions = { domain: ['desktop'] };

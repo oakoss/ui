@@ -1,10 +1,11 @@
 import { type CSSProperties, useEffect } from 'react';
 import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
 
-import { useChart } from '#/hooks/use-chart';
-import { chartSeriesKeys } from '#/lib/chart-series';
 import { cn, cx } from '#/lib/cx';
 import { focusRing } from '#/lib/recipes';
+
+import { chartSeriesKeys } from './chart-core';
+import { useChart } from './use-chart';
 
 export type ChartLegendProps = (
   | {

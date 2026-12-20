@@ -2,7 +2,7 @@ import type { ChartPoint } from '@tanstack/charts';
 
 import { expect, test } from 'vitest';
 
-import { chartTableModel } from '#/lib/chart-table-model';
+import { chartTableModel } from './chart-core';
 
 function point(fields: Partial<ChartPoint>): ChartPoint {
   return {

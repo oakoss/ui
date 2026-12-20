@@ -1,6 +1,7 @@
-import type { ChartConfig } from '@oakoss/ui/hooks/use-chart';
-
-import { chartBarStates } from '@oakoss/ui/lib/chart-series';
+import {
+  chartBarStates,
+  type ChartConfig,
+} from '@oakoss/ui/components/ui/data/chart/chart';
 import { barX, barY, defineChart, lineY, rect } from '@tanstack/charts';
 import { crosshair } from '@tanstack/charts/crosshair';
 import { scaleBand } from '@tanstack/charts/scales/band';
