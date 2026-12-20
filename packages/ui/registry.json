@@ -2842,6 +2842,45 @@
       ]
     },
     {
+      "name": "collection",
+      "type": "registry:item",
+      "title": "Collection",
+      "description": "What list boxes, menus, Command and Tag Group share: the empty state a blank label leaves out, and an item's text for typeahead and filtering.",
+      "files": [
+        {
+          "path": "src/lib/collection.ts",
+          "type": "registry:lib",
+          "target": "@lib/collection.ts"
+        }
+      ]
+    },
+    {
+      "name": "cookie-state",
+      "type": "registry:item",
+      "title": "Cookie State",
+      "description": "What Sidebar and Resizable share to remember state in a cookie: a read that falls back when cookies are unavailable, a write through the Cookie Store API, and a boolean hook that hydrates without a mismatch.",
+      "files": [
+        {
+          "path": "src/hooks/use-cookie-state.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-cookie-state.ts"
+        }
+      ]
+    },
+    {
+      "name": "overlay-open",
+      "type": "registry:item",
+      "title": "Overlay Open",
+      "description": "What Tooltip and Hover Card share to own their open state, so a disabled trigger keeps its overlay closed and reports the close.",
+      "files": [
+        {
+          "path": "src/hooks/use-overlay-open.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-overlay-open.ts"
+        }
+      ]
+    },
+    {
       "name": "form",
       "type": "registry:ui",
       "title": "Form",
@@ -3075,18 +3114,17 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/hover-card.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/popover"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/overlay-open",
+        "oakoss/ui/popover"
+      ],
       "dependencies": ["cn", "react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/overlays/hover-card.tsx",
           "type": "registry:ui",
           "target": "@ui/overlays/hover-card.tsx"
-        },
-        {
-          "path": "src/hooks/use-overlay-open.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-overlay-open.ts"
         },
         {
           "path": "src/lib/cx.ts",
@@ -3164,18 +3202,13 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/tooltip.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme"],
+      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/overlay-open"],
       "dependencies": ["cn", "react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/overlays/tooltip.tsx",
           "type": "registry:ui",
           "target": "@ui/overlays/tooltip.tsx"
-        },
-        {
-          "path": "src/hooks/use-overlay-open.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-overlay-open.ts"
         },
         {
           "path": "src/lib/cx.ts",
@@ -3694,7 +3727,11 @@
       "type": "registry:ui",
       "title": "Tag Group",
       "description": "Removable and selectable tags in a labeled group, with keyboard removal, a 24px remove button named in the user's language, intents that turn solid when selected, an empty state and an error message.",
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/field"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/collection",
+        "oakoss/ui/field"
+      ],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "files": [
         {
@@ -3713,19 +3750,9 @@
           "target": "@components/icon-placeholder.tsx"
         },
         {
-          "path": "src/lib/empty-state.ts",
-          "type": "registry:lib",
-          "target": "@lib/empty-state.ts"
-        },
-        {
           "path": "src/lib/recipes.ts",
           "type": "registry:lib",
           "target": "@lib/recipes.ts"
-        },
-        {
-          "path": "src/lib/text-value.ts",
-          "type": "registry:lib",
-          "target": "@lib/text-value.ts"
         },
         {
           "path": "src/lib/cx.ts",
@@ -3928,6 +3955,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/button",
+        "oakoss/ui/collection",
         "oakoss/ui/field",
         "oakoss/ui/field-validation",
         "oakoss/ui/input",
@@ -3948,11 +3976,6 @@
           "target": "@ui/inputs/combobox.tsx"
         },
         {
-          "path": "src/hooks/use-delayed.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-delayed.ts"
-        },
-        {
           "path": "src/components/ui/inputs/list-box.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/list-box.tsx"
@@ -3968,19 +3991,9 @@
           "target": "@components/icon-placeholder.tsx"
         },
         {
-          "path": "src/lib/empty-state.ts",
-          "type": "registry:lib",
-          "target": "@lib/empty-state.ts"
-        },
-        {
           "path": "src/lib/recipes.ts",
           "type": "registry:lib",
           "target": "@lib/recipes.ts"
-        },
-        {
-          "path": "src/lib/text-value.ts",
-          "type": "registry:lib",
-          "target": "@lib/text-value.ts"
         },
         {
           "path": "src/lib/cx.ts",
@@ -4051,6 +4064,7 @@
       },
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/collection",
         "oakoss/ui/field",
         "oakoss/ui/field-validation",
         "oakoss/ui/input",
@@ -4085,19 +4099,9 @@
           "target": "@components/icon-placeholder.tsx"
         },
         {
-          "path": "src/lib/empty-state.ts",
-          "type": "registry:lib",
-          "target": "@lib/empty-state.ts"
-        },
-        {
           "path": "src/lib/recipes.ts",
           "type": "registry:lib",
           "target": "@lib/recipes.ts"
-        },
-        {
-          "path": "src/lib/text-value.ts",
-          "type": "registry:lib",
-          "target": "@lib/text-value.ts"
         },
         {
           "path": "src/lib/cx.ts",
@@ -4148,11 +4152,6 @@
           "path": "src/components/ui/inputs/input-otp.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/input-otp.tsx"
-        },
-        {
-          "path": "src/hooks/use-otp-paste.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-otp-paste.ts"
         },
         {
           "path": "src/components/icons.tsx",
@@ -4446,11 +4445,6 @@
           "target": "@ui/layout/carousel.tsx"
         },
         {
-          "path": "src/hooks/use-carousel-state.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-carousel-state.ts"
-        },
-        {
           "path": "src/components/icons.tsx",
           "type": "registry:component",
           "target": "@components/icons.tsx"
@@ -4480,7 +4474,7 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/resizable.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme"],
+      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cookie-state"],
       "dependencies": [
         "cn",
         "react-aria-components",
@@ -4497,11 +4491,6 @@
           "path": "src/hooks/use-scroll-region.ts",
           "type": "registry:hook",
           "target": "@hooks/use-scroll-region.ts"
-        },
-        {
-          "path": "src/lib/cookies.ts",
-          "type": "registry:lib",
-          "target": "@lib/cookies.ts"
         },
         {
           "path": "src/lib/recipes.ts",
@@ -4566,7 +4555,11 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/dropdown-menu.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/popover"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/collection",
+        "oakoss/ui/popover"
+      ],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "files": [
         {
@@ -4595,19 +4588,9 @@
           "target": "@components/icon-placeholder.tsx"
         },
         {
-          "path": "src/lib/empty-state.ts",
-          "type": "registry:lib",
-          "target": "@lib/empty-state.ts"
-        },
-        {
           "path": "src/lib/recipes.ts",
           "type": "registry:lib",
           "target": "@lib/recipes.ts"
-        },
-        {
-          "path": "src/lib/text-value.ts",
-          "type": "registry:lib",
-          "target": "@lib/text-value.ts"
         },
         {
           "path": "src/lib/cx.ts",
@@ -4629,7 +4612,11 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/context-menu.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/popover"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/collection",
+        "oakoss/ui/popover"
+      ],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "files": [
         {
@@ -4658,19 +4645,9 @@
           "target": "@components/icon-placeholder.tsx"
         },
         {
-          "path": "src/lib/empty-state.ts",
-          "type": "registry:lib",
-          "target": "@lib/empty-state.ts"
-        },
-        {
           "path": "src/lib/recipes.ts",
           "type": "registry:lib",
           "target": "@lib/recipes.ts"
-        },
-        {
-          "path": "src/lib/text-value.ts",
-          "type": "registry:lib",
-          "target": "@lib/text-value.ts"
         },
         {
           "path": "src/lib/cx.ts",
@@ -4694,6 +4671,7 @@
       },
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/collection",
         "oakoss/ui/dialog",
         "oakoss/ui/input-group"
       ],
@@ -4720,19 +4698,9 @@
           "target": "@components/icon-placeholder.tsx"
         },
         {
-          "path": "src/lib/empty-state.ts",
-          "type": "registry:lib",
-          "target": "@lib/empty-state.ts"
-        },
-        {
           "path": "src/lib/recipes.ts",
           "type": "registry:lib",
           "target": "@lib/recipes.ts"
-        },
-        {
-          "path": "src/lib/text-value.ts",
-          "type": "registry:lib",
-          "target": "@lib/text-value.ts"
         },
         {
           "path": "src/lib/cx.ts",
@@ -5168,6 +5136,7 @@
         "oakoss/ui/theme",
         "oakoss/ui/button",
         "oakoss/ui/collapsible",
+        "oakoss/ui/cookie-state",
         "oakoss/ui/input",
         "oakoss/ui/kbd",
         "oakoss/ui/separator",
@@ -5206,16 +5175,6 @@
           "path": "src/components/ui/navigation/sidebar-menu.tsx",
           "type": "registry:ui",
           "target": "@ui/navigation/sidebar-menu.tsx"
-        },
-        {
-          "path": "src/hooks/use-cookie-state.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-cookie-state.ts"
-        },
-        {
-          "path": "src/lib/cookies.ts",
-          "type": "registry:lib",
-          "target": "@lib/cookies.ts"
         },
         {
           "path": "src/hooks/use-scroll-region.ts",

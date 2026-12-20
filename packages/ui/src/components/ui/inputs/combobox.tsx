@@ -1,4 +1,12 @@
-import { type ReactNode, type Ref, type RefObject, use, useRef } from 'react';
+import {
+  type ReactNode,
+  type Ref,
+  type RefObject,
+  use,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   Button as AriaButton,
   ComboBox as AriaComboBox,
@@ -37,7 +45,6 @@ import {
   missingFields,
   useValueMissing,
 } from '#/components/ui/inputs/report-value-missing';
-import { useDelayed } from '#/hooks/use-delayed';
 import { cn, cx } from '#/lib/cx';
 
 const fieldButton = buttonStyles({
@@ -283,4 +290,21 @@ function splitParts<P extends Parts>({
     },
     rest,
   ] as const;
+}
+
+// Turns true after 500ms, so a fast response doesn't flash a spinner.
+function useDelayed(isActive: boolean) {
+  const [hasWaited, setHasWaited] = useState(false);
+  useEffect(() => {
+    const timer = isActive
+      ? setTimeout(() => {
+          setHasWaited(true);
+        }, 500)
+      : undefined;
+    return () => {
+      clearTimeout(timer);
+      setHasWaited(false);
+    };
+  }, [isActive]);
+  return isActive && hasWaited;
 }

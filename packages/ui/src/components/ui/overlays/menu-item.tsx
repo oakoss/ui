@@ -16,9 +16,9 @@ import {
 import { tv } from 'tailwind-variants/lite';
 
 import * as Icon from '#/components/icons';
+import { itemTextValue } from '#/lib/collection';
 import { cn, cx } from '#/lib/cx';
 import { listItem } from '#/lib/recipes';
-import { itemTextValue } from '#/lib/text-value';
 
 // An item's props without its label. Omit flattens MenuItemLabel's union, so
 // a wrapper omits from this and adds MenuItemLabel back.

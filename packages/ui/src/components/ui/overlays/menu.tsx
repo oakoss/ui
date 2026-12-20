@@ -9,8 +9,8 @@ import {
   PopoverContent,
   type PopoverContentProps,
 } from '#/components/ui/overlays/popover';
+import { emptyState } from '#/lib/collection';
 import { cn } from '#/lib/cx';
-import { emptyState } from '#/lib/empty-state';
 
 export type MenuContentProps<T extends object = object> = {
   className?: string;

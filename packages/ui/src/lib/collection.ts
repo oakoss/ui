@@ -1,4 +1,20 @@
-import type { ReactNode } from 'react';
+import { createElement, type ReactElement, type ReactNode } from 'react';
+
+// className is layout only, so it's joined rather than merged and this file
+// needs no class utilities.
+export function emptyState(
+  label: string | undefined,
+  className = '',
+): (() => ReactElement) | undefined {
+  return (label ?? '').trim() === ''
+    ? undefined
+    : () =>
+        createElement(
+          'div',
+          { className: `text-sm text-muted-foreground ${className}`.trim() },
+          label,
+        );
+}
 
 // A collection item's text for typeahead and filtering: its textValue, or its
 // label when that's plain text. A blank one counts as none, since React Aria

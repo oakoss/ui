@@ -13,11 +13,10 @@ import { tv, type VariantProps } from 'tailwind-variants/lite';
 
 import * as Icon from '#/components/icons';
 import { FieldDescription, FieldLabel } from '#/components/ui/inputs/field';
+import { emptyState, itemTextValue } from '#/lib/collection';
 import { cn, cx } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
-import { emptyState } from '#/lib/empty-state';
 import { focusRing, stateLayer } from '#/lib/recipes';
-import { itemTextValue } from '#/lib/text-value';
 
 // Resting tags are soft; a selected tag turns solid, so selection shows as a
 // fill and not as color alone. Hover and press tint only tags that act.

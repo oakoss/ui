@@ -5,12 +5,11 @@ import {
   useImperativeHandle,
   useMemo,
   useRef,
-  useSyncExternalStore,
 } from 'react';
 import * as ResizablePrimitive from 'react-resizable-panels';
 
+import { useCookie, writeCookie } from '#/hooks/use-cookie-state';
 import { useScrollContainer } from '#/hooks/use-scroll-region';
-import { readCookie, writeCookie } from '#/lib/cookies';
 import { cn } from '#/lib/cx';
 import { focusRing } from '#/lib/recipes';
 
@@ -175,20 +174,7 @@ function parseLayout(raw: null | string) {
   }
 }
 
-// The cookie changes only through this group.
-function subscribeNever() {
-  return () => {
-    // Nothing to unsubscribe.
-  };
-}
-
-// A layout the cookie holds, read during render: a client's first render
-// has it, and a server renders the default until hydration.
 function useStoredLayout(key: string | undefined) {
-  const raw = useSyncExternalStore(
-    subscribeNever,
-    () => (key === undefined ? null : readCookie(key)),
-    () => null,
-  );
+  const raw = useCookie(key);
   return useMemo(() => parseLayout(raw), [raw]);
 }
