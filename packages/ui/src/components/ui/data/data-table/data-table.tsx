@@ -10,33 +10,52 @@ import {
 } from 'react';
 
 import {
-  DataTableAnnouncer,
-  type DataTableMessages,
-} from '#/components/ui/data/data-table-announcer';
-import {
-  DataTableBody,
-  type DataTableBodyLabels,
-} from '#/components/ui/data/data-table-body';
-import { DataTableHead } from '#/components/ui/data/data-table-header';
-import {
   Table,
   TableHeader,
   type TableProps,
   TableRow,
 } from '#/components/ui/data/table';
-import {
-  DataTableContext,
-  type DataTableInstance,
-  useDataTableContext,
-} from '#/hooks/use-data-table';
-import { DataTableClearsContext } from '#/hooks/use-data-table-filters';
 import { cn } from '#/lib/cx';
-import { headerCells } from '#/lib/data-table-headers';
+
+import {
+  DataTableAnnouncer,
+  type DataTableMessages,
+} from './data-table-announcer';
+import { DataTableBody, type DataTableBodyLabels } from './data-table-body';
 import {
   type DataTableError,
   dataTableStatus,
   hasError,
-} from '#/lib/data-table-status';
+  headerCells,
+} from './data-table-core';
+import { DataTableHead } from './data-table-header';
+import {
+  DataTableClearsContext,
+  DataTableContext,
+  type DataTableInstance,
+  useDataTableContext,
+} from './use-data-table';
+
+export {
+  type DataTableError,
+  dataTableMatch,
+  type DataTableMatch,
+  dataTableQuery,
+  type DataTableQuery,
+  type DataTableSelection,
+  type DataTableState,
+  isAllMatching,
+  noSelection,
+  selectionTest,
+} from './data-table-core';
+export {
+  type DataTableColumn,
+  type DataTableInstance,
+  selectedRows,
+  useDataTable,
+  useDataTableContext,
+  type UseDataTableOptions,
+} from './use-data-table';
 
 export type DataTableContentBaseProps = {
   error?: DataTableError;

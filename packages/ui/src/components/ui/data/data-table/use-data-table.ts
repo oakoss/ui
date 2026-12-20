@@ -4,7 +4,9 @@ import {
   type ColumnDef,
   columnFacetingFeature,
   columnFilteringFeature,
+  type ColumnFiltersState,
   columnVisibilityFeature,
+  type ColumnVisibilityState,
   constructFilterFn,
   createFacetedRowModel,
   createFacetedUniqueValues,
@@ -19,16 +21,19 @@ import {
   filterFn_inNumberRange,
   globalFilteringFeature,
   metaHelper,
+  type PaginationState,
   type ReactTable,
   type Row,
   type RowData,
   rowPaginationFeature,
   rowSelectionFeature,
+  type RowSelectionState,
   rowSortingFeature,
   sortFn_alphanumeric,
   sortFn_basic,
   sortFn_datetime,
   sortFn_text,
+  type SortingState,
   tableFeatures,
   type Updater,
   useTable,
@@ -39,21 +44,30 @@ import {
   use,
   useEffect,
   useEffectEvent,
+  useLayoutEffect,
   useMemo,
+  useRef,
+  useState,
 } from 'react';
 
 import {
-  type DataTableChangeHandlers,
-  type DataTableState,
-  useDataTableState,
-} from '#/hooks/use-data-table-state';
-import {
+  dataTableMatch,
   type DataTableSelection,
+  type DataTableSelectionSummary,
+  type DataTableState,
+  firstPageAfter,
+  initialDataTableState,
+  isAllMatching,
+  isSelectionStale,
+  nextDataTableState,
+  nextSelection,
+  noSelection,
   rowSelectionOf,
-} from '#/lib/data-table-selection';
-
-export type { DataTableState } from '#/hooks/use-data-table-state';
-export type { DataTableSelection } from '#/lib/data-table-selection';
+  selectionKey,
+  selectionTest,
+  summarizeSelection,
+  withControlled,
+} from './data-table-core';
 
 export type DataTableColumnMeta = {
   align?: 'center' | 'end' | 'start';
@@ -127,6 +141,12 @@ export const dataTableFeatures = tableFeatures({
 // as unknown and parts read it back through a guard.
 export const DataTableContext = createContext<unknown>(null);
 
+export type DataTableChangeHandlers = {
+  [K in keyof DataTableState as `on${Capitalize<K>}Change`]?: (
+    value: DataTableState[K],
+  ) => void;
+};
+
 export type DataTableColumn<
   TData extends RowData,
   TValue extends CellData = CellData,
@@ -167,6 +187,18 @@ type SelectionOptions<TData extends RowData> =
       getRowId?: (row: TData, index: number) => string;
     };
 
+type SliceOptions = {
+  defaultState?: Partial<DataTableState>;
+  state?: Partial<DataTableState>;
+} & DataTableChangeHandlers;
+
+// Counts clears, so a search drops text still waiting to apply even when the
+// applied search was already empty and clearing changed nothing.
+export const DataTableClearsContext = createContext<{
+  clears: number;
+  onClear: () => void;
+} | null>(null);
+
 export function columnLabel(
   column: Column<DataTableFeatures, RowData>,
 ): string {
@@ -176,6 +208,15 @@ export function columnLabel(
 
 export function defaultPageLabel(page: number, pageCount: number) {
   return `Page ${String(page)} of ${String(pageCount)}`;
+}
+
+// The control that cleared the filters goes away with them, so focus moves
+// to the table's search field rather than dropping to the page.
+export function focusSearch(from: Element) {
+  from
+    .closest('[data-slot=data-table]')
+    ?.querySelector<HTMLElement>(':scope [data-slot=search-field] input')
+    ?.focus();
 }
 
 export function optionValues(value: unknown): string[] {
@@ -191,6 +232,52 @@ export function pageOf(table: DataTableInstance<RowData>) {
   const pageCount = Math.max(table.getPageCount(), 1);
   const page = Math.min(table.state.pagination.pageIndex + 1, pageCount);
   return { page, pageCount };
+}
+
+// The selected rows a client table holds, for an action to act on. A server
+// table's action sends the selection instead.
+export function selectedRows<TData extends RowData>(
+  table: DataTableInstance<TData>,
+): TData[] {
+  const selection = selectionOf(table);
+  if (isAllMatching(selection)) {
+    const isSelected = selectionTest(selection);
+    return selectableRows(table)
+      .filter((row) => isSelected(row.id))
+      .map((row) => row.original);
+  }
+  // Picked rows come back in the order they were picked.
+  const { rowsById } = table.getCoreRowModel();
+  return selection.ids.flatMap((id) => {
+    const row = rowsById[id];
+    return row ? [row.original] : [];
+  });
+}
+
+export function selectionSummary<TData extends RowData>(
+  table: DataTableInstance<TData>,
+): DataTableSelectionSummary {
+  const isOff = table.options.enableRowSelection === false;
+  const loaded = Object.keys(table.getCoreRowModel().rowsById);
+  return summarizeSelection({
+    isPageSelected: table.getIsAllPageRowsSelected(),
+    selection: isOff ? noSelection : selectionOf(table),
+    shownIds: selectableRows(table).map((row) => row.id),
+    ...(table.options.manualFiltering === true
+      ? { rowCount: table.getRowCount() }
+      : { loadedIds: new Set(loaded) }),
+  });
+}
+
+export function useClearFilters() {
+  const table = useDataTableContext();
+  const { onClear } = useDataTableClears();
+  return (from: Element) => {
+    table.resetColumnFilters(true);
+    table.setGlobalFilter('');
+    onClear();
+    focusSearch(from);
+  };
 }
 
 export function useDataTable<TData extends RowData>(
@@ -229,12 +316,86 @@ export function useDataTable<TData extends RowData>(
   return table;
 }
 
+export function useDataTableClears() {
+  const clears = use(DataTableClearsContext);
+  if (clears === null) {
+    throw new Error('Data table parts render inside a DataTable.');
+  }
+  return clears;
+}
+
 export function useDataTableContext(): DataTableInstance<RowData> {
   const table = use(DataTableContext);
   if (!isDataTable(table)) {
     throw new Error('Data table parts render inside a DataTable.');
   }
   return table;
+}
+
+export function useDataTableSelection() {
+  const table = useDataTableContext();
+  const { onSelectionChange } = metaOf(table);
+  return {
+    ...selectionSummary(table),
+    clear: () => onSelectionChange(noSelection),
+    selectAllMatching: () =>
+      onSelectionChange({ all: dataTableMatch(table.state), except: [] }),
+    selection: selectionOf(table),
+  };
+}
+
+// Each slice is the consumer's when they pass it in `state`, and the hook's
+// own otherwise; either way their change handler hears the new value.
+// `rowIds` are the loaded rows', which TanStack's selection covers.
+export function useDataTableState(
+  options: SliceOptions,
+  rowIds: readonly string[],
+) {
+  const [own, setOwn] = useState<DataTableState>(() => ({
+    ...initialDataTableState,
+    ...options.defaultState,
+  }));
+  const controlled = withControlled(own, options.state);
+  // Filters the app changed itself end a stale selection too: hidden at once,
+  // then ended through onSelectionChange, so once applied, restoring the
+  // filters can't bring it back.
+  const isStale = isSelectionStale(controlled);
+  const state = isStale
+    ? { ...controlled, selection: noSelection }
+    : controlled;
+  const update = useUpdate(
+    state,
+    setOwn,
+    options,
+    isStale ? controlled.selection : null,
+  );
+  const handlers = {
+    onColumnFiltersChange: (updater: Updater<ColumnFiltersState>) =>
+      update('columnFilters', updater, options.onColumnFiltersChange),
+    onColumnVisibilityChange: (updater: Updater<ColumnVisibilityState>) =>
+      update('columnVisibility', updater, options.onColumnVisibilityChange),
+    // TanStack's reset clears it to undefined; an empty string means the same.
+    onGlobalFilterChange: (updater: Updater<string | undefined>) =>
+      update(
+        'globalFilter',
+        (previous) =>
+          (typeof updater === 'function' ? updater(previous) : updater) ?? '',
+        options.onGlobalFilterChange,
+      ),
+    onPaginationChange: (updater: Updater<PaginationState>) =>
+      update('pagination', updater, options.onPaginationChange),
+    onRowSelectionChange: (updater: Updater<RowSelectionState>) =>
+      update(
+        'selection',
+        (previous) => nextSelection(previous, rowIds, updater),
+        options.onSelectionChange,
+      ),
+    onSelectionChange: (updater: Updater<DataTableState['selection']>) =>
+      update('selection', updater, options.onSelectionChange),
+    onSortingChange: (updater: Updater<SortingState>) =>
+      update('sorting', updater, options.onSortingChange),
+  };
+  return { handlers, state };
 }
 
 export function valueText(value: unknown): string | undefined {
@@ -265,6 +426,26 @@ function isDataTable(value: unknown): value is DataTableInstance<RowData> {
   );
 }
 
+function metaOf<TData extends RowData>(table: DataTableInstance<TData>) {
+  const { meta } = table.options;
+  if (meta === undefined) {
+    throw new Error('Data table parts need a table from useDataTable.');
+  }
+  return meta;
+}
+
+function selectableRows<TData extends RowData>(
+  table: DataTableInstance<TData>,
+) {
+  return table.getFilteredRowModel().rows.filter((row) => row.getCanSelect());
+}
+
+function selectionOf<TData extends RowData>(
+  table: DataTableInstance<TData>,
+): DataTableSelection {
+  return metaOf(table).selection;
+}
+
 // Rows removed from under the last page leave the client table past its end,
 // so it steps back to the last page that has rows. No rows at all is a load,
 // a failure or an empty filter, which keeps the page. A negative page is
@@ -284,6 +465,63 @@ function usePageInRange<TData extends RowData>(
     else if (!isServer && pageCount > 0 && pageIndex >= pageCount)
       clampPage(pageCount - 1);
   }, [isServer, pageCount, pageIndex]);
+}
+
+// Several changes in one event each build on the one before, not on the last
+// render. The ref syncs in a layout effect, ahead of the parts' effects.
+// TanStack's own page reset waits a tick and fires on every data change too,
+// so the table turns it off and resets here. A `stale` selection the app's
+// own filters ended is ended once, after render; `ended` remembers it by
+// value, so an app applying the end late or rebuilding the selection each
+// render doesn't hear it again. The effect runs every commit, so a current
+// selection clears `ended` even after a render that was current too.
+function useUpdate(
+  state: DataTableState,
+  setOwn: (update: (own: DataTableState) => DataTableState) => void,
+  {
+    onPaginationChange,
+    onSelectionChange,
+  }: Pick<DataTableChangeHandlers, 'onPaginationChange' | 'onSelectionChange'>,
+  stale: DataTableSelection | null,
+) {
+  const latest = useRef(state);
+  const ended = useRef<string>(null);
+  useLayoutEffect(() => {
+    latest.current = state;
+  });
+  const staleKey = stale === null ? null : selectionKey(stale);
+  useEffect(() => {
+    if (staleKey === null) ended.current = null;
+    else if (staleKey !== ended.current) {
+      ended.current = staleKey;
+      apply('selection', noSelection, onSelectionChange);
+    }
+  });
+
+  function apply<K extends keyof DataTableState>(
+    key: K,
+    value: DataTableState[K],
+    onChange: ((value: DataTableState[K]) => void) | undefined,
+  ) {
+    latest.current = { ...latest.current, [key]: value };
+    setOwn((own) => ({ ...own, [key]: value }));
+    onChange?.(value);
+  }
+
+  // The resets read the state after `onChange`, which may have changed the
+  // pagination or selection itself.
+  return function update<K extends keyof DataTableState>(
+    key: K,
+    updater: Updater<DataTableState[K]>,
+    onChange: ((value: DataTableState[K]) => void) | undefined,
+  ) {
+    apply(key, nextDataTableState(latest.current, key, updater)[key], onChange);
+    const pagination = firstPageAfter(latest.current, key);
+    if (pagination) apply('pagination', pagination, onPaginationChange);
+    if (!isSelectionStale(latest.current)) return;
+    ended.current = selectionKey(latest.current.selection);
+    apply('selection', noSelection, onSelectionChange);
+  };
 }
 
 // TanStack picks a text filter for text values, which would match "paid"

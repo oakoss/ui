@@ -22,17 +22,18 @@ import { DataTableServer } from '#/components/demos/data-table-server';
 ```tsx
 import {
   DataTable,
+  type DataTableColumn,
   DataTableContent,
   DataTableToolbar,
-} from '#/components/ui/data/data-table';
-import { DataTableActionBar } from '#/components/ui/data/data-table-action-bar';
+  useDataTable,
+} from '#/components/ui/data/data-table/data-table';
+import { DataTableActionBar } from '#/components/ui/data/data-table/data-table-action-bar';
 import {
   currencyColumn,
   selectionColumn,
-} from '#/components/ui/data/data-table-columns';
-import { DataTablePagination } from '#/components/ui/data/data-table-pagination';
-import { DataTableViewOptions } from '#/components/ui/data/data-table-view-options';
-import { type DataTableColumn, useDataTable } from '#/hooks/use-data-table';
+} from '#/components/ui/data/data-table/data-table-columns';
+import { DataTablePagination } from '#/components/ui/data/data-table/data-table-pagination';
+import { DataTableViewOptions } from '#/components/ui/data/data-table/data-table-view-options';
 
 const columns: DataTableColumn<Payment>[] = [
   selectionColumn<Payment>(),
@@ -249,7 +250,7 @@ A `div` that holds the table for the parts inside it and its live region.
 #### Props
 
 <auto-type-table
-  path="../../../../../packages/ui/src/components/ui/data/data-table.tsx"
+  path="../../../../../packages/ui/src/components/ui/data/data-table/data-table.tsx"
   name="DataTableProps"
 />
 
@@ -262,7 +263,7 @@ Also accepts `div` props.
 #### Props
 
 <auto-type-table
-  path="../../../../../packages/ui/src/components/ui/data/data-table.tsx"
+  path="../../../../../packages/ui/src/components/ui/data/data-table/data-table.tsx"
   name="DataTableContentBaseProps"
 />
 
@@ -277,7 +278,7 @@ selected. `children` can be a function of the selection and its counts.
 #### Props
 
 <auto-type-table
-  path="../../../../../packages/ui/src/components/ui/data/data-table-action-bar.tsx"
+  path="../../../../../packages/ui/src/components/ui/data/data-table/data-table-action-bar.tsx"
   name="DataTableActionBarProps"
 />
 
@@ -290,7 +291,7 @@ A page size select, the page and step buttons.
 #### Props
 
 <auto-type-table
-  path="../../../../../packages/ui/src/components/ui/data/data-table-pagination.tsx"
+  path="../../../../../packages/ui/src/components/ui/data/data-table/data-table-pagination.tsx"
   name="DataTablePaginationProps"
 />
 
@@ -304,7 +305,7 @@ data columns that can hide.
 #### Props
 
 <auto-type-table
-  path="../../../../../packages/ui/src/components/ui/data/data-table-view-options.tsx"
+  path="../../../../../packages/ui/src/components/ui/data/data-table/data-table-view-options.tsx"
   name="DataTableViewOptionsProps"
 />
 
@@ -321,7 +322,7 @@ the `data-table-filters` item.
 #### Props
 
 <auto-type-table
-  path="../../../../../packages/ui/src/components/ui/data/data-table-search.tsx"
+  path="../../../../../packages/ui/src/components/ui/data/data-table/data-table-search.tsx"
   name="DataTableSearchProps"
 />
 
@@ -336,7 +337,7 @@ to the values chosen, from the `data-table-filters` item.
 #### Props
 
 <auto-type-table
-  path="../../../../../packages/ui/src/components/ui/data/data-table-faceted-filter.tsx"
+  path="../../../../../packages/ui/src/components/ui/data/data-table/data-table-faceted-filter.tsx"
   name="DataTableFacetedFilterProps"
 />
 
@@ -349,7 +350,7 @@ is filtered.
 #### Props
 
 <auto-type-table
-  path="../../../../../packages/ui/src/components/ui/data/data-table-filter-chips.tsx"
+  path="../../../../../packages/ui/src/components/ui/data/data-table/data-table-filter-chips.tsx"
   name="DataTableFilterChipsProps"
 />
 

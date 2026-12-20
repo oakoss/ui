@@ -4,7 +4,7 @@ import {
   type DataTableError,
   dataTableStatus,
   hasError,
-} from '#/lib/data-table-status';
+} from './data-table-core';
 
 // Page 2 of 25 rows, ten a page, under one header row.
 const page2 = {

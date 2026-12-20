@@ -1,12 +1,20 @@
 import {
   DataTable,
   DataTableContent,
+  type DataTableMatch,
+  dataTableMatch,
+  type DataTableSelection,
+  type DataTableState,
   DataTableToolbar,
-} from '@oakoss/ui/components/ui/data/data-table';
-import { DataTableActionBar } from '@oakoss/ui/components/ui/data/data-table-action-bar';
-import { DataTableFacetedFilter } from '@oakoss/ui/components/ui/data/data-table-faceted-filter';
-import { DataTablePagination } from '@oakoss/ui/components/ui/data/data-table-pagination';
-import { DataTableSearch } from '@oakoss/ui/components/ui/data/data-table-search';
+  isAllMatching,
+  noSelection,
+  selectionTest,
+  useDataTable,
+} from '@oakoss/ui/components/ui/data/data-table/data-table';
+import { DataTableActionBar } from '@oakoss/ui/components/ui/data/data-table/data-table-action-bar';
+import { DataTableFacetedFilter } from '@oakoss/ui/components/ui/data/data-table/data-table-faceted-filter';
+import { DataTablePagination } from '@oakoss/ui/components/ui/data/data-table/data-table-pagination';
+import { DataTableSearch } from '@oakoss/ui/components/ui/data/data-table/data-table-search';
 import { Alert, AlertTitle } from '@oakoss/ui/components/ui/feedback/alert';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
@@ -18,20 +26,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@oakoss/ui/components/ui/overlays/alert-dialog';
-import {
-  type DataTableSelection,
-  type DataTableState,
-  useDataTable,
-} from '@oakoss/ui/hooks/use-data-table';
-import {
-  type DataTableMatch,
-  dataTableMatch,
-} from '@oakoss/ui/lib/data-table-query';
-import {
-  isAllMatching,
-  noSelection,
-  selectionTest,
-} from '@oakoss/ui/lib/data-table-selection';
 import { useState } from 'react';
 
 import { type Payment, paymentColumns, payments } from './data-table-demo';

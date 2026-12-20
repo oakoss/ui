@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import { dataTableMatch, dataTableQuery } from '#/lib/data-table-query';
+import { dataTableMatch, dataTableQuery } from './data-table-core';
 
 const base = {
   columnFilters: [],

@@ -7,9 +7,9 @@ import {
   type DataTableInstance,
   defaultPageLabel,
   pageOf,
+  selectionSummary,
   useDataTableContext,
-} from '#/hooks/use-data-table';
-import { selectionSummary } from '#/hooks/use-data-table-selection';
+} from './use-data-table';
 
 export type DataTableMessages = {
   page: (page: number, pageCount: number) => string;

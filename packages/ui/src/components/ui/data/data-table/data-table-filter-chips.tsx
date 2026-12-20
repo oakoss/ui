@@ -4,15 +4,17 @@ import { type ComponentProps, useRef } from 'react';
 
 import { Tag, TagGroup } from '#/components/ui/data/tag-group';
 import { Button } from '#/components/ui/inputs/button';
+import { cn } from '#/lib/cx';
+
 import {
   columnLabel,
   type DataTableInstance,
+  focusSearch,
   optionValues,
+  useClearFilters,
   useDataTableContext,
   valueText,
-} from '#/hooks/use-data-table';
-import { focusSearch, useClearFilters } from '#/hooks/use-data-table-filters';
-import { cn } from '#/lib/cx';
+} from './use-data-table';
 
 export type DataTableFilterChipsProps = {
   label?: string;

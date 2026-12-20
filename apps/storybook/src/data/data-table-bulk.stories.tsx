@@ -1,4 +1,4 @@
-import type { DataTableSelection } from '@oakoss/ui/hooks/use-data-table';
+import type { DataTableSelection } from '@oakoss/ui/components/ui/data/data-table/data-table';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
