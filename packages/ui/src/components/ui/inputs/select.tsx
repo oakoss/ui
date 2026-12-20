@@ -17,7 +17,7 @@ import { tv } from 'tailwind-variants/lite';
 import type { FieldMessages } from '#/components/ui/inputs/field';
 import type { InputSize } from '#/components/ui/inputs/input';
 import type { PopoverContentProps } from '#/components/ui/overlays/popover';
-import type { ErrorTiming } from '#/hooks/use-error-timing';
+import type { ErrorTiming } from '#/hooks/use-field-validation';
 
 import * as Icon from '#/components/icons';
 import {

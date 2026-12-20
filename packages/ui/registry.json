@@ -2820,19 +2820,9 @@
       "dependencies": ["react-aria", "react-aria-components"],
       "files": [
         {
-          "path": "src/hooks/use-error-timing.ts",
+          "path": "src/hooks/use-field-validation.ts",
           "type": "registry:hook",
-          "target": "@hooks/use-error-timing.ts"
-        },
-        {
-          "path": "src/lib/form-controls.ts",
-          "type": "registry:lib",
-          "target": "@lib/form-controls.ts"
-        },
-        {
-          "path": "src/hooks/use-field-requirement.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-field-requirement.ts"
+          "target": "@hooks/use-field-validation.ts"
         },
         {
           "path": "src/components/ui/inputs/report-value-missing.tsx",

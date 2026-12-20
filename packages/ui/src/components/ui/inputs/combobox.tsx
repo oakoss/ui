@@ -21,7 +21,7 @@ import {
 
 import type { FieldMessages } from '#/components/ui/inputs/field';
 import type { PopoverContentProps } from '#/components/ui/overlays/popover';
-import type { ErrorTiming } from '#/hooks/use-error-timing';
+import type { ErrorTiming } from '#/hooks/use-field-validation';
 
 import * as Icon from '#/components/icons';
 import { Spinner } from '#/components/ui/feedback/spinner';

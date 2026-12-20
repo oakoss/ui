@@ -26,7 +26,7 @@ import {
 import { tv } from 'tailwind-variants/lite';
 
 import type { InputSize } from '#/components/ui/inputs/input';
-import type { ErrorTiming } from '#/hooks/use-error-timing';
+import type { ErrorTiming } from '#/hooks/use-field-validation';
 
 import * as Icon from '#/components/icons';
 import { fieldLayout, type FieldMessages } from '#/components/ui/inputs/field';
