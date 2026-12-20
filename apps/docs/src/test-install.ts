@@ -39,6 +39,10 @@ const shadcn = isLatest
   ? ['pnpm', 'dlx', 'shadcn@latest']
   : [path.join(docs, 'node_modules/.bin/shadcn')];
 const root = run('git', ['rev-parse', '--show-toplevel'], docs).trim();
+const registryJson = readFileSync(
+  path.join(root, 'packages/ui/registry.json'),
+  'utf-8',
+);
 const react = pinnedReact(root, process.env.INSTALL_REACT ?? '');
 const work = mkdtempSync(path.join(tmpdir(), 'oakoss-install-'));
 const served = path.join(work, 'served');
@@ -50,7 +54,7 @@ try {
   const fresh = await installFixture('fresh');
   await shadcnStep(fresh, 'shadcn init', ['init', `${origin}/r/base.json`]);
   await addItems(fresh, items);
-  const files = itemFiles(fresh);
+  const files = itemFiles(fresh, registryJson);
   const missing = files.filter((file) => !existsSync(path.join(fresh, file)));
   if (missing.length > 0) {
     throw new Error(`shadcn add didn't write ${missing.join(', ')}`);
@@ -92,9 +96,7 @@ function buildRegistry(dir: string): string[] {
     );
     writeFileSync(path.join(out, file), JSON.stringify(releaseFile(json, dir)));
   }
-  return itemNames(
-    readFileSync(path.join(root, 'packages/ui/registry.json'), 'utf-8'),
-  );
+  return itemNames(registryJson);
 }
 
 async function finish(app: string, origin: string) {
@@ -144,21 +146,22 @@ async function installFixture(name: string): Promise<string> {
 
 // Each registry file target as a path in the app, via its components.json
 // aliases.
-function itemFiles(app: string): string[] {
+function itemFiles(app: string, registryJson: string): string[] {
   const config: unknown = JSON.parse(
     readFileSync(path.join(app, 'components.json'), 'utf-8'),
   );
   const aliases =
     isItem(config) && isItem(config.aliases) ? config.aliases : {};
-  const registry: unknown = JSON.parse(
-    readFileSync(path.join(root, 'packages/ui/registry.json'), 'utf-8'),
-  );
+  const registry: unknown = JSON.parse(registryJson);
   if (!isItem(registry) || !Array.isArray(registry.items)) {
     throw new Error('registry.json has no items');
   }
   const targets = new Set<string>();
   for (const item of registry.items) {
     if (!isItem(item) || item.type === 'registry:base') continue;
+    if (item.files !== undefined && !Array.isArray(item.files)) {
+      throw new TypeError(`${String(item.name)} has files that aren't a list`);
+    }
     const itemFiles = Array.isArray(item.files) ? item.files : [];
     for (const file of itemFiles) {
       if (!isItem(file) || typeof file.target !== 'string') {
@@ -181,6 +184,18 @@ function latestTag(): string {
   const tag = tags.split('\n').find((name) => /^v\d+\.\d+\.\d+$/u.test(name));
   if (tag === undefined) throw new Error('no release tag');
   return tag;
+}
+
+// shadcn add never deletes, so a file this tree stopped shipping stays in an
+// upgraded app, where it can hold its own copy of state the new files moved.
+function noteDropped(app: string, tag: string, releasedRegistry: string) {
+  const shipped = new Set(itemFiles(app, registryJson));
+  for (const file of itemFiles(app, releasedRegistry)) {
+    if (shipped.has(file) || !existsSync(path.join(app, file))) continue;
+    process.stdout.write(
+      `::notice title=Upgrade::${tag} shipped ${file}, which this release doesn't: apps must delete it\n`,
+    );
+  }
 }
 
 function pointRegistry(app: string, dir: string) {
@@ -215,10 +230,12 @@ async function upgrade(
     'init',
     `${release}/base.json`,
   ]);
-  await addItems(
-    app,
-    itemNames(run('git', ['show', `${tag}:packages/ui/registry.json`], root)),
+  const releasedRegistry = run(
+    'git',
+    ['show', `${tag}:packages/ui/registry.json`],
+    root,
   );
+  await addItems(app, itemNames(releasedRegistry));
   const field = path.join(app, 'src/components/ui/inputs/field.tsx');
   const released = readFileSync(field, 'utf-8');
   pointRegistry(app, `${origin}/r`);
@@ -245,5 +262,6 @@ async function upgrade(
   if (stale.length > 0) {
     throw new Error(`the upgrade left the release's ${stale.join(', ')}`);
   }
+  noteDropped(app, tag, releasedRegistry);
   await finish(app, origin);
 }
