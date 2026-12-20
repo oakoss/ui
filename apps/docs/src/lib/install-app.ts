@@ -27,6 +27,7 @@ const demos = [
   'chart-demo',
   'combobox-demo',
   'data-table-demo',
+  'data-table-filters',
   'date-picker-demo',
   'dialog-demo',
   'form-demo',
