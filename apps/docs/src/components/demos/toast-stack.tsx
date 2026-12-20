@@ -1,7 +1,9 @@
-import { Toaster } from '@oakoss/ui/components/ui/feedback/toast/toast';
+import {
+  Toaster,
+  ToastStore,
+} from '@oakoss/ui/components/ui/feedback/toast/toast';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { Switch } from '@oakoss/ui/components/ui/inputs/switch';
-import { ToastStore } from '@oakoss/ui/lib/toast/toast-store';
 import { useRef, useState } from 'react';
 
 // Its own store and Toaster, so `isExpanded` doesn't open the site's stack;

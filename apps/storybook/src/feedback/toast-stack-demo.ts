@@ -1,4 +1,7 @@
-import { toasterInset, toastPeek } from '@oakoss/ui/lib/toast/toast-stack';
+import {
+  toasterInset,
+  toastPeek,
+} from '@oakoss/ui/components/ui/feedback/toast/toast';
 import { expect, waitFor } from 'storybook/test';
 
 import { part } from '#/helpers/parts';

@@ -4,31 +4,35 @@ import {
   type RefObject,
   useEffect,
   useRef,
+  useState,
 } from 'react';
 import { mergeProps } from 'react-aria/mergeProps';
 import { type ToastAria, useToast } from 'react-aria/useToast';
 import { tv } from 'tailwind-variants/lite';
 
-import type { ToastContent, ToastPriority } from '#/lib/toast/toast-content';
-import type { ToastSlot } from '#/lib/toast/toast-stack';
-import type { ToastItem, ToastStore } from '#/lib/toast/toast-store';
-
-import {
-  ToastBody,
-  type ToastIcons,
-} from '#/components/ui/feedback/toast/toast-body';
-import { ToastClose } from '#/components/ui/feedback/toast/toast-buttons';
-import { useToastLifecycle } from '#/hooks/use-toast-lifecycle';
-import { useToastHeight } from '#/hooks/use-toast-stack';
-import { useToastSwipe } from '#/hooks/use-toast-swipe';
+import * as Icon from '#/components/icons';
+import { Spinner } from '#/components/ui/feedback/spinner';
+import { Button } from '#/components/ui/inputs/button';
 import { cn } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
 import { focusRing } from '#/lib/recipes';
-import { announcement } from '#/lib/toast/toast-announcer';
+
+import type { ToastStore } from './toast-store';
+
+import {
+  announcement,
+  type ToastAction as ToastActionOptions,
+  type ToastContent,
+  type ToastIntent,
+  type ToastItem,
+  type ToastPriority,
+  type ToastSlot,
+} from './toast-core';
+import { useToastHeight, useToastLifecycle, useToastSwipe } from './use-toast';
 
 export type ToastAnnounce = (message: string, priority: ToastPriority) => void;
 
-export type ToastItemProps = {
+type ToastItemProps = {
   align: 'center' | 'end' | 'start';
   closeLabel: string | undefined;
   icons: ToastIcons | undefined;
@@ -63,8 +67,17 @@ const styles = tv({
   },
 });
 
+export type ToastIcons = Partial<Record<ToastIntent, ReactNode>>;
+
 type SlotStyle = CSSProperties &
   Record<'--toast-offset' | '--toast-scale' | '--toast-z', string>;
+
+type ToastTextParts = {
+  descriptionProps: ToastAria['descriptionProps'];
+  descriptionRef: RefObject<HTMLDivElement | null>;
+  titleProps: ToastAria['titleProps'];
+  titleRef: RefObject<HTMLDivElement | null>;
+};
 
 // A non-modal alertdialog for keyboard reach; announcing is the Toaster's
 // live regions' job, so none of its content is a live region.
@@ -257,4 +270,215 @@ function useToastParts({
     swipeProps,
     titleRef,
   };
+}
+
+const bodyStyles = tv({
+  slots: {
+    action: '-my-1.5 shrink-0',
+    content: 'grid min-w-0 flex-1 gap-1',
+    description: 'line-clamp-2 text-muted-foreground',
+    icon: 'mt-0.5 flex size-4 shrink-0 items-center justify-center [&_svg]:size-4',
+    title: 'font-medium',
+  },
+  variants: {
+    intent: {
+      destructive: { icon: 'text-destructive-text' },
+      info: { icon: 'text-info-text' },
+      loading: { icon: 'text-muted-foreground' },
+      neutral: { icon: 'text-muted-foreground' },
+      success: { icon: 'text-success-text' },
+      warning: { icon: 'text-warning-text' },
+    },
+  },
+});
+
+const defaultIcons: Record<ToastIntent, ReactNode> = {
+  destructive: <Icon.CircleAlert />,
+  info: <Icon.Info />,
+  loading: <Spinner aria-hidden />,
+  neutral: null,
+  success: <Icon.CircleCheck />,
+  warning: <Icon.TriangleAlert />,
+};
+
+function iconFor(content: ToastContent, icons: ToastIcons | undefined) {
+  if (content.icon !== undefined) return content.icon;
+  const icon = icons?.[content.intent];
+  return icon === undefined ? defaultIcons[content.intent] : icon;
+}
+
+function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'then' in value &&
+    typeof value.then === 'function'
+  );
+}
+
+// A promise from the action keeps it pending; a failure goes to the action's
+// onError (reportError otherwise) and leaves the toast open. Pending belongs
+// to the toast version that started it, so an update in place keeps the
+// button, and its focus, without inheriting the old action's work.
+function ToastAction({
+  action,
+  className,
+  onDone,
+  pendingLabel,
+  version,
+}: {
+  action: ToastActionOptions;
+  className: string;
+  onDone: () => void;
+  pendingLabel: string | undefined;
+  version: number;
+}) {
+  const [pendingVersion, setPendingVersion] = useState<number>();
+
+  async function act() {
+    const started = version;
+    try {
+      const result = action.onPress();
+      if (isPromiseLike(result)) {
+        setPendingVersion(started);
+        await result;
+      }
+    } catch (error) {
+      (action.onError ?? reportError)(error);
+      return;
+    } finally {
+      setPendingVersion((current) =>
+        current === started ? undefined : current,
+      );
+    }
+    onDone();
+  }
+
+  return (
+    <Button
+      className={cn(className)}
+      data-slot="toast-action"
+      isPending={pendingVersion === version}
+      onPress={() => void act()}
+      pendingLabel={pendingLabel}
+      size="sm"
+      variant="outline"
+    >
+      {action.label}
+    </Button>
+  );
+}
+
+// A custom toast draws itself inside the part that names it when its title
+// can't; otherwise the icon, the text and the action.
+function ToastBody({
+  icons,
+  item,
+  onActionDone,
+  pendingLabel,
+  ...parts
+}: {
+  icons: ToastIcons | undefined;
+  item: ToastItem;
+  onActionDone: () => void;
+  pendingLabel: string | undefined;
+} & ToastTextParts) {
+  const { content } = item;
+  if (content.custom) {
+    return <ToastCustom item={item} render={content.custom} {...parts} />;
+  }
+  const s = bodyStyles({ intent: content.intent });
+  const icon = iconFor(content, icons);
+  return (
+    <>
+      {isEmptyNode(icon) ? null : (
+        <span aria-hidden className={cn(s.icon())} data-slot="toast-icon">
+          {icon}
+        </span>
+      )}
+      <ToastText content={content} {...parts} />
+      {content.action ? (
+        <ToastAction
+          action={content.action}
+          className={cn(s.action())}
+          onDone={onActionDone}
+          pendingLabel={pendingLabel}
+          version={item.version}
+        />
+      ) : null}
+    </>
+  );
+}
+
+function ToastClose({
+  className,
+  label,
+  onPress,
+}: {
+  className: string;
+  label: string;
+  onPress: () => void;
+}) {
+  return (
+    <Button
+      aria-label={label}
+      className={cn(className)}
+      data-slot="toast-close"
+      onPress={onPress}
+      size="icon-sm"
+      variant="ghost"
+    >
+      <Icon.X />
+    </Button>
+  );
+}
+
+function ToastCustom({
+  item,
+  render,
+  titleProps,
+  titleRef,
+}: { item: ToastItem; render: (id: string) => ReactNode } & ToastTextParts) {
+  return (
+    <div
+      {...titleProps}
+      className={cn(bodyStyles().content())}
+      data-slot="toast-content"
+      ref={titleRef}
+    >
+      {render(item.key)}
+    </div>
+  );
+}
+
+function ToastText({
+  content,
+  descriptionProps,
+  descriptionRef,
+  titleProps,
+  titleRef,
+}: { content: ToastContent } & ToastTextParts) {
+  const s = bodyStyles();
+  return (
+    <div className={cn(s.content())} data-slot="toast-content">
+      <div
+        {...titleProps}
+        className={cn(s.title())}
+        data-slot="toast-title"
+        ref={titleRef}
+      >
+        {content.title}
+      </div>
+      {isEmptyNode(content.description) ? null : (
+        <div
+          {...descriptionProps}
+          className={cn(s.description())}
+          data-slot="toast-description"
+          ref={descriptionRef}
+        >
+          {content.description}
+        </div>
+      )}
+    </div>
+  );
 }

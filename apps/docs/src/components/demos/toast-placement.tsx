@@ -1,9 +1,9 @@
 import {
   Toaster,
   type ToasterPlacement,
+  ToastStore,
 } from '@oakoss/ui/components/ui/feedback/toast/toast';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
-import { ToastStore } from '@oakoss/ui/lib/toast/toast-store';
 import { useState } from 'react';
 
 const placements: ToasterPlacement[] = [

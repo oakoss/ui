@@ -46,7 +46,7 @@ Families are larger than one file can hold under the lint's 300-line cap. Counti
 **Tiers.**
 
 1. **The component's own file**, or its folder when the cap forces a split. Single-use helpers move there.
-2. **The family's folder** for code a family shares (Data Table, Chart, Toast, collections, Tooltip and HoverCard), as Toast's components already sit in `feedback/toast/`.
+2. **The family's folder** for code a family shares (Data Table, Chart, Toast, collections, Tooltip and HoverCard), as Toast's components already sit in `feedback/toast/`. (Refined 2026-12-19 by UI-290: the folder is the component's own under `ui/<category>/`, holding its hooks and helpers too, its files import each other relatively, and unit tests no longer justify a separate file; Tooltip and HoverCard install separately, so they will share through a registry item instead (UI-282). See components.md.)
 3. **A shared file, published as its own registry item,** for code unrelated components must share. Today the same helper is copied into many items' `files` lists; it becomes one item listed in `registryDependencies`.
 
 When a second component needs some logic, it moves to the lowest tier both already install, never copied. The tiers guide review; tests enforce what's checkable: every dependency declared, unique file names, and a named owner for each shared file. `cn-config` (generated, one importer) and documented family APIs such as `useChartFormatter` are deliberate exceptions. The lint's 300-line file cap stays (superseded 2026-12-19: files in `packages/ui/src` are capped at 600 lines as a ceiling, and code splits by reason, not length; see components.md). The deliberate styling duplication between look-alike components (components.md) stays an exception to "no duplication".

@@ -3564,79 +3564,19 @@
           "target": "@ui/feedback/toast/toast-item.tsx"
         },
         {
-          "path": "src/components/ui/feedback/toast/toast-body.tsx",
-          "type": "registry:ui",
-          "target": "@ui/feedback/toast/toast-body.tsx"
-        },
-        {
-          "path": "src/components/ui/feedback/toast/toast-buttons.tsx",
-          "type": "registry:ui",
-          "target": "@ui/feedback/toast/toast-buttons.tsx"
-        },
-        {
-          "path": "src/lib/toast/toast-api.ts",
-          "type": "registry:lib",
-          "target": "@lib/toast/toast-api.ts"
-        },
-        {
-          "path": "src/lib/toast/toast-store.ts",
-          "type": "registry:lib",
-          "target": "@lib/toast/toast-store.ts"
-        },
-        {
-          "path": "src/lib/toast/toast-content.ts",
-          "type": "registry:lib",
-          "target": "@lib/toast/toast-content.ts"
-        },
-        {
-          "path": "src/lib/toast/toast-clock.ts",
-          "type": "registry:lib",
-          "target": "@lib/toast/toast-clock.ts"
-        },
-        {
-          "path": "src/lib/toast/toast-promise.ts",
-          "type": "registry:lib",
-          "target": "@lib/toast/toast-promise.ts"
-        },
-        {
-          "path": "src/lib/toast/toast-announcer.ts",
-          "type": "registry:lib",
-          "target": "@lib/toast/toast-announcer.ts"
-        },
-        {
-          "path": "src/lib/toast/toast-stack.ts",
-          "type": "registry:lib",
-          "target": "@lib/toast/toast-stack.ts"
-        },
-        {
-          "path": "src/lib/toast/toast-stack-open.ts",
-          "type": "registry:lib",
-          "target": "@lib/toast/toast-stack-open.ts"
-        },
-        {
-          "path": "src/lib/toast/toast-swipe.ts",
-          "type": "registry:lib",
-          "target": "@lib/toast/toast-swipe.ts"
-        },
-        {
-          "path": "src/hooks/use-toast-lifecycle.ts",
+          "path": "src/components/ui/feedback/toast/use-toast.ts",
           "type": "registry:hook",
-          "target": "@hooks/use-toast-lifecycle.ts"
+          "target": "@ui/feedback/toast/use-toast.ts"
         },
         {
-          "path": "src/hooks/use-toast-region.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-toast-region.ts"
+          "path": "src/components/ui/feedback/toast/toast-store.ts",
+          "type": "registry:lib",
+          "target": "@ui/feedback/toast/toast-store.ts"
         },
         {
-          "path": "src/hooks/use-toast-stack.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-toast-stack.ts"
-        },
-        {
-          "path": "src/hooks/use-toast-swipe.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-toast-swipe.ts"
+          "path": "src/components/ui/feedback/toast/toast-core.ts",
+          "type": "registry:lib",
+          "target": "@ui/feedback/toast/toast-core.ts"
         },
         {
           "path": "src/lib/empty-node.ts",

@@ -1,9 +1,9 @@
 import {
   Toaster,
   type ToasterProps,
+  ToastStore,
 } from '@oakoss/ui/components/ui/feedback/toast/toast';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
-import { ToastStore } from '@oakoss/ui/lib/toast/toast-store';
 import { expect, screen, waitFor } from 'storybook/test';
 
 // One store, reset before each story, so no toast leaks between stories.

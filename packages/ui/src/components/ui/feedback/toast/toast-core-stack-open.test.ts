@@ -5,7 +5,7 @@ import {
   nextStackOpen,
   type StackOpenEvent,
   stackOpenView,
-} from '#/lib/toast/toast-stack-open';
+} from './toast-core';
 
 function after(...events: StackOpenEvent[]) {
   let state = closedStack;

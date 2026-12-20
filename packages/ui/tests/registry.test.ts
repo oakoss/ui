@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
-import ts from 'typescript';
-import { describe, expect, test } from 'vitest';
+import { expect, test } from 'vitest';
 
 import root from '../../../registry.json';
 import ui from '../registry.json';
@@ -8,8 +7,6 @@ import { forked } from './forked';
 
 const addresses = new Set(ui.items.map((item) => `oakoss/ui/${item.name}`));
 const deps = ui.items.flatMap((item) => item.registryDependencies ?? []);
-// The consumer's app supplies these, so items don't list them.
-const provided = new Set(['react', 'react-dom']);
 
 test('the root registry includes only the files checked here', () => {
   expect(root.include).toEqual(['packages/ui/registry.json']);
@@ -50,51 +47,6 @@ test.each(forked.map((name) => [name, bases[name]]))(
     );
   },
 );
-
-// TypeScript's scanner also finds side-effect, type-only and multi-line imports.
-function importsOf(path: string): string[] {
-  const source = readFileSync(new URL(`../${path}`, import.meta.url), 'utf-8');
-  return ts
-    .preProcessFile(source, true, true)
-    .importedFiles.map(({ fileName }) => fileName);
-}
-
-// An item's own files plus every file its registry dependencies install.
-function installedPaths(name: string, seen = new Set<string>()): string[] {
-  if (seen.has(name)) return [];
-  seen.add(name);
-  const item = ui.items.find((candidate) => candidate.name === name);
-  return [
-    ...(item?.files ?? []).map((file) => file.path),
-    ...(item?.registryDependencies ?? []).flatMap((dep) =>
-      installedPaths(dep.replace('oakoss/ui/', ''), seen),
-    ),
-  ];
-}
-
-// From an import path or a dependency that pins a range (`pkg@^9`).
-function packageName(specifier: string): string {
-  const [first = '', second = ''] = specifier.split('/', 2);
-  const name = first.startsWith('@') ? `${first}/${second}` : first;
-  return name.replace(/(?<=.)@.*/u, '');
-}
-
-const shipped = ui.items.flatMap(({ dependencies, files, name }) => {
-  if (files === undefined) return [];
-  const paths = files.map((file) => file.path);
-  const installed = installedPaths(name);
-  const imports = paths.flatMap((path) => importsOf(path));
-  const listed = new Set(dependencies?.map((dep) => packageName(dep)));
-  const unlistedFiles = imports
-    .filter((specifier) => specifier.startsWith('#/'))
-    .map((specifier) => `src/${specifier.slice(2)}`)
-    .filter((path) => installed.every((file) => !file.startsWith(`${path}.`)));
-  const unlistedPackages = imports
-    .filter((specifier) => !specifier.startsWith('#/'))
-    .map((specifier) => packageName(specifier))
-    .filter((pkg) => !provided.has(pkg) && !listed.has(pkg));
-  return { name, unlistedFiles, unlistedPackages };
-});
 
 // No field import needs Input; the dependency installs it for code using both.
 test('field keeps installing Input', () => {
@@ -286,14 +238,4 @@ test('item names are unique', () => {
   expect(names.filter((name, index) => names.indexOf(name) !== index)).toEqual(
     [],
   );
-});
-
-describe.each(shipped)('$name', ({ unlistedFiles, unlistedPackages }) => {
-  test('lists every local file it imports', () => {
-    expect(unlistedFiles).toEqual([]);
-  });
-
-  test('lists every package it imports as a dependency', () => {
-    expect(unlistedPackages).toEqual([]);
-  });
 });

@@ -1,35 +1,29 @@
 import type { ReactNode } from 'react';
-import type { QueuedToast, ToastState } from 'react-aria-components';
+import type { ToastState } from 'react-aria-components';
 
-import { ToastClock, type ToastPauseSource } from '#/lib/toast/toast-clock';
 import {
+  callMessage,
   createTimer,
   defaultToastDuration,
   defaultToastLimit,
   defaultToastVisible,
   resolveContent,
   type ToastBaseOptions,
+  ToastClock,
   type ToastCloseReason,
   type ToastContent,
   type ToastIntent,
+  type ToastItem,
+  type ToastLoadingOptions,
+  type ToastOptions,
+  type ToastPauseSource,
+  type ToastPromiseState,
   type ToastPromiseStates,
   type ToastShowOptions,
   type ToastTimer,
+  toPromiseState,
   visibleCount,
-} from '#/lib/toast/toast-content';
-import { type ToastPromiseHost, trackPromise } from '#/lib/toast/toast-promise';
-
-// The store's bookkeeping beside what the caller passed.
-export type ToastItem = Readonly<
-  {
-    // Identifies one toast's lifetime across every store: kept by an update in
-    // place, new for each new toast, even over an exiting one with its id.
-    instance: number;
-    isExiting: boolean;
-    // Changes whenever the content does, so the Toaster announces it again.
-    version: number;
-  } & QueuedToast<ToastContent>
->;
+} from './toast-core';
 
 type Entry = {
   readonly content: ToastContent;
@@ -39,6 +33,20 @@ type Entry = {
   readonly onClose: ((reason: ToastCloseReason) => void) | undefined;
   readonly timer: ToastTimer | undefined;
   readonly version: number;
+};
+
+type ShowToast = (title: ReactNode, options?: ToastOptions) => string;
+
+// What trackPromise needs from the store; an entry is one shown toast.
+type ToastPromiseHost = {
+  dismiss: (key: string) => void;
+  // Whether this entry is still the open toast under its id.
+  isOpen: (entry: Entry) => boolean;
+  show: (
+    title: ReactNode,
+    options: ToastShowOptions,
+    intent: ToastIntent,
+  ) => Entry;
 };
 
 // Toasts newest first. The ToastClock runs the timers of the toasts the
@@ -120,7 +128,7 @@ export class ToastStore implements ToastState<ToastContent> {
     states: ToastPromiseStates<T>,
     options: ToastBaseOptions = {},
   ) {
-    const host: ToastPromiseHost<Entry> = {
+    const host: ToastPromiseHost = {
       dismiss: (key) => {
         this.dismiss(key);
       },
@@ -292,3 +300,97 @@ export class ToastStore implements ToastState<ToastContent> {
     this.#clock.sync();
   }
 }
+
+// Shows a loading toast and updates it in place when the promise settles.
+function trackPromise<T>(
+  host: ToastPromiseHost,
+  input: (() => Promise<T>) | Promise<T>,
+  states: ToastPromiseStates<T>,
+  options: ToastBaseOptions,
+) {
+  const promise = typeof input === 'function' ? input() : input;
+  const loading = toPromiseState(states.loading);
+  // Captured before an onClose run by this show can reuse the id.
+  const own = host.show(
+    loading.title,
+    { ...options, ...loading.options },
+    'loading',
+  );
+  const { key } = own;
+  const settle = (message: ReactNode | ToastPromiseState, isOk: boolean) => {
+    const { options: stateOptions, title } = toPromiseState(message);
+    host.show(
+      title,
+      { ...options, ...stateOptions, id: key },
+      isOk ? 'success' : 'destructive',
+    );
+  };
+  const watch = async () => {
+    const [result] = await Promise.allSettled([promise]);
+    // A toast closed or replaced meanwhile stays that way.
+    if (!host.isOpen(own)) return;
+    try {
+      if (result.status === 'fulfilled') {
+        settle(callMessage(states.success, result.value), true);
+      } else {
+        settle(callMessage(states.error, result.reason), false);
+      }
+    } catch (error: unknown) {
+      // A message that throws mustn't leave the spinner up.
+      host.dismiss(key);
+      throw error;
+    }
+  };
+  void watch();
+  return promise;
+}
+
+export const toastStore = new ToastStore();
+
+// A server render has no Toaster to show a toast, so calls there do nothing.
+const isServer = () => typeof document === 'undefined';
+
+function showAs(intent: ToastIntent): ShowToast {
+  return (title, options) =>
+    isServer() ? (options?.id ?? '') : toastStore.show(title, options, intent);
+}
+
+export const toast = Object.assign(showAs('neutral'), {
+  // The title names the toast for screen readers; render draws all of it.
+  custom: (
+    render: (id: string) => ReactNode,
+    options: { title: string } & ToastOptions,
+  ) => {
+    const { title, ...rest } = options;
+    return isServer()
+      ? (options.id ?? '')
+      : toastStore.show(title, { ...rest, custom: render });
+  },
+  destructive: showAs('destructive'),
+  dismiss: (id?: string) => {
+    toastStore.dismiss(id);
+  },
+  dismissAll: () => {
+    toastStore.dismiss();
+  },
+  info: showAs('info'),
+  loading: (title: ReactNode, options?: ToastLoadingOptions) =>
+    isServer()
+      ? (options?.id ?? '')
+      : toastStore.show(title, options, 'loading'),
+  promise: <T>(
+    input: (() => Promise<T>) | Promise<T>,
+    states: ToastPromiseStates<T>,
+    options?: ToastBaseOptions,
+  ) =>
+    isServer()
+      ? typeof input === 'function'
+        ? input()
+        : input
+      : toastStore.promise(input, states, options),
+  reset: () => {
+    toastStore.reset();
+  },
+  success: showAs('success'),
+  warning: showAs('warning'),
+});
