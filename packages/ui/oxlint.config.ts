@@ -167,7 +167,7 @@ const arbitraryValues: Record<string, string[]> = {
   ],
   // A selected day opts out of forced colors and sets its own outline, and an
   // invalid one takes Mark, as an invalid selection does elsewhere.
-  'src/components/ui/inputs/calendar-cell.tsx': [
+  'src/components/ui/inputs/calendar.tsx': [
     ...selectionStates,
     'forced-colors:bg-[Mark]',
     'forced-colors:outline-[Highlight]',

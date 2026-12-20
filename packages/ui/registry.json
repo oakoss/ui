@@ -4857,11 +4857,6 @@
           "target": "@ui/inputs/calendar.tsx"
         },
         {
-          "path": "src/components/ui/inputs/calendar-cell.tsx",
-          "type": "registry:ui",
-          "target": "@ui/inputs/calendar-cell.tsx"
-        },
-        {
           "path": "src/lib/empty-node.ts",
           "type": "registry:lib",
           "target": "@lib/empty-node.ts"
