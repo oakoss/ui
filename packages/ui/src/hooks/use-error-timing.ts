@@ -3,13 +3,19 @@ import {
   type RefObject,
   use,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
 } from 'react';
 import { FormValidationContext } from 'react-aria-components';
 
-import { useMissingAttempt } from '#/hooks/use-missing-on-submit';
-import { fieldForm, hasFocusWithin, isNode } from '#/lib/form-controls';
+import {
+  fieldForm,
+  formControls,
+  hasFocusWithin,
+  isNode,
+  isSubmitAttempt,
+} from '#/lib/form-controls';
 
 // When a field's errors become visible under aria validation: as the value
 // changes, once the user commits it, or only after a submit attempt.
@@ -56,6 +62,52 @@ export function useErrorGate<A extends unknown[]>(
     isInvalid: isHidden ? false : props.isInvalid,
     onChange: chain(props.onChange, shown.markChanged),
   };
+}
+
+// Whether the form's last submit attempt found the field missing, by
+// `isMissing` read at the attempt, until a reset; an attempt that finds it
+// filled clears it. See components.md.
+export function useMissingAttempt(
+  ref: RefObject<HTMLElement | null>,
+  isMissing: () => boolean,
+): boolean {
+  const [isFlagged, setFlagged] = useState(false);
+  const isMissingNow = useEffectEvent(isMissing);
+  useEffect(() => {
+    const root = ref.current?.getRootNode() ?? document;
+    // Read at each event: the form can mount or change after this effect.
+    const isOwnForm = (event: Event) => {
+      const form = ref.current && fieldForm(ref.current);
+      if (!form) return false;
+      return event.target === form || formControls(form).includes(event.target);
+    };
+    const attempt = (event: Event) => {
+      if (isOwnForm(event) && isSubmitAttempt(event)) {
+        setFlagged(isMissingNow());
+      }
+    };
+    const reset = (event: Event) => {
+      if (isOwnForm(event)) setFlagged(false);
+    };
+    const options = { capture: true };
+    root.addEventListener('submit', attempt, options);
+    root.addEventListener('invalid', attempt, options);
+    root.addEventListener('reset', reset, options);
+    return () => {
+      root.removeEventListener('submit', attempt, options);
+      root.removeEventListener('invalid', attempt, options);
+      root.removeEventListener('reset', reset, options);
+    };
+  }, [ref]);
+  return isFlagged;
+}
+
+// Whether `isMissing` holds and the form's last submit attempt found it so.
+export function useMissingOnSubmit(
+  ref: RefObject<HTMLElement | null>,
+  isMissing: boolean,
+): boolean {
+  return useMissingAttempt(ref, () => isMissing) && isMissing;
 }
 
 function chain<A extends unknown[]>(

@@ -49,7 +49,7 @@ Families are larger than one file can hold under the lint's 300-line cap. Counti
 2. **The family's folder** for code a family shares (Data Table, Chart, Toast, collections, Tooltip and HoverCard), as Toast's components already sit in `feedback/toast/`.
 3. **A shared file, published as its own registry item,** for code unrelated components must share. Today the same helper is copied into many items' `files` lists; it becomes one item listed in `registryDependencies`.
 
-When a second component needs some logic, it moves to the lowest tier both already install, never copied. The tiers guide review; tests enforce what's checkable: every dependency declared, unique file names, and a named owner for each shared file. `cn-config` (generated, one importer) and documented family APIs such as `useChartFormatter` are deliberate exceptions. The lint's 300-line file cap stays. The deliberate styling duplication between look-alike components (components.md) stays an exception to "no duplication".
+When a second component needs some logic, it moves to the lowest tier both already install, never copied. The tiers guide review; tests enforce what's checkable: every dependency declared, unique file names, and a named owner for each shared file. `cn-config` (generated, one importer) and documented family APIs such as `useChartFormatter` are deliberate exceptions. The lint's 300-line file cap stays (superseded 2026-12-19: files in `packages/ui/src` are capped at 600 lines as a ceiling, and code splits by reason, not length; see components.md). The deliberate styling duplication between look-alike components (components.md) stays an exception to "no duplication".
 
 **Shared files.**
 
@@ -68,7 +68,7 @@ When a second component needs some logic, it moves to the lowest tier both alrea
 - **Core, no Field dependency,** used by Form and every field: `use-error-timing` (absorbing `use-missing-on-submit`) and `form-controls`.
 - **Field side:** `use-field-requirement` (absorbing `value-missing`), `use-required-value` and `report-value-missing.tsx`; it imports `requiredMessage` from `field.tsx`.
 
-Form's own hooks (`use-focus-invalid`, `use-announce-errors`) move into a `form` folder.
+Form's own hooks (`use-focus-invalid`, `use-announce-errors`) move into a `form` folder. (Changed 2026-12-19 with the 600-line ceiling: Form's two hooks fold into `form.tsx`, as other component files here already export hooks, and `use-required-value` merges into `report-value-missing.tsx`.)
 
 **Works on install, plugs in through props.**
 

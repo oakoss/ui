@@ -26,11 +26,14 @@ import {
   type FieldMessages,
   requiredMessage,
 } from '#/components/ui/inputs/field';
-import { type ErrorTiming, useErrorGate } from '#/hooks/use-error-timing';
-import { useMissingOnSubmit } from '#/hooks/use-missing-on-submit';
+import {
+  type ErrorTiming,
+  useErrorGate,
+  useMissingOnSubmit,
+} from '#/hooks/use-error-timing';
+import { labelOr, missingResult } from '#/hooks/use-field-requirement';
 import { cn, cx } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
-import { labelOr, missingResult } from '#/lib/value-missing';
 
 export type CheckboxGroupItemProps = {
   children?: ReactNode;

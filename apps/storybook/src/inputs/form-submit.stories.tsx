@@ -32,6 +32,15 @@ const settle = async () => {
   await nextFrame();
 };
 
+// The form checks for a field to focus only once the errors render, so wait
+// for them before giving that check its frames.
+const settleErrors = async (field: HTMLElement) => {
+  await waitFor(async () => {
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+  });
+  await settle();
+};
+
 const server: { setErrors?: (errors: Record<string, string>) => void } = {};
 
 // Errors that arrive after a submit, such as a server's, take focus, even
@@ -43,7 +52,7 @@ export const ServerErrors: Story = {
     const fruit = canvas.getByRole('button', { name: /Fruit/u });
     const save = canvas.getByRole('button', { name: 'Save' });
     server.setErrors?.({ name: 'Name taken.' });
-    await settle();
+    await settleErrors(name);
     await expect(name).not.toHaveFocus();
     server.setErrors?.({});
     await userEvent.click(save);
@@ -52,7 +61,7 @@ export const ServerErrors: Story = {
     });
     await userEvent.tab();
     server.setErrors?.({ name: 'Name taken.' });
-    await settle();
+    await settleErrors(name);
     await expect(save).toHaveFocus();
     server.setErrors?.({});
     await userEvent.click(save);
@@ -61,7 +70,7 @@ export const ServerErrors: Story = {
     });
     await userEvent.click(canvas.getByText('Notes'));
     server.setErrors?.({ name: 'Name taken.' });
-    await settle();
+    await settleErrors(name);
     await expect(name).not.toHaveFocus();
     server.setErrors?.({});
     await userEvent.click(save);

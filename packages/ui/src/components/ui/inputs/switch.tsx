@@ -15,7 +15,10 @@ import {
   FieldError,
   type FieldErrorProps,
 } from '#/components/ui/inputs/field';
-import { requiredFields, useRequiredValue } from '#/hooks/use-required-value';
+import {
+  requiredFields,
+  useRequiredValue,
+} from '#/components/ui/inputs/report-value-missing';
 import { cn, cx } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
 import { targetSize as targetSizeStyles } from '#/lib/recipes';

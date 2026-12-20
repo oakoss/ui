@@ -5,6 +5,7 @@ import {
   type ContextValue,
   FormContext,
   useSlottedContext,
+  type ValidationResult,
 } from 'react-aria-components';
 
 import {
@@ -16,7 +17,20 @@ import {
   type ErrorTiming,
   useErrorGate,
 } from '#/hooks/use-error-timing';
-import { labelOr } from '#/lib/value-missing';
+
+const validity = {
+  badInput: false,
+  customError: false,
+  patternMismatch: false,
+  rangeOverflow: false,
+  rangeUnderflow: false,
+  stepMismatch: false,
+  tooLong: false,
+  tooShort: false,
+  typeMismatch: false,
+  valid: true,
+  valueMissing: false,
+} satisfies ValidityState;
 
 // InputGroup's slots, named here so a field needn't install InputGroup.
 export type FieldRequirementProps = {
@@ -58,6 +72,29 @@ export type RequirementProps = {
   startName?: string;
   validationBehavior?: 'aria' | 'native';
 };
+
+// A blank label is no label: as a required message it would mark the field
+// invalid with nothing to read.
+export function labelOr(label: string | undefined, fallback: string): string {
+  return label === undefined || label.trim() === '' ? fallback : label;
+}
+
+// The result a native required input reports, for a field that reports its
+// own; see components.md.
+export function missingResult(
+  isMissing: boolean,
+  requiredLabel: string,
+): ValidationResult {
+  return {
+    isInvalid: isMissing,
+    validationDetails: {
+      ...validity,
+      valid: !isMissing,
+      valueMissing: isMissing,
+    },
+    validationErrors: isMissing ? [requiredLabel] : [],
+  };
+}
 
 // Splits a field's messages, with its missing-value wording, from the props
 // for React Aria, and resolves whether it reports a missing value. See
