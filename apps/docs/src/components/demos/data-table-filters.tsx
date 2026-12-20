@@ -5,11 +5,13 @@ import {
   DataTableToolbar,
   useDataTable,
 } from '@oakoss/ui/components/ui/data/data-table/data-table';
-import { currencyColumn } from '@oakoss/ui/components/ui/data/data-table/data-table-columns';
-import { DataTableFacetedFilter } from '@oakoss/ui/components/ui/data/data-table/data-table-faceted-filter';
-import { DataTableFilterChips } from '@oakoss/ui/components/ui/data/data-table/data-table-filter-chips';
-import { DataTablePagination } from '@oakoss/ui/components/ui/data/data-table/data-table-pagination';
-import { DataTableSearch } from '@oakoss/ui/components/ui/data/data-table/data-table-search';
+import { currencyColumn } from '@oakoss/ui/components/ui/data/data-table/data-table-cells';
+import { DataTablePagination } from '@oakoss/ui/components/ui/data/data-table/data-table-controls';
+import {
+  DataTableFacetedFilter,
+  DataTableFilterChips,
+  DataTableSearch,
+} from '@oakoss/ui/components/ui/data/data-table/data-table-filters';
 
 type Order = { customer: string; id: string; status: string; total: number };
 

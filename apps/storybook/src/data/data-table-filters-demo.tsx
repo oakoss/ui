@@ -4,18 +4,20 @@ import {
   DataTableContent,
   type DataTableState,
   DataTableToolbar,
+  DataTableViewOptions,
   useDataTable,
   useDataTableContext,
 } from '@oakoss/ui/components/ui/data/data-table/data-table';
-import { DataTableActionBar } from '@oakoss/ui/components/ui/data/data-table/data-table-action-bar';
+import {
+  DataTableActionBar,
+  DataTablePagination,
+} from '@oakoss/ui/components/ui/data/data-table/data-table-controls';
 import {
   DataTableFacetedFilter,
   type DataTableFacetedFilterProps,
-} from '@oakoss/ui/components/ui/data/data-table/data-table-faceted-filter';
-import { DataTableFilterChips } from '@oakoss/ui/components/ui/data/data-table/data-table-filter-chips';
-import { DataTablePagination } from '@oakoss/ui/components/ui/data/data-table/data-table-pagination';
-import { DataTableSearch } from '@oakoss/ui/components/ui/data/data-table/data-table-search';
-import { DataTableViewOptions } from '@oakoss/ui/components/ui/data/data-table/data-table-view-options';
+  DataTableFilterChips,
+  DataTableSearch,
+} from '@oakoss/ui/components/ui/data/data-table/data-table-filters';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { useMemo, useState } from 'react';
 import { SelectContext } from 'react-aria-components';

@@ -7,18 +7,20 @@ import {
   dataTableQuery,
   type DataTableState,
   DataTableToolbar,
+  DataTableViewOptions,
   selectedRows,
   useDataTable,
 } from '@oakoss/ui/components/ui/data/data-table/data-table';
-import { DataTableActionBar } from '@oakoss/ui/components/ui/data/data-table/data-table-action-bar';
 import {
   actionsColumn,
   currencyColumn,
   dateColumn,
   selectionColumn,
-} from '@oakoss/ui/components/ui/data/data-table/data-table-columns';
-import { DataTablePagination } from '@oakoss/ui/components/ui/data/data-table/data-table-pagination';
-import { DataTableViewOptions } from '@oakoss/ui/components/ui/data/data-table/data-table-view-options';
+} from '@oakoss/ui/components/ui/data/data-table/data-table-cells';
+import {
+  DataTableActionBar,
+  DataTablePagination,
+} from '@oakoss/ui/components/ui/data/data-table/data-table-controls';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { useEffect, useState } from 'react';
 import { within } from 'storybook/test';

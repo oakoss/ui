@@ -1,5 +1,6 @@
-import type { RowData } from '@tanstack/react-table';
+import type { Selection } from 'react-aria-components';
 
+import { FlexRender, type Header, type RowData } from '@tanstack/react-table';
 import {
   type ComponentProps,
   useEffect,
@@ -9,30 +10,38 @@ import {
   useState,
 } from 'react';
 
+import * as Icon from '#/components/icons';
 import {
   Table,
+  TableHead,
   TableHeader,
   type TableProps,
   TableRow,
 } from '#/components/ui/data/table';
+import { Button } from '#/components/ui/inputs/button';
+import {
+  DropdownMenu,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '#/components/ui/overlays/dropdown-menu';
 import { cn } from '#/lib/cx';
 
-import {
-  DataTableAnnouncer,
-  type DataTableMessages,
-} from './data-table-announcer';
-import { DataTableBody, type DataTableBodyLabels } from './data-table-body';
+import { DataTableBody, type DataTableBodyLabels } from './data-table-cells';
 import {
   type DataTableError,
   dataTableStatus,
   hasError,
   headerCells,
 } from './data-table-core';
-import { DataTableHead } from './data-table-header';
 import {
+  columnLabel,
   DataTableClearsContext,
   DataTableContext,
+  type DataTableFeatures,
   type DataTableInstance,
+  defaultPageLabel,
+  pageOf,
+  selectionSummary,
   useDataTableContext,
 } from './use-data-table';
 
@@ -67,6 +76,12 @@ export type DataTableContentBaseProps = {
 
 export type DataTableContentProps = DataTableContentBaseProps &
   Omit<TableProps, 'children'>;
+
+export type DataTableHeadProps = {
+  header: Header<DataTableFeatures, RowData>;
+  // Rows the header spans, for a column outside the groups above it.
+  rowSpan?: number;
+};
 
 export type DataTableProps<TData extends RowData> = {
   messages?: Partial<DataTableMessages>;
@@ -265,4 +280,229 @@ function useStatus(error: DataTableError, isLoading: boolean) {
     rows: table.getRowModel().rows.length,
     total: table.getRowCount(),
   });
+}
+
+const sortNames = { asc: 'ascending', desc: 'descending' } as const;
+
+export type DataTableMessages = {
+  page: (page: number, pageCount: number) => string;
+  results: (count: number) => string;
+  selected: (count: number) => string;
+  selectionCleared: string;
+  sorted: (column: string, direction: 'ascending' | 'descending') => string;
+  unsorted: string;
+};
+
+type Snapshot = ReturnType<typeof snapshotOf>;
+
+// Only the first sort column carries aria-sort, which ARIA allows on one
+// header at a time; later ones show their place in the order. A header
+// spanning group rows sits at their foot, in line with the grouped columns'.
+export function DataTableHead({ header, rowSpan = 1 }: DataTableHeadProps) {
+  const { column } = header;
+  const meta = column.columnDef.meta;
+  const sorted = column.getIsSorted();
+  return (
+    <TableHead
+      align={meta?.align}
+      aria-sort={
+        sorted !== false && column.getSortIndex() === 0
+          ? sortNames[sorted]
+          : undefined
+      }
+      className={cn(rowSpan > 1 && 'align-bottom', meta?.className)}
+      colSpan={header.colSpan > 1 ? header.colSpan : undefined}
+      data-slot="data-table-head"
+      rowSpan={rowSpan > 1 ? rowSpan : undefined}
+    >
+      {header.isPlaceholder ? null : column.getCanSort() ? (
+        <DataTableSortButton header={header} />
+      ) : (
+        <FlexRender header={header} />
+      )}
+    </TableHead>
+  );
+}
+
+// Each press steps ascending, descending, then unsorted; with Shift it adds
+// the column to the order instead of replacing it.
+function DataTableSortButton({ header }: DataTableHeadProps) {
+  const { column } = header;
+  const sorted = column.getIsSorted();
+  const isEnd = column.columnDef.meta?.align === 'end';
+  const order = column.getSortIndex();
+  const isMulti = useDataTableContext().state.sorting.length > 1;
+  return (
+    <Button
+      className={cn('gap-1.5', isEnd ? '-me-2.5' : '-ms-2.5')}
+      data-slot="data-table-sort"
+      intent="neutral"
+      onPress={(event) =>
+        column.toggleSorting(
+          undefined,
+          event.shiftKey && column.getCanMultiSort(),
+        )
+      }
+      size="sm"
+      targetSize={false}
+      variant="ghost"
+    >
+      <FlexRender header={header} />
+      {sorted === 'asc' ? (
+        <Icon.ArrowUp aria-hidden className="size-3.5" />
+      ) : sorted === 'desc' ? (
+        <Icon.ArrowDown aria-hidden className="size-3.5" />
+      ) : (
+        <Icon.ArrowUpDown aria-hidden className="size-3.5 opacity-50" />
+      )}
+      {isMulti && order >= 0 ? (
+        <span aria-hidden className="text-xs text-muted-foreground">
+          {order + 1}
+        </span>
+      ) : null}
+    </Button>
+  );
+}
+
+const defaultMessages: DataTableMessages = {
+  page: defaultPageLabel,
+  results: (count) => `${String(count)} ${count === 1 ? 'result' : 'results'}`,
+  selected: (count) =>
+    `${String(count)} ${count === 1 ? 'row' : 'rows'} selected`,
+  selectionCleared: 'Selection cleared',
+  sorted: (column, direction) => `Sorted by ${column}, ${direction}`,
+  unsorted: 'Sorting cleared',
+};
+
+export type DataTableViewOptionsProps = { label?: string };
+
+// Sorting, paging, filtering and selecting change the table without moving
+// focus, so a polite live region says what changed. It compares with the
+// last render's values, as React suggests for state derived from changes.
+export function DataTableAnnouncer({
+  messages,
+}: {
+  messages: Partial<DataTableMessages> | undefined;
+}) {
+  const table = useDataTableContext();
+  const current = snapshotOf(table);
+  const [previous, setPrevious] = useState(current);
+  const [message, setMessage] = useState('');
+  const changed = new Set(
+    (['page', 'results', 'selected', 'sorting'] as const).filter(
+      (key) => current[key] !== previous[key],
+    ),
+  );
+  if (changed.size > 0) {
+    setPrevious(current);
+    setMessage(
+      describe(table, changed, current, { ...defaultMessages, ...messages }),
+    );
+  }
+  return (
+    <span className="sr-only" data-slot="data-table-announcer" role="status">
+      {message}
+    </span>
+  );
+}
+
+// Shows and hides the columns that can hide, staying open so several can
+// change at once. Display columns, such as selection and actions, stay.
+export function DataTableViewOptions({
+  label = 'Columns',
+}: DataTableViewOptionsProps) {
+  const table = useDataTableContext();
+  const columns = table
+    .getAllLeafColumns()
+    .filter((column) => column.accessorFn !== undefined && column.getCanHide());
+  const visible = columns
+    .filter((column) => column.getIsVisible())
+    .map((column) => column.id);
+
+  function show(keys: Selection) {
+    table.setColumnVisibility((previous) => ({
+      ...previous,
+      ...Object.fromEntries(
+        columns.map((column) => [
+          column.id,
+          keys === 'all' || keys.has(column.id),
+        ]),
+      ),
+    }));
+  }
+
+  return (
+    <DropdownMenuTrigger>
+      <Button
+        data-slot="data-table-view-options"
+        intent="neutral"
+        size="sm"
+        variant="outline"
+      >
+        <Icon.Columns aria-hidden data-icon="inline-start" />
+        {label}
+      </Button>
+      <DropdownMenu
+        onSelectionChange={show}
+        placement="bottom end"
+        selectedKeys={visible}
+        selectionMode="multiple"
+        shouldCloseOnSelect={false}
+      >
+        {columns.map((column) => (
+          <DropdownMenuItem id={column.id} key={column.id}>
+            {columnLabel(column)}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenu>
+    </DropdownMenuTrigger>
+  );
+}
+
+function describe(
+  table: DataTableInstance<RowData>,
+  changed: Set<keyof Snapshot>,
+  current: Snapshot,
+  text: DataTableMessages,
+) {
+  const parts: string[] = [];
+  if (changed.has('sorting')) parts.push(sortMessage(table, text));
+  if (changed.has('results')) parts.push(text.results(current.results));
+  if (changed.has('page')) {
+    const { page, pageCount } = pageOf(table);
+    parts.push(text.page(page, pageCount));
+  }
+  // A filter change that ends a selection of everything matching says so
+  // after the new results.
+  if (changed.has('selected')) {
+    parts.push(
+      current.selected === 0
+        ? text.selectionCleared
+        : text.selected(current.selected),
+    );
+  }
+  return parts.join('. ');
+}
+
+function snapshotOf(table: DataTableInstance<RowData>) {
+  const { pagination, sorting } = table.state;
+  return {
+    page: `${String(pagination.pageIndex)}/${String(table.getPageCount())}`,
+    results: table.getRowCount(),
+    selected: selectionSummary(table).selected,
+    sorting: JSON.stringify(sorting),
+  };
+}
+
+function sortMessage(
+  table: DataTableInstance<RowData>,
+  text: DataTableMessages,
+) {
+  const [first] = table.state.sorting;
+  const column = first === undefined ? undefined : table.getColumn(first.id);
+  if (first === undefined || column === undefined) return text.unsorted;
+  return text.sorted(
+    columnLabel(column),
+    first.desc ? 'descending' : 'ascending',
+  );
 }

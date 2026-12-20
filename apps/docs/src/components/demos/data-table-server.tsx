@@ -6,8 +6,8 @@ import {
   type DataTableState,
   useDataTable,
 } from '@oakoss/ui/components/ui/data/data-table/data-table';
-import { currencyColumn } from '@oakoss/ui/components/ui/data/data-table/data-table-columns';
-import { DataTablePagination } from '@oakoss/ui/components/ui/data/data-table/data-table-pagination';
+import { currencyColumn } from '@oakoss/ui/components/ui/data/data-table/data-table-cells';
+import { DataTablePagination } from '@oakoss/ui/components/ui/data/data-table/data-table-controls';
 import { useState } from 'react';
 
 type Order = { id: string; total: number };

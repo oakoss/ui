@@ -8,10 +8,12 @@ import {
   selectionTest,
   useDataTable,
 } from '@oakoss/ui/components/ui/data/data-table/data-table';
-import { DataTableActionBar } from '@oakoss/ui/components/ui/data/data-table/data-table-action-bar';
-import { selectionColumn } from '@oakoss/ui/components/ui/data/data-table/data-table-columns';
-import { DataTablePagination } from '@oakoss/ui/components/ui/data/data-table/data-table-pagination';
-import { DataTableSearch } from '@oakoss/ui/components/ui/data/data-table/data-table-search';
+import { selectionColumn } from '@oakoss/ui/components/ui/data/data-table/data-table-cells';
+import {
+  DataTableActionBar,
+  DataTablePagination,
+} from '@oakoss/ui/components/ui/data/data-table/data-table-controls';
+import { DataTableSearch } from '@oakoss/ui/components/ui/data/data-table/data-table-filters';
 import { Alert, AlertTitle } from '@oakoss/ui/components/ui/feedback/alert';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
