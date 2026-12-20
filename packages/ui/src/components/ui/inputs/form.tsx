@@ -24,7 +24,7 @@ import {
   hasFocusWithin,
   isDocumentOrShadow,
   isFormPending,
-  isHTMLElement,
+  isHTMLOrSVGElement,
   isModifierPress,
   isSubmitAttempt,
   reportFormPending,
@@ -231,7 +231,7 @@ function focusField(field: Element) {
 
 // A radio group's enabled checked radio, a date's first empty segment, else
 // the field's first control a Tab would reach, else its first enabled radio.
-function focusTarget(field: Element): HTMLElement | undefined {
+function focusTarget(field: Element): (Element & HTMLOrSVGElement) | undefined {
   return [
     ...(field.matches(tabbable) ? [field] : []),
     ...field.querySelectorAll(
@@ -241,8 +241,8 @@ function focusTarget(field: Element): HTMLElement | undefined {
     // React Aria takes every unchecked radio out of the tab order.
     ...field.querySelectorAll('input[type="radio"]:not(:disabled)'),
   ].find(
-    (element): element is HTMLElement =>
-      isHTMLElement(element) && isShown(element),
+    (element): element is Element & HTMLOrSVGElement =>
+      isHTMLOrSVGElement(element) && isShown(element),
   );
 }
 
@@ -385,7 +385,7 @@ function listen(
 function textOf(element: Element | null) {
   if (!element) return '';
   const copy = element.cloneNode(true);
-  if (!isHTMLElement(copy)) return '';
+  if (!isHTMLOrSVGElement(copy)) return '';
   for (const hidden of copy.querySelectorAll('[aria-hidden="true"]')) {
     hidden.remove();
   }
@@ -395,7 +395,7 @@ function textOf(element: Element | null) {
 // A field's root, the element that holds its error, as it gains data-invalid.
 function turnedInvalid({ oldValue, target, type }: MutationRecord): Element[] {
   const isNew =
-    type === 'attributes' && oldValue === null && isHTMLElement(target);
+    type === 'attributes' && oldValue === null && isHTMLOrSVGElement(target);
   return isNew &&
     Object.hasOwn(target.dataset, 'invalid') &&
     target.querySelector(errorPart)

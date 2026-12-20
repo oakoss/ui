@@ -1,8 +1,5 @@
 import {
-  type Context,
   createContext,
-  type ReactNode,
-  type Ref,
   type RefObject,
   use,
   useEffect,
@@ -10,19 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useObjectRef } from 'react-aria';
-import {
-  type ContextValue,
-  FormContext,
-  FormValidationContext,
-  useSlottedContext,
-  type ValidationResult,
-} from 'react-aria-components';
-
-import {
-  type FieldMessages,
-  requiredMessage,
-} from '#/components/ui/inputs/field';
+import { FormValidationContext } from 'react-aria-components';
 
 // When a field's errors become visible under aria validation: as the value
 // changes, once the user commits it, or only after a submit attempt.
@@ -45,6 +30,18 @@ type GateProps<A extends unknown[]> = {
   onChange?: (...args: A) => void;
   startName?: string;
 };
+
+// The form a field belongs to, from its first control's `form`, which follows
+// the `form` attribute; the field may be the control. Select's form control is
+// a hidden `select`.
+export function fieldForm(field: Element): HTMLFormElement | null {
+  const controls = 'input, select, textarea';
+  const control = field.matches(controls)
+    ? field
+    : field.querySelector(controls);
+  const form: unknown = control && Reflect.get(control, 'form');
+  return isForm(form) ? form : field.closest('form');
+}
 
 // The isInvalid and onChange a field passes React Aria so that, under aria
 // validation, its errors wait for the timing; an isInvalid the consumer
@@ -127,6 +124,19 @@ function chain<A extends unknown[]>(
   };
 }
 
+// The form's controls, read through the prototype's getter, since a control
+// named `elements` replaces the form's own property. See components.md.
+function formControls(form: HTMLFormElement): readonly unknown[] {
+  const controls: unknown = Reflect.get(
+    HTMLFormElement.prototype,
+    'elements',
+    form,
+  );
+  return isArrayLike(controls)
+    ? Array.from({ length: controls.length }, (_, index) => controls[index])
+    : [];
+}
+
 function useCommit(ref: RefObject<HTMLElement | null>, commitOn: CommitOn) {
   const [isCommitted, setValue] = useState(false);
   const changed = useRef(false);
@@ -187,208 +197,6 @@ function useShown(
   return { isShown, markChanged: commit.markChanged };
 }
 
-const validity = {
-  badInput: false,
-  customError: false,
-  patternMismatch: false,
-  rangeOverflow: false,
-  rangeUnderflow: false,
-  stepMismatch: false,
-  tooLong: false,
-  tooShort: false,
-  typeMismatch: false,
-  valid: true,
-  valueMissing: false,
-} satisfies ValidityState;
-
-// InputGroup's slots, named here so a field needn't install InputGroup.
-export type FieldRequirementProps = {
-  end?: ReactNode;
-  ref?: Ref<HTMLDivElement>;
-  requiredLabel?: string;
-  start?: ReactNode;
-} & FieldMessages &
-  RequirementProps;
-
-export type FieldValidation = {
-  allowsCustomValue: boolean;
-  isAria: boolean;
-  isDisabled: boolean;
-  isReadOnly: boolean;
-  isRequired: boolean;
-};
-
-export type Requirement<T, E> = Readonly<{
-  commitOn?: CommitOn;
-  context: Context<ContextValue<T, E>>;
-  defaultLabel: string;
-  // Native validation keeps the browser's own, translated message unless
-  // requiredLabel words it, or the field rewords it.
-  rewordsNative?: boolean;
-}>;
-
-export type RequirementProps = {
-  allowsCustomValue?: boolean;
-  endName?: string;
-  errorTiming?: ErrorTiming;
-  isDisabled?: boolean;
-  isInvalid?: boolean;
-  isReadOnly?: boolean;
-  isRequired?: boolean;
-  name?: string;
-  onChange?: (...args: never[]) => void;
-  slot?: null | string;
-  startName?: string;
-  validationBehavior?: 'aria' | 'native';
-};
-
-// The form a field belongs to, from its first control's `form`, which follows
-// the `form` attribute; the field may be the control. Select's form control is
-// a hidden `select`.
-export function fieldForm(field: Element): HTMLFormElement | null {
-  const controls = 'input, select, textarea';
-  const control = field.matches(controls)
-    ? field
-    : field.querySelector(controls);
-  const form: unknown = control && Reflect.get(control, 'form');
-  return isForm(form) ? form : field.closest('form');
-}
-
-// The form's controls, read through the prototype's getter, since a control
-// named `elements` replaces the form's own property. See components.md.
-export function formControls(form: HTMLFormElement): readonly unknown[] {
-  const controls: unknown = Reflect.get(
-    HTMLFormElement.prototype,
-    'elements',
-    form,
-  );
-  return isArrayLike(controls)
-    ? Array.from({ length: controls.length }, (_, index) => controls[index])
-    : [];
-}
-
-// A blank label is no label: as a required message it would mark the field
-// invalid with nothing to read.
-export function labelOr(label: string | undefined, fallback: string): string {
-  return label === undefined || label.trim() === '' ? fallback : label;
-}
-
-// The result a native required input reports, for a field that reports its
-// own; see components.md.
-export function missingResult(
-  isMissing: boolean,
-  requiredLabel: string,
-): ValidationResult {
-  return {
-    isInvalid: isMissing,
-    validationDetails: {
-      ...validity,
-      valid: !isMissing,
-      valueMissing: isMissing,
-    },
-    validationErrors: isMissing ? [requiredLabel] : [],
-  };
-}
-
-// Splits a field's messages, with its missing-value wording, from the props
-// for React Aria, and resolves whether it reports a missing value. See
-// components.md.
-export function useFieldRequirement<
-  T extends RequirementProps,
-  E extends Element,
-  P extends FieldRequirementProps,
->(
-  requirement: Requirement<T, E>,
-  {
-    description,
-    end,
-    errorMessage,
-    errors,
-    errorTiming,
-    label,
-    ref,
-    requiredLabel,
-    start,
-    ...rest
-  }: P,
-) {
-  const fieldRef = useObjectRef(ref);
-  const missingLabel = labelOr(requiredLabel, requirement.defaultLabel);
-  const own = useSlottedContext(requirement.context, rest.slot);
-  const validation = useValidation(rest, own);
-  const isReworded =
-    requirement.rewordsNative === true || missingLabel === requiredLabel;
-  const gate = useErrorGate(fieldRef, gated(rest, own), {
-    commitOn: requirement.commitOn ?? 'blur',
-    isAria: validation.isAria,
-    timing: errorTiming,
-  });
-  return {
-    fieldRef,
-    isReported: isReported(validation),
-    messages: {
-      description,
-      end,
-      errorMessage:
-        errorMessage ??
-        (isReworded ? requiredMessage(errors, missingLabel) : undefined),
-      errors,
-      label,
-      start,
-    },
-    missingLabel,
-    own,
-    props: { ...rest, ...gate },
-    validation,
-  };
-}
-
-// A context's isInvalid or name counts as the consumer's own.
-function gated(
-  props: RequirementProps,
-  own: null | RequirementProps | undefined,
-) {
-  return {
-    endName: props.endName ?? own?.endName,
-    isInvalid: props.isInvalid ?? own?.isInvalid,
-    name: props.name ?? own?.name,
-    onChange: props.onChange,
-    startName: props.startName ?? own?.startName,
-  };
-}
-
-// Under aria validation, required and editable: native validation reports
-// itself, and a user can't fix a disabled or read-only field.
-function isReported({
-  isAria,
-  isDisabled,
-  isReadOnly,
-  isRequired,
-}: FieldValidation) {
-  return isAria && isRequired && !isDisabled && !isReadOnly;
-}
-
-// Resolved as React Aria does: prop, then context, then Form.
-function useValidation(
-  props: RequirementProps,
-  own: null | RequirementProps | undefined,
-): FieldValidation {
-  const form = useSlottedContext(FormContext);
-  const behavior =
-    props.validationBehavior ??
-    own?.validationBehavior ??
-    form?.validationBehavior ??
-    'native';
-  return {
-    allowsCustomValue:
-      props.allowsCustomValue ?? own?.allowsCustomValue ?? false,
-    isAria: behavior === 'aria',
-    isDisabled: props.isDisabled ?? own?.isDisabled ?? false,
-    isReadOnly: props.isReadOnly ?? own?.isReadOnly ?? false,
-    isRequired: props.isRequired ?? own?.isRequired ?? false,
-  };
-}
-
 // How each Form reads whether its submit is running.
 const pendingReaders = new WeakMap<HTMLFormElement, () => boolean>();
 
@@ -399,7 +207,9 @@ export function hasFocusWithin(field: Element | null): boolean {
   return isNode(active) && field?.contains(active) === true;
 }
 
-export function isDocumentOrShadow(node: Node): node is Document | ShadowRoot {
+export function isDocumentOrShadow(
+  node: Node,
+): node is Document | DocumentFragment {
   return (
     node.nodeType === Node.DOCUMENT_NODE ||
     node.nodeType === Node.DOCUMENT_FRAGMENT_NODE
@@ -413,7 +223,9 @@ export function isFormPending(form: HTMLFormElement): boolean {
 }
 
 // Duck-typed, since `instanceof` fails for an element from another window.
-export function isHTMLElement(value: unknown): value is HTMLElement {
+export function isHTMLOrSVGElement(
+  value: unknown,
+): value is Element & HTMLOrSVGElement {
   return (
     typeof value === 'object' &&
     value !== null &&
@@ -423,7 +235,7 @@ export function isHTMLElement(value: unknown): value is HTMLElement {
 }
 
 // By shape, since a node in an iframe has that window's Node.
-export function isNode(value: unknown): value is Node {
+function isNode(value: unknown): value is Node {
   return typeof value === 'object' && value !== null && 'nodeType' in value;
 }
 
