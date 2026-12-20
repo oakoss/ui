@@ -2744,7 +2744,11 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/button.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/spinner"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/spinner"
+      ],
       "dependencies": [
         "cn",
         "react-aria-components",
@@ -2756,16 +2760,6 @@
           "path": "src/components/ui/inputs/button.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/button.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -2779,6 +2773,7 @@
       },
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/separator",
         "oakoss/ui/input"
       ],
@@ -2793,16 +2788,6 @@
           "path": "src/lib/empty-node.ts",
           "type": "registry:lib",
           "target": "@lib/empty-node.ts"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -2823,6 +2808,25 @@
           "path": "src/components/ui/inputs/report-value-missing.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/report-value-missing.tsx"
+        }
+      ]
+    },
+    {
+      "name": "cx",
+      "type": "registry:item",
+      "title": "cx",
+      "description": "The class helpers every component uses: cn, which merges Tailwind classes with the theme's own scale names, and cx, which composes them with React Aria render props.",
+      "dependencies": ["cn", "react-aria-components"],
+      "files": [
+        {
+          "path": "src/lib/cx.ts",
+          "type": "registry:lib",
+          "target": "@lib/cx.ts"
+        },
+        {
+          "path": "src/lib/cn-config.ts",
+          "type": "registry:lib",
+          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -2872,6 +2876,7 @@
       "description": "React Aria form that focuses its first invalid field after a submit attempt or when server errors arrive, shows and blocks a pending submit, and spaces its fields.",
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/button",
         "oakoss/ui/field-validation"
       ],
@@ -2886,16 +2891,6 @@
           "path": "src/components/ui/inputs/form.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/form.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -2907,23 +2902,13 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/input.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme"],
+      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/inputs/input.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/input.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -2935,23 +2920,17 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/textarea.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/input"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/input"
+      ],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/inputs/textarea.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/textarea.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -2962,6 +2941,7 @@
       "description": "Text input or multiline textarea with a label, description and error, built on React Aria Components; pass children to compose the field parts.",
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/field",
         "oakoss/ui/field-validation",
         "oakoss/ui/input",
@@ -2974,16 +2954,6 @@
           "path": "src/components/ui/inputs/text-field.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/text-field.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -2995,7 +2965,11 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/dialog.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/button"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/button"
+      ],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "files": [
         {
@@ -3007,16 +2981,6 @@
           "path": "src/hooks/use-scroll-region.ts",
           "type": "registry:hook",
           "target": "@hooks/use-scroll-region.ts"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3030,6 +2994,7 @@
       },
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/button",
         "oakoss/ui/dialog"
       ],
@@ -3039,16 +3004,6 @@
           "path": "src/components/ui/overlays/alert-dialog.tsx",
           "type": "registry:ui",
           "target": "@ui/overlays/alert-dialog.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3059,6 +3014,7 @@
       "description": "Help or info icon button that opens a popover of explanation, for content a tooltip can't hold or touch can't reach.",
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/button",
         "oakoss/ui/popover"
       ],
@@ -3068,16 +3024,6 @@
           "path": "src/components/ui/overlays/contextual-help.tsx",
           "type": "registry:ui",
           "target": "@ui/overlays/contextual-help.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3091,6 +3037,7 @@
       },
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/overlay-open",
         "oakoss/ui/popover"
       ],
@@ -3100,16 +3047,6 @@
           "path": "src/components/ui/overlays/hover-card.tsx",
           "type": "registry:ui",
           "target": "@ui/overlays/hover-card.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3121,23 +3058,17 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/popover.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/dialog"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/dialog"
+      ],
       "dependencies": ["cn", "react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/overlays/popover.tsx",
           "type": "registry:ui",
           "target": "@ui/overlays/popover.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3149,23 +3080,17 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/sheet.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/dialog"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/dialog"
+      ],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/overlays/sheet.tsx",
           "type": "registry:ui",
           "target": "@ui/overlays/sheet.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3177,23 +3102,17 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/tooltip.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/overlay-open"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/overlay-open"
+      ],
       "dependencies": ["cn", "react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/overlays/tooltip.tsx",
           "type": "registry:ui",
           "target": "@ui/overlays/tooltip.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3205,23 +3124,13 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/avatar.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme"],
+      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/data/avatar.tsx",
           "type": "registry:ui",
           "target": "@ui/data/avatar.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3233,7 +3142,7 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/spinner.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme"],
+      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "files": [
         {
@@ -3250,16 +3159,6 @@
           "path": "src/components/icon-placeholder.tsx",
           "type": "registry:component",
           "target": "@components/icon-placeholder.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3271,7 +3170,7 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/progress.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme"],
+      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "cssVars": {
         "theme": {
@@ -3294,16 +3193,6 @@
           "path": "src/lib/empty-node.ts",
           "type": "registry:lib",
           "target": "@lib/empty-node.ts"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3312,7 +3201,7 @@
       "type": "registry:ui",
       "title": "Meter",
       "description": "Meter for a value within a known range, such as storage used, with a label and formatted value, or parts to lay out your own, in primary, success, warning, destructive and info intents.",
-      "registryDependencies": ["oakoss/ui/theme"],
+      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "files": [
         {
@@ -3324,16 +3213,6 @@
           "path": "src/lib/empty-node.ts",
           "type": "registry:lib",
           "target": "@lib/empty-node.ts"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3345,23 +3224,13 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/skeleton.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme"],
+      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
       "dependencies": ["cn", "react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/feedback/skeleton.tsx",
           "type": "registry:ui",
           "target": "@ui/feedback/skeleton.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3373,23 +3242,13 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/card.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme"],
+      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/surfaces/card.tsx",
           "type": "registry:ui",
           "target": "@ui/surfaces/card.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3401,23 +3260,13 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/separator.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme"],
+      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/layout/separator.tsx",
           "type": "registry:ui",
           "target": "@ui/layout/separator.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3431,6 +3280,7 @@
       },
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/field",
         "oakoss/ui/field-validation"
       ],
@@ -3455,16 +3305,6 @@
           "path": "src/components/icon-placeholder.tsx",
           "type": "registry:component",
           "target": "@components/icon-placeholder.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3476,23 +3316,13 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/empty.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme"],
+      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/feedback/empty.tsx",
           "type": "registry:ui",
           "target": "@ui/feedback/empty.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3504,7 +3334,7 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/alert.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme"],
+      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "files": [
         {
@@ -3526,16 +3356,6 @@
           "path": "src/components/icon-placeholder.tsx",
           "type": "registry:component",
           "target": "@components/icon-placeholder.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3546,6 +3366,7 @@
       "description": "Brief notifications from anywhere in the app: a toast() call shows one, and the Toaster announces it through a live region without taking focus.",
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/button",
         "oakoss/ui/spinner"
       ],
@@ -3585,16 +3406,6 @@
           "path": "src/lib/empty-node.ts",
           "type": "registry:lib",
           "target": "@lib/empty-node.ts"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3606,23 +3417,13 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/item.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme"],
+      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/data/item.tsx",
           "type": "registry:ui",
           "target": "@ui/data/item.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3634,23 +3435,13 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/kbd.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme"],
+      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
       "dependencies": ["cn", "react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/data/kbd.tsx",
           "type": "registry:ui",
           "target": "@ui/data/kbd.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3662,23 +3453,13 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/badge.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme"],
+      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/data/badge.tsx",
           "type": "registry:ui",
           "target": "@ui/data/badge.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3689,6 +3470,7 @@
       "description": "Removable and selectable tags in a labeled group, with keyboard removal, a 24px remove button named in the user's language, intents that turn solid when selected, an empty state and an error message.",
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/collection",
         "oakoss/ui/field"
       ],
@@ -3708,16 +3490,6 @@
           "path": "src/components/icon-placeholder.tsx",
           "type": "registry:component",
           "target": "@components/icon-placeholder.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3731,6 +3503,7 @@
       },
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/field",
         "oakoss/ui/field-validation"
       ],
@@ -3745,16 +3518,6 @@
           "path": "src/components/ui/inputs/switch.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/switch.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3768,6 +3531,7 @@
       },
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/field",
         "oakoss/ui/field-validation"
       ],
@@ -3782,16 +3546,6 @@
           "path": "src/components/ui/inputs/radio-group.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/radio-group.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3803,23 +3557,17 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/slider.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/field"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/field"
+      ],
       "dependencies": ["cn", "react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/inputs/slider.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/slider.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3831,23 +3579,13 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/tabs.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme"],
+      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/navigation/tabs.tsx",
           "type": "registry:ui",
           "target": "@ui/navigation/tabs.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3859,23 +3597,17 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/toggle.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/button"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/button"
+      ],
       "dependencies": ["cn", "react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/inputs/toggle.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/toggle.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3889,6 +3621,7 @@
       },
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/button",
         "oakoss/ui/collection",
         "oakoss/ui/field",
@@ -3924,16 +3657,6 @@
           "path": "src/components/icon-placeholder.tsx",
           "type": "registry:component",
           "target": "@components/icon-placeholder.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3947,6 +3670,7 @@
       },
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/field",
         "oakoss/ui/input"
       ],
@@ -3966,16 +3690,6 @@
           "path": "src/components/icon-placeholder.tsx",
           "type": "registry:component",
           "target": "@components/icon-placeholder.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -3989,6 +3703,7 @@
       },
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/collection",
         "oakoss/ui/field",
         "oakoss/ui/field-validation",
@@ -4022,16 +3737,6 @@
           "path": "src/components/icon-placeholder.tsx",
           "type": "registry:component",
           "target": "@components/icon-placeholder.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -4045,6 +3750,7 @@
       },
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/field",
         "oakoss/ui/field-validation",
         "oakoss/ui/input"
@@ -4082,16 +3788,6 @@
           "path": "src/components/icon-placeholder.tsx",
           "type": "registry:component",
           "target": "@components/icon-placeholder.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -4105,6 +3801,7 @@
       },
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/button",
         "oakoss/ui/field",
         "oakoss/ui/input"
@@ -4115,16 +3812,6 @@
           "path": "src/components/ui/inputs/input-group.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/input-group.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -4138,6 +3825,7 @@
       },
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/button",
         "oakoss/ui/separator"
       ],
@@ -4147,16 +3835,6 @@
           "path": "src/components/ui/inputs/button-group.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/button-group.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -4170,6 +3848,7 @@
       },
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/button",
         "oakoss/ui/toggle"
       ],
@@ -4179,16 +3858,6 @@
           "path": "src/components/ui/inputs/toggle-group.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/toggle-group.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -4200,7 +3869,7 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/accordion.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme"],
+      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
       "dependencies": ["cn", "react-aria-components"],
       "files": [
         {
@@ -4217,16 +3886,6 @@
           "path": "src/components/icon-placeholder.tsx",
           "type": "registry:component",
           "target": "@components/icon-placeholder.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -4238,23 +3897,13 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/collapsible.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme"],
+      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
       "dependencies": ["cn", "react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/layout/collapsible.tsx",
           "type": "registry:ui",
           "target": "@ui/layout/collapsible.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -4266,7 +3915,7 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/breadcrumb.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme"],
+      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
       "dependencies": ["cn", "react-aria-components"],
       "files": [
         {
@@ -4283,16 +3932,6 @@
           "path": "src/components/icon-placeholder.tsx",
           "type": "registry:component",
           "target": "@components/icon-placeholder.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -4304,7 +3943,11 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/pagination.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/button"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/button"
+      ],
       "dependencies": ["cn", "react-aria-components"],
       "files": [
         {
@@ -4321,16 +3964,6 @@
           "path": "src/components/icon-placeholder.tsx",
           "type": "registry:component",
           "target": "@components/icon-placeholder.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -4342,7 +3975,11 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/carousel.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/button"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/button"
+      ],
       "dependencies": [
         "cn",
         "embla-carousel-react@^8",
@@ -4363,16 +4000,6 @@
           "path": "src/components/icon-placeholder.tsx",
           "type": "registry:component",
           "target": "@components/icon-placeholder.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -4384,7 +4011,11 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/resizable.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cookie-state"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/cookie-state"
+      ],
       "dependencies": [
         "cn",
         "react-aria-components",
@@ -4401,16 +4032,6 @@
           "path": "src/hooks/use-scroll-region.ts",
           "type": "registry:hook",
           "target": "@hooks/use-scroll-region.ts"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -4422,7 +4043,7 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/scroll-area.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme"],
+      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "files": [
         {
@@ -4434,16 +4055,6 @@
           "path": "src/hooks/use-scroll-region.ts",
           "type": "registry:hook",
           "target": "@hooks/use-scroll-region.ts"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -4457,6 +4068,7 @@
       },
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/collection",
         "oakoss/ui/popover"
       ],
@@ -4486,16 +4098,6 @@
           "path": "src/components/icon-placeholder.tsx",
           "type": "registry:component",
           "target": "@components/icon-placeholder.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -4509,6 +4111,7 @@
       },
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/collection",
         "oakoss/ui/popover"
       ],
@@ -4538,16 +4141,6 @@
           "path": "src/components/icon-placeholder.tsx",
           "type": "registry:component",
           "target": "@components/icon-placeholder.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -4561,6 +4154,7 @@
       },
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/collection",
         "oakoss/ui/dialog",
         "oakoss/ui/input-group"
@@ -4586,16 +4180,6 @@
           "path": "src/components/icon-placeholder.tsx",
           "type": "registry:component",
           "target": "@components/icon-placeholder.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -4606,6 +4190,7 @@
       "description": "Number input with a label, description and error, formatted for the locale, with increment and decrement steppers either side of the value, together at one end, or none; pass children to compose the field parts.",
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/field",
         "oakoss/ui/field-validation",
         "oakoss/ui/input",
@@ -4627,16 +4212,6 @@
           "path": "src/components/icon-placeholder.tsx",
           "type": "registry:component",
           "target": "@components/icon-placeholder.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -4647,6 +4222,7 @@
       "description": "Search input with a leading search icon and a clear button that appears once there's text, with a label, description and error, named Search when it has no label; pass children to compose the field parts.",
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/field",
         "oakoss/ui/field-validation",
         "oakoss/ui/input",
@@ -4673,16 +4249,6 @@
           "path": "src/lib/empty-node.ts",
           "type": "registry:lib",
           "target": "@lib/empty-node.ts"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -4693,6 +4259,7 @@
       "description": "Checkboxes with a group label, description and error above the options, vertical or horizontal, per-option descriptions, and a card layout where the whole option toggles.",
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/field",
         "oakoss/ui/field-validation",
         "oakoss/ui/checkbox"
@@ -4703,16 +4270,6 @@
           "path": "src/components/ui/inputs/checkbox-group.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/checkbox-group.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -4726,6 +4283,7 @@
       },
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/button",
         "oakoss/ui/spinner"
       ],
@@ -4755,16 +4313,6 @@
           "path": "src/components/icon-placeholder.tsx",
           "type": "registry:component",
           "target": "@components/icon-placeholder.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -4795,7 +4343,7 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/radix/ui/table.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme"],
+      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "css": {
         "@custom-variant linked (&[aria-current]:not([aria-current=false]))": {}
@@ -4810,16 +4358,6 @@
           "path": "src/hooks/use-scroll-region.ts",
           "type": "registry:hook",
           "target": "@hooks/use-scroll-region.ts"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -4830,6 +4368,7 @@
       "description": "Date input made of one editable segment per unit, ordered and formatted for the locale, with a label, description and error; pass children to compose the field parts.",
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/field",
         "oakoss/ui/field-validation",
         "oakoss/ui/input",
@@ -4846,16 +4385,6 @@
           "path": "src/components/ui/inputs/date-field.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/date-field.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -4866,6 +4395,7 @@
       "description": "Time input made of hour, minute and day-period segments that follow the locale's hour cycle, with a label, description and error; pass children to compose the field parts.",
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/date-field",
         "oakoss/ui/field",
         "oakoss/ui/field-validation",
@@ -4882,16 +4412,6 @@
           "path": "src/components/ui/inputs/time-field.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/time-field.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -4902,6 +4422,7 @@
       "description": "A segmented date input with a calendar in a popover, and a time field there when the value includes a time; with a label, description and error, and slots for the calendar's heading and footer.",
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/button",
         "oakoss/ui/calendar",
         "oakoss/ui/date-field",
@@ -4937,16 +4458,6 @@
           "path": "src/lib/empty-node.ts",
           "type": "registry:lib",
           "target": "@lib/empty-node.ts"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -4957,6 +4468,7 @@
       "description": "Start and end date inputs with a range calendar in a popover, and start and end time fields there when the value includes a time; with a label, description and error, and slots for the calendar's heading and footer.",
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/calendar",
         "oakoss/ui/date-field",
         "oakoss/ui/date-picker",
@@ -4976,16 +4488,6 @@
           "path": "src/components/ui/inputs/date-range-picker.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/date-range-picker.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -4999,6 +4501,7 @@
       },
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/button",
         "oakoss/ui/collapsible",
         "oakoss/ui/cookie-state",
@@ -5055,16 +4558,6 @@
           "path": "src/components/icon-placeholder.tsx",
           "type": "registry:component",
           "target": "@components/icon-placeholder.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -5075,6 +4568,7 @@
       "description": "Table on TanStack Table with sorting by one or several columns, page and range selection, selecting every row a filter matches, a sticky action bar for bulk actions, pagination, a column menu, loading, empty and error states, live announcements, server mode and column presets for numbers, currency, dates, row links and actions.",
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/button",
         "oakoss/ui/checkbox",
         "oakoss/ui/dropdown-menu",
@@ -5124,16 +4618,6 @@
           "path": "src/components/icon-placeholder.tsx",
           "type": "registry:component",
           "target": "@components/icon-placeholder.tsx"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     },
@@ -5172,6 +4656,7 @@
       "description": "TanStack Charts in a figure with a visible title and description, theme colors for series, axes and tooltip, shadcn's tooltip indicators with values formatted in the app's locale, a legend that hides series without moving the axes and highlights one on hover or focus, a table of the plotted values, focus markers that hold 3:1 on any series color, and loading, error and empty states.",
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/alert",
         "oakoss/ui/button",
         "oakoss/ui/collapsible",
@@ -5204,16 +4689,6 @@
           "path": "src/components/ui/data/chart/chart-core.ts",
           "type": "registry:lib",
           "target": "@ui/data/chart/chart-core.ts"
-        },
-        {
-          "path": "src/lib/cx.ts",
-          "type": "registry:lib",
-          "target": "@lib/cx.ts"
-        },
-        {
-          "path": "src/lib/cn-config.ts",
-          "type": "registry:lib",
-          "target": "@lib/cn-config.ts"
         }
       ]
     }
