@@ -5,18 +5,22 @@ import {
   REGEXP_ONLY_DIGITS_AND_CHARS,
 } from 'input-otp';
 import {
+  type ClipboardEvent,
   type ComponentProps,
   createContext,
+  type FocusEvent,
   Fragment,
   type ReactNode,
   type Ref,
   use,
+  useRef,
   useState,
 } from 'react';
 import {
   TextField as AriaTextField,
   type TextFieldProps as AriaTextFieldProps,
   InputContext,
+  type InputProps,
   useContextProps,
 } from 'react-aria-components';
 import { tv } from 'tailwind-variants/lite';
@@ -30,7 +34,6 @@ import {
   requiredFields,
   useRequiredValue,
 } from '#/components/ui/inputs/report-value-missing';
-import { useOTPPaste } from '#/hooks/use-otp-paste';
 import { cn, cx } from '#/lib/cx';
 
 export type InputOTPCharacters = 'alphanumeric' | 'digits';
@@ -273,6 +276,34 @@ function useCode({
     onChange?.(code);
   };
   return { setValue, value: normalize(value ?? uncontrolled) };
+}
+
+// input-otp sets a pasted code from script, ignoring readOnly and firing no
+// change event. A browser fires change when a field it edited loses focus,
+// which React Aria's native validation waits for, so a paste that changed
+// the code does the same; a rejected or empty-handed paste commits nothing.
+function useOTPPaste({ onBlur, onPaste, readOnly }: InputProps, value: string) {
+  const isEditedRef = useRef(false);
+  return {
+    guard: (event: ClipboardEvent) => {
+      if (readOnly !== true) return;
+      event.preventDefault();
+      event.stopPropagation();
+    },
+    onBlur: (event: FocusEvent<HTMLInputElement>) => {
+      onBlur?.(event);
+      if (!isEditedRef.current) return;
+      isEditedRef.current = false;
+      const input = event.currentTarget;
+      queueMicrotask(() => {
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    },
+    onPaste: (event: ClipboardEvent<HTMLInputElement>) => {
+      onPaste?.(event);
+      if (event.currentTarget.value !== value) isEditedRef.current = true;
+    },
+  };
 }
 
 // The value and its setter come from the field's state; an undefined key

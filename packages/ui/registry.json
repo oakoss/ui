@@ -3948,11 +3948,6 @@
           "target": "@ui/inputs/combobox.tsx"
         },
         {
-          "path": "src/hooks/use-delayed.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-delayed.ts"
-        },
-        {
           "path": "src/components/ui/inputs/list-box.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/list-box.tsx"
@@ -4148,11 +4143,6 @@
           "path": "src/components/ui/inputs/input-otp.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/input-otp.tsx"
-        },
-        {
-          "path": "src/hooks/use-otp-paste.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-otp-paste.ts"
         },
         {
           "path": "src/components/icons.tsx",
@@ -4444,11 +4434,6 @@
           "path": "src/components/ui/layout/carousel.tsx",
           "type": "registry:ui",
           "target": "@ui/layout/carousel.tsx"
-        },
-        {
-          "path": "src/hooks/use-carousel-state.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-carousel-state.ts"
         },
         {
           "path": "src/components/icons.tsx",
