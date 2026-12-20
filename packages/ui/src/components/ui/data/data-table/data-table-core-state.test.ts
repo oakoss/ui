@@ -5,7 +5,6 @@ import {
   firstPageAfter,
   initialDataTableState,
   isSelectionStale,
-  nextDataTableState,
   withControlled,
 } from './data-table-core';
 
@@ -13,50 +12,6 @@ const onPage3: DataTableState = {
   ...initialDataTableState,
   pagination: { pageIndex: 2, pageSize: 10 },
 };
-
-test('an updater function gets the current value', () => {
-  const next = nextDataTableState(
-    onPage3,
-    'globalFilter',
-    (value) => `${value}a`,
-  );
-  expect(next.globalFilter).toBe('a');
-});
-
-test.each(['columnFilters', 'globalFilter', 'sorting'] as const)(
-  'a %s change shows the first page',
-  (key) => {
-    const next = nextDataTableState(onPage3, key, initialDataTableState[key]);
-    expect(next.pagination).toEqual({ pageIndex: 0, pageSize: 10 });
-  },
-);
-
-test.each(['columnVisibility', 'selection'] as const)(
-  'a %s change keeps the page',
-  (key) => {
-    const next = nextDataTableState(onPage3, key, initialDataTableState[key]);
-    expect(next.pagination).toBe(onPage3.pagination);
-  },
-);
-
-test('a sort on the first page keeps the same pagination', () => {
-  const next = nextDataTableState(initialDataTableState, 'sorting', []);
-  expect(next.pagination).toBe(initialDataTableState.pagination);
-});
-
-test('changes applied in turn build on each other', () => {
-  const first = nextDataTableState(
-    onPage3,
-    'globalFilter',
-    (value) => `${value}a`,
-  );
-  const second = nextDataTableState(
-    first,
-    'globalFilter',
-    (value) => `${value}b`,
-  );
-  expect(second.globalFilter).toBe('ab');
-});
 
 test('only a reset slice moves the page, after the change', () => {
   expect(firstPageAfter(onPage3, 'sorting')).toEqual({

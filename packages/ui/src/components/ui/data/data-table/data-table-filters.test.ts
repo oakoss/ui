@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 
 import { DataTable } from './data-table';
-import { DataTableFacetedFilter } from './data-table-faceted-filter';
+import { DataTableFacetedFilter } from './data-table-filters';
 import { useDataTable } from './use-data-table';
 
 type Payment = { amount: number; id: string };

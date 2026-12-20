@@ -25,15 +25,17 @@ import {
   type DataTableColumn,
   DataTableContent,
   DataTableToolbar,
+  DataTableViewOptions,
   useDataTable,
 } from '#/components/ui/data/data-table/data-table';
-import { DataTableActionBar } from '#/components/ui/data/data-table/data-table-action-bar';
 import {
   currencyColumn,
   selectionColumn,
-} from '#/components/ui/data/data-table/data-table-columns';
-import { DataTablePagination } from '#/components/ui/data/data-table/data-table-pagination';
-import { DataTableViewOptions } from '#/components/ui/data/data-table/data-table-view-options';
+} from '#/components/ui/data/data-table/data-table-cells';
+import {
+  DataTableActionBar,
+  DataTablePagination,
+} from '#/components/ui/data/data-table/data-table-controls';
 
 const columns: DataTableColumn<Payment>[] = [
   selectionColumn<Payment>(),
@@ -76,7 +78,7 @@ starting values with `defaultState`.
 Column `meta` tells the parts what a header can't: `label` names the column
 in the column menu and announcements when its header isn't text, `align`
 and `className` style its cells, and `isRowHeader` makes its cells head their
-rows. To add your own keys, edit `DataTableColumnMeta` in the installed hook.
+rows. To add your own keys, edit `DataTableColumnMeta` in the installed `data-table/use-data-table.ts`.
 
 ## Examples
 
@@ -278,7 +280,7 @@ selected. `children` can be a function of the selection and its counts.
 #### Props
 
 <auto-type-table
-  path="../../../../../packages/ui/src/components/ui/data/data-table/data-table-action-bar.tsx"
+  path="../../../../../packages/ui/src/components/ui/data/data-table/data-table-controls.tsx"
   name="DataTableActionBarProps"
 />
 
@@ -291,7 +293,7 @@ A page size select, the page and step buttons.
 #### Props
 
 <auto-type-table
-  path="../../../../../packages/ui/src/components/ui/data/data-table/data-table-pagination.tsx"
+  path="../../../../../packages/ui/src/components/ui/data/data-table/data-table-controls.tsx"
   name="DataTablePaginationProps"
 />
 
@@ -305,7 +307,7 @@ data columns that can hide.
 #### Props
 
 <auto-type-table
-  path="../../../../../packages/ui/src/components/ui/data/data-table/data-table-view-options.tsx"
+  path="../../../../../packages/ui/src/components/ui/data/data-table/data-table.tsx"
   name="DataTableViewOptionsProps"
 />
 
@@ -322,7 +324,7 @@ the `data-table-filters` item.
 #### Props
 
 <auto-type-table
-  path="../../../../../packages/ui/src/components/ui/data/data-table/data-table-search.tsx"
+  path="../../../../../packages/ui/src/components/ui/data/data-table/data-table-filters.tsx"
   name="DataTableSearchProps"
 />
 
@@ -337,7 +339,7 @@ to the values chosen, from the `data-table-filters` item.
 #### Props
 
 <auto-type-table
-  path="../../../../../packages/ui/src/components/ui/data/data-table/data-table-faceted-filter.tsx"
+  path="../../../../../packages/ui/src/components/ui/data/data-table/data-table-filters.tsx"
   name="DataTableFacetedFilterProps"
 />
 
@@ -350,7 +352,7 @@ is filtered.
 #### Props
 
 <auto-type-table
-  path="../../../../../packages/ui/src/components/ui/data/data-table/data-table-filter-chips.tsx"
+  path="../../../../../packages/ui/src/components/ui/data/data-table/data-table-filters.tsx"
   name="DataTableFilterChipsProps"
 />
 

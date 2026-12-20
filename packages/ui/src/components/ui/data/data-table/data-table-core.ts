@@ -367,17 +367,6 @@ export function isSelectionStale(state: DataTableState) {
   return !isSelectionCurrent(state.selection, dataTableMatch(state));
 }
 
-export function nextDataTableState<K extends keyof DataTableState>(
-  state: DataTableState,
-  key: K,
-  updater: Updater<DataTableState[K]>,
-): DataTableState {
-  const value = typeof updater === 'function' ? updater(state[key]) : updater;
-  const next = { ...state, [key]: value };
-  const pagination = firstPageAfter(state, key);
-  return pagination ? { ...next, pagination } : next;
-}
-
 export function withControlled(
   own: DataTableState,
   controlled: Partial<DataTableState> = {},

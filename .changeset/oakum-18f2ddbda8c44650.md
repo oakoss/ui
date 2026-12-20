@@ -1,0 +1,5 @@
+---
+'@oakoss/ui': minor
+---
+
+Data Table's components merge into four files in `components/ui/data/data-table/`: `data-table.tsx` (the table, its header, announcer and `DataTableViewOptions`), `data-table-cells.tsx` (the column helpers and the body), `data-table-controls.tsx` (`DataTablePagination` and `DataTableActionBar`) and, for the `data-table-filters` item, `data-table-filters.tsx` (`DataTableSearch`, `DataTableFacetedFilter` and `DataTableFilterChips`). To update, add `data-table` (and `data-table-filters`) again with `--overwrite`, import `DataTableViewOptions` from `data-table`, column helpers from `data-table-cells`, pagination and the action bar from `data-table-controls` and the filters from `data-table-filters`, then delete `data-table-action-bar.tsx`, `data-table-announcer.tsx`, `data-table-body.tsx`, `data-table-columns.tsx`, `data-table-header.tsx`, `data-table-pagination.tsx`, `data-table-view-options.tsx`, `data-table-search.tsx`, `data-table-faceted-filter.tsx` and `data-table-filter-chips.tsx` from that folder.

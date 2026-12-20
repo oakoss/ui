@@ -19,6 +19,7 @@ import {
   filterFn_includesString,
   filterFn_inDateRange,
   filterFn_inNumberRange,
+  functionalUpdate,
   globalFilteringFeature,
   metaHelper,
   type PaginationState,
@@ -59,7 +60,6 @@ import {
   initialDataTableState,
   isAllMatching,
   isSelectionStale,
-  nextDataTableState,
   nextSelection,
   noSelection,
   rowSelectionOf,
@@ -162,11 +162,9 @@ export type DataTableInstance<TData extends RowData> = ReactTable<
 export type UseDataTableOptions<TData extends RowData> = {
   columns: DataTableColumn<TData>[];
   data: TData[];
-  defaultState?: Partial<DataTableState>;
-  state?: Partial<DataTableState>;
-} & DataTableChangeHandlers &
-  ModeOptions &
-  SelectionOptions<TData>;
+} & ModeOptions &
+  SelectionOptions<TData> &
+  SliceOptions;
 
 // Server pages need the total to page through, so the type asks for it.
 type ModeOptions =
@@ -344,60 +342,6 @@ export function useDataTableSelection() {
   };
 }
 
-// Each slice is the consumer's when they pass it in `state`, and the hook's
-// own otherwise; either way their change handler hears the new value.
-// `rowIds` are the loaded rows', which TanStack's selection covers.
-export function useDataTableState(
-  options: SliceOptions,
-  rowIds: readonly string[],
-) {
-  const [own, setOwn] = useState<DataTableState>(() => ({
-    ...initialDataTableState,
-    ...options.defaultState,
-  }));
-  const controlled = withControlled(own, options.state);
-  // Filters the app changed itself end a stale selection too: hidden at once,
-  // then ended through onSelectionChange, so once applied, restoring the
-  // filters can't bring it back.
-  const isStale = isSelectionStale(controlled);
-  const state = isStale
-    ? { ...controlled, selection: noSelection }
-    : controlled;
-  const update = useUpdate(
-    state,
-    setOwn,
-    options,
-    isStale ? controlled.selection : null,
-  );
-  const handlers = {
-    onColumnFiltersChange: (updater: Updater<ColumnFiltersState>) =>
-      update('columnFilters', updater, options.onColumnFiltersChange),
-    onColumnVisibilityChange: (updater: Updater<ColumnVisibilityState>) =>
-      update('columnVisibility', updater, options.onColumnVisibilityChange),
-    // TanStack's reset clears it to undefined; an empty string means the same.
-    onGlobalFilterChange: (updater: Updater<string | undefined>) =>
-      update(
-        'globalFilter',
-        (previous) =>
-          (typeof updater === 'function' ? updater(previous) : updater) ?? '',
-        options.onGlobalFilterChange,
-      ),
-    onPaginationChange: (updater: Updater<PaginationState>) =>
-      update('pagination', updater, options.onPaginationChange),
-    onRowSelectionChange: (updater: Updater<RowSelectionState>) =>
-      update(
-        'selection',
-        (previous) => nextSelection(previous, rowIds, updater),
-        options.onSelectionChange,
-      ),
-    onSelectionChange: (updater: Updater<DataTableState['selection']>) =>
-      update('selection', updater, options.onSelectionChange),
-    onSortingChange: (updater: Updater<SortingState>) =>
-      update('sorting', updater, options.onSortingChange),
-  };
-  return { handlers, state };
-}
-
 export function valueText(value: unknown): string | undefined {
   if (value === undefined || value === null) return undefined;
   if (typeof value === 'string') return value;
@@ -444,6 +388,56 @@ function selectionOf<TData extends RowData>(
   table: DataTableInstance<TData>,
 ): DataTableSelection {
   return metaOf(table).selection;
+}
+
+// Each slice is the consumer's when they pass it in `state`, and the hook's
+// own otherwise; either way their change handler hears the new value.
+// `rowIds` are the loaded rows', which TanStack's selection covers.
+function useDataTableState(options: SliceOptions, rowIds: readonly string[]) {
+  const [own, setOwn] = useState<DataTableState>(() => ({
+    ...initialDataTableState,
+    ...options.defaultState,
+  }));
+  const controlled = withControlled(own, options.state);
+  // Filters the app changed itself end a stale selection too: hidden at once,
+  // then ended through onSelectionChange, so once applied, restoring the
+  // filters can't bring it back.
+  const isStale = isSelectionStale(controlled);
+  const state = isStale
+    ? { ...controlled, selection: noSelection }
+    : controlled;
+  const update = useUpdate(
+    state,
+    setOwn,
+    options,
+    isStale ? controlled.selection : null,
+  );
+  const handlers = {
+    onColumnFiltersChange: (updater: Updater<ColumnFiltersState>) =>
+      update('columnFilters', updater, options.onColumnFiltersChange),
+    onColumnVisibilityChange: (updater: Updater<ColumnVisibilityState>) =>
+      update('columnVisibility', updater, options.onColumnVisibilityChange),
+    // TanStack's reset clears it to undefined; an empty string means the same.
+    onGlobalFilterChange: (updater: Updater<string | undefined>) =>
+      update(
+        'globalFilter',
+        (previous) => functionalUpdate(updater, previous) ?? '',
+        options.onGlobalFilterChange,
+      ),
+    onPaginationChange: (updater: Updater<PaginationState>) =>
+      update('pagination', updater, options.onPaginationChange),
+    onRowSelectionChange: (updater: Updater<RowSelectionState>) =>
+      update(
+        'selection',
+        (previous) => nextSelection(previous, rowIds, updater),
+        options.onSelectionChange,
+      ),
+    onSelectionChange: (updater: Updater<DataTableState['selection']>) =>
+      update('selection', updater, options.onSelectionChange),
+    onSortingChange: (updater: Updater<SortingState>) =>
+      update('sorting', updater, options.onSortingChange),
+  };
+  return { handlers, state };
 }
 
 // Rows removed from under the last page leave the client table past its end,
@@ -515,7 +509,7 @@ function useUpdate(
     updater: Updater<DataTableState[K]>,
     onChange: ((value: DataTableState[K]) => void) | undefined,
   ) {
-    apply(key, nextDataTableState(latest.current, key, updater)[key], onChange);
+    apply(key, functionalUpdate(updater, latest.current[key]), onChange);
     const pagination = firstPageAfter(latest.current, key);
     if (pagination) apply('pagination', pagination, onPaginationChange);
     if (!isSelectionStale(latest.current)) return;

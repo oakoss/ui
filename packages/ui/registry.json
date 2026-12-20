@@ -5277,39 +5277,14 @@
           "target": "@ui/data/data-table/data-table.tsx"
         },
         {
-          "path": "src/components/ui/data/data-table/data-table-action-bar.tsx",
+          "path": "src/components/ui/data/data-table/data-table-cells.tsx",
           "type": "registry:ui",
-          "target": "@ui/data/data-table/data-table-action-bar.tsx"
+          "target": "@ui/data/data-table/data-table-cells.tsx"
         },
         {
-          "path": "src/components/ui/data/data-table/data-table-announcer.tsx",
+          "path": "src/components/ui/data/data-table/data-table-controls.tsx",
           "type": "registry:ui",
-          "target": "@ui/data/data-table/data-table-announcer.tsx"
-        },
-        {
-          "path": "src/components/ui/data/data-table/data-table-body.tsx",
-          "type": "registry:ui",
-          "target": "@ui/data/data-table/data-table-body.tsx"
-        },
-        {
-          "path": "src/components/ui/data/data-table/data-table-columns.tsx",
-          "type": "registry:ui",
-          "target": "@ui/data/data-table/data-table-columns.tsx"
-        },
-        {
-          "path": "src/components/ui/data/data-table/data-table-header.tsx",
-          "type": "registry:ui",
-          "target": "@ui/data/data-table/data-table-header.tsx"
-        },
-        {
-          "path": "src/components/ui/data/data-table/data-table-pagination.tsx",
-          "type": "registry:ui",
-          "target": "@ui/data/data-table/data-table-pagination.tsx"
-        },
-        {
-          "path": "src/components/ui/data/data-table/data-table-view-options.tsx",
-          "type": "registry:ui",
-          "target": "@ui/data/data-table/data-table-view-options.tsx"
+          "target": "@ui/data/data-table/data-table-controls.tsx"
         },
         {
           "path": "src/components/ui/data/data-table/use-data-table.ts",
@@ -5365,19 +5340,9 @@
       ],
       "files": [
         {
-          "path": "src/components/ui/data/data-table/data-table-faceted-filter.tsx",
+          "path": "src/components/ui/data/data-table/data-table-filters.tsx",
           "type": "registry:ui",
-          "target": "@ui/data/data-table/data-table-faceted-filter.tsx"
-        },
-        {
-          "path": "src/components/ui/data/data-table/data-table-filter-chips.tsx",
-          "type": "registry:ui",
-          "target": "@ui/data/data-table/data-table-filter-chips.tsx"
-        },
-        {
-          "path": "src/components/ui/data/data-table/data-table-search.tsx",
-          "type": "registry:ui",
-          "target": "@ui/data/data-table/data-table-search.tsx"
+          "target": "@ui/data/data-table/data-table-filters.tsx"
         }
       ]
     },

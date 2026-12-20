@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { linkColumn } from '@oakoss/ui/components/ui/data/data-table/data-table-columns';
+import { linkColumn } from '@oakoss/ui/components/ui/data/data-table/data-table-cells';
 import { RouterProvider } from 'react-aria-components';
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 

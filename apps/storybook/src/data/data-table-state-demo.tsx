@@ -8,8 +8,10 @@ import {
   DataTableToolbar,
   useDataTable,
 } from '@oakoss/ui/components/ui/data/data-table/data-table';
-import { DataTableActionBar } from '@oakoss/ui/components/ui/data/data-table/data-table-action-bar';
-import { DataTablePagination } from '@oakoss/ui/components/ui/data/data-table/data-table-pagination';
+import {
+  DataTableActionBar,
+  DataTablePagination,
+} from '@oakoss/ui/components/ui/data/data-table/data-table-controls';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { type Dispatch, type SetStateAction, useState } from 'react';
 
