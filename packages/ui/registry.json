@@ -2840,6 +2840,19 @@
       ]
     },
     {
+      "name": "scroll-region",
+      "type": "registry:item",
+      "title": "Scroll Region",
+      "description": "useScrollRegion and useScrollContainer: make a container that overflows keyboard-focusable and a named region only while it scrolls.",
+      "files": [
+        {
+          "path": "src/hooks/use-scroll-region.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-scroll-region.ts"
+        }
+      ]
+    },
+    {
       "name": "collection",
       "type": "registry:item",
       "title": "Collection",
@@ -2977,6 +2990,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/scroll-region",
         "oakoss/ui/button"
       ],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
@@ -2985,11 +2999,6 @@
           "path": "src/components/ui/overlays/dialog.tsx",
           "type": "registry:ui",
           "target": "@ui/overlays/dialog.tsx"
-        },
-        {
-          "path": "src/hooks/use-scroll-region.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-scroll-region.ts"
         }
       ]
     },
@@ -4023,6 +4032,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/scroll-region",
         "oakoss/ui/cookie-state"
       ],
       "dependencies": [
@@ -4036,11 +4046,6 @@
           "path": "src/components/ui/layout/resizable.tsx",
           "type": "registry:ui",
           "target": "@ui/layout/resizable.tsx"
-        },
-        {
-          "path": "src/hooks/use-scroll-region.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-scroll-region.ts"
         }
       ]
     },
@@ -4052,18 +4057,17 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/scroll-area.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/scroll-region"
+      ],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/layout/scroll-area.tsx",
           "type": "registry:ui",
           "target": "@ui/layout/scroll-area.tsx"
-        },
-        {
-          "path": "src/hooks/use-scroll-region.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-scroll-region.ts"
         }
       ]
     },
@@ -4345,7 +4349,11 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/radix/ui/table.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/scroll-region"
+      ],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "css": {
         "@custom-variant linked (&[aria-current]:not([aria-current=false]))": {}
@@ -4355,11 +4363,6 @@
           "path": "src/components/ui/data/table.tsx",
           "type": "registry:ui",
           "target": "@ui/data/table.tsx"
-        },
-        {
-          "path": "src/hooks/use-scroll-region.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-scroll-region.ts"
         }
       ]
     },
@@ -4500,6 +4503,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/scroll-region",
         "oakoss/ui/button",
         "oakoss/ui/collapsible",
         "oakoss/ui/cookie-state",
@@ -4541,11 +4545,6 @@
           "path": "src/components/ui/navigation/sidebar-menu.tsx",
           "type": "registry:ui",
           "target": "@ui/navigation/sidebar-menu.tsx"
-        },
-        {
-          "path": "src/hooks/use-scroll-region.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-scroll-region.ts"
         },
         {
           "path": "src/components/icons.tsx",
