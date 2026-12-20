@@ -1,4 +1,4 @@
-import type { ToastCloseReason } from '@oakoss/ui/lib/toast/toast-content';
+import type { ToastCloseReason } from '@oakoss/ui/components/ui/feedback/toast/toast';
 
 import { expect, fn, waitFor } from 'storybook/test';
 

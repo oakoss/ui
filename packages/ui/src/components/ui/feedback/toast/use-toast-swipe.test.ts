@@ -8,7 +8,7 @@ import {
   type SwipeDirection,
   swipeDirections,
   swipeDistance,
-} from '#/lib/toast/toast-swipe';
+} from './use-toast';
 
 const bottomEnd: readonly SwipeDirection[] = ['down', 'right'];
 

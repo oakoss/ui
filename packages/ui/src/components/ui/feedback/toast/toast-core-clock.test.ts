@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import { ToastClock } from '#/lib/toast/toast-clock';
+import { ToastClock } from './toast-core';
 
 function timer() {
   const calls: string[] = [];

@@ -5,7 +5,7 @@ import {
   announcement,
   announcementDelay,
   announcementLifetime,
-} from '#/lib/toast/toast-announcer';
+} from './toast-core';
 
 beforeEach(() => {
   vi.useFakeTimers();

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
-import { defaultToastDuration } from '#/lib/toast/toast-content';
-import { ToastStore } from '#/lib/toast/toast-store';
+import { defaultToastDuration } from './toast-core';
+import { ToastStore } from './toast-store';
 
 beforeEach(() => {
   vi.useFakeTimers();

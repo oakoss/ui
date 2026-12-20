@@ -7,26 +7,27 @@ import {
 import { createPortal } from 'react-dom';
 import { tv } from 'tailwind-variants/lite';
 
-import type { ToastIcons } from '#/components/ui/feedback/toast/toast-body';
-import type { ToastItem, ToastStore } from '#/lib/toast/toast-store';
-
-import {
-  type ToastAnnounce,
-  ToastItemView,
-} from '#/components/ui/feedback/toast/toast-item';
-import { useToastRegionParts } from '#/hooks/use-toast-region';
 import { cn } from '#/lib/cx';
 import { focusRing } from '#/lib/recipes';
-import { announce } from '#/lib/toast/toast-announcer';
-import { toastStore } from '#/lib/toast/toast-api';
+
 import {
+  announce,
   defaultToastDuration,
   defaultToastLimit,
   defaultToastVisible,
-} from '#/lib/toast/toast-content';
-import { toasterInset } from '#/lib/toast/toast-stack';
+  toasterInset,
+  type ToastItem,
+} from './toast-core';
+import {
+  type ToastAnnounce,
+  type ToastIcons,
+  ToastItemView,
+} from './toast-item';
+import { type ToastStore, toastStore } from './toast-store';
+import { useToastRegionParts } from './use-toast';
 
-export { toast } from '#/lib/toast/toast-api';
+export { type ToastCloseReason, toasterInset, toastPeek } from './toast-core';
+export { toast, ToastStore } from './toast-store';
 
 export type ToasterMessages = {
   // React Aria's translated "Close" otherwise.

@@ -4,8 +4,8 @@ import {
   defaultToastDuration,
   defaultToastLimit,
   type ToastCloseReason,
-} from '#/lib/toast/toast-content';
-import { ToastStore } from '#/lib/toast/toast-store';
+} from './toast-core';
+import { ToastStore } from './toast-store';
 
 beforeEach(() => {
   vi.useFakeTimers();

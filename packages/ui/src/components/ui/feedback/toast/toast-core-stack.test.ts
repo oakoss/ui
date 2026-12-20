@@ -1,9 +1,11 @@
 import { expect, test } from 'vitest';
 
-import type { ToastItem } from '#/lib/toast/toast-store';
-
-import { resolveContent } from '#/lib/toast/toast-content';
-import { stackToasts, toastGap } from '#/lib/toast/toast-stack';
+import {
+  resolveContent,
+  stackToasts,
+  toastGap,
+  type ToastItem,
+} from './toast-core';
 
 function item(instance: number, isExiting = false): ToastItem {
   return {
