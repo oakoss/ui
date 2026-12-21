@@ -300,8 +300,9 @@ const componentVariables = defineConfig({
       rules: { 'jsx-a11y/no-autofocus': 'off' },
     },
     {
-      // Component code splits by reason, not length; see components.md.
-      files: ['src/**/*.{ts,tsx}'],
+      // Code and tests split by reason, not length; see components.md and
+      // testing.md.
+      files: ['src/**/*.{ts,tsx}', 'tests/**/*.ts'],
       rules: { 'max-lines': ['error', { max: 600 }] },
     },
     {

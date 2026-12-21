@@ -6,6 +6,9 @@ export default defineConfig({
       files: ['**/*.test.*', '**/*.spec.*', '**/*.integration.*'],
       plugins: ['vitest'],
       rules: {
+        // A test file groups its topics in describe blocks, whose callbacks
+        // hold tests rather than logic.
+        'max-lines-per-function': 'off',
         'vitest/consistent-each-for': 'error',
         'vitest/no-identical-title': 'error',
         'vitest/no-import-node-test': 'error',
