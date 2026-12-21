@@ -22,6 +22,10 @@ export default meta;
 
 type ServerStory = StoryObj<typeof ServerPaymentsTable>;
 
+const server = {
+  render: (args) => <ServerPaymentsTable {...args} />,
+} satisfies ServerStory;
+
 type Story = StoryObj<typeof meta>;
 
 const secondPage = { pagination: { pageIndex: 1, pageSize: 10 } };
@@ -230,6 +234,7 @@ function query(canvas: ReturnType<typeof within>) {
 // The server sends one page and the total; the table pages from the total
 // and shows the rows as sent.
 export const Pages: ServerStory = {
+  ...server,
   play: async ({ canvas }) => {
     await expect(pageLabel(canvas)).toHaveTextContent('Page 1 of 3');
     await expect(canvas.getByRole('table')).toHaveAttribute(
@@ -241,11 +246,11 @@ export const Pages: ServerStory = {
     await expect(rowHeaders(canvas)[0]).toBe('PAY-011');
     await expect(bodyRows(canvas)[0]).toHaveAttribute('aria-rowindex', '12');
   },
-  render: (args) => <ServerPaymentsTable {...args} />,
 };
 
 // The server sorts; a new order asks for the first page again.
 export const Sorts: ServerStory = {
+  ...server,
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Next page' }));
     const header = canvas.getByRole('columnheader', { name: /Amount/u });
@@ -263,27 +268,31 @@ export const Sorts: ServerStory = {
     });
     await expect(rowHeaders(canvas)[0]).toBe('PAY-006');
   },
-  render: (args) => <ServerPaymentsTable {...args} />,
 };
 
 // Server pages are the app's to fetch, and a row's place in the page it came
 // with isn't its place in the result, so a link never moves the page.
 export const LinkedRowOnServer: ServerStory = {
+  ...server,
   args: { linkedRowId: 'PAY-015' },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Next page' }));
     await expect(rowHeaders(canvas)).toContain('PAY-015');
+    const linked = bodyRows(canvas).find((row) =>
+      within(row).queryByRole('rowheader', { name: 'PAY-015' }),
+    );
+    await expect(linked).toHaveAttribute('aria-current', 'true');
     await new Promise<void>((resolve) => {
       setTimeout(resolve, 50);
     });
     await expect(query(canvas)).toEqual({ page: 2, pageSize: 10 });
   },
-  render: (args) => <ServerPaymentsTable {...args} />,
 };
 
 // An empty page of a server result has no row counts to give, and its pager
 // never claims a page past the total.
 export const EmptyServerPage: ServerStory = {
+  ...server,
   args: { initialPage: 2, total: 0 },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('table')).not.toHaveAttribute(
@@ -291,19 +300,18 @@ export const EmptyServerPage: ServerStory = {
     );
     await expect(pageLabel(canvas)).toHaveTextContent('Page 1 of 1');
   },
-  render: (args) => <ServerPaymentsTable {...args} />,
 };
 
 // A page emptied while the total stays gives no row counts either.
 export const EmptyPageOfACountedResult: ServerStory = {
-  args: { total: 25 },
+  ...server,
+  args: { total: 35 },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('table')).not.toHaveAttribute(
       'aria-rowcount',
     );
-    await expect(pageLabel(canvas)).toHaveTextContent('Page 1 of 3');
+    await expect(pageLabel(canvas)).toHaveTextContent('Page 1 of 4');
   },
-  render: (args) => <ServerPaymentsTable {...args} />,
 };
 
 // Leaving server mode drops the server's total, so the pager counts the rows.
@@ -320,13 +328,16 @@ export const ServerToClient: StoryObj<typeof ServerToClientTable> = {
 
 // A linked row in server rows that arrive later takes focus once they do.
 export const LinkedRowArrivesLater: ServerStory = {
+  ...server,
   args: { isLoadedLater: true, linkedRowId: 'PAY-003' },
   play: async ({ canvas }) => {
+    await expect(
+      canvas.queryByRole('rowheader', { name: 'PAY-003' }),
+    ).not.toBeInTheDocument();
     await waitFor(() =>
       expect(canvas.getByRole('rowheader', { name: 'PAY-003' })).toHaveFocus(),
     );
   },
-  render: (args) => <ServerPaymentsTable {...args} />,
 };
 
 // A link to a row on another page brings that page up, marks the row,
