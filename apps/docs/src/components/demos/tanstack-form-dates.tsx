@@ -20,7 +20,7 @@ const schema = z
       .custom<Leave['dates']>()
       .refine((dates) => dates !== null, {
         abort: true,
-        message: 'Pick your dates.',
+        error: 'Pick your dates.',
       })
       .refine(
         (dates) => dates.end.compare(dates.start) >= 0,
@@ -34,11 +34,11 @@ const schema = z
       .custom<Leave['reviewBy']>()
       .refine((date) => date !== null, {
         abort: true,
-        message: 'Pick a review date.',
+        error: 'Pick a review date.',
       }),
   })
   .refine(({ dates, reviewBy }) => reviewBy.compare(dates.start) < 0, {
-    message: 'Review before the leave starts.',
+    error: 'Review before the leave starts.',
     path: ['reviewBy'],
   });
 

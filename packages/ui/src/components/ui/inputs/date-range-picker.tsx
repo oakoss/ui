@@ -129,7 +129,7 @@ export function DateRangePickerTime({
   | 'placeholderValue'
 >) {
   const state = use(DateRangePickerStateContext);
-  if (state === null || !state.hasTime) return null;
+  if (state?.hasTime !== true) return null;
   const { granularity, timeRange } = state;
   const time = {
     ...props,

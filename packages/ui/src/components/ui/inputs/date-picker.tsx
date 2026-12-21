@@ -166,7 +166,7 @@ export function DatePickerTime({
   | 'placeholderValue'
 >) {
   const state = use(DatePickerStateContext);
-  if (state === null || !state.hasTime) return null;
+  if (state?.hasTime !== true) return null;
   const { granularity } = state;
   const placeholderTime =
     placeholderValue && 'hour' in placeholderValue
