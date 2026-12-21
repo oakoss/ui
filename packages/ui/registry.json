@@ -2750,7 +2750,6 @@
         "oakoss/ui/spinner"
       ],
       "dependencies": [
-        "cn",
         "react-aria-components",
         "react-dom",
         "tailwind-variants"
@@ -2775,10 +2774,10 @@
         "oakoss/ui/theme",
         "oakoss/ui/cx",
         "oakoss/ui/empty-node",
-        "oakoss/ui/separator",
-        "oakoss/ui/input"
+        "oakoss/ui/input",
+        "oakoss/ui/separator"
       ],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": ["react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/inputs/field.tsx",
@@ -2982,12 +2981,7 @@
         "oakoss/ui/button",
         "oakoss/ui/field-validation"
       ],
-      "dependencies": [
-        "cn",
-        "react-aria",
-        "react-aria-components",
-        "react-dom"
-      ],
+      "dependencies": ["react-aria", "react-aria-components", "react-dom"],
       "files": [
         {
           "path": "src/components/ui/inputs/form.tsx",
@@ -3005,7 +2999,7 @@
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/input.tsx"
       },
       "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": ["react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/inputs/input.tsx",
@@ -3027,7 +3021,7 @@
         "oakoss/ui/cx",
         "oakoss/ui/input"
       ],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": ["react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/inputs/textarea.tsx",
@@ -3050,7 +3044,7 @@
         "oakoss/ui/input-group",
         "oakoss/ui/textarea"
       ],
-      "dependencies": ["cn", "react-aria", "react-aria-components"],
+      "dependencies": ["react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/inputs/text-field.tsx",
@@ -3074,7 +3068,7 @@
         "oakoss/ui/icons",
         "oakoss/ui/button"
       ],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": ["react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/overlays/dialog.tsx",
@@ -3097,7 +3091,7 @@
         "oakoss/ui/button",
         "oakoss/ui/dialog"
       ],
-      "dependencies": ["cn", "react-aria-components"],
+      "dependencies": ["react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/overlays/alert-dialog.tsx",
@@ -3118,7 +3112,7 @@
         "oakoss/ui/button",
         "oakoss/ui/popover"
       ],
-      "dependencies": ["cn", "react-aria-components"],
+      "dependencies": ["react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/overlays/contextual-help.tsx",
@@ -3141,7 +3135,7 @@
         "oakoss/ui/overlay-open",
         "oakoss/ui/popover"
       ],
-      "dependencies": ["cn", "react-aria-components"],
+      "dependencies": ["react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/overlays/hover-card.tsx",
@@ -3161,9 +3155,10 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/button",
         "oakoss/ui/dialog"
       ],
-      "dependencies": ["cn", "react-aria-components"],
+      "dependencies": ["react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/overlays/popover.tsx",
@@ -3185,7 +3180,7 @@
         "oakoss/ui/cx",
         "oakoss/ui/dialog"
       ],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": ["react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/overlays/sheet.tsx",
@@ -3207,7 +3202,7 @@
         "oakoss/ui/cx",
         "oakoss/ui/overlay-open"
       ],
-      "dependencies": ["cn", "react-aria-components"],
+      "dependencies": ["react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/overlays/tooltip.tsx",
@@ -3225,7 +3220,7 @@
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/avatar.tsx"
       },
       "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": ["tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/data/avatar.tsx",
@@ -3247,7 +3242,7 @@
         "oakoss/ui/cx",
         "oakoss/ui/icons"
       ],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": ["tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/feedback/spinner.tsx",
@@ -3269,7 +3264,7 @@
         "oakoss/ui/cx",
         "oakoss/ui/empty-node"
       ],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": ["react-aria-components", "tailwind-variants"],
       "cssVars": {
         "theme": {
           "animate-progress-indeterminate": "progress-indeterminate 1.5s ease-in-out infinite"
@@ -3299,7 +3294,7 @@
         "oakoss/ui/cx",
         "oakoss/ui/empty-node"
       ],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": ["react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/feedback/meter.tsx",
@@ -3317,7 +3312,6 @@
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/skeleton.tsx"
       },
       "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
-      "dependencies": ["cn", "react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/feedback/skeleton.tsx",
@@ -3335,7 +3329,7 @@
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/card.tsx"
       },
       "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": ["tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/surfaces/card.tsx",
@@ -3353,7 +3347,7 @@
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/separator.tsx"
       },
       "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": ["react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/layout/separator.tsx",
@@ -3378,12 +3372,7 @@
         "oakoss/ui/field",
         "oakoss/ui/field-validation"
       ],
-      "dependencies": [
-        "cn",
-        "react-aria",
-        "react-aria-components",
-        "tailwind-variants"
-      ],
+      "dependencies": ["react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/inputs/checkbox.tsx",
@@ -3401,7 +3390,7 @@
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/empty.tsx"
       },
       "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": ["tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/feedback/empty.tsx",
@@ -3424,7 +3413,7 @@
         "oakoss/ui/empty-node",
         "oakoss/ui/icons"
       ],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": ["tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/feedback/alert.tsx",
@@ -3447,7 +3436,6 @@
         "oakoss/ui/spinner"
       ],
       "dependencies": [
-        "cn",
         "react-aria",
         "react-aria-components",
         "tailwind-variants"
@@ -3489,7 +3477,7 @@
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/item.tsx"
       },
       "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": ["react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/data/item.tsx",
@@ -3507,7 +3495,7 @@
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/kbd.tsx"
       },
       "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
-      "dependencies": ["cn", "react-aria-components"],
+      "dependencies": ["react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/data/kbd.tsx",
@@ -3525,7 +3513,7 @@
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/badge.tsx"
       },
       "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": ["tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/data/badge.tsx",
@@ -3547,7 +3535,7 @@
         "oakoss/ui/collection",
         "oakoss/ui/field"
       ],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": ["react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/data/tag-group.tsx",
@@ -3571,12 +3559,7 @@
         "oakoss/ui/field",
         "oakoss/ui/field-validation"
       ],
-      "dependencies": [
-        "cn",
-        "react-aria",
-        "react-aria-components",
-        "tailwind-variants"
-      ],
+      "dependencies": ["react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/inputs/switch.tsx",
@@ -3600,12 +3583,7 @@
         "oakoss/ui/field",
         "oakoss/ui/field-validation"
       ],
-      "dependencies": [
-        "cn",
-        "react-aria",
-        "react-aria-components",
-        "tailwind-variants"
-      ],
+      "dependencies": ["react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/inputs/radio-group.tsx",
@@ -3628,7 +3606,7 @@
         "oakoss/ui/empty-node",
         "oakoss/ui/field"
       ],
-      "dependencies": ["cn", "react-aria-components"],
+      "dependencies": ["react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/inputs/slider.tsx",
@@ -3646,7 +3624,7 @@
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/tabs.tsx"
       },
       "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": ["react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/navigation/tabs.tsx",
@@ -3668,7 +3646,7 @@
         "oakoss/ui/cx",
         "oakoss/ui/button"
       ],
-      "dependencies": ["cn", "react-aria-components"],
+      "dependencies": ["react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/inputs/toggle.tsx",
@@ -3698,12 +3676,7 @@
         "oakoss/ui/popover",
         "oakoss/ui/spinner"
       ],
-      "dependencies": [
-        "cn",
-        "react-aria",
-        "react-aria-components",
-        "tailwind-variants"
-      ],
+      "dependencies": ["react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/inputs/combobox.tsx",
@@ -3728,7 +3701,7 @@
         "oakoss/ui/field",
         "oakoss/ui/input"
       ],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": ["react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/inputs/native-select.tsx",
@@ -3756,12 +3729,7 @@
         "oakoss/ui/list-box",
         "oakoss/ui/popover"
       ],
-      "dependencies": [
-        "cn",
-        "react-aria",
-        "react-aria-components",
-        "tailwind-variants"
-      ],
+      "dependencies": ["react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/inputs/select.tsx",
@@ -3787,9 +3755,7 @@
         "oakoss/ui/input"
       ],
       "dependencies": [
-        "cn",
         "input-otp@^1",
-        "react-aria",
         "react-aria-components",
         "tailwind-variants"
       ],
@@ -3828,7 +3794,7 @@
         "oakoss/ui/field",
         "oakoss/ui/input"
       ],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": ["react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/inputs/input-group.tsx",
@@ -3851,7 +3817,7 @@
         "oakoss/ui/button",
         "oakoss/ui/separator"
       ],
-      "dependencies": ["cn", "react-aria-components"],
+      "dependencies": ["react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/inputs/button-group.tsx",
@@ -3874,7 +3840,7 @@
         "oakoss/ui/button",
         "oakoss/ui/toggle"
       ],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": ["react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/inputs/toggle-group.tsx",
@@ -3896,7 +3862,7 @@
         "oakoss/ui/cx",
         "oakoss/ui/icons"
       ],
-      "dependencies": ["cn", "react-aria-components"],
+      "dependencies": ["react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/layout/accordion.tsx",
@@ -3914,7 +3880,7 @@
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/collapsible.tsx"
       },
       "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
-      "dependencies": ["cn", "react-aria-components"],
+      "dependencies": ["react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/layout/collapsible.tsx",
@@ -3936,7 +3902,7 @@
         "oakoss/ui/cx",
         "oakoss/ui/icons"
       ],
-      "dependencies": ["cn", "react-aria-components"],
+      "dependencies": ["react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/navigation/breadcrumb.tsx",
@@ -3959,7 +3925,7 @@
         "oakoss/ui/icons",
         "oakoss/ui/button"
       ],
-      "dependencies": ["cn", "react-aria-components"],
+      "dependencies": ["react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/navigation/pagination.tsx",
@@ -3982,11 +3948,7 @@
         "oakoss/ui/icons",
         "oakoss/ui/button"
       ],
-      "dependencies": [
-        "cn",
-        "embla-carousel-react@^8",
-        "react-aria-components"
-      ],
+      "dependencies": ["embla-carousel-react@^8", "react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/layout/carousel.tsx",
@@ -4009,12 +3971,7 @@
         "oakoss/ui/scroll-region",
         "oakoss/ui/cookie-state"
       ],
-      "dependencies": [
-        "cn",
-        "react-aria-components",
-        "react-resizable-panels@^4",
-        "tailwind-variants"
-      ],
+      "dependencies": ["react-resizable-panels@^4"],
       "files": [
         {
           "path": "src/components/ui/layout/resizable.tsx",
@@ -4036,7 +3993,7 @@
         "oakoss/ui/cx",
         "oakoss/ui/scroll-region"
       ],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": ["tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/layout/scroll-area.tsx",
@@ -4058,7 +4015,7 @@
         "oakoss/ui/menu",
         "oakoss/ui/menu-item"
       ],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": ["react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/overlays/dropdown-menu.tsx",
@@ -4080,7 +4037,7 @@
         "oakoss/ui/menu",
         "oakoss/ui/menu-item"
       ],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": ["react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/overlays/context-menu.tsx",
@@ -4103,10 +4060,11 @@
         "oakoss/ui/icons",
         "oakoss/ui/collection",
         "oakoss/ui/dialog",
+        "oakoss/ui/input",
         "oakoss/ui/input-group",
         "oakoss/ui/menu-item"
       ],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": ["react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/overlays/command.tsx",
@@ -4129,7 +4087,7 @@
         "oakoss/ui/input",
         "oakoss/ui/input-group"
       ],
-      "dependencies": ["cn", "react-aria", "react-aria-components"],
+      "dependencies": ["react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/inputs/number-field.tsx",
@@ -4153,7 +4111,7 @@
         "oakoss/ui/input",
         "oakoss/ui/input-group"
       ],
-      "dependencies": ["cn", "react-aria", "react-aria-components"],
+      "dependencies": ["react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/inputs/search-field.tsx",
@@ -4171,11 +4129,11 @@
         "oakoss/ui/theme",
         "oakoss/ui/cx",
         "oakoss/ui/empty-node",
+        "oakoss/ui/checkbox",
         "oakoss/ui/field",
-        "oakoss/ui/field-validation",
-        "oakoss/ui/checkbox"
+        "oakoss/ui/field-validation"
       ],
-      "dependencies": ["cn", "react-aria", "react-aria-components@^1.23"],
+      "dependencies": ["react-aria", "react-aria-components@^1.23"],
       "files": [
         {
           "path": "src/components/ui/inputs/checkbox-group.tsx",
@@ -4202,7 +4160,6 @@
       ],
       "dependencies": [
         "@internationalized/date",
-        "cn",
         "react-aria-components",
         "tailwind-variants"
       ],
@@ -4246,7 +4203,7 @@
         "oakoss/ui/cx",
         "oakoss/ui/scroll-region"
       ],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": ["tailwind-variants"],
       "css": {
         "@custom-variant linked (&[aria-current]:not([aria-current=false]))": {}
       },
@@ -4271,12 +4228,7 @@
         "oakoss/ui/input",
         "oakoss/ui/input-group"
       ],
-      "dependencies": [
-        "@internationalized/date",
-        "cn",
-        "react-aria",
-        "react-aria-components"
-      ],
+      "dependencies": ["@internationalized/date", "react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/inputs/date-field.tsx",
@@ -4298,12 +4250,7 @@
         "oakoss/ui/field-validation",
         "oakoss/ui/input-group"
       ],
-      "dependencies": [
-        "@internationalized/date",
-        "cn",
-        "react-aria",
-        "react-aria-components"
-      ],
+      "dependencies": ["@internationalized/date", "react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/inputs/time-field.tsx",
@@ -4331,12 +4278,7 @@
         "oakoss/ui/popover",
         "oakoss/ui/time-field"
       ],
-      "dependencies": [
-        "@internationalized/date",
-        "cn",
-        "react-aria",
-        "react-aria-components"
-      ],
+      "dependencies": ["@internationalized/date", "react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/inputs/date-picker.tsx",
@@ -4361,12 +4303,7 @@
         "oakoss/ui/input-group",
         "oakoss/ui/time-field"
       ],
-      "dependencies": [
-        "@internationalized/date",
-        "cn",
-        "react-aria",
-        "react-aria-components"
-      ],
+      "dependencies": ["@internationalized/date", "react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/inputs/date-range-picker.tsx",
@@ -4391,6 +4328,7 @@
         "oakoss/ui/button",
         "oakoss/ui/collapsible",
         "oakoss/ui/cookie-state",
+        "oakoss/ui/dialog",
         "oakoss/ui/input",
         "oakoss/ui/kbd",
         "oakoss/ui/separator",
@@ -4398,7 +4336,7 @@
         "oakoss/ui/skeleton",
         "oakoss/ui/tooltip"
       ],
-      "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
+      "dependencies": ["react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/navigation/sidebar.tsx",
@@ -4449,12 +4387,7 @@
         "oakoss/ui/skeleton",
         "oakoss/ui/table"
       ],
-      "dependencies": [
-        "@tanstack/react-table@^9",
-        "cn",
-        "react-aria-components",
-        "tailwind-variants"
-      ],
+      "dependencies": ["@tanstack/react-table@^9", "react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/data/data-table/data-table.tsx",
@@ -4497,15 +4430,9 @@
         "oakoss/ui/data-table",
         "oakoss/ui/list-box",
         "oakoss/ui/search-field",
-        "oakoss/ui/select",
         "oakoss/ui/tag-group"
       ],
-      "dependencies": [
-        "@tanstack/react-table@^9",
-        "cn",
-        "react-aria-components",
-        "tailwind-variants"
-      ],
+      "dependencies": ["@tanstack/react-table@^9", "react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/data/data-table/data-table-filters.tsx",
@@ -4531,7 +4458,6 @@
       ],
       "dependencies": [
         "@tanstack/charts@^1",
-        "cn",
         "react-aria",
         "react-aria-components"
       ],
