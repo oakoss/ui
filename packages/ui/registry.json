@@ -2853,6 +2853,24 @@
       ]
     },
     {
+      "name": "icons",
+      "type": "registry:item",
+      "title": "Icons",
+      "description": "The icons components draw, each naming its counterpart in five libraries so shadcn add rewrites them for the project's iconLibrary, plus the IconPlaceholder fallback and IconResolverContext that render when no rewrite ran.",
+      "files": [
+        {
+          "path": "src/components/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/icons.tsx"
+        },
+        {
+          "path": "src/components/icon-placeholder.tsx",
+          "type": "registry:component",
+          "target": "@components/icon-placeholder.tsx"
+        }
+      ]
+    },
+    {
       "name": "collection",
       "type": "registry:item",
       "title": "Collection",
@@ -2991,6 +3009,7 @@
         "oakoss/ui/theme",
         "oakoss/ui/cx",
         "oakoss/ui/scroll-region",
+        "oakoss/ui/icons",
         "oakoss/ui/button"
       ],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
@@ -3033,6 +3052,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/icons",
         "oakoss/ui/button",
         "oakoss/ui/popover"
       ],
@@ -3160,23 +3180,17 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/spinner.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/icons"
+      ],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "files": [
         {
           "path": "src/components/ui/feedback/spinner.tsx",
           "type": "registry:ui",
           "target": "@ui/feedback/spinner.tsx"
-        },
-        {
-          "path": "src/components/icons.tsx",
-          "type": "registry:component",
-          "target": "@components/icons.tsx"
-        },
-        {
-          "path": "src/components/icon-placeholder.tsx",
-          "type": "registry:component",
-          "target": "@components/icon-placeholder.tsx"
         }
       ]
     },
@@ -3298,6 +3312,7 @@
         "oakoss/ui/theme",
         "oakoss/ui/cx",
         "oakoss/ui/empty-node",
+        "oakoss/ui/icons",
         "oakoss/ui/field",
         "oakoss/ui/field-validation"
       ],
@@ -3312,16 +3327,6 @@
           "path": "src/components/ui/inputs/checkbox.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/checkbox.tsx"
-        },
-        {
-          "path": "src/components/icons.tsx",
-          "type": "registry:component",
-          "target": "@components/icons.tsx"
-        },
-        {
-          "path": "src/components/icon-placeholder.tsx",
-          "type": "registry:component",
-          "target": "@components/icon-placeholder.tsx"
         }
       ]
     },
@@ -3354,7 +3359,8 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
-        "oakoss/ui/empty-node"
+        "oakoss/ui/empty-node",
+        "oakoss/ui/icons"
       ],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "files": [
@@ -3362,16 +3368,6 @@
           "path": "src/components/ui/feedback/alert.tsx",
           "type": "registry:ui",
           "target": "@ui/feedback/alert.tsx"
-        },
-        {
-          "path": "src/components/icons.tsx",
-          "type": "registry:component",
-          "target": "@components/icons.tsx"
-        },
-        {
-          "path": "src/components/icon-placeholder.tsx",
-          "type": "registry:component",
-          "target": "@components/icon-placeholder.tsx"
         }
       ]
     },
@@ -3384,6 +3380,7 @@
         "oakoss/ui/theme",
         "oakoss/ui/cx",
         "oakoss/ui/empty-node",
+        "oakoss/ui/icons",
         "oakoss/ui/button",
         "oakoss/ui/spinner"
       ],
@@ -3484,6 +3481,7 @@
         "oakoss/ui/theme",
         "oakoss/ui/cx",
         "oakoss/ui/empty-node",
+        "oakoss/ui/icons",
         "oakoss/ui/collection",
         "oakoss/ui/field"
       ],
@@ -3493,16 +3491,6 @@
           "path": "src/components/ui/data/tag-group.tsx",
           "type": "registry:ui",
           "target": "@ui/data/tag-group.tsx"
-        },
-        {
-          "path": "src/components/icons.tsx",
-          "type": "registry:component",
-          "target": "@components/icons.tsx"
-        },
-        {
-          "path": "src/components/icon-placeholder.tsx",
-          "type": "registry:component",
-          "target": "@components/icon-placeholder.tsx"
         }
       ]
     },
@@ -3638,6 +3626,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/icons",
         "oakoss/ui/button",
         "oakoss/ui/collection",
         "oakoss/ui/field",
@@ -3663,16 +3652,6 @@
           "path": "src/components/ui/inputs/list-box.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/list-box.tsx"
-        },
-        {
-          "path": "src/components/icons.tsx",
-          "type": "registry:component",
-          "target": "@components/icons.tsx"
-        },
-        {
-          "path": "src/components/icon-placeholder.tsx",
-          "type": "registry:component",
-          "target": "@components/icon-placeholder.tsx"
         }
       ]
     },
@@ -3688,6 +3667,7 @@
         "oakoss/ui/theme",
         "oakoss/ui/cx",
         "oakoss/ui/empty-node",
+        "oakoss/ui/icons",
         "oakoss/ui/field",
         "oakoss/ui/input"
       ],
@@ -3697,16 +3677,6 @@
           "path": "src/components/ui/inputs/native-select.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/native-select.tsx"
-        },
-        {
-          "path": "src/components/icons.tsx",
-          "type": "registry:component",
-          "target": "@components/icons.tsx"
-        },
-        {
-          "path": "src/components/icon-placeholder.tsx",
-          "type": "registry:component",
-          "target": "@components/icon-placeholder.tsx"
         }
       ]
     },
@@ -3721,6 +3691,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/icons",
         "oakoss/ui/collection",
         "oakoss/ui/field",
         "oakoss/ui/field-validation",
@@ -3744,16 +3715,6 @@
           "path": "src/components/ui/inputs/list-box.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/list-box.tsx"
-        },
-        {
-          "path": "src/components/icons.tsx",
-          "type": "registry:component",
-          "target": "@components/icons.tsx"
-        },
-        {
-          "path": "src/components/icon-placeholder.tsx",
-          "type": "registry:component",
-          "target": "@components/icon-placeholder.tsx"
         }
       ]
     },
@@ -3768,6 +3729,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/icons",
         "oakoss/ui/field",
         "oakoss/ui/field-validation",
         "oakoss/ui/input"
@@ -3795,16 +3757,6 @@
           "path": "src/components/ui/inputs/input-otp.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/input-otp.tsx"
-        },
-        {
-          "path": "src/components/icons.tsx",
-          "type": "registry:component",
-          "target": "@components/icons.tsx"
-        },
-        {
-          "path": "src/components/icon-placeholder.tsx",
-          "type": "registry:component",
-          "target": "@components/icon-placeholder.tsx"
         }
       ]
     },
@@ -3887,23 +3839,17 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/accordion.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/icons"
+      ],
       "dependencies": ["cn", "react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/layout/accordion.tsx",
           "type": "registry:ui",
           "target": "@ui/layout/accordion.tsx"
-        },
-        {
-          "path": "src/components/icons.tsx",
-          "type": "registry:component",
-          "target": "@components/icons.tsx"
-        },
-        {
-          "path": "src/components/icon-placeholder.tsx",
-          "type": "registry:component",
-          "target": "@components/icon-placeholder.tsx"
         }
       ]
     },
@@ -3933,23 +3879,17 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/breadcrumb.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/icons"
+      ],
       "dependencies": ["cn", "react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/navigation/breadcrumb.tsx",
           "type": "registry:ui",
           "target": "@ui/navigation/breadcrumb.tsx"
-        },
-        {
-          "path": "src/components/icons.tsx",
-          "type": "registry:component",
-          "target": "@components/icons.tsx"
-        },
-        {
-          "path": "src/components/icon-placeholder.tsx",
-          "type": "registry:component",
-          "target": "@components/icon-placeholder.tsx"
         }
       ]
     },
@@ -3964,6 +3904,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/icons",
         "oakoss/ui/button"
       ],
       "dependencies": ["cn", "react-aria-components"],
@@ -3972,16 +3913,6 @@
           "path": "src/components/ui/navigation/pagination.tsx",
           "type": "registry:ui",
           "target": "@ui/navigation/pagination.tsx"
-        },
-        {
-          "path": "src/components/icons.tsx",
-          "type": "registry:component",
-          "target": "@components/icons.tsx"
-        },
-        {
-          "path": "src/components/icon-placeholder.tsx",
-          "type": "registry:component",
-          "target": "@components/icon-placeholder.tsx"
         }
       ]
     },
@@ -3996,6 +3927,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/icons",
         "oakoss/ui/button"
       ],
       "dependencies": [
@@ -4008,16 +3940,6 @@
           "path": "src/components/ui/layout/carousel.tsx",
           "type": "registry:ui",
           "target": "@ui/layout/carousel.tsx"
-        },
-        {
-          "path": "src/components/icons.tsx",
-          "type": "registry:component",
-          "target": "@components/icons.tsx"
-        },
-        {
-          "path": "src/components/icon-placeholder.tsx",
-          "type": "registry:component",
-          "target": "@components/icon-placeholder.tsx"
         }
       ]
     },
@@ -4082,6 +4004,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/icons",
         "oakoss/ui/collection",
         "oakoss/ui/popover"
       ],
@@ -4101,16 +4024,6 @@
           "path": "src/components/ui/overlays/menu-item.tsx",
           "type": "registry:ui",
           "target": "@ui/overlays/menu-item.tsx"
-        },
-        {
-          "path": "src/components/icons.tsx",
-          "type": "registry:component",
-          "target": "@components/icons.tsx"
-        },
-        {
-          "path": "src/components/icon-placeholder.tsx",
-          "type": "registry:component",
-          "target": "@components/icon-placeholder.tsx"
         }
       ]
     },
@@ -4125,6 +4038,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/icons",
         "oakoss/ui/collection",
         "oakoss/ui/popover"
       ],
@@ -4144,16 +4058,6 @@
           "path": "src/components/ui/overlays/menu-item.tsx",
           "type": "registry:ui",
           "target": "@ui/overlays/menu-item.tsx"
-        },
-        {
-          "path": "src/components/icons.tsx",
-          "type": "registry:component",
-          "target": "@components/icons.tsx"
-        },
-        {
-          "path": "src/components/icon-placeholder.tsx",
-          "type": "registry:component",
-          "target": "@components/icon-placeholder.tsx"
         }
       ]
     },
@@ -4168,6 +4072,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/icons",
         "oakoss/ui/collection",
         "oakoss/ui/dialog",
         "oakoss/ui/input-group"
@@ -4183,16 +4088,6 @@
           "path": "src/components/ui/overlays/menu-item.tsx",
           "type": "registry:ui",
           "target": "@ui/overlays/menu-item.tsx"
-        },
-        {
-          "path": "src/components/icons.tsx",
-          "type": "registry:component",
-          "target": "@components/icons.tsx"
-        },
-        {
-          "path": "src/components/icon-placeholder.tsx",
-          "type": "registry:component",
-          "target": "@components/icon-placeholder.tsx"
         }
       ]
     },
@@ -4204,6 +4099,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/icons",
         "oakoss/ui/field",
         "oakoss/ui/field-validation",
         "oakoss/ui/input",
@@ -4215,16 +4111,6 @@
           "path": "src/components/ui/inputs/number-field.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/number-field.tsx"
-        },
-        {
-          "path": "src/components/icons.tsx",
-          "type": "registry:component",
-          "target": "@components/icons.tsx"
-        },
-        {
-          "path": "src/components/icon-placeholder.tsx",
-          "type": "registry:component",
-          "target": "@components/icon-placeholder.tsx"
         }
       ]
     },
@@ -4237,6 +4123,7 @@
         "oakoss/ui/theme",
         "oakoss/ui/cx",
         "oakoss/ui/empty-node",
+        "oakoss/ui/icons",
         "oakoss/ui/field",
         "oakoss/ui/field-validation",
         "oakoss/ui/input",
@@ -4248,16 +4135,6 @@
           "path": "src/components/ui/inputs/search-field.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/search-field.tsx"
-        },
-        {
-          "path": "src/components/icons.tsx",
-          "type": "registry:component",
-          "target": "@components/icons.tsx"
-        },
-        {
-          "path": "src/components/icon-placeholder.tsx",
-          "type": "registry:component",
-          "target": "@components/icon-placeholder.tsx"
         }
       ]
     },
@@ -4295,6 +4172,7 @@
         "oakoss/ui/theme",
         "oakoss/ui/cx",
         "oakoss/ui/empty-node",
+        "oakoss/ui/icons",
         "oakoss/ui/button",
         "oakoss/ui/spinner"
       ],
@@ -4309,16 +4187,6 @@
           "path": "src/components/ui/inputs/calendar.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/calendar.tsx"
-        },
-        {
-          "path": "src/components/icons.tsx",
-          "type": "registry:component",
-          "target": "@components/icons.tsx"
-        },
-        {
-          "path": "src/components/icon-placeholder.tsx",
-          "type": "registry:component",
-          "target": "@components/icon-placeholder.tsx"
         }
       ]
     },
@@ -4429,6 +4297,7 @@
         "oakoss/ui/theme",
         "oakoss/ui/cx",
         "oakoss/ui/empty-node",
+        "oakoss/ui/icons",
         "oakoss/ui/button",
         "oakoss/ui/calendar",
         "oakoss/ui/date-field",
@@ -4449,16 +4318,6 @@
           "path": "src/components/ui/inputs/date-picker.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/date-picker.tsx"
-        },
-        {
-          "path": "src/components/icons.tsx",
-          "type": "registry:component",
-          "target": "@components/icons.tsx"
-        },
-        {
-          "path": "src/components/icon-placeholder.tsx",
-          "type": "registry:component",
-          "target": "@components/icon-placeholder.tsx"
         }
       ]
     },
@@ -4504,6 +4363,7 @@
         "oakoss/ui/theme",
         "oakoss/ui/cx",
         "oakoss/ui/scroll-region",
+        "oakoss/ui/icons",
         "oakoss/ui/button",
         "oakoss/ui/collapsible",
         "oakoss/ui/cookie-state",
@@ -4545,16 +4405,6 @@
           "path": "src/components/ui/navigation/sidebar-menu.tsx",
           "type": "registry:ui",
           "target": "@ui/navigation/sidebar-menu.tsx"
-        },
-        {
-          "path": "src/components/icons.tsx",
-          "type": "registry:component",
-          "target": "@components/icons.tsx"
-        },
-        {
-          "path": "src/components/icon-placeholder.tsx",
-          "type": "registry:component",
-          "target": "@components/icon-placeholder.tsx"
         }
       ]
     },
@@ -4566,6 +4416,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/icons",
         "oakoss/ui/button",
         "oakoss/ui/checkbox",
         "oakoss/ui/dropdown-menu",
@@ -4605,16 +4456,6 @@
           "path": "src/components/ui/data/data-table/data-table-core.ts",
           "type": "registry:lib",
           "target": "@ui/data/data-table/data-table-core.ts"
-        },
-        {
-          "path": "src/components/icons.tsx",
-          "type": "registry:component",
-          "target": "@components/icons.tsx"
-        },
-        {
-          "path": "src/components/icon-placeholder.tsx",
-          "type": "registry:component",
-          "target": "@components/icon-placeholder.tsx"
         }
       ]
     },
@@ -4625,6 +4466,7 @@
       "description": "Filters for the Data Table: a debounced search, faceted value filters with counts, and active filter chips with Reset.",
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/icons",
         "oakoss/ui/badge",
         "oakoss/ui/button",
         "oakoss/ui/data-table",
@@ -4654,6 +4496,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/icons",
         "oakoss/ui/alert",
         "oakoss/ui/button",
         "oakoss/ui/collapsible",
