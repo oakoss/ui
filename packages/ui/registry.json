@@ -4500,6 +4500,7 @@
       "description": "Filters for the Data Table: a debounced search, faceted value filters with counts, and active filter chips with Reset.",
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/cx",
         "oakoss/ui/icons",
         "oakoss/ui/badge",
         "oakoss/ui/button",
