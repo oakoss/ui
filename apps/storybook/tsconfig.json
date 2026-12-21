@@ -8,6 +8,7 @@
   "include": [
     ".storybook/**/*.ts",
     ".storybook/**/*.tsx",
+    "scripts",
     "src",
     "vitest.config.ts",
     "vitest.shims.d.ts",

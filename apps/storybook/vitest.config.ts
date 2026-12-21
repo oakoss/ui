@@ -3,7 +3,10 @@ import type { BrowserCommand } from 'vitest/node';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';
 import path from 'node:path';
-import { defineConfig } from 'vitest/config';
+import {
+  defineConfig,
+  type TestProjectInlineConfiguration,
+} from 'vitest/config';
 
 // Hover checks run only while the pointer is in the viewport, so parking it
 // outside leaves nothing hovered; Playwright parks a reused page at (-1, -1).
@@ -47,51 +50,59 @@ export default defineConfig({
     // Locally, half the cores leave room for the docs build and browser
     // tests, which `turbo run test` runs at the same time.
     maxWorkers: '50%',
-    projects: projects.map(({ forcedColors = false, name, theme }, index) => ({
-      define: { 'import.meta.env.VITE_STORY_THEME': JSON.stringify(theme) },
-      plugins: [
-        storybookTest({
-          configDir: path.join(import.meta.dirname, '.storybook'),
-          tags: forcedColors
-            ? { include: ['forced-colors'] }
-            : { exclude: ['forced-colors'] },
-        }),
-      ],
-      test: {
-        browser: {
-          commands: { emulateReducedMotion, movePointerOffscreen },
-          enabled: true,
-          // Visual runs (VITE_VISUAL) write one image per story and project.
-          expect: {
-            toMatchScreenshot: {
-              resolveScreenshotPath: ({ arg, ext, project, root }) =>
-                path.join(
-                  root,
-                  '.visual',
-                  project.name.split(' ', 1)[0] ?? project.name,
-                  `${arg}${ext}`,
-                ),
+    projects: [
+      { test: { include: ['scripts/**/*.test.ts'], name: 'scripts' } },
+      ...projects.map(
+        (
+          { forcedColors = false, name, theme },
+          index,
+        ): TestProjectInlineConfiguration => ({
+          define: { 'import.meta.env.VITE_STORY_THEME': JSON.stringify(theme) },
+          plugins: [
+            storybookTest({
+              configDir: path.join(import.meta.dirname, '.storybook'),
+              tags: forcedColors
+                ? { include: ['forced-colors'] }
+                : { exclude: ['forced-colors'] },
+            }),
+          ],
+          test: {
+            browser: {
+              commands: { emulateReducedMotion, movePointerOffscreen },
+              enabled: true,
+              // Visual runs (VITE_VISUAL) write one image per story and project.
+              expect: {
+                toMatchScreenshot: {
+                  resolveScreenshotPath: ({ arg, ext, project, root }) =>
+                    path.join(
+                      root,
+                      '.visual',
+                      project.name.split(' ', 1)[0] ?? project.name,
+                      `${arg}${ext}`,
+                    ),
+                },
+              },
+              headless: true,
+              instances: [{ browser: 'chromium' }],
+              // Chromium picks the forced palette from the color scheme.
+              provider: playwright(
+                forcedColors
+                  ? {
+                      contextOptions: {
+                        colorScheme: theme,
+                        forcedColors: 'active',
+                      },
+                    }
+                  : {},
+              ),
             },
+            name,
+            retry: isCI ? 1 : 0,
+            ...(isCI && { sequence: { groupOrder: index } }),
           },
-          headless: true,
-          instances: [{ browser: 'chromium' }],
-          // Chromium picks the forced palette from the color scheme.
-          provider: playwright(
-            forcedColors
-              ? {
-                  contextOptions: {
-                    colorScheme: theme,
-                    forcedColors: 'active',
-                  },
-                }
-              : {},
-          ),
-        },
-        name,
-        retry: isCI ? 1 : 0,
-        ...(isCI && { sequence: { groupOrder: index } }),
-      },
-    })),
+        }),
+      ),
+    ],
     // A failing story's console output reaches the CI log.
     silent: 'passed-only',
   },
