@@ -1,6 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import {
+  Toaster,
+  type ToasterProps,
+} from '@oakoss/ui/components/ui/feedback/toast/toast';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
+import { Field, FieldLabel } from '@oakoss/ui/components/ui/inputs/field';
+import { Input } from '@oakoss/ui/components/ui/inputs/input';
+import { TextField } from '@oakoss/ui/components/ui/inputs/text-field';
 import {
   Dialog,
   DialogHeader,
@@ -29,6 +36,29 @@ import {
   messages,
   resetDemoStore,
 } from './toast-demo';
+
+// Return in the field shows a toast without leaving it, so on a phone the
+// on-screen keyboard stays open: the stack should sit above it.
+function KeyboardDemo(props: Omit<ToasterProps, 'store'>) {
+  return (
+    <>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          demoStore.show('Message sent', { duration: Infinity });
+        }}
+      >
+        <TextField>
+          <Field className="w-80">
+            <FieldLabel>Message</FieldLabel>
+            <Input enterKeyHint="send" />
+          </Field>
+        </TextField>
+      </form>
+      <Toaster {...props} store={demoStore} />
+    </>
+  );
+}
 
 const meta = {
   beforeEach: resetDemoStore,
@@ -291,4 +321,99 @@ export const ForcedColors: Story = {
     await expect(getComputedStyle(toast).borderTopWidth).toBe('1px');
   },
   tags: ['forced-colors'],
+};
+
+function showArchive(title: string, work?: Promise<undefined>) {
+  return demoStore.show(title, {
+    action: { label: 'Undo', onPress: () => work },
+    closeOnAction: false,
+    id: 'archive',
+  });
+}
+
+// An update in place keeps the action button, so keyboard focus stays on it.
+export const UpdateKeepsFocus: Story = {
+  play: async () => {
+    showArchive('Archived');
+    const toast = await findToast('Archived');
+    within(toast).getByRole('button', { name: 'Undo' }).focus();
+    showArchive('Archived 2 messages');
+    await findToast('Archived 2 messages');
+    await expect(document.activeElement).toHaveAccessibleName('Undo');
+    await expect(document.activeElement).toHaveAttribute(
+      'data-slot',
+      'toast-action',
+    );
+  },
+};
+
+// An old action settling after an update in place leaves the newer action's
+// pending state alone.
+export const OldActionKeepsNewPending: Story = {
+  play: async () => {
+    const first = Promise.withResolvers<undefined>();
+    const second = Promise.withResolvers<undefined>();
+    showArchive('Archiving', first.promise);
+    const toast = await findToast('Archiving');
+    const undo = within(toast).getByRole('button', { name: 'Undo' });
+    await userEvent.click(undo);
+    showArchive('Archiving 2 messages', second.promise);
+    await waitFor(async () => {
+      await expect(undo).not.toHaveAttribute('data-pending');
+    });
+    await userEvent.click(undo);
+    await waitFor(async () => {
+      await expect(undo).toHaveAttribute('data-pending', 'true');
+    });
+    first.resolve(undefined);
+    await new Promise((resolve) => {
+      setTimeout(resolve, 100);
+    });
+    await expect(undo).toHaveAttribute('data-pending', 'true');
+    second.resolve(undefined);
+    await waitFor(async () => {
+      await expect(undo).not.toHaveAttribute('data-pending');
+    });
+  },
+};
+
+// A toast whose exit never settles, here under an endless animation, still
+// leaves.
+export const ExitWithoutEnd: Story = {
+  play: async () => {
+    const key = demoStore.show('Saved', { duration: Infinity });
+    const toast = await findToast('Saved');
+    toast.animate([{ opacity: 1 }, { opacity: 0.9 }], {
+      duration: 1000,
+      iterations: Infinity,
+    });
+    demoStore.close(key);
+    await waitFor(
+      async () => {
+        await expect(toast).not.toBeInTheDocument();
+      },
+      { timeout: 3000 },
+    );
+  },
+};
+
+// For a hand check on a phone: focus the field, then send. The field keeps
+// focus, so the keyboard stays up under the toast.
+export const KeyboardBottomStack: Story = {
+  play: async ({ canvas }) => {
+    const field = canvas.getByRole('textbox', { name: 'Message' });
+    await userEvent.type(field, 'Hello{Enter}');
+    await findToast('Message sent');
+    await expect(field).toHaveFocus();
+  },
+  render: (args) => <KeyboardDemo {...args} />,
+};
+
+export const KeyboardTopStack: Story = {
+  ...KeyboardBottomStack,
+  args: { placement: 'top center' },
+  play: async (context) => {
+    await KeyboardBottomStack.play?.(context);
+    await expect(part('toast-viewport').getBoundingClientRect().top).toBe(0);
+  },
 };
