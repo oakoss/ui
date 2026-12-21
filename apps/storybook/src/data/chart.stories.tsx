@@ -22,6 +22,7 @@ import {
   browsersConfig,
   histogramChart,
   horizontalVisitorsChart,
+  tickLabels,
   visitorsChart,
   visitorsConfig,
 } from './chart-demo';
@@ -285,12 +286,6 @@ export const ForcedColors: Story = {
   },
   tags: ['forced-colors'],
 };
-
-function tickLabels() {
-  return [...document.querySelectorAll('svg text')].map(
-    (text) => text.textContent,
-  );
-}
 
 // Values and categories format in the app's locale, not the browser's, and so
 // do the ticks of a numeric axis that sets no format.

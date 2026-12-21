@@ -18,22 +18,6 @@ import {
   visitorsConfig,
 } from './chart-demo';
 
-function HideAll() {
-  return (
-    <ChartContainer
-      config={visitorsConfig}
-      description="Desktop and mobile visitors from January to June."
-      title="Visitors by month"
-    >
-      <ChartPlot
-        definition={visitorsBarsChart}
-        hiddenLabel="Every device is hidden"
-      />
-      <ChartLegend />
-    </ChartContainer>
-  );
-}
-
 const meta = {
   args: {
     children: <ChartPlot definition={visitorsChart} status="loading" />,
@@ -180,6 +164,17 @@ export const EmptyLabel: Story = {
 // Hiding every series says so, not that there's no data, and the legend
 // stays usable to bring one back.
 export const AllHidden: Story = {
+  args: {
+    children: (
+      <>
+        <ChartPlot
+          definition={visitorsBarsChart}
+          hiddenLabel="Every device is hidden"
+        />
+        <ChartLegend />
+      </>
+    ),
+  },
   play: async ({ canvas }) => {
     await waitFor(() => expect(canvas.getByRole('img')).toBeInTheDocument());
     await expect(document.querySelector('[data-slot=chart-empty]')).toBeNull();
@@ -198,5 +193,4 @@ export const AllHidden: Story = {
       expect(document.querySelector('[data-slot=chart-empty]')).toBeNull(),
     );
   },
-  render: () => <HideAll />,
 };

@@ -13,7 +13,7 @@ import { expect, waitFor } from 'storybook/test';
 import { tokenColor } from '#/helpers/color';
 import { part } from '#/helpers/parts';
 
-import { cellOf, InvoiceTable } from './table-demo';
+import { cellOf, cue, InvoiceTable } from './table-demo';
 
 const meta = {
   args: { containerClassName: 'w-72' },
@@ -24,10 +24,6 @@ const meta = {
 export default meta;
 
 type Story = StoryObj<typeof meta>;
-
-function cue(element: Element, pseudo: '::after' | '::before') {
-  return Number(getComputedStyle(element, pseudo).opacity);
-}
 
 async function scrollTo(options: ScrollToOptions) {
   const container = part('table-container');
