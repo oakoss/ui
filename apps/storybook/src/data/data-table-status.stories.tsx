@@ -8,7 +8,7 @@ import { bodyRows, PaymentsTable } from './data-table-demo';
 
 const meta = {
   component: PaymentsTable,
-  title: 'Data/Data Table/States',
+  title: 'Data/Data Table/Status',
 } satisfies Meta<typeof PaymentsTable>;
 
 export default meta;
