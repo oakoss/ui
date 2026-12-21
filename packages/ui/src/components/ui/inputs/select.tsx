@@ -38,7 +38,7 @@ import {
   missingFields,
   useValueMissing,
 } from '#/components/ui/inputs/report-value-missing';
-import { cx } from '#/lib/cx';
+import { cx, defined } from '#/lib/cx';
 
 const triggerStyles = tv({
   base: [
@@ -72,7 +72,7 @@ export type SelectProps<T extends object, M extends Mode = 'single'> = {
 
 export type SelectTriggerProps = {
   children?: ReactNode;
-  size?: InputSize;
+  size?: InputSize | undefined;
 } & Omit<AriaButtonProps, 'children'>;
 
 type Mode = 'multiple' | 'single';
@@ -193,7 +193,7 @@ function DecoratedTrigger({
 }: {
   children: ReactNode;
   ids: DecorationIds;
-  size?: InputSize;
+  size?: InputSize | undefined;
 }) {
   const context = useSlottedContext(ButtonContext);
   const [valueId, ...labelIds] = (context?.['aria-labelledby'] ?? '').split(
@@ -204,7 +204,7 @@ function DecoratedTrigger({
       ? undefined
       : [...labelIds, ids.start, valueId, ids.end].filter(Boolean).join(' ');
   return (
-    <SelectTrigger aria-labelledby={labelledBy} size={size}>
+    <SelectTrigger {...defined({ 'aria-labelledby': labelledBy })} size={size}>
       {children}
     </SelectTrigger>
   );

@@ -30,7 +30,7 @@ import {
   withReport,
 } from '#/components/ui/inputs/report-value-missing';
 import { TimeField } from '#/components/ui/inputs/time-field';
-import { cn, cx } from '#/lib/cx';
+import { cn, cx, defined } from '#/lib/cx';
 
 export type DateRangePickerLayoutProps = {
   // Name the time fields the popover adds when granularity includes a time.
@@ -40,7 +40,7 @@ export type DateRangePickerLayoutProps = {
 
 export type DateRangePickerProps<T extends DateValue = DateValue> = {
   errorTiming?: ErrorTiming;
-  granularity?: GranularityOf<T>;
+  granularity?: GranularityOf<T> | undefined;
   ref?: Ref<HTMLDivElement>;
   requiredLabel?: string;
 } & Omit<AriaDateRangePickerProps<T>, 'children' | 'granularity'> &
@@ -67,6 +67,7 @@ export function DateRangePicker<T extends DateValue = DateValue>({
   children,
   className,
   endTimeLabel = 'End time',
+  granularity,
   size,
   startTimeLabel = 'Start time',
   ...rest
@@ -82,6 +83,7 @@ export function DateRangePicker<T extends DateValue = DateValue>({
   return (
     <AriaDateRangePicker<T>
       {...fieldProps}
+      {...defined({ granularity })}
       className={cx('flex flex-col gap-2', className)}
       data-slot="date-range-picker"
       ref={missing.fieldRef}
@@ -131,11 +133,13 @@ export function DateRangePickerTime({
   const { granularity, timeRange } = state;
   const time = {
     ...props,
-    granularity: granularity === 'day' ? undefined : granularity,
-    placeholderValue:
-      placeholderValue && 'hour' in placeholderValue
-        ? placeholderValue
-        : undefined,
+    ...defined({
+      granularity: granularity === 'day' ? undefined : granularity,
+      placeholderValue:
+        placeholderValue && 'hour' in placeholderValue
+          ? placeholderValue
+          : undefined,
+    }),
   };
   return (
     <div className="flex flex-wrap gap-3" data-slot="date-range-picker-time">
@@ -188,12 +192,14 @@ function DateRangePickerFields({
       <DatePickerContent>
         <RangeCalendar {...calendarProps} />
         <DateRangePickerTime
+          {...defined({
+            hideTimeZone,
+            hourCycle,
+            isDisabled,
+            isReadOnly,
+            placeholderValue,
+          })}
           endLabel={endLabel}
-          hideTimeZone={hideTimeZone}
-          hourCycle={hourCycle}
-          isDisabled={isDisabled}
-          isReadOnly={isReadOnly}
-          placeholderValue={placeholderValue}
           startLabel={startLabel}
         />
       </DatePickerContent>

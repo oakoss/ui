@@ -29,7 +29,7 @@ import {
   MenuSeparator,
 } from '#/components/ui/overlays/menu-item';
 import { emptyState, itemTextValue } from '#/lib/collection';
-import { cn, cx } from '#/lib/cx';
+import { cn, cx, defined } from '#/lib/cx';
 
 // title names the dialog, which shows no heading.
 export type CommandDialogProps = {
@@ -141,13 +141,15 @@ export function CommandInput({
       className={cx('border-b border-border p-2', className)}
       data-slot="command-input-wrapper"
       {...props}
-      aria-label={isNamed ? ariaLabel || undefined : defaultSearchLabel}
+      {...defined({
+        'aria-label': isNamed ? ariaLabel || undefined : defaultSearchLabel,
+      })}
     >
       <InputGroup>
         <InputGroupAddon>
           <Icon.Search aria-hidden />
         </InputGroupAddon>
-        <Input data-slot="command-input" placeholder={placeholder} />
+        <Input data-slot="command-input" {...defined({ placeholder })} />
       </InputGroup>
     </AriaSearchField>
   );
@@ -179,7 +181,9 @@ export function CommandList<T extends object>({
         className,
       )}
       data-slot="command-list"
-      renderEmptyState={emptyState(emptyLabel, 'py-6 text-center')}
+      {...defined({
+        renderEmptyState: emptyState(emptyLabel, 'py-6 text-center'),
+      })}
       {...props}
     />
   );

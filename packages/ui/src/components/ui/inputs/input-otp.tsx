@@ -9,19 +9,22 @@ import {
   type ComponentProps,
   createContext,
   type FocusEvent,
+  type ForwardedRef,
   Fragment,
   type ReactNode,
   type Ref,
   use,
+  useMemo,
   useRef,
   useState,
 } from 'react';
+import { mergeRefs, useObjectRef } from 'react-aria';
 import {
   TextField as AriaTextField,
   type TextFieldProps as AriaTextFieldProps,
   InputContext,
   type InputProps,
-  useContextProps,
+  useSlottedContext,
 } from 'react-aria-components';
 import { tv } from 'tailwind-variants/lite';
 
@@ -34,7 +37,7 @@ import {
   requiredFields,
   useRequiredValue,
 } from '#/components/ui/inputs/report-value-missing';
-import { cn, cx } from '#/lib/cx';
+import { cn, cx, defined } from '#/lib/cx';
 
 export type InputOTPCharacters = 'alphanumeric' | 'digits';
 
@@ -61,9 +64,9 @@ export type InputOTPProps = Omit<
     | { children?: never; groupSize?: number }
   );
 
-type OTPOptions = Pick<
+type OTPOptions = { ref?: Ref<HTMLInputElement> | undefined } & Pick<
   InputOTPProps,
-  'nonce' | 'onComplete' | 'placeholder' | 'ref'
+  'nonce' | 'onComplete' | 'placeholder'
 > &
   Required<Pick<InputOTPProps, 'characters' | 'length' | 'pasteTransformer'>>;
 
@@ -113,11 +116,9 @@ export function InputOTP({
   const options: OTPOptions = {
     characters,
     length,
-    nonce,
-    onComplete,
     pasteTransformer: pasteTransformer ?? cleanPaste,
-    placeholder,
     ref,
+    ...defined({ nonce, onComplete, placeholder }),
   };
   const control = (
     <OTPControl options={options} setValue={code.setValue} value={code.value}>
@@ -205,7 +206,13 @@ function OTPControl({
   setValue: (value: string) => void;
   value: string;
 }) {
-  const [contextProps, ref] = useContextProps({}, ownRef ?? null, InputContext);
+  // The field's own placeholder, from options, replaces the context's.
+  const {
+    placeholder: _placeholder,
+    ref: contextRef,
+    ...contextProps
+  } = useSlottedContext(InputContext) ?? {};
+  const ref = useMergedRef(ownRef, contextRef);
   const { inputMode, pattern } = characterSets[characters];
   const paste = useOTPPaste(contextProps, value);
   return (
@@ -276,6 +283,15 @@ function useCode({
     onChange?.(code);
   };
   return { setValue, value: normalize(value ?? uncontrolled) };
+}
+
+// What useContextProps does with refs; its types can't take InputContext
+// under exactOptionalPropertyTypes.
+function useMergedRef<T>(
+  own: Ref<T> | undefined,
+  context: ForwardedRef<T> | undefined,
+) {
+  return useObjectRef(useMemo(() => mergeRefs(own, context), [own, context]));
 }
 
 // input-otp sets a pasted code from script, ignoring readOnly and firing no

@@ -29,7 +29,7 @@ import {
   isSubmitAttempt,
   reportFormPending,
 } from '#/hooks/use-field-validation';
-import { cn } from '#/lib/cx';
+import { cn, defined } from '#/lib/cx';
 
 export type FocusInvalidOptions = {
   isEnabled?: boolean;
@@ -71,7 +71,7 @@ export function Form({
       {...props}
       className={cn('flex flex-col gap-6', className)}
       ref={mergedRef}
-      validationErrors={validationErrors}
+      {...defined({ validationErrors })}
     >
       <FormPending
         hasAction={props.action !== undefined}

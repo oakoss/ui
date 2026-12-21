@@ -8,6 +8,7 @@ import {
   PaymentsTable,
   rowHeaders,
   ServerPaymentsTable,
+  ServerToClientTable,
 } from './data-table-demo';
 
 const meta = {
@@ -95,6 +96,18 @@ export const EmptyPageOfACountedResult: Story = {
     );
     await expect(pageLabel(canvas)).toHaveTextContent('Page 1 of 3');
   },
+};
+
+// Leaving server mode drops the server's total, so the pager counts the rows.
+export const ServerToClient: StoryObj<typeof ServerToClientTable> = {
+  play: async ({ canvas }) => {
+    await expect(pageLabel(canvas)).toHaveTextContent('Page 1 of 10');
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Page on the client' }),
+    );
+    await expect(pageLabel(canvas)).toHaveTextContent('Page 1 of 3');
+  },
+  render: () => <ServerToClientTable />,
 };
 
 // A linked row in server rows that arrive later takes focus once they do.

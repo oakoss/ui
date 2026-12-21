@@ -19,7 +19,7 @@ import {
   useRequiredValue,
 } from '#/components/ui/inputs/report-value-missing';
 import { Textarea, type TextareaProps } from '#/components/ui/inputs/textarea';
-import { cx } from '#/lib/cx';
+import { cx, defined } from '#/lib/cx';
 
 export type TextareaFieldProps = Omit<
   AriaTextFieldProps,
@@ -34,7 +34,10 @@ export type TextFieldProps = Omit<AriaTextFieldProps, 'children'> &
   RequiredProps &
   Shortcut<LayoutProps>;
 
-type LayoutProps = { placeholder?: string; size?: InputSize } & FieldMessages &
+type LayoutProps = {
+  placeholder?: string | undefined;
+  size?: InputSize | undefined;
+} & FieldMessages &
   InputGroupSlots;
 
 type RequiredProps = {
@@ -100,7 +103,7 @@ export function TextField({
     required.messages,
     required.props,
   );
-  const control = <Input placeholder={placeholder} size={size} />;
+  const control = <Input {...defined({ placeholder })} size={size} />;
   return (
     <AriaTextField
       {...fieldProps}

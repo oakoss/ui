@@ -31,7 +31,7 @@ import {
   fieldForm,
   isSubmitAttempt,
 } from '#/hooks/use-field-validation';
-import { cn, cx } from '#/lib/cx';
+import { cn, cx, defined } from '#/lib/cx';
 
 export type NumberFieldProps = {
   errorTiming?: ErrorTiming;
@@ -48,8 +48,8 @@ export type NumberFieldStepperProps = {
 export type NumberFieldSteppers = 'end' | 'none' | 'split' | 'start';
 
 type LayoutProps = {
-  placeholder?: string;
-  size?: InputSize;
+  placeholder?: string | undefined;
+  size?: InputSize | undefined;
   steppers?: NumberFieldSteppers;
 } & FieldMessages;
 
@@ -138,7 +138,11 @@ function NumberFieldGroup({
       {steppers === 'start' ? (
         <NumberFieldStepper side="start" slot="increment" />
       ) : null}
-      <Input className="tabular-nums" placeholder={placeholder} size={size} />
+      <Input
+        className="tabular-nums"
+        {...defined({ placeholder })}
+        size={size}
+      />
       {steppers === 'end' ? (
         <NumberFieldStepper side="end" slot="decrement" />
       ) : null}

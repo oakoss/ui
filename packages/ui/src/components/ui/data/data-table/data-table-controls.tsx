@@ -36,13 +36,13 @@ import {
 } from './use-data-table';
 
 export type DataTablePaginationProps = {
-  firstLabel?: string;
-  lastLabel?: string;
-  nextLabel?: string;
+  firstLabel?: string | undefined;
+  lastLabel?: string | undefined;
+  nextLabel?: string | undefined;
   pageLabel?: (page: number, pageCount: number) => string;
   pageSizeLabel?: string;
   pageSizes?: number[];
-  previousLabel?: string;
+  previousLabel?: string | undefined;
 } & ComponentProps<'div'>;
 
 type StepLabels = Pick<

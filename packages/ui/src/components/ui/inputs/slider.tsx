@@ -26,17 +26,25 @@ import {
   type FieldMessages,
   type Shortcut,
 } from '#/components/ui/inputs/field';
-import { cn, cx } from '#/lib/cx';
+import { cn, cx, defined } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
 
-export type SliderProps<T extends SliderValue = number> = Omit<
-  AriaSliderProps<T>,
-  'children'
-> &
-  Shortcut<Pick<FieldMessages, 'description' | 'label'>> &
+export type SliderProps<T extends SliderValue = number> = SliderBaseProps<T> &
   ThumbLabels<T>;
 
 export type SliderTrackProps = Omit<AriaSliderTrackProps, 'children'>;
+
+// SliderProps without the unresolved ThumbLabels<T>, which would type every
+// optional prop in a rest as possibly undefined.
+type ResolvedSliderProps<T extends SliderValue> = {
+  thumbLabels?: readonly string[];
+} & SliderBaseProps<T>;
+
+type SliderBaseProps<T extends SliderValue> = Omit<
+  AriaSliderProps<T>,
+  'children'
+> &
+  Shortcut<Pick<FieldMessages, 'description' | 'label'>>;
 
 type SliderValue = number | number[];
 
@@ -52,16 +60,20 @@ const ThumbLabelsContext = createContext<readonly string[] | undefined>(
   undefined,
 );
 
-export function Slider<T extends SliderValue = number>({
-  'aria-describedby': describedBy,
-  children,
-  className,
-  description,
-  label,
-  render,
-  thumbLabels,
-  ...props
-}: SliderProps<T>) {
+export function Slider<T extends SliderValue = number>(
+  sliderProps: SliderProps<T>,
+) {
+  const resolved: ResolvedSliderProps<T> = sliderProps;
+  const {
+    'aria-describedby': describedBy,
+    children,
+    className,
+    description,
+    label,
+    render,
+    thumbLabels,
+    ...props
+  } = resolved;
   const { describers, slots } = useDescriptionSlot(describedBy);
   return (
     <AriaSlider
@@ -200,7 +212,7 @@ function Thumb({
 }) {
   return (
     <AriaSliderThumb
-      aria-label={label}
+      {...defined({ 'aria-label': label })}
       className={cn(
         'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
         'size-4 rounded-full border-2 border-primary bg-background forced-colors:border-[ButtonText]',

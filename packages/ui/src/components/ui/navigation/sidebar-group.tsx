@@ -20,7 +20,7 @@ import {
   currentPage,
   useSidebarLayout,
 } from '#/components/ui/navigation/sidebar-provider';
-import { cn, cx } from '#/lib/cx';
+import { cn, cx, defined } from '#/lib/cx';
 
 const focusRing = cn(
   'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
@@ -167,7 +167,7 @@ export function SidebarGroupLabel({
         className,
       )}
       data-slot="sidebar-group-label"
-      id={id}
+      {...defined({ id })}
       slot="trigger"
     >
       {children}

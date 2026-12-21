@@ -2810,7 +2810,7 @@
       "name": "cx",
       "type": "registry:item",
       "title": "cx",
-      "description": "The class helpers every component uses: cn, which merges Tailwind classes with the theme's own scale names, and cx, which composes them with React Aria render props.",
+      "description": "The helpers every component uses: cn, which merges Tailwind classes with the theme's own scale names; cx, which composes them with React Aria render props; and defined, which leaves out undefined props for React Aria under exactOptionalPropertyTypes.",
       "dependencies": ["cn", "react-aria-components"],
       "files": [
         {
@@ -3756,6 +3756,7 @@
       ],
       "dependencies": [
         "input-otp@^1",
+        "react-aria",
         "react-aria-components",
         "tailwind-variants"
       ],

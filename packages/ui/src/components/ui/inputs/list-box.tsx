@@ -22,7 +22,7 @@ import {
   type PopoverContentProps,
 } from '#/components/ui/overlays/popover';
 import { emptyState, itemTextValue } from '#/lib/collection';
-import { cn, cx } from '#/lib/cx';
+import { cn, cx, defined } from '#/lib/cx';
 
 export type ListBoxItemProps<T extends object = object> = {
   children?: ReactNode;
@@ -43,13 +43,13 @@ export type ListKind = 'combobox' | 'select';
 // page as it scrolls into view.
 type ListBoxProps<T extends object> = {
   children?: ((item: T) => ReactNode) | ReactNode;
-  dependencies?: readonly unknown[];
+  dependencies?: readonly unknown[] | undefined;
   emptyLabel?: string;
   isLoadingMore?: boolean;
-  items?: Iterable<T>;
+  items?: Iterable<T> | undefined;
   kind: ListKind;
   loadMore?: ReactNode;
-  onLoadMore?: () => void;
+  onLoadMore?: (() => void) | undefined;
 };
 
 export function ListBox<T extends object>({
@@ -69,15 +69,17 @@ export function ListBox<T extends object>({
     <AriaListBox<T>
       className="max-h-[inherit] overflow-y-auto overscroll-contain outline-hidden"
       data-slot={`${kind}-list`}
-      renderEmptyState={emptyState(emptyLabel, 'px-2 py-1.5')}
+      {...defined({ renderEmptyState: emptyState(emptyLabel, 'px-2 py-1.5') })}
     >
-      <Collection dependencies={dependencies} items={items ?? context?.items}>
+      <Collection
+        {...defined({ dependencies, items: items ?? context?.items })}
+      >
         {children}
       </Collection>
       {onLoadMore === undefined ? null : (
         <AriaListBoxLoadMoreItem
           className="flex justify-center py-1.5"
-          isLoading={isLoadingMore}
+          {...defined({ isLoading: isLoadingMore })}
           onLoadMore={onLoadMore}
         >
           {loadMore}
@@ -126,7 +128,7 @@ export function ListBoxItem<T extends object>({
         className,
       )}
       data-slot={`${kind}-item`}
-      textValue={itemTextValue(textValue, children)}
+      {...defined({ textValue: itemTextValue(textValue, children) })}
       {...props}
     >
       {composeRenderProps(

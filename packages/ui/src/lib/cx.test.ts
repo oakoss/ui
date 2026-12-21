@@ -1,7 +1,7 @@
 import { tv } from 'tailwind-variants/lite';
 import { describe, expect, test } from 'vitest';
 
-import { cn, cx } from '#/lib/cx';
+import { cn, cx, defined } from '#/lib/cx';
 
 // Checked by typecheck: each @ts-expect-error fails the build if its line
 // starts compiling.
@@ -53,5 +53,24 @@ describe('cx', () => {
 
     expect(className({ tone: 'bg-emerald-500' })).toBe('px-2 bg-emerald-500');
     expect(className({ tone: '' })).toBe('bg-primary px-2');
+  });
+});
+
+describe('defined', () => {
+  test('drops only undefined', () => {
+    expect(
+      defined({ a: undefined, b: null, c: 0, d: false, e: '' }),
+    ).toStrictEqual({ b: null, c: 0, d: false, e: '' });
+  });
+
+  // Checked by typecheck: the result fits a target whose optional props
+  // reject an explicit undefined, and still checks each value's type.
+  test('types each prop as optional', () => {
+    type Target = { href?: string; rel?: string };
+    const href: string | undefined = undefined;
+    const fits: Target = defined({ href, rel: 'next' });
+    // @ts-expect-error a number isn't a string
+    const wrong: Target = defined({ href: 1 });
+    expect([fits, wrong]).toHaveLength(2);
   });
 });

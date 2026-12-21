@@ -20,6 +20,8 @@ import {
   type InteractiveColorLegendChange,
 } from '@tanstack/charts/legend';
 
+import { defined } from '#/lib/cx';
+
 // Each key names a series or category; an entry with a color is a series.
 export type ChartConfig = Record<
   string,
@@ -60,7 +62,7 @@ export const chartBarStates = [
 ] as const;
 
 export type ChartDefaults = {
-  color?: ChartColorOptions;
+  color?: ChartColorOptions | undefined;
   content: NonNullable<ChartTooltipOptions['content']>;
   control: ChartControl;
   // Formats a numeric axis's ticks when it sets no `format`.
@@ -99,10 +101,9 @@ export function chartColor(
   return {
     domain: keys,
     legend: {
-      filterMark,
+      ...defined({ filterMark, seriesVisible }),
       height: () => 0,
       render: () => ({ children: [], key: 'chart-series', kind: 'group' }),
-      seriesVisible,
     },
     range: keys.map((key) => config[key]?.color ?? 'currentColor'),
   };
@@ -316,10 +317,12 @@ export function chartTooltipText(
       label: seriesText(point, config),
       value: rowText(point, heading, format),
     })),
-    title:
-      heading === undefined
-        ? undefined
-        : categoryText(first, heading, config, format),
+    ...defined({
+      title:
+        heading === undefined
+          ? undefined
+          : categoryText(first, heading, config, format),
+    }),
   };
 }
 
@@ -397,7 +400,9 @@ export function withChartDefaults<
   const options = {
     controls: [...(definition.controls ?? []), defaults.control],
     focusRing: definition.focusRing ?? chartFocusRing,
-    tooltip: withTooltipContent(definition.tooltip, defaults.content),
+    ...defined({
+      tooltip: withTooltipContent(definition.tooltip, defaults.content),
+    }),
   };
   if ('chart' in definition) {
     const { chart } = definition;
@@ -470,7 +475,7 @@ function withSeriesStates(mark: ChartSpecMark): ChartSpecMark {
 function withSpecDefaults(spec: ChartSpec, defaults: ChartDefaults): ChartSpec {
   return {
     ...spec,
-    color: spec.color ?? defaults.color,
+    ...defined({ color: spec.color ?? defaults.color }),
     marks: spec.marks.map((mark) => withSeriesStates(mark)),
     scales: Object.fromEntries(
       Object.entries(spec.scales).map(([key, scale]) => [

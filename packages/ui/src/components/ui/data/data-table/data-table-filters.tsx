@@ -28,7 +28,7 @@ import {
   SearchField,
   type SearchFieldProps,
 } from '#/components/ui/inputs/search-field';
-import { cn, cx } from '#/lib/cx';
+import { cn, cx, defined } from '#/lib/cx';
 
 import {
   columnLabel,
@@ -263,7 +263,9 @@ function FacetTrigger({
 }) {
   return (
     <Button
-      aria-label={selected === null ? undefined : `${name} ${selected}`}
+      {...defined({
+        'aria-label': selected === null ? undefined : `${name} ${selected}`,
+      })}
       className="border-dashed"
       intent="neutral"
       size="sm"

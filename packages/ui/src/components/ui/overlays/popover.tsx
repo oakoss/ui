@@ -17,7 +17,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '#/components/ui/overlays/dialog';
-import { cn } from '#/lib/cx';
+import { cn, defined } from '#/lib/cx';
 
 export type PopoverContentProps = {
   children: ReactNode;
@@ -48,9 +48,11 @@ export function Popover({
   return (
     <PopoverContent {...props}>
       <AriaDialog
-        aria-describedby={ariaDescribedby}
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabelledby}
+        {...defined({
+          'aria-describedby': ariaDescribedby,
+          'aria-label': ariaLabel,
+          'aria-labelledby': ariaLabelledby,
+        })}
         className="-mx-popover -my-1.5 flex flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-popover py-1.5 outline-hidden"
         data-slot="popover"
       >

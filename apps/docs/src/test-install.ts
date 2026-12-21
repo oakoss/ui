@@ -103,6 +103,19 @@ async function finish(app: string, origin: string) {
   const name = path.basename(app);
   writeSmoke(app, docs);
   await step(app, 'typecheck', ['pnpm', 'exec', 'tsc', '--noEmit']);
+  // An app that builds declaration files names every exported type, which
+  // a plain typecheck never does.
+  await step(app, 'declarations', [
+    'pnpm',
+    'exec',
+    'tsc',
+    '--noEmit',
+    'false',
+    '--declaration',
+    '--emitDeclarationOnly',
+    '--outDir',
+    'declarations',
+  ]);
   await step(app, 'build', [
     'pnpm',
     'exec',

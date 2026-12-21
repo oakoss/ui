@@ -79,7 +79,7 @@ export type ToastPromiseStates<T> = {
 };
 
 export type ToastShowOptions = {
-  custom?: (id: string) => ReactNode;
+  custom?: ((id: string) => ReactNode) | undefined;
 } & ToastOptions;
 
 export type ToastTimer = { pause: () => void; resume: () => void };

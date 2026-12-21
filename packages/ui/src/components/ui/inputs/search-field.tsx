@@ -22,7 +22,7 @@ import {
   requiredFields,
   useRequiredValue,
 } from '#/components/ui/inputs/report-value-missing';
-import { cn, cx } from '#/lib/cx';
+import { cn, cx, defined } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
 
 const defaultSearchLabel = 'Search';
@@ -36,8 +36,8 @@ export type SearchFieldProps = {
 
 type LayoutProps = {
   enterKeyHint?: InputHTMLAttributes<HTMLInputElement>['enterKeyHint'];
-  placeholder?: string;
-  size?: InputSize;
+  placeholder?: string | undefined;
+  size?: InputSize | undefined;
 } & FieldMessages &
   InputGroupSlots;
 
@@ -68,11 +68,12 @@ export function SearchField({
   return (
     <AriaSearchField
       {...fieldProps}
-      aria-label={
-        isNamed || children !== undefined
-          ? ariaLabel || undefined
-          : defaultSearchLabel
-      }
+      {...defined({
+        'aria-label':
+          isNamed || children !== undefined
+            ? ariaLabel || undefined
+            : defaultSearchLabel,
+      })}
       className={cx('group/search-field flex flex-col gap-2', className)}
       data-slot="search-field"
       {...required.fieldProps}
@@ -128,7 +129,7 @@ function Control({
       )}
       <Input
         enterKeyHint={enterKeyHint}
-        placeholder={placeholder}
+        {...defined({ placeholder })}
         size={size}
       />
       {end === null ? null : <Decoration align="inline-end">{end}</Decoration>}

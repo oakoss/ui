@@ -24,11 +24,11 @@ export type CommitOn = 'blur' | 'change';
 
 // A DateRangePicker's server errors come under its startName and endName.
 type GateProps<A extends unknown[]> = {
-  endName?: string;
-  isInvalid?: boolean;
-  name?: string;
-  onChange?: (...args: A) => void;
-  startName?: string;
+  endName?: string | undefined;
+  isInvalid?: boolean | undefined;
+  name?: string | undefined;
+  onChange?: ((...args: A) => void) | undefined;
+  startName?: string | undefined;
 };
 
 // The form a field belongs to, from its first control's `form`, which follows
@@ -50,8 +50,12 @@ export function fieldForm(field: Element): HTMLFormElement | null {
 export function useErrorGate<A extends unknown[]>(
   ref: RefObject<HTMLElement | null>,
   props: GateProps<A>,
-  options: { commitOn: CommitOn; isAria: boolean; timing?: ErrorTiming },
-) {
+  options: {
+    commitOn: CommitOn;
+    isAria: boolean;
+    timing?: ErrorTiming | undefined;
+  },
+): { isInvalid?: boolean; onChange: (...args: A) => void } {
   const shown = useShown(ref, options);
   const serverErrors = use(FormValidationContext);
   const hasServerError = [props.name, props.startName, props.endName].some(
@@ -62,10 +66,9 @@ export function useErrorGate<A extends unknown[]>(
     props.isInvalid === undefined &&
     !shown.isShown &&
     !hasServerError;
-  return {
-    isInvalid: isHidden ? false : props.isInvalid,
-    onChange: chain(props.onChange, shown.markChanged),
-  };
+  const isInvalid = isHidden ? false : props.isInvalid;
+  const onChange = chain(props.onChange, shown.markChanged);
+  return isInvalid === undefined ? { onChange } : { isInvalid, onChange };
 }
 
 // Whether the form's last submit attempt found the field missing, by
@@ -184,7 +187,10 @@ function useCommit(ref: RefObject<HTMLElement | null>, commitOn: CommitOn) {
 
 function useShown(
   ref: RefObject<HTMLElement | null>,
-  { commitOn, timing }: { commitOn: CommitOn; timing?: ErrorTiming },
+  {
+    commitOn,
+    timing,
+  }: { commitOn: CommitOn; timing?: ErrorTiming | undefined },
 ) {
   const formTiming = use(ErrorTimingContext);
   const resolved = timing ?? formTiming ?? 'commit';

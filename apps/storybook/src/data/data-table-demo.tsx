@@ -190,6 +190,26 @@ export function ServerPaymentsTable({
   );
 }
 
+// A table that starts on server pages, with a total past its rows, and
+// switches to paging all the payments itself, as an app does once the whole
+// result has loaded.
+export function ServerToClientTable() {
+  const [isServer, setIsServer] = useState(true);
+  const mode = isServer ? { mode: 'server' as const, rowCount: 100 } : {};
+  const table = useDataTable({
+    columns: paymentColumns.slice(1),
+    data: isServer ? payments.slice(0, 10) : payments,
+    ...mode,
+  });
+  return (
+    <DataTable className="w-4xl max-w-full" table={table}>
+      <Button onPress={() => setIsServer(false)}>Page on the client</Button>
+      <DataTableContent aria-label="Payments" />
+      <DataTablePagination />
+    </DataTable>
+  );
+}
+
 function serverPage({
   pagination,
   sorting,

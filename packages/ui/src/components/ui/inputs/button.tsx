@@ -10,7 +10,7 @@ import { useFormStatus } from 'react-dom';
 import { tv, type VariantProps } from 'tailwind-variants/lite';
 
 import { Spinner } from '#/components/ui/feedback/spinner';
-import { cn, cx } from '#/lib/cx';
+import { cn, cx, defined } from '#/lib/cx';
 
 const defaults = {
   fullWidth: false,
@@ -79,7 +79,7 @@ const styles = tv({
 });
 
 export type ButtonProps = {
-  pendingLabel?: string;
+  pendingLabel?: string | undefined;
   ref?: Ref<HTMLButtonElement>;
 } & AriaButtonProps &
   ButtonSizeProps &
@@ -133,8 +133,8 @@ export function Button({
       data-intent={intent ?? defaults.intent}
       data-size={size ?? defaults.size}
       data-variant={variant ?? defaults.variant}
-      // Undefined, not false, while idle, so ButtonContext's isPending applies.
-      isPending={isPending ?? (isSubmitting || undefined)}
+      // Unset, not false, while idle, so ButtonContext's isPending applies.
+      {...defined({ isPending: isPending ?? (isSubmitting || undefined) })}
     >
       {composeRenderProps(children, (resolved, { isPending }) => (
         <>

@@ -14,7 +14,7 @@ import { tv, type VariantProps } from 'tailwind-variants/lite';
 import * as Icon from '#/components/icons';
 import { FieldDescription, FieldLabel } from '#/components/ui/inputs/field';
 import { emptyState, itemTextValue } from '#/lib/collection';
-import { cn, cx } from '#/lib/cx';
+import { cn, cx, defined } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
 
 const focusRing = cn(
@@ -104,7 +104,7 @@ export function Tag({
       )}
       data-intent={intent}
       data-slot="tag"
-      textValue={itemTextValue(textValue, children)}
+      {...defined({ textValue: itemTextValue(textValue, children) })}
       {...props}
     >
       {({ allowsRemoving }) => (
@@ -141,9 +141,11 @@ export function TagGroup<T extends object>({
         // Focus lands on the list once the last tag is removed.
         className={cn(focusRing, 'flex flex-wrap gap-1.5 rounded-sm')}
         data-slot="tag-list"
-        dependencies={dependencies}
-        items={items}
-        renderEmptyState={emptyState(emptyLabel)}
+        {...defined({
+          dependencies,
+          items,
+          renderEmptyState: emptyState(emptyLabel),
+        })}
       >
         {children}
       </AriaTagList>

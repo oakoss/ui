@@ -15,12 +15,12 @@ import {
 // stickyTop and stickyStart find elements that may stick to those edges. A
 // caller's own ref to the container goes in `ref`.
 type RegionOptions<T> = {
-  'aria-label'?: string;
-  'aria-labelledby'?: string;
+  'aria-label'?: string | undefined;
+  'aria-labelledby'?: string | undefined;
   labelSelector?: string;
-  ref?: Ref<T>;
-  stickyStart?: string;
-  stickyTop?: string;
+  ref?: Ref<T> | undefined;
+  stickyStart?: string | undefined;
+  stickyTop?: string | undefined;
 };
 
 type Scrolled = { isPastStart: boolean; isPastTop: boolean };
@@ -34,7 +34,7 @@ export function useScrollContainer<T extends HTMLElement>({
   'aria-labelledby': labelledBy,
   ref,
   ...props
-}: { ref?: Ref<T> } & HTMLAttributes<T>) {
+}: { ref?: Ref<T> | undefined } & HTMLAttributes<T>) {
   const name = { 'aria-label': label, 'aria-labelledby': labelledBy };
   const { props: region } = useScrollRegion<T>({ ...name, ref });
   return {

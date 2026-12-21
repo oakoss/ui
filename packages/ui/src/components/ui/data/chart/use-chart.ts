@@ -18,6 +18,8 @@ import {
 } from 'react';
 import { useDateFormatter, useNumberFormatter } from 'react-aria';
 
+import { defined } from '#/lib/cx';
+
 import {
   chartColor,
   type ChartConfig,
@@ -98,10 +100,12 @@ type ChartPlotOptions<
   TYValue extends ChartValue,
 > = {
   definition: DomChartDefinition<TDatum, TXValue, TYValue>;
-  onFocusGroupChange?: (
-    points: readonly ChartPoint<TDatum, TXValue, TYValue>[],
-  ) => void;
-  onRender?: (context: ChartRenderContext<TDatum, TXValue, TYValue>) => void;
+  onFocusGroupChange?:
+    | ((points: readonly ChartPoint<TDatum, TXValue, TYValue>[]) => void)
+    | undefined;
+  onRender?:
+    | ((context: ChartRenderContext<TDatum, TXValue, TYValue>) => void)
+    | undefined;
 };
 
 export function useChartContainer<TProps extends ChartContainerOptions>({
@@ -164,9 +168,11 @@ export function useChartFormatter(
   const number = options.number ?? defaultNumber;
   const date = options.date ?? defaultDate;
   const numberFormatter = useNumberFormatter(
-    useStableValue(number, optionsKey),
+    useStableValue(defined(number), optionsKey),
   );
-  const dateFormatter = useDateFormatter(useStableValue(date, optionsKey));
+  const dateFormatter = useDateFormatter(
+    useStableValue(defined(date), optionsKey),
+  );
   return useCallback(
     (value: ChartValue) => {
       if (typeof value === 'number') return numberFormatter.format(value);
@@ -288,9 +294,9 @@ function useHiddenSeries({
   hiddenSeries,
   onHiddenSeriesChange,
 }: {
-  defaultHiddenSeries?: ChartSeriesKeys;
-  hiddenSeries?: ChartSeriesKeys;
-  onHiddenSeriesChange?: (hidden: Set<string>) => void;
+  defaultHiddenSeries?: ChartSeriesKeys | undefined;
+  hiddenSeries?: ChartSeriesKeys | undefined;
+  onHiddenSeriesChange?: ((hidden: Set<string>) => void) | undefined;
 }) {
   const [own, setOwn] = useState(() => new Set(defaultHiddenSeries));
   const hidden = useStableSet(hiddenSeries ?? own);

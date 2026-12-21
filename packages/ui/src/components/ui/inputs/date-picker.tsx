@@ -36,7 +36,7 @@ import {
 } from '#/components/ui/inputs/report-value-missing';
 import { TimeField } from '#/components/ui/inputs/time-field';
 import { Popover, type PopoverProps } from '#/components/ui/overlays/popover';
-import { cn, cx } from '#/lib/cx';
+import { cn, cx, defined } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
 
 export type DatePickerCalendarProps = {
@@ -56,7 +56,7 @@ export type DatePickerLayoutProps = {
 
 export type DatePickerProps<T extends DateValue = DateValue> = {
   errorTiming?: ErrorTiming;
-  granularity?: GranularityOf<T>;
+  granularity?: GranularityOf<T> | undefined;
   ref?: Ref<HTMLDivElement>;
   requiredLabel?: string;
 } & Omit<AriaDatePickerProps<T>, 'children' | 'granularity'> &
@@ -72,6 +72,7 @@ export function DatePicker<T extends DateValue = DateValue>({
   calendarProps,
   children,
   className,
+  granularity,
   size,
   timeLabel = 'Time',
   ...rest
@@ -84,6 +85,7 @@ export function DatePicker<T extends DateValue = DateValue>({
   return (
     <AriaDatePicker<T>
       {...fieldProps}
+      {...defined({ granularity })}
       className={cx('flex flex-col gap-2', className)}
       data-slot="date-picker"
       ref={missing.fieldRef}
@@ -173,11 +175,13 @@ export function DatePickerTime({
   return (
     <TimeField
       {...props}
-      granularity={granularity === 'day' ? undefined : granularity}
+      {...defined({
+        granularity: granularity === 'day' ? undefined : granularity,
+        placeholderValue: placeholderTime,
+      })}
       onChange={(value) => {
         if (value !== null) state.setTimeValue(value);
       }}
-      placeholderValue={placeholderTime}
       value={state.timeValue}
     />
   );
@@ -226,12 +230,14 @@ function DatePickerFields({
       <DatePickerContent>
         <Calendar {...calendarProps} />
         <DatePickerTime
-          hideTimeZone={hideTimeZone}
-          hourCycle={hourCycle}
-          isDisabled={isDisabled}
-          isReadOnly={isReadOnly}
+          {...defined({
+            hideTimeZone,
+            hourCycle,
+            isDisabled,
+            isReadOnly,
+            placeholderValue,
+          })}
           label={label}
-          placeholderValue={placeholderValue}
         />
       </DatePickerContent>
     </>

@@ -65,7 +65,7 @@ export type InputGroupAddonProps = {
   align?: 'block-end' | 'block-start' | 'inline-end' | 'inline-start';
 } & ComponentProps<'div'>;
 
-export type InputGroupProps = { size?: InputSize } & Omit<
+export type InputGroupProps = { size?: InputSize | undefined } & Omit<
   AriaGroupProps,
   'role'
 >;
@@ -92,7 +92,7 @@ export function DecoratedInputGroup({
 }: {
   axis: 'block' | 'inline';
   children: ReactNode;
-  size?: InputSize;
+  size?: InputSize | undefined;
 } & InputGroupSlots) {
   return (
     <InputGroup size={size}>
@@ -216,20 +216,16 @@ export function useFieldDecorations({
 // Aria appends after the description and error; on the input they'd replace
 // them. The caller places decorations, in a DecoratedInputGroup or its own
 // control.
-export function useFieldShortcut<Props extends { 'aria-describedby'?: string }>(
-  slots: FieldMessages & InputGroupSlots,
-  props: Props,
-) {
+export function useFieldShortcut<
+  Props extends { 'aria-describedby'?: string | undefined },
+>(slots: FieldMessages & InputGroupSlots, props: Props) {
   const { ids, ...field } = useFieldDecorations(slots);
+  const { 'aria-describedby': own, ...rest } = props;
+  const describedBy = [own, ids.start, ids.end].filter(Boolean).join(' ');
   return {
     ...field,
-    fieldProps: {
-      ...props,
-      'aria-describedby':
-        [props['aria-describedby'], ids.start, ids.end]
-          .filter(Boolean)
-          .join(' ') || undefined,
-    },
+    fieldProps:
+      describedBy === '' ? rest : { ...rest, 'aria-describedby': describedBy },
   };
 }
 

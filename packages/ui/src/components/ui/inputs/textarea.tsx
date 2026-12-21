@@ -37,10 +37,10 @@ const styles = tv({
 });
 
 export type TextareaProps = {
-  autoGrow?: boolean;
-  maxRows?: number;
-  minRows?: number;
-  size?: InputSize;
+  autoGrow?: boolean | undefined;
+  maxRows?: number | undefined;
+  minRows?: number | undefined;
+  size?: InputSize | undefined;
 } & Omit<AriaTextAreaProps, 'rows'>;
 
 export function Textarea({

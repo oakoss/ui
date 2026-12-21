@@ -118,17 +118,17 @@ export function ChartLegend({
 export function ChartTable({
   categoryLabel = 'Category',
   className,
-  defaultExpanded,
   label = 'View as table',
   seriesLabel = 'Series',
   valueLabel = 'Value',
+  ...props
 }: ChartTableProps) {
   const { scenes } = useChart();
   return (
     <Collapsible
       className={cn('flex flex-col gap-2', className)}
       data-slot="chart-table"
-      defaultExpanded={defaultExpanded}
+      {...props}
     >
       <CollapsibleTrigger
         className={cn(

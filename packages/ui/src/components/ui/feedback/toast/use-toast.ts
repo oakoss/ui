@@ -1,5 +1,6 @@
 import {
   type FocusEvent,
+  type HTMLAttributes,
   type KeyboardEvent,
   type PointerEvent,
   type RefObject,
@@ -16,8 +17,10 @@ import { useFocusVisible } from 'react-aria/useFocusVisible';
 import { useFocusWithin } from 'react-aria/useFocusWithin';
 import { useHover } from 'react-aria/useHover';
 import { useInteractOutside } from 'react-aria/useInteractOutside';
-import { useKeyboard } from 'react-aria/useKeyboard';
+import { type KeyboardResult, useKeyboard } from 'react-aria/useKeyboard';
 import { useToastRegion } from 'react-aria/useToast';
+
+import { defined } from '#/lib/cx';
 
 import type { ToastStore } from './toast-store';
 
@@ -144,6 +147,8 @@ function useToastStack({
       return next.set(instance, height);
     });
   };
+  // React's type: emitted declarations can't name React Aria's DOMAttributes.
+  const regionProps: HTMLAttributes<HTMLElement> = open.props;
   return {
     ...stackToasts({
       heights,
@@ -154,7 +159,7 @@ function useToastStack({
     }),
     isExpanded: isOpen,
     onHeight,
-    regionProps: open.props,
+    regionProps,
   };
 }
 
@@ -176,7 +181,7 @@ export function useToastLifecycle(
   ref: RefObject<HTMLElement | null>,
   { isExiting, key }: ToastItem,
   store: ToastStore,
-) {
+): { isEntering: boolean; keyboardProps: KeyboardResult['keyboardProps'] } {
   const isEntering = useEntering();
   useRemoveAfterExit(ref, isExiting, key, store);
   const { keyboardProps } = useKeyboard({
@@ -207,7 +212,11 @@ export function useToastRegionParts({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const stack = useToastStack({ isExpanded, items, ref, side, store, visible });
-  const { regionProps } = useToastRegion({ 'aria-label': label }, store, ref);
+  const { regionProps } = useToastRegion(
+    defined({ 'aria-label': label }),
+    store,
+    ref,
+  );
   useVisibleViewport(ref);
   // Unmounting while hovered or focused never ends React Aria's pause.
   useEffect(
@@ -217,15 +226,16 @@ export function useToastRegionParts({
     [store],
   );
   const isScrollable = useOverflows(ref, stack.height + toasterInset);
-  return {
-    ref,
-    regionProps: mergeProps(regionProps, stack.regionProps, {
+  const merged: HTMLAttributes<HTMLElement> = mergeProps(
+    regionProps,
+    stack.regionProps,
+    {
       'data-expanded': stack.isExpanded || undefined,
       'data-scrollable': isScrollable || undefined,
       ...(isScrollable && { tabIndex: 0 }),
-    }),
-    stack,
-  };
+    },
+  );
+  return { ref, regionProps: merged, stack };
 }
 
 // Touch and pen swipe a toast toward the stack's nearest edges; a mouse

@@ -369,7 +369,9 @@ export function isSelectionStale(state: DataTableState) {
 
 export function withControlled(
   own: DataTableState,
-  controlled: Partial<DataTableState> = {},
+  controlled: {
+    [K in keyof DataTableState]?: DataTableState[K] | undefined;
+  } = {},
 ): DataTableState {
   return {
     columnFilters: controlled.columnFilters ?? own.columnFilters,

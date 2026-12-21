@@ -148,7 +148,10 @@ const reportKey = '@oakoss/ui:value-missing';
 function useBehavior({
   slot,
   validationBehavior,
-}: Pick<AriaCheckboxGroupProps, 'slot' | 'validationBehavior'>) {
+}: {
+  slot?: AriaCheckboxGroupProps['slot'];
+  validationBehavior?: AriaCheckboxGroupProps['validationBehavior'];
+}) {
   const context = useSlottedContext(CheckboxGroupContext, slot);
   const form = useSlottedContext(FormContext);
   return (

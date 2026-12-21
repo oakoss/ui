@@ -10,7 +10,7 @@ import {
   type PopoverContentProps,
 } from '#/components/ui/overlays/popover';
 import { emptyState } from '#/lib/collection';
-import { cn } from '#/lib/cx';
+import { cn, defined } from '#/lib/cx';
 
 export type MenuContentProps<T extends object = object> = {
   className?: string;
@@ -36,16 +36,15 @@ export function MenuContent<T extends object>({
   return (
     <PopoverContent
       className={cn('w-auto min-w-32 p-1', className)}
-      crossOffset={crossOffset}
+      {...defined({ crossOffset, offset, placement, shouldFlip })}
       data-slot={`${kind}-${part}`}
-      offset={offset}
-      placement={placement}
-      shouldFlip={shouldFlip}
     >
       <AriaMenu<T>
         className="max-h-[inherit] overflow-y-auto overscroll-contain outline-hidden"
         data-slot={`${kind}-list`}
-        renderEmptyState={emptyState(emptyLabel, 'px-2 py-1.5')}
+        {...defined({
+          renderEmptyState: emptyState(emptyLabel, 'px-2 py-1.5'),
+        })}
         {...props}
       />
     </PopoverContent>

@@ -32,10 +32,10 @@ export type SidebarLayout = { isIcon: boolean; side: SidebarSide };
 
 export type SidebarProviderProps = {
   defaultOpen?: boolean;
-  isOpen?: boolean;
+  isOpen?: boolean | undefined;
   // The key that toggles the sidebar with Cmd or Ctrl; false turns it off.
   keyboardShortcut?: false | string;
-  onOpenChange?: (isOpen: boolean) => void;
+  onOpenChange?: ((isOpen: boolean) => void) | undefined;
   // The cookie an uncontrolled sidebar keeps its state in; false keeps none.
   persistKey?: false | string;
 } & ComponentProps<'div'>;

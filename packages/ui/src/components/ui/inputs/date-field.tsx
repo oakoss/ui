@@ -24,11 +24,11 @@ import {
   missingFields,
   useValueMissing,
 } from '#/components/ui/inputs/report-value-missing';
-import { cn, cx } from '#/lib/cx';
+import { cn, cx, defined } from '#/lib/cx';
 
 export type DateFieldGroupProps = {
   children: Exclude<ReactNode, boolean | null | undefined>;
-  size?: InputSize;
+  size?: InputSize | undefined;
 } & InputGroupSlots;
 
 export type DateFieldLayoutProps = { size?: InputSize } & FieldMessages &
@@ -36,7 +36,7 @@ export type DateFieldLayoutProps = { size?: InputSize } & FieldMessages &
 
 export type DateFieldProps<T extends DateValue = DateValue> = {
   errorTiming?: ErrorTiming;
-  granularity?: GranularityOf<T>;
+  granularity?: GranularityOf<T> | undefined;
   ref?: Ref<HTMLDivElement>;
   requiredLabel?: string;
 } & Omit<AriaDateFieldProps<T>, 'children' | 'granularity'> &
@@ -47,7 +47,7 @@ export type DateInputProps = Omit<AriaDateInputProps, 'children'>;
 // React Aria throws when the granularity is finer than the value holds: a
 // CalendarDate has no hour.
 export type GranularityOf<T extends DateValue> = T extends { hour: number }
-  ? AriaDateFieldProps<T>['granularity']
+  ? NonNullable<AriaDateFieldProps<T>['granularity']>
   : 'day';
 
 // Text on a Highlight fill opts out of forced colors, or the backplate covers
@@ -58,6 +58,7 @@ const segmentClass =
 export function DateField<T extends DateValue = DateValue>({
   children,
   className,
+  granularity,
   size,
   ...rest
 }: DateFieldProps<T>) {
@@ -69,6 +70,7 @@ export function DateField<T extends DateValue = DateValue>({
   return (
     <AriaDateField<T>
       {...fieldProps}
+      {...defined({ granularity })}
       className={cx('flex flex-col gap-2', className)}
       data-slot="date-field"
       ref={missing.fieldRef}
@@ -103,7 +105,10 @@ export function DateFieldGroup({
   const state = useSlottedContext(GroupContext);
   return (
     <GroupContext
-      value={{ isDisabled: state?.isDisabled, isInvalid: state?.isInvalid }}
+      value={defined({
+        isDisabled: state?.isDisabled,
+        isInvalid: state?.isInvalid,
+      })}
     >
       <DecoratedInputGroup axis="inline" size={size} {...decorations}>
         <GroupContext value={group}>{children}</GroupContext>

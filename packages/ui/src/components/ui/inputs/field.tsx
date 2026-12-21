@@ -115,7 +115,7 @@ const legendStyles = tv({
 });
 
 export type FieldErrorProps = {
-  errors?: readonly unknown[];
+  errors?: readonly unknown[] | undefined;
 } & AriaFieldErrorProps;
 
 export type FieldLegendProps = ComponentProps<'legend'> &
@@ -133,7 +133,7 @@ export type Shortcut<Layout> =
   | ({ children: Exclude<ReactNode, boolean | null | undefined> } & Partial<
       Record<keyof Layout, never>
     >)
-  | ({ children?: never } & Layout);
+  | ({ children?: undefined } & Layout);
 
 export function errorList(errors: readonly unknown[] | undefined): ReactNode {
   if (errors === undefined) return undefined;
