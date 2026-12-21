@@ -27,7 +27,7 @@ import {
 import { themes } from 'storybook/theming';
 
 import { checkLabelInName } from '#/helpers/label-in-name';
-import { parkPointer } from '#/helpers/pointer';
+import { parkPointer, resetFocusVisible } from '#/helpers/pointer';
 import { withTooltipCooldown } from '#/helpers/tooltip-cooldown';
 import { captureStory, watchInput } from '#/helpers/visual';
 
@@ -215,6 +215,7 @@ const preview: Preview = {
   },
   beforeEach: async () => {
     await parkPointer();
+    await resetFocusVisible();
     // React Aria keeps the last input type page-wide, and it decides whether
     // focus moved by a component draws a ring; keyboard draws one, as a fresh
     // page's unset type does.

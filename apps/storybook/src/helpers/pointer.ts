@@ -43,3 +43,17 @@ export async function parkPointer() {
   }
   await browser.commands.movePointerOffscreen();
 }
+
+// Presses Shift with the real keyboard. After a real click focuses an
+// element, Chromium matches :focus-visible on focus moved by code only
+// once the keyboard is used again, so without this an earlier story's click
+// hides a later story's ring.
+export async function resetFocusVisible() {
+  let browser;
+  try {
+    browser = await import('vitest/browser');
+  } catch {
+    return;
+  }
+  await browser.userEvent.keyboard('{Shift}');
+}

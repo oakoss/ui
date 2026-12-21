@@ -361,6 +361,35 @@ const linkedColumns = [
   ...paymentColumns.slice(2),
 ];
 
+// A link in each row's header cell stretches over the row, so a click
+// anywhere opens it, while the row's own controls keep their clicks.
+export const RowLink: Story = {
+  args: { columns: linkedColumns },
+  decorators: [
+    (Story) => (
+      <RouterProvider navigate={navigate}>
+        <Story />
+      </RouterProvider>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    navigate.mockClear();
+    const [row] = bodyRows(canvas);
+    const cells = within(row ?? document.body);
+    await expect(cells.getByRole('rowheader')).toContainElement(
+      cells.getByRole('link', { name: 'PAY-001' }),
+    );
+    await clickReal(cells.getByText('customer01@example.com'));
+    await waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith('/payments/PAY-001', undefined),
+    );
+    navigate.mockClear();
+    await userEvent.click(cells.getByRole('checkbox'));
+    await expect(cells.getByRole('checkbox')).toBeChecked();
+    await expect(navigate).not.toHaveBeenCalled();
+  },
+};
+
 function step(canvas: ReturnType<typeof within>, name: string) {
   return canvas.getByRole('button', { name });
 }
@@ -416,6 +445,9 @@ export const LinkedRowOnLaterPage: Story = {
       row.textContent.includes('PAY-015'),
     );
     await expect(linked).toHaveAttribute('aria-current', 'true');
+    const head = within(linked ?? document.body).getByRole('rowheader');
+    await waitFor(() => expect(head).toHaveFocus());
+    await expect(head.matches(':focus-visible')).toBe(true);
   },
 };
 
@@ -440,36 +472,5 @@ export const Phone: Story = {
     await expect(names).not.toContain('Last page');
     await expect(step(canvas, 'Next page')).toBeVisible();
     await expect(step(canvas, 'Previous page')).toBeVisible();
-  },
-};
-
-// Last in the file: run before LinkedRowOnLaterPage, it left that story's
-// linked cell without React Aria's keyboard focus ring. A link in each row's
-// header cell stretches over the row, so a click anywhere opens it, while
-// the row's own controls keep their clicks.
-export const RowLink: Story = {
-  args: { columns: linkedColumns },
-  decorators: [
-    (Story) => (
-      <RouterProvider navigate={navigate}>
-        <Story />
-      </RouterProvider>
-    ),
-  ],
-  play: async ({ canvas }) => {
-    navigate.mockClear();
-    const [row] = bodyRows(canvas);
-    const cells = within(row ?? document.body);
-    await expect(cells.getByRole('rowheader')).toContainElement(
-      cells.getByRole('link', { name: 'PAY-001' }),
-    );
-    await clickReal(cells.getByText('customer01@example.com'));
-    await waitFor(() =>
-      expect(navigate).toHaveBeenCalledWith('/payments/PAY-001', undefined),
-    );
-    navigate.mockClear();
-    await userEvent.click(cells.getByRole('checkbox'));
-    await expect(cells.getByRole('checkbox')).toBeChecked();
-    await expect(navigate).not.toHaveBeenCalled();
   },
 };
