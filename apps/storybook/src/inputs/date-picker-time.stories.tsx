@@ -43,6 +43,36 @@ async function openedTime() {
   return { dialog, time: within(dialog).getByRole('group', { name: 'Time' }) };
 }
 
+// A date and time value adds a time field under the calendar, named by
+// timeLabel.
+export const WithTime: Story = {
+  args: {
+    className: 'w-72',
+    defaultValue: parseDateTime('2026-03-14T09:30'),
+    timeLabel: 'Starts',
+  },
+  play: async () => {
+    const dialog = await screen.findByRole('dialog');
+    await settled(dialog);
+    await expect(
+      within(dialog).getByRole('group', { name: 'Starts' }),
+    ).toHaveTextContent(/9:30/u);
+  },
+};
+
+// The time field edits the picker's time.
+export const WithTimeEdits: Story = {
+  args: WithTime.args,
+  play: async ({ canvas }) => {
+    const group = canvas.getByRole('group', { name: 'Meeting' });
+    await settled(await screen.findByRole('dialog'));
+    const hour = screen.getByRole('spinbutton', { name: /^hour, Starts/u });
+    await userEvent.click(hour);
+    await userEvent.keyboard('{ArrowUp}');
+    await expect(group).toHaveTextContent(/10:30/u);
+  },
+};
+
 // The popover's time field, named "Time" by default, takes the picker's
 // granularity, hour cycle and hidden time zone.
 export const TimeProps: Story = {
