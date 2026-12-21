@@ -1,5 +1,0 @@
----
-'@oakoss/ui': minor
----
-
-Toast keeps all its files in its own folder: the store, stack logic and hooks move from lib/toast/ and hooks/ into components/ui/feedback/toast/, merged into toast-store.ts, toast-core.ts and use-toast.ts, and toast-body.tsx and toast-buttons.tsx merge into toast-item.tsx. toast() still comes from the toast component, which now also exports ToastStore, ToastCloseReason, toasterInset and toastPeek; the toastStore singleton is in toast-store.ts and option types such as ToastOptions are in toast-core.ts. To update, add toast again with --overwrite, point any import from lib/toast/ at those files, then delete the lib/toast/ folder, hooks/use-toast-lifecycle.ts, hooks/use-toast-region.ts, hooks/use-toast-stack.ts, hooks/use-toast-swipe.ts, and toast-body.tsx and toast-buttons.tsx beside the toast component. Search your code for lib/toast/ afterwards: the old lib/toast/toast-api.ts holds its own store, so a toast() call that still reaches it typechecks and shows nothing.
