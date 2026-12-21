@@ -11,6 +11,7 @@
   ],
   "labels": ["dependencies"],
   "minimumReleaseAge": "2 days",
+  "minimumReleaseAgePackageManagerSync": true,
   "packageRules": [
     {
       "description": "Reimplements group:allNonMajor plus digest updates, since the preset's minor/patch match misses digests",
