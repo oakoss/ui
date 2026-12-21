@@ -2871,6 +2871,27 @@
       ]
     },
     {
+      "name": "list-box",
+      "type": "registry:item",
+      "title": "List Box",
+      "description": "The list box Combobox and Select open: ListBox, its items, headers and sections, and the popover that holds it.",
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/icons",
+        "oakoss/ui/collection",
+        "oakoss/ui/popover"
+      ],
+      "dependencies": ["react-aria-components"],
+      "files": [
+        {
+          "path": "src/components/ui/inputs/list-box.tsx",
+          "type": "registry:ui",
+          "target": "@ui/inputs/list-box.tsx"
+        }
+      ]
+    },
+    {
       "name": "collection",
       "type": "registry:item",
       "title": "Collection",
@@ -3633,6 +3654,7 @@
         "oakoss/ui/field-validation",
         "oakoss/ui/input",
         "oakoss/ui/input-group",
+        "oakoss/ui/list-box",
         "oakoss/ui/popover",
         "oakoss/ui/spinner"
       ],
@@ -3647,11 +3669,6 @@
           "path": "src/components/ui/inputs/combobox.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/combobox.tsx"
-        },
-        {
-          "path": "src/components/ui/inputs/list-box.tsx",
-          "type": "registry:ui",
-          "target": "@ui/inputs/list-box.tsx"
         }
       ]
     },
@@ -3697,6 +3714,7 @@
         "oakoss/ui/field-validation",
         "oakoss/ui/input",
         "oakoss/ui/input-group",
+        "oakoss/ui/list-box",
         "oakoss/ui/popover"
       ],
       "dependencies": [
@@ -3710,11 +3728,6 @@
           "path": "src/components/ui/inputs/select.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/select.tsx"
-        },
-        {
-          "path": "src/components/ui/inputs/list-box.tsx",
-          "type": "registry:ui",
-          "target": "@ui/inputs/list-box.tsx"
         }
       ]
     },
@@ -4470,6 +4483,7 @@
         "oakoss/ui/badge",
         "oakoss/ui/button",
         "oakoss/ui/data-table",
+        "oakoss/ui/list-box",
         "oakoss/ui/search-field",
         "oakoss/ui/select",
         "oakoss/ui/tag-group"
