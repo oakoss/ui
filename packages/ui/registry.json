@@ -3690,7 +3690,6 @@
         "oakoss/ui/cx",
         "oakoss/ui/icons",
         "oakoss/ui/button",
-        "oakoss/ui/collection",
         "oakoss/ui/field",
         "oakoss/ui/field-validation",
         "oakoss/ui/input",
@@ -3750,7 +3749,6 @@
         "oakoss/ui/theme",
         "oakoss/ui/cx",
         "oakoss/ui/icons",
-        "oakoss/ui/collection",
         "oakoss/ui/field",
         "oakoss/ui/field-validation",
         "oakoss/ui/input",
@@ -4057,12 +4055,8 @@
       },
       "registryDependencies": [
         "oakoss/ui/theme",
-        "oakoss/ui/cx",
-        "oakoss/ui/icons",
-        "oakoss/ui/collection",
         "oakoss/ui/menu",
-        "oakoss/ui/menu-item",
-        "oakoss/ui/popover"
+        "oakoss/ui/menu-item"
       ],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "files": [
@@ -4083,12 +4077,8 @@
       },
       "registryDependencies": [
         "oakoss/ui/theme",
-        "oakoss/ui/cx",
-        "oakoss/ui/icons",
-        "oakoss/ui/collection",
         "oakoss/ui/menu",
-        "oakoss/ui/menu-item",
-        "oakoss/ui/popover"
+        "oakoss/ui/menu-item"
       ],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "files": [

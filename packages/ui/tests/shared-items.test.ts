@@ -2,22 +2,19 @@ import { expect, test } from 'vitest';
 
 import ui from '../registry.json';
 
-const shared = ui.items.filter(({ type }) => type === 'registry:item');
-const sharedPaths = shared.flatMap(({ files = [] }) =>
-  files.map(({ path }) => path),
+const owners = Map.groupBy(
+  ui.items.flatMap(({ files = [], name }) =>
+    files.map(({ path }) => ({ name, path })),
+  ),
+  ({ path }) => path,
 );
-const copies = sharedPaths
-  .map((path) => ({
-    items: ui.items
-      .filter(({ files = [] }) => files.some((file) => file.path === path))
-      .map(({ name }) => name),
-    path,
-  }))
-  .filter(({ items }) => items.length > 1);
+const copies = [...owners]
+  .filter(([, items]) => items.length > 1)
+  .map(([path, items]) => ({ items: items.map(({ name }) => name), path }));
 
 // A copy in a second item's files lets whichever installs last overwrite the
 // other's; items reach shared code through registryDependencies.
-test('files a shared item ships are in no other item', () => {
-  expect(shared.map(({ name }) => name)).toContain('field-validation');
+test('no file is in two items', () => {
+  expect(owners.get('src/lib/cx.ts')?.map(({ name }) => name)).toEqual(['cx']);
   expect(copies).toEqual([]);
 });
