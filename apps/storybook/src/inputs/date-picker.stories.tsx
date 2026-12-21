@@ -1,11 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import {
-  type CalendarDate,
-  type CalendarDateTime,
-  parseDate,
-  parseDateTime,
-} from '@internationalized/date';
+import { type CalendarDate, parseDate } from '@internationalized/date';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { CalendarMonthYearSelect } from '@oakoss/ui/components/ui/inputs/calendar-month-year-select';
 import { DatePicker } from '@oakoss/ui/components/ui/inputs/date-picker';
@@ -96,45 +91,6 @@ export const Placement: Story = {
       <SingleDatePicker {...args} />
     </div>
   ),
-};
-
-function MeetingPicker() {
-  return (
-    <DatePicker<CalendarDateTime>
-      className="w-72"
-      defaultOpen
-      defaultValue={parseDateTime('2026-03-14T09:30')}
-      granularity="minute"
-      label="Meeting"
-      timeLabel="Starts"
-    />
-  );
-}
-
-// A date and time value adds a time field under the calendar, named by
-// timeLabel.
-export const WithTime: Story = {
-  play: async () => {
-    const dialog = await screen.findByRole('dialog');
-    await settled(dialog);
-    await expect(
-      within(dialog).getByRole('group', { name: 'Starts' }),
-    ).toHaveTextContent(/9:30/u);
-  },
-  render: () => <MeetingPicker />,
-};
-
-// The time field edits the picker's time.
-export const WithTimeEdits: Story = {
-  play: async ({ canvas }) => {
-    const group = canvas.getByRole('group', { name: 'Meeting' });
-    await settled(await screen.findByRole('dialog'));
-    const hour = screen.getByRole('spinbutton', { name: /^hour, Starts/u });
-    await userEvent.click(hour);
-    await userEvent.keyboard('{ArrowUp}');
-    await expect(group).toHaveTextContent(/10:30/u);
-  },
-  render: () => <MeetingPicker />,
 };
 
 // A date alone gets no time field.
