@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.1 (2026-12-21)
+
+### Fixed
+
+Components list exactly the items and packages their files import. 63 drop the `cn` they reach through `cx`, Data Table Filters drops Select, and Popover, Command and Sidebar list the Button, Input and Dialog they import. Every install is unchanged except Resizable's, which no longer installs `tailwind-variants`, since nothing it installs uses it.
+
+Components type check in apps that turn on `exactOptionalPropertyTypes`, and in apps that build declaration files: optional props accept an explicit `undefined`, values passed on to React Aria leave out undefined ones, and hooks whose inferred types named React Aria or Embla internals declare their return types. Sidebar Trigger's type now rejects `aria-labelledby` and `aria-controls`, and Sidebar Rail's `aria-labelledby`, which they always replaced. The installation page says to remove `lucide-react` when you use another icon library.
+
 ## 0.11.0 (2026-12-21)
 
 ### Added
