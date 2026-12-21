@@ -2892,6 +2892,47 @@
       ]
     },
     {
+      "name": "menu-item",
+      "type": "registry:item",
+      "title": "Menu Item",
+      "description": "The items menus and Command list: MenuItem, its sections, labels, separators and submenu trigger, and the item prop types.",
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/icons",
+        "oakoss/ui/collection"
+      ],
+      "dependencies": ["react-aria-components", "tailwind-variants"],
+      "files": [
+        {
+          "path": "src/components/ui/overlays/menu-item.tsx",
+          "type": "registry:ui",
+          "target": "@ui/overlays/menu-item.tsx"
+        }
+      ]
+    },
+    {
+      "name": "menu",
+      "type": "registry:item",
+      "title": "Menu",
+      "description": "The menu panel Dropdown Menu and Context Menu open: MenuContent and MenuSubContent in a popover.",
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/collection",
+        "oakoss/ui/menu-item",
+        "oakoss/ui/popover"
+      ],
+      "dependencies": ["react-aria-components"],
+      "files": [
+        {
+          "path": "src/components/ui/overlays/menu.tsx",
+          "type": "registry:ui",
+          "target": "@ui/overlays/menu.tsx"
+        }
+      ]
+    },
+    {
       "name": "collection",
       "type": "registry:item",
       "title": "Collection",
@@ -4019,6 +4060,8 @@
         "oakoss/ui/cx",
         "oakoss/ui/icons",
         "oakoss/ui/collection",
+        "oakoss/ui/menu",
+        "oakoss/ui/menu-item",
         "oakoss/ui/popover"
       ],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
@@ -4027,16 +4070,6 @@
           "path": "src/components/ui/overlays/dropdown-menu.tsx",
           "type": "registry:ui",
           "target": "@ui/overlays/dropdown-menu.tsx"
-        },
-        {
-          "path": "src/components/ui/overlays/menu.tsx",
-          "type": "registry:ui",
-          "target": "@ui/overlays/menu.tsx"
-        },
-        {
-          "path": "src/components/ui/overlays/menu-item.tsx",
-          "type": "registry:ui",
-          "target": "@ui/overlays/menu-item.tsx"
         }
       ]
     },
@@ -4053,6 +4086,8 @@
         "oakoss/ui/cx",
         "oakoss/ui/icons",
         "oakoss/ui/collection",
+        "oakoss/ui/menu",
+        "oakoss/ui/menu-item",
         "oakoss/ui/popover"
       ],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
@@ -4061,16 +4096,6 @@
           "path": "src/components/ui/overlays/context-menu.tsx",
           "type": "registry:ui",
           "target": "@ui/overlays/context-menu.tsx"
-        },
-        {
-          "path": "src/components/ui/overlays/menu.tsx",
-          "type": "registry:ui",
-          "target": "@ui/overlays/menu.tsx"
-        },
-        {
-          "path": "src/components/ui/overlays/menu-item.tsx",
-          "type": "registry:ui",
-          "target": "@ui/overlays/menu-item.tsx"
         }
       ]
     },
@@ -4088,7 +4113,8 @@
         "oakoss/ui/icons",
         "oakoss/ui/collection",
         "oakoss/ui/dialog",
-        "oakoss/ui/input-group"
+        "oakoss/ui/input-group",
+        "oakoss/ui/menu-item"
       ],
       "dependencies": ["cn", "react-aria-components", "tailwind-variants"],
       "files": [
@@ -4096,11 +4122,6 @@
           "path": "src/components/ui/overlays/command.tsx",
           "type": "registry:ui",
           "target": "@ui/overlays/command.tsx"
-        },
-        {
-          "path": "src/components/ui/overlays/menu-item.tsx",
-          "type": "registry:ui",
-          "target": "@ui/overlays/menu-item.tsx"
         }
       ]
     },
