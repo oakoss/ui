@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
+import { finished, settled } from '#/overlays/overlay-test';
 
 import {
   Demo,
@@ -203,5 +204,204 @@ export const CustomWithoutTitle: Story = {
     await expect(messages('polite')).toEqual(
       expect.arrayContaining(['Ana joined the file.', 'Ben left the file.']),
     );
+  },
+};
+
+// messages replaces React Aria's labels for the close button, the pending
+// action and the region.
+export const Messages: Story = {
+  args: {
+    messages: {
+      close: 'Dismiss',
+      pending: 'Working',
+      region: (count) => `Alerts (${String(count)})`,
+    },
+  },
+  play: async () => {
+    demoStore.show('Message archived', {
+      action: { label: 'Undo', onPress: () => Promise.withResolvers().promise },
+    });
+    const toast = await findToast('Message archived');
+    await expect(screen.getByRole('region')).toHaveAccessibleName('Alerts (1)');
+    await expect(
+      within(toast).getByRole('button', { name: 'Dismiss' }),
+    ).toBeInTheDocument();
+    await userEvent.click(within(toast).getByRole('button', { name: 'Undo' }));
+    await waitFor(async () => {
+      await expect(
+        within(toast).getByRole('progressbar', { name: 'Working' }),
+      ).toBeInTheDocument();
+    });
+  },
+};
+
+// icons replaces an intent's default icon, null hides it, and a toast's own
+// icon still wins.
+export const Icons: Story = {
+  args: {
+    icons: { success: <span data-testid="custom-success" />, warning: null },
+  },
+  play: async () => {
+    demoStore.show('Saved', forever, 'success');
+    const own = <span data-testid="own" />;
+    demoStore.show('Sent', { ...forever, icon: own }, 'success');
+    demoStore.show('Low storage', forever, 'warning');
+    const saved = await findToast('Saved');
+    const sent = await findToast('Sent');
+    const warning = await findToast('Low storage');
+    await expect(
+      within(saved).getByTestId('custom-success'),
+    ).toBeInTheDocument();
+    await expect(within(sent).getByTestId('own')).toBeInTheDocument();
+    await expect(within(sent).queryByTestId('custom-success')).toBeNull();
+    await expect(warning.querySelector('[data-slot=toast-icon]')).toBeNull();
+  },
+};
+
+// A blank close message keeps React Aria's label, so the button stays named.
+export const BlankCloseMessage: Story = {
+  args: { messages: { close: ' ' } },
+  play: async () => {
+    demoStore.show('Saved', forever);
+    const toast = await findToast('Saved');
+    await expect(
+      within(toast).getByRole('button', { name: 'Close' }),
+    ).toBeInTheDocument();
+  },
+};
+
+// duration sets the default for toasts that don't set their own.
+export const Duration: Story = {
+  args: { duration: 8000 },
+  play: async () => {
+    demoStore.show('Saved');
+    await findToast('Saved');
+    await expect(demoStore.visibleToasts[0]?.content.duration).toBe(8000);
+  },
+};
+
+// bottom center sits centred on the bottom edge, newest nearest it.
+export const BottomCenter: Story = {
+  args: { placement: 'bottom center' },
+  play: async () => {
+    demoStore.show('Older', forever);
+    demoStore.show('Newer', forever);
+    const older = await findToast('Older');
+    const newer = await findToast('Newer');
+    await settled(newer);
+    const region = part('toast-viewport').getBoundingClientRect();
+    await expect(region.bottom).toBe(innerHeight);
+    await expect(
+      Math.abs(region.left + region.width / 2 - innerWidth / 2),
+    ).toBeLessThan(1);
+    await expect(newer.getBoundingClientRect().top).toBeGreaterThan(
+      older.getBoundingClientRect().top,
+    );
+  },
+};
+
+// top end stacks newest first from the top edge.
+export const TopEnd: Story = {
+  args: { placement: 'top end' },
+  play: async () => {
+    demoStore.show('Older', forever);
+    demoStore.show('Newer', forever);
+    const older = await findToast('Older');
+    const newer = await findToast('Newer');
+    await settled(newer);
+    const region = part('toast-viewport').getBoundingClientRect();
+    await expect(region.top).toBe(0);
+    await expect(region.right).toBe(document.documentElement.clientWidth);
+    await expect(newer.getBoundingClientRect().top).toBeLessThan(
+      older.getBoundingClientRect().top,
+    );
+  },
+};
+
+// The text sits as far from the toast's top as from its bottom, and the
+// icon and close button center on the title's line.
+async function centersOnTitle(name: string, slots: readonly string[]) {
+  const { box, part } = await settledToast(name);
+  const title = part('toast-title');
+  await expect(box.bottom - title.bottom).toBeCloseTo(title.top - box.top, 0);
+  for (const slot of slots) {
+    await expect(middle(part(slot))).toBeCloseTo(middle(title), 0);
+  }
+}
+
+function middle(box: DOMRect) {
+  return box.top + box.height / 2;
+}
+
+async function settledToast(name: string) {
+  const toast = await findToast(name);
+  await finished(toast);
+  const part = (slot: string) => {
+    const element = toast.querySelector(`[data-slot=${CSS.escape(slot)}]`);
+    if (!element) throw new Error(`No ${slot} in the toast`);
+    return element.getBoundingClientRect();
+  };
+  return { box: toast.getBoundingClientRect(), part };
+}
+
+// A one-line toast keeps even padding: its close button doesn't make it
+// taller than its text.
+export const OneLine: Story = {
+  play: async () => {
+    demoStore.show('Invite sent', { duration: Infinity }, 'success');
+    await centersOnTitle('Invite sent', ['toast-icon', 'toast-close']);
+  },
+};
+
+export const OneLineWithAction: Story = {
+  play: async () => {
+    demoStore.show('Thread archived', {
+      action: { label: 'Undo', onPress: () => undefined },
+    });
+    await centersOnTitle('Thread archived', ['toast-action', 'toast-close']);
+  },
+};
+
+// The close button's X sits as far from the end edge as the icon does from
+// the start, in either reading direction.
+async function evenEdges() {
+  demoStore.show('Invite sent', { duration: Infinity }, 'success');
+  const toast = await findToast('Invite sent');
+  await finished(toast);
+  const box = toast.getBoundingClientRect();
+  const icon = toast.querySelector('[data-slot=toast-icon]');
+  const x = toast.querySelector(':scope [data-slot=toast-close] svg');
+  if (!icon || !x) throw new Error('No icon or close glyph in the toast');
+  const start = icon.getBoundingClientRect();
+  const end = x.getBoundingClientRect();
+  const isRtl = getComputedStyle(toast).direction === 'rtl';
+  const [iconGap, xGap] = isRtl
+    ? [box.right - start.right, end.left - box.left]
+    : [start.left - box.left, box.right - end.right];
+  await expect(xGap).toBeCloseTo(iconGap, 0);
+}
+
+export const EvenEdges: Story = { play: evenEdges };
+
+export const EvenEdgesRightToLeft: Story = {
+  globals: { locale: 'ar-EG' },
+  play: evenEdges,
+};
+
+// With a description, the icon and close button stay on the title's line.
+export const WithDescription: Story = {
+  play: async () => {
+    demoStore.show(
+      'Upload failed',
+      {
+        description: 'Check your connection and try again.',
+        duration: Infinity,
+      },
+      'destructive',
+    );
+    const { part } = await settledToast('Upload failed');
+    const title = middle(part('toast-title'));
+    await expect(middle(part('toast-icon'))).toBeCloseTo(title, 0);
+    await expect(middle(part('toast-close'))).toBeCloseTo(title, 0);
   },
 };
