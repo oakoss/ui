@@ -73,7 +73,7 @@ jobs:
         env:
           CI: 'true'
           VITE_VISUAL: 'true'
-        run: pnpm exec vitest run --update=all --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/visual.json"
+        run: pnpm exec vitest run --project '!scripts' --update=all --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/visual.json"
 
       # A screenshot path without the project, or a capture that wrote nothing,
       # would otherwise pass. captureStory marks a story that sent input
@@ -260,6 +260,17 @@ jobs:
           console.log(counts);
           fs.appendFileSync(process.env.GITHUB_OUTPUT, `any=${changed.length + added.length + deleted.length > 0}\ncounts=${counts}\n`);
 
+      # A story moved to another file or title gets a new id, so its image shows
+      # as deleted and new.
+      - name: Pair renamed stories' images
+        id: renames
+        if: steps.changes.outputs.any == 'true'
+        # A failed pairing still lets the images upload; the summary says so.
+        continue-on-error: true
+        env:
+          TARGET: ${{ steps.base.outputs.target }}
+        run: node apps/storybook/scripts/visual-renames.mjs "$RUNNER_TEMP/visual-changes" "$TARGET"
+
       - name: Upload the changed images
         id: upload
         if: steps.changes.outputs.any == 'true'
@@ -273,5 +284,6 @@ jobs:
         if: steps.upload.outputs.artifact-url != ''
         env:
           COUNTS: ${{ steps.changes.outputs.counts }}
+          RENAMES: ${{ steps.renames.outputs.renames || 'not paired (see the Pair renamed stories'' images step)' }}
           URL: ${{ steps.upload.outputs.artifact-url }}
-        run: echo "$COUNTS. [Download the changed images]($URL) (diff, PR and main for each change, plus new and deleted images)." >> "$GITHUB_STEP_SUMMARY"
+        run: echo "$COUNTS; of the new and deleted, $RENAMES. [Download the changed images]($URL) (diff, PR and main for each change, new and deleted images, and in renamed/ the renamed pairs that differ and the images left unpaired)." >> "$GITHUB_STEP_SUMMARY"
