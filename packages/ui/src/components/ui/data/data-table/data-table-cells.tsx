@@ -16,7 +16,7 @@ import {
 import { Skeleton } from '#/components/ui/feedback/skeleton';
 import { Button } from '#/components/ui/inputs/button';
 import { Checkbox } from '#/components/ui/inputs/checkbox';
-import { cn } from '#/lib/cx';
+import { cn, defined } from '#/lib/cx';
 
 import type { DataTableError, DataTableStatus } from './data-table-core';
 
@@ -35,9 +35,9 @@ type DataRow<TData extends RowData> = Row<DataTableFeatures, TData>;
 const raised = 'relative z-1';
 
 export type DataTableBodyLabels = {
-  clearFiltersLabel?: string;
+  clearFiltersLabel?: string | undefined;
   emptyLabel?: ReactNode;
-  loadingLabel?: string;
+  loadingLabel?: string | undefined;
   noResultsLabel?: ReactNode;
 };
 
@@ -159,8 +159,8 @@ export function linkColumn<TData extends RowData>(
     accessorKey,
     cell: ({ getValue, row }) => (
       <Link
+        {...defined({ href: href(row) })}
         className="font-medium underline-offset-4 outline-none after:absolute after:inset-0 hover:underline focus-visible:after:outline-(length:--ring-width) focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring focus-visible:after:outline-solid"
-        href={href(row)}
       >
         {asText(getValue())}
       </Link>

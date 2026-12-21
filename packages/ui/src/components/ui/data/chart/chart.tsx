@@ -51,11 +51,11 @@ export type ChartContainerProps = ChartContainerOptions &
   >;
 
 export type ChartPlotLabels = {
-  emptyLabel?: string;
-  errorLabel?: string;
+  emptyLabel?: string | undefined;
+  errorLabel?: string | undefined;
   // Shown when the legend hides every series.
-  hiddenLabel?: string;
-  loadingLabel?: string;
+  hiddenLabel?: string | undefined;
+  loadingLabel?: string | undefined;
 };
 
 export type ChartPlotProps<
@@ -65,7 +65,7 @@ export type ChartPlotProps<
 > = {
   // Replaces the message or skeleton shown for the status.
   fallback?: ReactNode;
-  status?: ChartPlotStatus;
+  status?: ChartPlotStatus | undefined;
 } & ChartPlotLabels &
   Omit<
     ChartPrimitiveProps<TDatum, TXValue, TYValue>,
@@ -83,9 +83,9 @@ type ChartPlotStateProps = {
   aspectRatio: number;
   className?: string;
   fallback?: ReactNode;
-  height?: number;
+  height?: number | undefined;
   status: ChartPlotStatus;
-  width?: number;
+  width?: number | undefined;
 } & Pick<ChartPlotLabels, 'emptyLabel' | 'errorLabel' | 'loadingLabel'>;
 
 type ChartPlotStateStyle = CSSProperties &
@@ -141,10 +141,8 @@ export function ChartPlot<
   emptyLabel,
   errorLabel,
   fallback,
-  height,
   loadingLabel,
   status,
-  width,
   ...props
 }: ChartPlotProps<TDatum, TXValue, TYValue>) {
   if (status) {
@@ -155,10 +153,10 @@ export function ChartPlot<
         emptyLabel={emptyLabel}
         errorLabel={errorLabel}
         fallback={fallback}
-        height={height}
+        height={props.height}
         loadingLabel={loadingLabel}
         status={status}
-        width={width}
+        width={props.width}
       />
     );
   }
@@ -167,8 +165,6 @@ export function ChartPlot<
       {...props}
       aspectRatio={aspectRatio}
       emptyLabel={emptyLabel}
-      height={height}
-      width={width}
     />
   );
 }

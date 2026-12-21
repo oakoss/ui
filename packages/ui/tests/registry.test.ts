@@ -141,7 +141,7 @@ function isVariant([key]: [string, unknown]) {
 
 // An item's CSS as shadcn 4.21.4 writes it: variants on top, the rest @theme inline.
 function themeBlock(item: (typeof ui.items)[number]): string {
-  const theme = ('cssVars' in item ? item.cssVars?.theme : undefined) ?? {};
+  const theme = ('cssVars' in item ? item.cssVars.theme : undefined) ?? {};
   const variables = Object.entries(theme)
     .map(([key, value]) => `--${key}:${String(value)};`)
     .join('');

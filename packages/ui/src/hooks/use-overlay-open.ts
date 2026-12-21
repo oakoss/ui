@@ -1,10 +1,10 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 type OverlayOpenProps = {
-  defaultOpen?: boolean;
-  isDisabled?: boolean;
-  isOpen?: boolean;
-  onOpenChange?: (isOpen: boolean) => void;
+  defaultOpen?: boolean | undefined;
+  isDisabled?: boolean | undefined;
+  isOpen?: boolean | undefined;
+  onOpenChange?: ((isOpen: boolean) => void) | undefined;
 };
 
 // React Aria's tooltip and preview triggers leave an open overlay open when

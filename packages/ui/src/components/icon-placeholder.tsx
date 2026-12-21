@@ -9,9 +9,15 @@ export type IconLibrary =
 
 export type IconNames = Readonly<Record<IconLibrary, string>>;
 
-export type IconProps = { strokeWidth?: number } & Omit<
+// Narrower than React's SVG props, which allow an explicit undefined that
+// Tabler, Phosphor and Remix Icon reject under exactOptionalPropertyTypes.
+export type IconProps = {
+  color?: string;
+  stroke?: string;
+  strokeWidth?: number;
+} & Omit<
   SVGProps<SVGSVGElement>,
-  'children' | 'strokeWidth'
+  'children' | 'color' | 'stroke' | 'strokeWidth'
 >;
 
 export type IconResolver = (names: IconNames, props: IconProps) => ReactNode;

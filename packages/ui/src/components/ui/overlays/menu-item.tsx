@@ -17,7 +17,7 @@ import { tv } from 'tailwind-variants/lite';
 
 import * as Icon from '#/components/icons';
 import { itemTextValue } from '#/lib/collection';
-import { cn, cx } from '#/lib/cx';
+import { cn, cx, defined } from '#/lib/cx';
 
 // An item's props without its label. Omit flattens MenuItemLabel's union, so
 // a wrapper omits from this and adds MenuItemLabel back.
@@ -95,7 +95,7 @@ export function MenuItem<T extends object>({
       className={cx(itemStyles({ inset, intent }), className)}
       data-intent={intent}
       data-slot={`${kind}-item`}
-      textValue={itemTextValue(textValue, children)}
+      {...defined({ textValue: itemTextValue(textValue, children) })}
       {...props}
     >
       {({ isSelected, selectionMode }) => (

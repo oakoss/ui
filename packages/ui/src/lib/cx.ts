@@ -22,3 +22,19 @@ export function cx<T = unknown>(
 ): (values: T) => string {
   return composeRenderProps(className, (resolved) => cn(base, resolved));
 }
+
+// The props without the undefined ones, typed optional, for a value a
+// component reads itself and passes to a React Aria prop that, under
+// exactOptionalPropertyTypes, rejects an explicit undefined.
+export function defined<T extends object>(
+  props: T,
+): {
+  [K in keyof T]?: NonNullable<T[K]> | (null & T[K]);
+} {
+  const result: { [K in keyof T]?: NonNullable<T[K]> | (null & T[K]) } = {};
+  for (const key in props) {
+    const value = props[key];
+    if (value !== undefined) result[key] = value;
+  }
+  return result;
+}

@@ -45,7 +45,7 @@ import {
   missingFields,
   useValueMissing,
 } from '#/components/ui/inputs/report-value-missing';
-import { cn, cx } from '#/lib/cx';
+import { cn, cx, defined } from '#/lib/cx';
 
 const fieldButton = buttonStyles({
   size: 'icon-sm',
@@ -58,7 +58,7 @@ export type ComboboxItemProps<T extends object = object> = ListBoxItemProps<T>;
 // The list renders the items of the ComboBox around it.
 export type ComboboxListProps<T extends object> = {
   children?: ((item: T) => ReactNode) | ReactNode;
-  dependencies?: readonly unknown[];
+  dependencies?: readonly unknown[] | undefined;
 } & Pick<Parts, 'emptyLabel' | 'loadingLabel' | 'loadingState' | 'onLoadMore'>;
 
 // The children are the options, filtered by what's typed unless items is
@@ -82,15 +82,15 @@ type Options<T extends object> =
   | ({ defaultItems?: never } & ListBoxOptions<T>);
 
 type Parts = {
-  clearLabel?: string;
-  emptyLabel?: string;
-  loadingLabel?: string;
+  clearLabel?: string | undefined;
+  emptyLabel?: string | undefined;
+  loadingLabel?: string | undefined;
   // useAsyncList's: 'loading' and 'filtering' show a spinner in the field,
   // 'loadingMore' one at the end of the list.
-  loadingState?: AsyncListData<object>['loadingState'];
-  onLoadMore?: () => void;
-  placeholder?: string;
-  size?: InputSize;
+  loadingState?: AsyncListData<object>['loadingState'] | undefined;
+  onLoadMore?: (() => void) | undefined;
+  placeholder?: string | undefined;
+  size?: InputSize | undefined;
 };
 
 export function Combobox<T extends object>({
@@ -117,8 +117,7 @@ export function Combobox<T extends object>({
       allowsEmptyCollection={allowsEmptyCollection}
       className={cx('flex flex-col gap-2', className)}
       data-slot="combobox"
-      defaultItems={defaultItems}
-      items={items}
+      {...defined({ defaultItems, items })}
       ref={missing.fieldRef}
     >
       {layout(
@@ -263,7 +262,7 @@ function Field({
         )
       }
     >
-      <Input placeholder={placeholder} ref={inputRef} size={size} />
+      <Input {...defined({ placeholder })} ref={inputRef} size={size} />
     </DecoratedInputGroup>
   );
 }

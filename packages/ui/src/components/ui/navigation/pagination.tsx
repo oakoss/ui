@@ -10,7 +10,7 @@ import {
   type ButtonStyleProps,
   buttonStyles,
 } from '#/components/ui/inputs/button';
-import { cn, cx } from '#/lib/cx';
+import { cn, cx, defined } from '#/lib/cx';
 
 export type PaginationEllipsisProps = {
   label?: string;
@@ -108,12 +108,13 @@ export function PaginationLink({
       : undefined;
   return (
     <AriaLink
-      aria-current={isActive ? 'page' : undefined}
+      {...defined({ 'aria-current': isActive ? 'page' : undefined })}
       data-slot="pagination-link"
       {...props}
-      aria-label={
-        isNamed || page === undefined ? props['aria-label'] : pageLabel(page)
-      }
+      {...defined({
+        'aria-label':
+          isNamed || page === undefined ? props['aria-label'] : pageLabel(page),
+      })}
       className={cx(
         [
           buttonStyles({

@@ -24,7 +24,7 @@ const styles = tv({
 
 export type InputProps = {
   ref?: Ref<HTMLInputElement>;
-  size?: InputSize;
+  size?: InputSize | undefined;
 } & Omit<AriaInputProps, 'size'>;
 
 export type InputSize = NonNullable<VariantProps<typeof styles>['size']>;

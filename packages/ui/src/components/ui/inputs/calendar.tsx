@@ -54,8 +54,8 @@ type LayoutProps = {
   errorMessage?: ReactNode;
   footer?: ReactNode;
   heading?: ReactNode;
-  isLoading?: boolean;
-  loadingLabel?: string;
+  isLoading?: boolean | undefined;
+  loadingLabel?: string | undefined;
   renderCell?: CalendarGridProps['renderCell'];
 };
 
@@ -65,7 +65,7 @@ type Shortcut<Layout> =
   | ({ children: Exclude<ReactNode, boolean | null | undefined> } & Partial<
       Record<keyof Layout, never>
     >)
-  | ({ children?: never } & Layout);
+  | ({ children?: undefined } & Layout);
 
 type VisibleMonths = { visibleMonths?: number };
 
@@ -333,7 +333,7 @@ export type CalendarCellProps = AriaCalendarCellProps;
 
 export type CalendarGridProps = {
   offset?: { months: number };
-  renderCell?: (values: CalendarCellRenderProps) => ReactNode;
+  renderCell?: ((values: CalendarCellRenderProps) => ReactNode) | undefined;
 };
 
 type Fill = 'band' | 'bandInvalid' | 'invalid' | 'none' | 'selected';
@@ -384,12 +384,12 @@ export function CalendarCell({
 }
 
 // Days repeated from a neighboring month that's also on screen are hidden.
-export function CalendarGrid({ offset, renderCell }: CalendarGridProps) {
+export function CalendarGrid({ renderCell, ...props }: CalendarGridProps) {
   return (
     <AriaCalendarGrid
       className="border-collapse border-spacing-0"
       data-slot="calendar-grid"
-      offset={offset}
+      {...props}
     >
       <AriaCalendarGridHeader>
         {(day) => (

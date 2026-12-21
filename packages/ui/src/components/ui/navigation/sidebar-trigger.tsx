@@ -13,21 +13,26 @@ import {
   useSidebarInternals,
 } from '#/components/ui/navigation/sidebar-provider';
 import { Tooltip, TooltipTrigger } from '#/components/ui/overlays/tooltip';
-import { cx } from '#/lib/cx';
+import { cx, defined } from '#/lib/cx';
 
-export type SidebarRailProps = { label?: string } & Omit<
-  AriaButtonProps,
-  'aria-label' | 'aria-labelledby' | 'children'
->;
+export type SidebarRailProps = {
+  'aria-labelledby'?: undefined;
+  label?: string;
+} & Omit<AriaButtonProps, 'aria-label' | 'aria-labelledby' | 'children'>;
 
-export type SidebarTriggerProps = { label?: string } & DistributiveOmit<
+export type SidebarTriggerProps = {
+  'aria-controls'?: undefined;
+  'aria-labelledby'?: undefined;
+  label?: string;
+} & DistributiveOmit<
   ButtonProps,
-  'aria-label' | 'aria-labelledby' | 'children' | 'size'
+  'aria-controls' | 'aria-label' | 'aria-labelledby' | 'children' | 'size'
 >;
 
 // A mouse convenience out of the tab order, still visible at the page's edge
 // while an off-canvas sidebar is hidden.
 export function SidebarRail({
+  'aria-labelledby': _ariaLabelledby,
   className,
   label = 'Toggle sidebar',
   onPress,
@@ -42,7 +47,6 @@ export function SidebarRail({
       preventFocusOnPress
       {...props}
       aria-label={nameOr(label, 'Toggle sidebar')}
-      aria-labelledby={undefined}
       className={cx(
         'visible absolute inset-y-0 z-20 flex w-4 cursor-ew-resize transition-colors ease-linear group-data-[side=end]:-start-2 group-data-[side=start]:-end-2 after:absolute after:inset-y-0 after:start-1/2 after:w-0.5 group-data-[collapsible=offcanvas]:hover:bg-sidebar hover:after:bg-sidebar-border',
         className,
@@ -57,6 +61,8 @@ export function SidebarRail({
 
 // The tooltip shows the shortcut while it works.
 export function SidebarTrigger({
+  'aria-controls': _ariaControls,
+  'aria-labelledby': _ariaLabelledby,
   label = 'Toggle sidebar',
   onPress,
   ...props
@@ -81,10 +87,9 @@ export function SidebarTrigger({
         data-slot="sidebar-trigger"
         variant="ghost"
         {...props}
-        aria-controls={isMobile ? undefined : sidebarId}
+        {...defined({ 'aria-controls': isMobile ? undefined : sidebarId })}
         aria-expanded={isMobile ? isOpenMobile : isOpen}
         aria-label={name}
-        aria-labelledby={undefined}
         onPress={(event) => {
           onPress?.(event);
           toggleSidebar();

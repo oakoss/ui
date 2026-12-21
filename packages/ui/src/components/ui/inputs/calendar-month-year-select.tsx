@@ -41,12 +41,16 @@ export function CalendarMonthYearSelect({
 }: CalendarMonthYearSelectProps) {
   return (
     <div className="flex items-center gap-1" data-slot="calendar-month-year">
-      <CalendarMonthPicker format={monthFormat}>
+      <CalendarMonthPicker
+        {...(monthFormat !== undefined && { format: monthFormat })}
+      >
         {(picker) => <PickerSelect picker={picker} slot="month" />}
       </CalendarMonthPicker>
       <CalendarYearPicker
-        format={yearFormat}
-        visibleYears={wholeYears(visibleYears)}
+        {...(yearFormat !== undefined && { format: yearFormat })}
+        {...(visibleYears !== undefined && {
+          visibleYears: wholeYears(visibleYears),
+        })}
       >
         {(picker) => <YearSelect picker={picker} />}
       </CalendarYearPicker>
@@ -68,7 +72,7 @@ function PickerSelect({
     <Select<PickerItem>
       {...picker}
       className="min-w-0"
-      isDisabled={state?.isDisabled === true ? true : undefined}
+      {...(state?.isDisabled === true && { isDisabled: true })}
       size="sm"
       slot={slot}
     >
@@ -84,8 +88,7 @@ function useCalendarState() {
 }
 
 // React Aria lists 20 years for zero and none for a negative count.
-function wholeYears(value: number | undefined): number | undefined {
-  if (value === undefined) return undefined;
+function wholeYears(value: number): number {
   const whole = Math.trunc(value);
   return Number.isFinite(whole) && whole > 0 ? whole : 1;
 }

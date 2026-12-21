@@ -124,7 +124,7 @@ function isNamed(title: ReactNode): title is string {
 // at its own parts, the description only when one rendered.
 function labelling(
   content: ToastContent,
-  toastProps: { 'aria-describedby'?: string },
+  toastProps: { 'aria-describedby'?: string | undefined },
 ) {
   if (content.custom) {
     return isNamed(content.title)

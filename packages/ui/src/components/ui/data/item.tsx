@@ -5,7 +5,7 @@ import {
 } from 'react-aria-components';
 import { tv, type VariantProps } from 'tailwind-variants/lite';
 
-import { cn, cx } from '#/lib/cx';
+import { cn, cx, defined } from '#/lib/cx';
 
 // Passed to the title link; `render` hands it to a router's own link.
 export type ItemLinkProps = Pick<
@@ -84,7 +84,7 @@ export function Item({
   // An undefined href links nowhere, so it makes no link.
   const link =
     typeof href === 'string'
-      ? { href, rel, render, routerOptions, target }
+      ? { href, ...defined({ rel, render, routerOptions, target }) }
       : null;
   return (
     <ItemLinkContext value={link}>

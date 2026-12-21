@@ -191,7 +191,7 @@ function FieldContexts({
   isInvalid,
 }: {
   children: ReactNode;
-  errors?: readonly unknown[];
+  errors?: readonly unknown[] | undefined;
   ids: Ids;
   isInvalid: boolean;
 }) {
@@ -234,11 +234,11 @@ function useField({
   name,
   onChange,
 }: {
-  describedBy?: string;
-  id?: string;
+  describedBy?: string | undefined;
+  id?: string | undefined;
   isInvalid: boolean;
-  name?: string;
-  onChange?: ChangeEventHandler<HTMLSelectElement>;
+  name?: string | undefined;
+  onChange?: ChangeEventHandler<HTMLSelectElement> | undefined;
 } & Omit<FieldMessages, 'label'>) {
   const generatedId = useId();
   const descriptionId = useId();

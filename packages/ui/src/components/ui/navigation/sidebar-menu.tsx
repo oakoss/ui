@@ -19,7 +19,7 @@ import {
   type TooltipProps,
   TooltipTrigger,
 } from '#/components/ui/overlays/tooltip';
-import { cn, cx } from '#/lib/cx';
+import { cn, cx, defined } from '#/lib/cx';
 
 const focusRing = cn(
   'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
@@ -247,7 +247,7 @@ function LinkOrButtonPart({
   if (!('href' in props)) {
     return (
       <AriaButton
-        aria-current={isCurrent || undefined}
+        {...defined({ 'aria-current': isCurrent || undefined })}
         data-current={isCurrent || undefined}
         {...props}
         className={cn(className)}
@@ -257,7 +257,7 @@ function LinkOrButtonPart({
   const { onPress } = props;
   return (
     <AriaLink
-      aria-current={isCurrent ? 'page' : undefined}
+      {...defined({ 'aria-current': isCurrent ? 'page' : undefined })}
       {...props}
       className={cn(className)}
       onPress={(event: PressEvent) => {

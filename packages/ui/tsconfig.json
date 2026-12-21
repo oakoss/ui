@@ -5,6 +5,13 @@
     "@oakoss/tsconfig/react.json",
     "@oakoss/tsconfig/node.json"
   ],
+  "compilerOptions": {
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "exactOptionalPropertyTypes": true,
+    "noEmit": false,
+    "outDir": "node_modules/.cache/declarations"
+  },
   "include": [
     "src",
     "tests",

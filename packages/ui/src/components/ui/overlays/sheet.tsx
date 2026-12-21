@@ -1,8 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react';
-import type {
-  DialogProps as AriaDialogProps,
-  ModalOverlayProps as AriaModalOverlayProps,
-} from 'react-aria-components';
+import type { ModalOverlayProps as AriaModalOverlayProps } from 'react-aria-components';
 
 import { tv, type VariantProps } from 'tailwind-variants/lite';
 
@@ -21,11 +18,14 @@ import {
 import { cn, cx } from '#/lib/cx';
 
 export type SheetProps = {
+  'aria-describedby'?: string | undefined;
+  'aria-label'?: string | undefined;
+  'aria-labelledby'?: string | undefined;
   children: ReactNode;
   className?: string;
   closeLabel?: string;
   showCloseButton?: boolean;
-  side?: SheetSide;
+  side?: SheetSide | undefined;
   size?: SheetSize;
 } & Omit<
   AriaModalOverlayProps,
@@ -34,8 +34,7 @@ export type SheetProps = {
   | 'aria-labelledby'
   | 'children'
   | 'className'
-> &
-  Pick<AriaDialogProps, 'aria-describedby' | 'aria-label' | 'aria-labelledby'>;
+>;
 
 export type SheetSide = 'bottom' | 'end' | 'start' | 'top';
 

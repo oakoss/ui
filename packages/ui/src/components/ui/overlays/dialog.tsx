@@ -22,7 +22,7 @@ import {
   OverlayButtons,
 } from '#/components/ui/inputs/button';
 import { useScrollContainer } from '#/hooks/use-scroll-region';
-import { cn, cx } from '#/lib/cx';
+import { cn, cx, defined } from '#/lib/cx';
 
 export type DialogCloseProps = DistributiveOmit<ButtonProps, 'slot'>;
 
@@ -69,10 +69,12 @@ export type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
   ? Omit<T, K>
   : never;
 
-type DialogNameProps = Pick<
-  AriaDialogProps,
-  'aria-describedby' | 'aria-label' | 'aria-labelledby' | 'role'
->;
+type DialogNameProps = {
+  'aria-describedby'?: string | undefined;
+  'aria-label'?: string | undefined;
+  'aria-labelledby'?: string | undefined;
+  role?: AriaDialogProps['role'] | undefined;
+};
 
 // A bottom sheet below `sm`, centered from `sm`; `full` fills every width.
 const styles = tv({
@@ -193,12 +195,14 @@ export function DialogContent({
   return (
     <AriaModal data-slot={`${slot}-content`} {...props}>
       <AriaDialog
-        aria-describedby={ariaDescribedby}
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabelledby}
+        {...defined({
+          'aria-describedby': ariaDescribedby,
+          'aria-label': ariaLabel,
+          'aria-labelledby': ariaLabelledby,
+          role,
+        })}
         className="flex flex-1 flex-col gap-6 outline-hidden has-data-[slot=dialog-body]:min-h-0 [@container(max-height:31.25rem)]:has-data-[slot=dialog-body]:min-h-auto"
         data-slot={slot}
-        role={role}
       >
         <OverlayButtons>{children}</OverlayButtons>
         {showCloseButton ? (

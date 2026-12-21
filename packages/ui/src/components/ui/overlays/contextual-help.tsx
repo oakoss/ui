@@ -8,7 +8,7 @@ import {
   type PopoverProps,
   PopoverTrigger,
 } from '#/components/ui/overlays/popover';
-import { cn } from '#/lib/cx';
+import { cn, defined } from '#/lib/cx';
 
 export type ContextualHelpProps = {
   // The popover's content; a PopoverTitle names it, otherwise it takes the
@@ -27,24 +27,17 @@ export type ContextualHelpProps = {
 export function ContextualHelp({
   children,
   className,
-  crossOffset,
   defaultOpen,
   helpLabel = 'Help',
   infoLabel = 'Information',
   isOpen,
-  offset,
   onOpenChange,
   placement = 'bottom start',
-  shouldFlip,
-  showArrow,
   variant = 'help',
+  ...props
 }: ContextualHelpProps) {
   return (
-    <PopoverTrigger
-      defaultOpen={defaultOpen}
-      isOpen={isOpen}
-      onOpenChange={onOpenChange}
-    >
+    <PopoverTrigger {...defined({ defaultOpen, isOpen, onOpenChange })}>
       {/* slot={null} opts out of a surrounding field's button props, so help
           inside a disabled NumberField or Select stays enabled and opens its
           own popover. */}
@@ -59,13 +52,7 @@ export function ContextualHelp({
       >
         <TriggerIcon variant={variant} />
       </Button>
-      <Popover
-        crossOffset={crossOffset}
-        offset={offset}
-        placement={placement}
-        shouldFlip={shouldFlip}
-        showArrow={showArrow}
-      >
+      <Popover {...props} placement={placement}>
         {children}
       </Popover>
     </PopoverTrigger>

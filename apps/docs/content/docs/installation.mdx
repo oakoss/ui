@@ -46,7 +46,10 @@ This leaves the rest of `components.json` as it is, so components use the icon
 library it already names: Lucide, Tabler, HugeIcons, Phosphor or Remix Icon.
 For a library other than Lucide, install its package if the project lacks it:
 `@tabler/icons-react`, `@hugeicons/react` with `@hugeicons/core-free-icons`,
-`@phosphor-icons/react` or `@remixicon/react`.
+`@phosphor-icons/react` or `@remixicon/react`. `base` installs `lucide-react`
+whichever library you use, since shadcn can't install a package for one icon
+library only; if nothing else in your app uses it, remove it. Adding `base`
+again installs it again; adding components doesn't.
 
   </TabsContent>
 </Tabs>

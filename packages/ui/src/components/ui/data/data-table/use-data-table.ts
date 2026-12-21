@@ -51,6 +51,8 @@ import {
   useState,
 } from 'react';
 
+import { defined } from '#/lib/cx';
+
 import {
   dataTableMatch,
   type DataTableSelection,
@@ -92,6 +94,10 @@ export type DataTableOption = {
   label: string;
   value: string;
 };
+
+// useTable merges options over the last render's, so an omitted one stays;
+// typed `object` since TanStack's types reject this explicit undefined.
+const clearedOptions: object = { getRowId: undefined, rowCount: undefined };
 
 // Options are strings, so values compare as strings, and a missing value
 // matches none. A single value, as a URL might restore, counts as one pick,
@@ -295,18 +301,21 @@ export function useDataTable<TData extends RowData>(
   const { onSelectionChange, ...tableHandlers } = handlers;
   const { selection, ...tableState } = state;
   const table = useTable({
+    ...clearedOptions,
     ...tableHandlers,
     autoResetPageIndex: false,
     columns,
     data,
     enableRowSelection: options.enableRowSelection ?? false,
     features: dataTableFeatures,
-    getRowId,
+    ...defined({
+      getRowId,
+      rowCount: options.mode === 'server' ? options.rowCount : undefined,
+    }),
     manualFiltering: isServer,
     manualPagination: isServer,
     manualSorting: isServer,
     meta: { onSelectionChange, selection },
-    rowCount: options.mode === 'server' ? options.rowCount : undefined,
     sortDescFirst: false,
     state: { ...tableState, rowSelection: rowSelectionOf(selection, rowIds) },
   });
@@ -356,6 +365,15 @@ export function valueText(value: unknown): string | undefined {
     return Number.isNaN(value.getTime()) ? undefined : value.toISOString();
   }
   return JSON.stringify(value);
+}
+
+// A function, not an annotated local: TypeScript narrows a local to its
+// initializer, so lint would call the undefined check unnecessary, though an
+// app without exactOptionalPropertyTypes can set a group's columns to it.
+function groupColumns<T extends { columns?: unknown }>(
+  column: T,
+): T['columns'] | undefined {
+  return column.columns;
 }
 
 function isDataTable(value: unknown): value is DataTableInstance<RowData> {
@@ -523,8 +541,14 @@ function useUpdate(
 function withOptionsFilter<TData extends RowData>(
   column: DataTableColumn<TData>,
 ): DataTableColumn<TData> {
-  if ('columns' in column && column.columns !== undefined) {
-    return { ...column, columns: column.columns.map(withOptionsFilter) };
+  if ('columns' in column) {
+    const columns = groupColumns(column);
+    if (columns !== undefined) {
+      return {
+        ...column,
+        columns: columns.map((child) => withOptionsFilter(child)),
+      };
+    }
   }
   return column.meta?.options === undefined || column.filterFn !== undefined
     ? column

@@ -227,7 +227,17 @@ export function CarouselPrevious(props: CarouselStepProps) {
 }
 
 // shadcn's shape, plus the slides with any part on screen.
-export function useCarousel() {
+export function useCarousel(): {
+  api: CarouselApi;
+  canScrollNext: boolean;
+  canScrollPrev: boolean;
+  carouselRef: UseEmblaCarouselType[0];
+  opts: CarouselOptions;
+  orientation: Orientation;
+  scrollNext: () => void;
+  scrollPrev: () => void;
+  slidesInView: number[];
+} {
   const { api, carouselRef, opts, orientation, scrollNext, scrollPrev, state } =
     useCarouselContext();
   return {

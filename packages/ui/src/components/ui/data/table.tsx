@@ -11,13 +11,13 @@ import { tv } from 'tailwind-variants/lite';
 import { useScrollRegion } from '#/hooks/use-scroll-region';
 import { cn } from '#/lib/cx';
 
-export type TableCellProps = { align?: Align; isSticky?: boolean } & Omit<
-  ComponentProps<'td'>,
-  'align'
->;
+export type TableCellProps = {
+  align?: Align | undefined;
+  isSticky?: boolean;
+} & Omit<ComponentProps<'td'>, 'align'>;
 
 export type TableHeadProps = {
-  align?: Align;
+  align?: Align | undefined;
   isSticky?: boolean;
   scope?: 'col' | 'colgroup' | 'row' | 'rowgroup';
 } & Omit<ComponentProps<'th'>, 'align' | 'scope'>;

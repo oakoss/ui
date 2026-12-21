@@ -87,18 +87,18 @@ export type Requirement<T, E> = Readonly<{
 }>;
 
 export type RequirementProps = {
-  allowsCustomValue?: boolean;
-  endName?: string;
+  allowsCustomValue?: boolean | undefined;
+  endName?: string | undefined;
   errorTiming?: ErrorTiming;
-  isDisabled?: boolean;
-  isInvalid?: boolean;
-  isReadOnly?: boolean;
-  isRequired?: boolean;
-  name?: string;
-  onChange?: (...args: never[]) => void;
-  slot?: null | string;
-  startName?: string;
-  validationBehavior?: 'aria' | 'native';
+  isDisabled?: boolean | undefined;
+  isInvalid?: boolean | undefined;
+  isReadOnly?: boolean | undefined;
+  isRequired?: boolean | undefined;
+  name?: string | undefined;
+  onChange?: ((...args: never[]) => void) | undefined;
+  slot?: null | string | undefined;
+  startName?: string | undefined;
+  validationBehavior?: 'aria' | 'native' | undefined;
 };
 
 type MissingField<S, T, E> = Readonly<{
@@ -106,6 +106,10 @@ type MissingField<S, T, E> = Readonly<{
   stateContext: Context<null | S>;
 }> &
   Requirement<T, E>;
+
+// A field's own context props, named so emitted declarations needn't
+// reference React Aria's WithRef (TS2883).
+type Own<T> = null | T | undefined;
 
 type ValidationState = { updateValidation: (result: ValidationResult) => void };
 
@@ -156,7 +160,7 @@ export function useFieldRequirement<
 ) {
   const fieldRef = useObjectRef(ref);
   const missingLabel = labelOr(requiredLabel, requirement.defaultLabel);
-  const own = useSlottedContext(requirement.context, rest.slot);
+  const own: Own<T> = useSlottedContext(requirement.context, rest.slot);
   const validation = useValidation(rest, own);
   const isReworded =
     requirement.rewordsNative === true || missingLabel === requiredLabel;
@@ -430,20 +434,19 @@ export function useRequiredValue<
   const { validate, ...props } = required.props;
   const attempt = useEmptyAttempt(required.fieldRef, field.isEmpty);
   const fieldValidate = validate ?? required.own?.validate;
+  const reported = required.isReported
+    ? (value: V) => {
+        attempt.track(value);
+        const result = fieldValidate?.(value);
+        if (isError(result)) return result;
+        return attempt.isFlagged && field.isEmpty(value)
+          ? required.missingLabel
+          : result;
+      }
+    : fieldValidate;
+  const ref = required.fieldRef;
   return {
-    fieldProps: {
-      ref: required.fieldRef,
-      validate: required.isReported
-        ? (value: V) => {
-            attempt.track(value);
-            const result = fieldValidate?.(value);
-            if (isError(result)) return result;
-            return attempt.isFlagged && field.isEmpty(value)
-              ? required.missingLabel
-              : result;
-          }
-        : fieldValidate,
-    },
+    fieldProps: reported === undefined ? { ref } : { ref, validate: reported },
     live: attempt.live,
     messages: required.messages,
     props,

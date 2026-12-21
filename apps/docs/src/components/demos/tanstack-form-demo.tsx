@@ -15,21 +15,21 @@ import * as z from 'zod';
 const { fieldContext, formContext, useFieldContext, useFormContext } =
   createFormHookContexts();
 
-type FormTextFieldProps = {
-  description?: string;
-  label: string;
-  type?: TextFieldProps['type'];
-};
+type FormTextFieldProps = { description?: string; label: string } & Pick<
+  TextFieldProps,
+  'type'
+>;
 
 type SubmittingFormProps = Omit<
   FormProps,
   'action' | 'isPending' | 'onSubmit' | 'validationBehavior'
 >;
 
-function FormTextField({ description, label, type }: FormTextFieldProps) {
+function FormTextField({ description, label, ...props }: FormTextFieldProps) {
   const field = useFieldContext<string>();
   return (
     <TextField
+      {...props}
       description={description}
       errors={field.state.meta.errors}
       isInvalid={!field.state.meta.isValid}
@@ -37,7 +37,6 @@ function FormTextField({ description, label, type }: FormTextFieldProps) {
       name={field.name}
       onBlur={field.handleBlur}
       onChange={field.handleChange}
-      type={type}
       value={field.state.value}
     />
   );
