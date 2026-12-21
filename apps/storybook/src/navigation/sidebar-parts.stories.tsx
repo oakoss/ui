@@ -18,19 +18,14 @@ import { useState } from 'react';
 import { RouterProvider } from 'react-aria-components';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 
-import { hoverFresh, leave, slowTimeout, wait } from '../overlays/overlay-test';
-import {
-  settle,
-  SidebarDemo,
-  type SidebarDemoProps,
-  sidebarTrigger,
-} from './sidebar-demo';
+import { hoverFresh, leave, slowTimeout, wait } from '#/overlays/overlay-test';
+
+import { settle } from './sidebar-demo';
 
 const meta = {
   parameters: { layout: 'fullscreen' },
-  render: (args) => <SidebarDemo {...args} />,
   title: 'Navigation/Sidebar/Parts',
-} satisfies Meta<SidebarDemoProps>;
+} satisfies Meta;
 
 export default meta;
 
@@ -184,105 +179,4 @@ export const BlankLabelAndNoShortcut: Story = {
     await leave(trigger, 'tooltip');
   },
   render: () => <Parts />,
-};
-
-// The trigger's tooltip shows the shortcut for the platform.
-export const ShortcutInTooltip: Story = {
-  play: async () => {
-    const trigger = sidebarTrigger();
-    await hoverFresh(trigger);
-    const tooltip = await screen.findByRole(
-      'tooltip',
-      {},
-      { timeout: slowTimeout },
-    );
-    await expect(tooltip.querySelector('kbd')?.textContent).toMatch(
-      /^(⌘|Ctrl\+)B$/u,
-    );
-    await leave(trigger, 'tooltip');
-  },
-};
-
-// Alt or a held key doesn't toggle, and a blank shortcut turns it off.
-export const ShortcutModifiers: Story = {
-  play: async () => {
-    const trigger = sidebarTrigger();
-    trigger.focus();
-    await userEvent.keyboard('{Control>}{Alt>}b{/Alt}{/Control}');
-    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    trigger.dispatchEvent(
-      new KeyboardEvent('keydown', {
-        bubbles: true,
-        ctrlKey: true,
-        key: 'b',
-        repeat: true,
-      }),
-    );
-    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-  },
-};
-
-export const BlankShortcut: Story = {
-  args: { keyboardShortcut: ' ' },
-  play: async () => {
-    await userEvent.keyboard('{Control>} {/Control}');
-    await expect(sidebarTrigger()).toHaveAttribute('aria-expanded', 'true');
-  },
-};
-
-// A group told to start closed stays closed though it holds the current page.
-export const DefaultExpandedWins: Story = {
-  args: { projectsExpanded: false, start: '/projects/2' },
-  play: async () => {
-    await expect(
-      screen.getByRole('button', { name: 'Projects' }),
-    ).toHaveAttribute('aria-expanded', 'false');
-  },
-};
-
-// Once the user presses in the sidebar, a current page that shows up later
-// doesn't scroll it.
-export const RevealStopsOnInteraction: Story = {
-  args: { projects: 40, projectsExpanded: false, start: '/projects/40' },
-  play: async () => {
-    const content = document.querySelector('[data-slot=sidebar-content]');
-    if (!content) throw new Error('No content');
-    const label = screen.getByRole('button', { name: 'Projects' });
-    await userEvent.click(label);
-    await settle();
-    await expect(label).toHaveAttribute('aria-expanded', 'true');
-    await expect(content.scrollTop).toBe(0);
-  },
-};
-
-// persistKey={false} stores nothing.
-export const NoPersistence: Story = {
-  beforeEach: async () => {
-    await cookieStore.delete('sidebar_state');
-  },
-  play: async () => {
-    await userEvent.click(sidebarTrigger());
-    await expect(sidebarTrigger()).toHaveAttribute('aria-expanded', 'false');
-    await expect(await cookieStore.get('sidebar_state')).toBeNull();
-  },
-};
-
-// A page that can't read cookies, such as a sandboxed iframe, starts the
-// sidebar from defaultOpen instead of failing to render.
-export const BlockedCookies: Story = {
-  args: { defaultOpen: false, persistKey: 'sidebar_blocked' },
-  beforeEach: () => {
-    Object.defineProperty(document, 'cookie', {
-      configurable: true,
-      get() {
-        throw new DOMException('Blocked', 'SecurityError');
-      },
-    });
-    return () => {
-      Reflect.deleteProperty(document, 'cookie');
-    };
-  },
-  play: async () => {
-    await expect(sidebarTrigger()).toHaveAttribute('aria-expanded', 'false');
-  },
 };
