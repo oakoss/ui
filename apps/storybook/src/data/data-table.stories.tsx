@@ -247,6 +247,8 @@ export const HideColumns: Story = {
   },
 };
 
+const nonBreakingSpace = '\u{A0}';
+
 // Numbers, currency and dates follow the app's locale.
 export const LocaleFormats: Story = {
   globals: { locale: 'de-DE' },
@@ -254,8 +256,7 @@ export const LocaleFormats: Story = {
     const [row] = bodyRows(canvas);
     const cells = within(row ?? document.body).getAllByRole('cell');
     const texts = cells.map((cell: HTMLElement) => cell.textContent);
-    // German puts a non-breaking space before the currency sign.
-    await expect(texts).toContain('100,00\u{A0}$');
+    await expect(texts).toContain(`100,00${nonBreakingSpace}$`);
     await expect(texts).toContain('10.01.2026');
   },
 };
