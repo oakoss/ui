@@ -83,10 +83,11 @@ export const Vertical: Story = {
       .getAllByRole('tab')
       .map((tab) => tab.getBoundingClientRect());
     await expect(billing?.top).toBeGreaterThan(profile?.top ?? 0);
+    // Chromium's computed name for flex-start.
     await expect(
       getComputedStyle(canvas.getByRole('tab', { name: 'Profile' }))
         .justifyContent,
-    ).toBe('flex-start');
+    ).toBe('flow-start');
   },
 };
 

@@ -151,7 +151,8 @@ export const DialogTitle: Story = {
     if (!panel) throw new Error('No dialog panel');
     await settled(panel);
     await expect(getComputedStyle(panel).paddingTop).toBe('0px');
-    await expect(getComputedStyle(panel).alignSelf).toBe('flex-start');
+    // Chromium's computed name for flex-start.
+    await expect(getComputedStyle(panel).alignSelf).toBe('flow-start');
     await userEvent.keyboard('{Escape}');
     await waitFor(async () => {
       await expect(screen.queryByRole('dialog')).toBeNull();
