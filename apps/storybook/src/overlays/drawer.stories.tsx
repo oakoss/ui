@@ -1,0 +1,291 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+
+import { Drawer } from '@oakoss/ui/components/ui/overlays/drawer';
+import { expect, fn, screen, userEvent, waitFor } from 'storybook/test';
+
+import { withReducedMotion } from '#/helpers/motion';
+import { atViewportSize, phoneViewport } from '#/helpers/viewport';
+
+import { stayedOpen } from './dialog-demo';
+import {
+  drawerClosed,
+  DrawerDemo,
+  type DrawerDemoProps,
+  drawerPart,
+  expectShown,
+  openedDrawer,
+  scrollerOf,
+} from './drawer-demo';
+import { slowTimeout } from './overlay-test';
+
+const meta = {
+  args: { defaultOpen: true },
+  render: (args) => <DrawerDemo {...args} />,
+  title: 'Overlays/Drawer',
+} satisfies Meta<DrawerDemoProps>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+// Spans the bottom edge, fits its content, and dims the page.
+export const Default: Story = {
+  play: async () => {
+    const { dialog, panel } = await openedDrawer();
+    const box = dialog.getBoundingClientRect();
+    await expect(Math.round(box.bottom)).toBe(innerHeight);
+    await expect(box.top).toBeGreaterThan(innerHeight / 2);
+    await expect(box.width).toBe(innerWidth);
+    await expect(getComputedStyle(panel).borderTopLeftRadius).not.toBe('0px');
+    const backdrop = getComputedStyle(drawerPart('backdrop'));
+    await expect(backdrop.opacity).toBe('1');
+    await expect(backdrop.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+    // With one height there's nothing for the handle to do.
+    await expect(
+      screen.queryByRole('button', { name: 'Change height' }),
+    ).toBeNull();
+    const slots = [...dialog.querySelectorAll<HTMLElement>('[data-slot]')].map(
+      (element) => element.dataset.slot,
+    );
+    await expect(slots).toEqual(
+      expect.arrayContaining([
+        'drawer-handle',
+        'drawer-header',
+        'drawer-title',
+        'drawer-description',
+        'drawer-body',
+        'drawer-footer',
+        'drawer-close',
+      ]),
+    );
+  },
+};
+
+export const Phone: Story = {
+  globals: phoneViewport,
+  play: async () => {
+    const { dialog } = await openedDrawer();
+    await expect(dialog.getBoundingClientRect().width).toBe(innerWidth);
+  },
+};
+
+export const CloseReturnsFocus: Story = {
+  args: { defaultOpen: false },
+  play: async () => {
+    const trigger = screen.getByRole('button', { name: 'Open filters' });
+    const closers = [
+      () => userEvent.keyboard('{Escape}'),
+      () => userEvent.click(screen.getByRole('button', { name: 'Close' })),
+      () => userEvent.click(screen.getByRole('button', { name: 'Done' })),
+      () => userEvent.click(drawerPart('overlay'), { skipHover: true }),
+    ];
+    for (const close of closers) {
+      await userEvent.click(trigger);
+      await openedDrawer();
+      await close();
+      await drawerClosed();
+      await waitFor(async () => {
+        await expect(trigger).toHaveFocus();
+      });
+    }
+  },
+};
+
+// A swipe is the browser scrolling the drawer off screen, so scrolling it
+// there stands in for one. The backdrop fades as it goes.
+export const SwipeCloses: Story = {
+  args: { onOpenChange: fn<(isOpen: boolean) => void>() },
+  play: async ({ args }) => {
+    const { dialog } = await openedDrawer();
+    const scroller = scrollerOf(dialog);
+    const backdrop = drawerPart('backdrop');
+    scroller.style.scrollSnapType = 'none';
+    scroller.scrollTop -= dialog.getBoundingClientRect().height / 2;
+    await waitFor(async () => {
+      const { opacity } = getComputedStyle(backdrop);
+      await expect(Number(opacity)).toBeCloseTo(0.5, 1);
+    });
+    scroller.scrollTop = 0;
+    await drawerClosed();
+    await expect(args.onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+  },
+};
+
+export const PreventDismissal: Story = {
+  args: { preventDismissal: true },
+  play: async () => {
+    const { dialog, overlay } = await openedDrawer();
+    await userEvent.click(overlay, { skipHover: true });
+    await userEvent.keyboard('{Escape}');
+    scrollerOf(dialog).scrollTop = 0;
+    await stayedOpen(overlay);
+    await userEvent.click(screen.getByRole('button', { name: 'Done' }));
+    await drawerClosed();
+  },
+};
+
+export const CloseLabel: Story = {
+  args: { closeLabel: 'Fermer' },
+  play: async () => {
+    await openedDrawer();
+    await expect(screen.getByRole('button', { name: 'Fermer' })).toBeVisible();
+  },
+};
+
+export const WithoutCloseButton: Story = {
+  args: { showCloseButton: false },
+  play: async () => {
+    await openedDrawer();
+    await expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+  },
+};
+
+// The labels reach the dialog; `className` styles the panel.
+export const Untitled: Story = {
+  play: async () => {
+    const dialog = await screen.findByRole('dialog', { name: 'Settings' });
+    await expect(dialog).toHaveAccessibleDescription('Settings go here.');
+    await expect(getComputedStyle(drawerPart('content')).paddingTop).toBe(
+      '8px',
+    );
+  },
+  render: () => (
+    <Drawer
+      aria-describedby="settings-note"
+      aria-label="Settings"
+      className="pt-2"
+      defaultOpen
+    >
+      <p id="settings-note">Settings go here.</p>
+    </Drawer>
+  ),
+};
+
+export const RightToLeft: Story = {
+  globals: { locale: 'ar-EG' },
+  play: async () => {
+    const { dialog } = await openedDrawer();
+    const close = screen.getByRole('button', { name: 'Close' });
+    await expect(close.getBoundingClientRect().left).toBeLessThan(
+      innerWidth / 2,
+    );
+    await expect(dialog.getBoundingClientRect().left).toBe(0);
+  },
+};
+
+// The body scrolls between the header and footer, and a strip of the page
+// stays to tap.
+export const TallBody: Story = {
+  args: { rows: 60 },
+  play: async () => {
+    const { dialog } = await openedDrawer();
+    const body = drawerPart('body');
+    await expect(Math.round(dialog.getBoundingClientRect().top)).toBe(32);
+    await expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
+    await expect(body).toHaveAttribute('tabindex', '0');
+    await expectOnScreen(screen.getByText('Filters'));
+    await expectOnScreen(screen.getByRole('button', { name: 'Done' }));
+  },
+};
+
+// With no DrawerBody, everything under the handle scrolls together, and the
+// close button stays put.
+export const TallWithoutBody: Story = {
+  args: { rows: 60, withBody: false },
+  play: async () => {
+    await openedDrawer();
+    const done = screen.getByRole('button', { name: 'Done' });
+    const contents = drawerPart('footer').parentElement;
+    if (!contents) throw new TypeError('No contents');
+    await expect(contents.scrollHeight).toBeGreaterThan(contents.clientHeight);
+    await expect(contents).toHaveAttribute('tabindex', '0');
+    contents.scrollTop = contents.scrollHeight;
+    await expectOnScreen(done);
+    await expectOnScreen(screen.getByRole('button', { name: 'Close' }));
+  },
+};
+
+// A phone on its side leaves the body no room of its own, so it scrolls with
+// the header and footer.
+export const ShortScreen: Story = {
+  args: { rows: 20 },
+  play: async () => {
+    await openedDrawer();
+    await atViewportSize(800, 360, async () => {
+      const body = drawerPart('body');
+      await expect(body.scrollHeight).toBe(body.clientHeight);
+      const done = screen.getByRole('button', { name: 'Done' });
+      done.scrollIntoView({ block: 'nearest' });
+      await expectOnScreen(done);
+    });
+  },
+};
+
+// React Aria sets the variable to the on-screen keyboard's height.
+export const KeyboardOpen: Story = {
+  args: { rows: 60 },
+  globals: phoneViewport,
+  play: async () => {
+    const { overlay } = await openedDrawer();
+    overlay.style.setProperty('--sheet-scroll-padding-y', '300px');
+    const done = screen.getByRole('button', { name: 'Done' });
+    await waitFor(async () => {
+      await expect(done.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        innerHeight - 300,
+      );
+    });
+    await expectOnScreen(screen.getByLabelText('Keyword'));
+  },
+};
+
+// The handle changes the height at once, without the slide.
+export const ReducedMotion: Story = {
+  args: { defaultOpen: false, rows: 20, snapPoints: [200] },
+  play: async () => {
+    await withReducedMotion(async () => {
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Open filters' }),
+      );
+      const { dialog } = await openedDrawer();
+      await expectShown(dialog, 200);
+      const handle = screen.getByRole('button', { name: 'Change height' });
+      await userEvent.click(handle);
+      const { bottom } = dialog.getBoundingClientRect();
+      await expect(Math.round(bottom)).toBe(innerHeight);
+      await userEvent.keyboard('{Escape}');
+      await drawerClosed();
+    });
+  },
+};
+
+// The edge and the handle are borders, which forced colors repaint.
+export const ForcedColors: Story = {
+  args: { snapPoints: [150] },
+  parameters: {
+    a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
+  },
+  play: async () => {
+    const { panel } = await openedDrawer();
+    const handle = screen.getByRole('button', { name: 'Change height' });
+    const pill = handle.firstElementChild;
+    if (!pill) throw new TypeError('No pill');
+    const canvas = getComputedStyle(document.body).backgroundColor;
+    for (const element of [panel, pill]) {
+      const style = getComputedStyle(element);
+      await expect(style.borderTopWidth).not.toBe('0px');
+      await expect(style.borderTopColor).not.toBe(canvas);
+    }
+  },
+  tags: ['forced-colors'],
+};
+
+async function expectOnScreen(element: HTMLElement) {
+  await waitFor(
+    async () => {
+      const { bottom, top } = element.getBoundingClientRect();
+      await expect(top).toBeGreaterThanOrEqual(0);
+      await expect(Math.floor(bottom)).toBeLessThanOrEqual(innerHeight);
+    },
+    { timeout: slowTimeout },
+  );
+}

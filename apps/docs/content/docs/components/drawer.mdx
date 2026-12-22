@@ -1,0 +1,124 @@
+---
+title: Drawer
+description: A panel that slides up from the bottom of the screen and swipes away.
+item: drawer
+reactAria: https://react-aria.adobe.com/Sheet
+---
+
+import { DrawerDemo } from '#/components/demos/drawer-demo';
+import { DrawerHeights } from '#/components/demos/drawer-heights';
+
+<ComponentPreview name="drawer-demo">
+  <DrawerDemo />
+</ComponentPreview>
+
+## Installation
+
+<ComponentInstall item="drawer" />
+
+This also installs [Dialog](/docs/components/dialog), whose parts Drawer
+reuses, and [Button](/docs/components/button).
+
+## Usage
+
+```tsx
+import {
+  Drawer,
+  DrawerBody,
+  DrawerClose,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from '#/components/ui/overlays/drawer';
+
+<DrawerTrigger>
+  <Button>Open</Button>
+  <Drawer>
+    <DrawerHeader>
+      <DrawerTitle>Title</DrawerTitle>
+    </DrawerHeader>
+    <DrawerBody>Content</DrawerBody>
+    <DrawerFooter>
+      <DrawerClose>Done</DrawerClose>
+    </DrawerFooter>
+  </Drawer>
+</DrawerTrigger>;
+```
+
+Use a drawer for touch screens, where people expect to swipe a panel away. For
+a panel on another edge, use [Sheet](/docs/components/sheet).
+
+## Examples
+
+### Heights
+
+`snapPoints` lists heights to stop at, all above zero: pixels, or a string with
+its unit, such as `'60%'` of the drawer. It opens at the first and always stops
+at its full height too. The handle becomes a button that steps through them,
+unless the content is too short for more than one. Type heights kept in a
+variable as `DrawerSnapPoint[]`, so TypeScript keeps their units.
+
+<ComponentPreview name="drawer-heights">
+  <DrawerHeights />
+</ComponentPreview>
+
+## Accessibility
+
+React Aria's Sheet is a modal dialog: it takes its name from `DrawerTitle`,
+keeps focus inside, and returns it to the trigger on close. Everything a swipe
+does also has a button or a key:
+
+| Key                 | Action                                                        |
+| ------------------- | ------------------------------------------------------------- |
+| `Escape`            | Closes the drawer, unless `preventDismissal` is set           |
+| `Tab` `Shift + Tab` | Moves between controls, bringing one below the edge into view |
+| `Enter` `Space`     | On the handle, shows the next height, then starts over        |
+
+`preventDismissal` stops a swipe, `Escape` and a press outside from closing the
+drawer, so keep a button that does. To ask before closing, such as over unsaved
+changes, set it too: a drawer whose `isOpen` stays `true` after a swipe is left
+off screen with the page behind it blocked. With `snapPoints`, it may settle at
+another of its heights just after opening. The close button's name comes from
+`closeLabel` and the handle's from `handleLabel`. With reduced motion turned on,
+the drawer opens, closes and changes height without sliding.
+
+Follows the [WAI-ARIA dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
+
+## API
+
+### Drawer
+
+Renders React Aria's [`SheetOverlay`](https://react-aria.adobe.com/Sheet#api),
+`SheetBackdrop`, `Sheet` and `SheetContent` at the bottom of the screen.
+`className` applies to the panel.
+
+#### Props
+
+<auto-type-table
+  path="../../../../../packages/ui/src/components/ui/overlays/drawer.tsx"
+  name="DrawerProps"
+/>
+
+Also accepts React Aria's [`SheetOverlay` props](https://react-aria.adobe.com/Sheet#api),
+such as `preventDismissal`, except `position` and
+`swipeDirection`.
+
+#### Data attributes
+
+| Attribute       | Present when                                                                                                                      |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `data-slot`     | Always: `drawer-overlay`, `drawer-backdrop`, `drawer-content` (the panel), `drawer` (the dialog), `drawer-handle`, `drawer-close` |
+| `data-entering` | The drawer is sliding in; on the overlay and backdrop                                                                             |
+| `data-exiting`  | The overlay, backdrop and panel are sliding out                                                                                   |
+
+### DrawerTrigger
+
+React Aria's [`SheetTrigger`](https://react-aria.adobe.com/Sheet#api), around the
+button and the drawer. It takes `isOpen`, `defaultOpen` and `onOpenChange`.
+
+### DrawerHeader, DrawerTitle, DrawerDescription, DrawerBody, DrawerFooter, DrawerClose
+
+Dialog's parts with `drawer-*` `data-slot`s. `DrawerBody` scrolls between the
+header and footer; on a screen under 500px tall, everything below the handle
+scrolls together.

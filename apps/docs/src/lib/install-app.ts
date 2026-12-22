@@ -30,6 +30,7 @@ const demos = [
   'data-table-filters',
   'date-picker-demo',
   'dialog-demo',
+  'drawer-demo',
   'form-demo',
   'form-server-errors',
   'select-demo',

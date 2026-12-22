@@ -38,6 +38,7 @@
     "dialog",
     "alert-dialog",
     "sheet",
+    "drawer",
     "popover",
     "tooltip",
     "hover-card",
