@@ -84,17 +84,12 @@ export const ForcedColors: Story = {
     await waitFor(async () => {
       await expect(remove).toHaveFocus();
     });
-    const probe = document.createElement('div');
-    probe.style.backgroundColor = 'Highlight';
-    probe.style.color = 'HighlightText';
-    document.body.append(probe);
     await expect(getComputedStyle(remove).backgroundColor).toBe(
-      getComputedStyle(probe).backgroundColor,
+      computedColor('Highlight'),
     );
     await expect(getComputedStyle(remove).color).toBe(
-      getComputedStyle(probe).color,
+      computedColor('HighlightText'),
     );
-    probe.remove();
     // Opted out, so no backplate covers the Highlight fill.
     await expect(getComputedStyle(remove).forcedColorAdjust).toBe('none');
     const archive = within(menu).getByRole('menuitem', { name: 'Archive' });

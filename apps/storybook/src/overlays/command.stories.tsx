@@ -13,7 +13,7 @@ import {
 import { DialogTrigger } from '@oakoss/ui/components/ui/overlays/dialog';
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 
-import { tokenColor } from '#/helpers/color';
+import { computedColor, tokenColor } from '#/helpers/color';
 import { isPseudoHidden } from '#/helpers/pseudo';
 
 import { settled } from './overlay-test';
@@ -244,13 +244,9 @@ export const ForcedColors: Story = {
     await waitFor(async () => {
       await expect(open).toHaveAttribute('data-focused', 'true');
     });
-    const probe = document.createElement('div');
-    probe.style.backgroundColor = 'Highlight';
-    document.body.append(probe);
     await expect(getComputedStyle(open).backgroundColor).toBe(
-      getComputedStyle(probe).backgroundColor,
+      computedColor('Highlight'),
     );
-    probe.remove();
   },
   tags: ['forced-colors'],
 };

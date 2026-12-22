@@ -76,9 +76,9 @@ export const Borders: Story = {
   play: async ({ canvas }) => {
     const valid = canvas.getByRole('textbox', { name: 'Email' });
     const invalid = canvas.getByRole('textbox', { name: 'Work email' });
-    await expect(borderColor(valid)).toBe(resolved('var(--color-input)'));
+    await expect(borderColor(valid)).toBe(tokenColor('--color-input'));
     await expect(borderColor(invalid)).toBe(
-      resolved('var(--color-destructive-text)'),
+      tokenColor('--color-destructive-text'),
     );
   },
   render: () => (
@@ -239,13 +239,4 @@ export const RightToLeft: Story = {
 function borderColor(element: HTMLElement): string {
   for (const animation of element.getAnimations()) animation.finish();
   return getComputedStyle(element).borderTopColor;
-}
-
-function resolved(value: string): string {
-  const probe = document.createElement('div');
-  probe.style.color = value;
-  document.body.append(probe);
-  const { color } = getComputedStyle(probe);
-  probe.remove();
-  return color;
 }

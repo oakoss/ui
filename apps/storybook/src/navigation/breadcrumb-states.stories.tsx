@@ -9,6 +9,7 @@ import {
 } from '@oakoss/ui/components/ui/navigation/breadcrumb';
 import { expect, userEvent } from 'storybook/test';
 
+import { tokenColor } from '#/helpers/color';
 import { atViewportWidth } from '#/helpers/viewport';
 
 const meta = {
@@ -34,15 +35,6 @@ const meta = {
 export default meta;
 
 type Story = StoryObj<typeof meta>;
-
-function ringColor() {
-  const probe = document.createElement('div');
-  probe.style.color = 'var(--ring)';
-  document.body.append(probe);
-  const { color } = getComputedStyle(probe);
-  probe.remove();
-  return color;
-}
 
 async function settle(element: Element) {
   await Promise.all(element.getAnimations().map((a) => a.finished));
@@ -141,7 +133,7 @@ export const FocusRing: Story = {
     await expect(style.outlineStyle).toBe('solid');
     await expect(style.outlineWidth).toBe('3px');
     await expect(style.outlineOffset).toBe('2px');
-    await expect(style.outlineColor).toBe(ringColor());
+    await expect(style.outlineColor).toBe(tokenColor('--ring'));
   },
 };
 

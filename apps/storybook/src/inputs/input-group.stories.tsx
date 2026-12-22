@@ -13,6 +13,7 @@ import { Textarea } from '@oakoss/ui/components/ui/inputs/textarea';
 import { TextField } from 'react-aria-components';
 import { expect, userEvent } from 'storybook/test';
 
+import { tokenColor } from '#/helpers/color';
 import { part } from '#/helpers/parts';
 
 const meta = {
@@ -198,13 +199,9 @@ export const Invalid: Story = {
     if (!group) throw new Error('No group');
     await expect(group).toHaveAttribute('data-invalid', 'true');
     for (const animation of group.getAnimations()) animation.finish();
-    const probe = document.createElement('div');
-    probe.style.color = 'var(--color-destructive-text)';
-    document.body.append(probe);
     await expect(getComputedStyle(group).borderTopColor).toBe(
-      getComputedStyle(probe).color,
+      tokenColor('--color-destructive-text'),
     );
-    probe.remove();
   },
   render: () => <Website isInvalid />,
 };

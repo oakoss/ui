@@ -9,6 +9,7 @@ import {
 } from '@oakoss/ui/components/ui/data/item';
 import { expect, userEvent } from 'storybook/test';
 
+import { tokenColor } from '#/helpers/color';
 import { part } from '#/helpers/parts';
 
 const meta = {
@@ -46,15 +47,6 @@ function AllLooks() {
   );
 }
 
-function ringColor() {
-  const probe = document.createElement('div');
-  probe.style.color = 'var(--ring)';
-  document.body.append(probe);
-  const { color } = getComputedStyle(probe);
-  probe.remove();
-  return color;
-}
-
 async function settle() {
   await Promise.all(
     document.getAnimations().map((animation) => animation.finished),
@@ -88,7 +80,7 @@ export const FocusRing: Story = {
     const style = getComputedStyle(row);
     await expect(style.outlineStyle).toBe('solid');
     await expect(style.outlineOffset).toBe('2px');
-    await expect(style.outlineColor).toBe(ringColor());
+    await expect(style.outlineColor).toBe(tokenColor('--ring'));
     await expect(getComputedStyle(link).outlineStyle).toBe('none');
   },
 };

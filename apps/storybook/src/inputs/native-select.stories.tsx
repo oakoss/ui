@@ -7,6 +7,8 @@ import {
 } from '@oakoss/ui/components/ui/inputs/native-select';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
+import { tokenColor } from '#/helpers/color';
+
 const onChange = fn<() => void>();
 
 const fruits = (
@@ -62,13 +64,9 @@ export const Invalid: Story = {
       'Picked fresh daily. Choose a fruit.',
     );
     await expect(select).toHaveAttribute('aria-invalid', 'true');
-    const probe = document.createElement('div');
-    probe.style.color = 'var(--color-destructive-text)';
-    document.body.append(probe);
     await expect(getComputedStyle(select).borderTopColor).toBe(
-      getComputedStyle(probe).color,
+      tokenColor('--color-destructive-text'),
     );
-    probe.remove();
   },
 };
 

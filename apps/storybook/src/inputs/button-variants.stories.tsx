@@ -6,6 +6,8 @@ import {
 } from '@oakoss/ui/components/ui/inputs/button';
 import { expect } from 'storybook/test';
 
+import { tokenColor } from '#/helpers/color';
+
 const variants = [
   'solid',
   'soft',
@@ -73,16 +75,6 @@ function inState(
   return style;
 }
 
-// A CSS color expression as the browser computes it.
-function resolved(value: string): string {
-  const probe = document.createElement('div');
-  probe.style.color = value;
-  document.body.append(probe);
-  const { color } = getComputedStyle(probe);
-  probe.remove();
-  return color;
-}
-
 // Skip transitions so each read is the settled style.
 function settled(element: HTMLElement) {
   for (const animation of element.getAnimations()) animation.finish();
@@ -118,7 +110,7 @@ export const AllVariants: Story = {
       return (
         variant === 'outline' &&
         getComputedStyle(button).borderTopColor !==
-          resolved(`var(--color-${role})`)
+          tokenColor(`--color-${role}`)
       );
     });
     await expect(wrongBorder).toEqual([]);
@@ -179,7 +171,7 @@ export const CustomColors: Story = {
       button.style.setProperty('--btn-hover', 'var(--color-success-hover)');
       button.style.setProperty('--btn-fg', 'var(--color-success-foreground)');
       const { background } = inState(button, ['hovered']);
-      if (background !== resolved('var(--color-success-hover)')) {
+      if (background !== tokenColor('--color-success-hover')) {
         wrong.push(button.textContent);
       }
     }
