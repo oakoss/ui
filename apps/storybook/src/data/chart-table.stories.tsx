@@ -20,20 +20,6 @@ import {
   visitorsConfig,
 } from './chart-demo';
 
-function HideableTable() {
-  return (
-    <ChartContainer
-      config={visitorsConfig}
-      description="Desktop and mobile visitors from January to June."
-      title="Visitors by month"
-    >
-      <ChartPlot definition={visitorsBarsChart} />
-      <ChartLegend />
-      <ChartTable defaultExpanded />
-    </ChartContainer>
-  );
-}
-
 const meta = {
   args: {
     children: (
@@ -103,6 +89,15 @@ export const Locale: Story = {
 
 // A series the legend hides leaves the table, as it leaves the chart.
 export const HiddenSeries: Story = {
+  args: {
+    children: (
+      <>
+        <ChartPlot definition={visitorsBarsChart} />
+        <ChartLegend />
+        <ChartTable defaultExpanded />
+      </>
+    ),
+  },
   play: async ({ canvas }) => {
     const table = await canvas.findByRole('table');
     await waitFor(() =>
@@ -112,7 +107,6 @@ export const HiddenSeries: Story = {
     await waitFor(() => expect(rows(table)[0]).toEqual(['Category', 'Mobile']));
     await expect(rows(table)[1]).toEqual(['January', '80']);
   },
-  render: () => <HideableTable />,
 };
 
 // Bars measured along x head their rows with the y value, the month.

@@ -14,40 +14,43 @@ import { tabReal } from '#/helpers/keyboard';
 import { paintedColor } from '#/helpers/paint';
 import { hoverReal, parkPointer } from '#/helpers/pointer';
 
-import { visitorsChart, visitorsConfig } from './chart-demo';
+import {
+  horizontalVisitorsChart,
+  tickLabels,
+  visitorsChart,
+  visitorsConfig,
+} from './chart-demo';
 
-// Two plots share the legend when `isPaired`, and a button removes the second.
-function LegendChart({
-  initialHidden,
-  isPaired = false,
-}: {
-  initialHidden?: string[];
-  isPaired?: boolean;
-}) {
-  const [hasSecond, setHasSecond] = useState(isPaired);
+// Two plots share the legend, and a button removes the second.
+function PairedPlots() {
+  const [hasSecond, setHasSecond] = useState(true);
   return (
-    <ChartContainer
-      config={visitorsConfig}
-      defaultHiddenSeries={initialHidden}
-      description="Desktop and mobile visitors from January to June."
-      title="Visitors by month"
-    >
+    <>
       <ChartPlot definition={visitorsChart} />
       {hasSecond ? <ChartPlot definition={visitorsChart} /> : null}
       <ChartLegend />
-      {isPaired ? (
-        <Button onPress={() => setHasSecond((has) => !has)} variant="outline">
-          Toggle second chart
-        </Button>
-      ) : null}
-    </ChartContainer>
+      <Button onPress={() => setHasSecond((has) => !has)} variant="outline">
+        Toggle second chart
+      </Button>
+    </>
   );
 }
 
 const meta = {
-  component: LegendChart,
+  args: {
+    children: (
+      <>
+        <ChartPlot definition={visitorsChart} />
+        <ChartLegend />
+      </>
+    ),
+    config: visitorsConfig,
+    description: 'Desktop and mobile visitors from January to June.',
+    title: 'Visitors by month',
+  },
+  component: ChartContainer,
   title: 'Data/Chart/Legend',
-} satisfies Meta<typeof LegendChart>;
+} satisfies Meta<typeof ChartContainer>;
 
 export default meta;
 
@@ -74,12 +77,6 @@ function lineOpacity(series: keyof typeof visitorsConfig) {
   return opacity;
 }
 
-function yTicks() {
-  return [...document.querySelectorAll('svg text')].map(
-    (text) => text.textContent,
-  );
-}
-
 // Each item is a toggle named by its series, pressed while the series shows,
 // in one toolbar named for screen readers.
 export const Names: Story = {
@@ -95,14 +92,14 @@ export const Names: Story = {
 // tallest series, would otherwise rescale y to Mobile's values.
 export const Hide: Story = {
   play: async ({ canvas }) => {
-    const ticks = yTicks();
+    const ticks = tickLabels();
     await expect(line('desktop')).not.toBeNull();
     const desktop = canvas.getByRole('button', { name: 'Desktop' });
     await userEvent.click(desktop);
     await expect(desktop).toHaveAttribute('aria-pressed', 'false');
     await waitFor(() => expect(line('desktop')).toBeNull());
     await expect(line('mobile')).not.toBeNull();
-    await expect(yTicks()).toEqual(ticks);
+    await expect(tickLabels()).toEqual(ticks);
   },
 };
 
@@ -150,7 +147,7 @@ export const HoverOverFocus: Story = {
 
 // A hidden series can't be highlighted, so focusing it dims nothing.
 export const HiddenNoHighlight: Story = {
-  args: { initialHidden: ['mobile'] },
+  args: { defaultHiddenSeries: ['mobile'] },
   play: async ({ canvas }) => {
     const mobile = canvas.getByRole('button', { name: 'Mobile' });
     await expect(mobile).toHaveAttribute('aria-pressed', 'false');
@@ -180,7 +177,7 @@ export const TabStopAndTarget: Story = {
 // One legend highlights every plot in its container; removing one plot leaves
 // the other highlighting, and a plot mounted again joins in.
 export const TwoPlots: Story = {
-  args: { isPaired: true },
+  args: { children: <PairedPlots /> },
   play: async ({ canvas }) => {
     const desktop = canvas.getByRole('button', { name: 'Desktop' });
     const toggle = canvas.getByRole('button', { name: 'Toggle second chart' });
@@ -199,7 +196,7 @@ export const TwoPlots: Story = {
 // A hidden series' swatch is hollow and its label struck through, so the
 // state shows without color.
 export const HiddenLook: Story = {
-  args: { initialHidden: ['mobile'] },
+  args: { defaultHiddenSeries: ['mobile'] },
   play: async ({ canvas }) => {
     const [desktop, mobile] = canvas
       .getAllByRole('button')
@@ -240,4 +237,91 @@ export const ForcedColors: Story = {
     await expect(await paintedColor(swatch)).toBe(series);
   },
   tags: ['forced-colors'],
+};
+
+export const Static: Story = {
+  args: {
+    children: (
+      <>
+        <ChartPlot definition={visitorsChart} />
+        <ChartLegend isStatic />
+      </>
+    ),
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole('button')).toBeNull();
+    await expect(canvas.getAllByRole('listitem')).toHaveLength(2);
+    await expect(canvas.getByRole('list')).toHaveTextContent('DesktopMobile');
+  },
+};
+
+const desktopConfig = { desktop: visitorsConfig.desktop };
+
+// One series has nothing to compare or hide, so its legend is a list.
+export const SingleSeries: Story = {
+  args: {
+    children: (
+      <>
+        <ChartPlot definition={horizontalVisitorsChart} />
+        <ChartLegend />
+      </>
+    ),
+    config: desktopConfig,
+    description: 'Desktop visitors from January to June.',
+    title: 'Desktop visitors by month',
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole('toolbar')).toBeNull();
+    await expect(canvas.getByRole('list')).toHaveTextContent('Desktop');
+  },
+};
+
+function ControlledLegendChart() {
+  const [hidden, setHidden] = useState(() => new Set(['mobile']));
+  return (
+    <ChartContainer
+      config={visitorsConfig}
+      description="Desktop and mobile visitors from January to June."
+      hiddenSeries={hidden}
+      onHiddenSeriesChange={setHidden}
+      title="Visitors by month"
+    >
+      <ChartPlot definition={visitorsChart} />
+      <ChartLegend />
+      <p data-testid="hidden-series">{[...hidden].join(', ')}</p>
+      <Button onPress={() => setHidden(new Set(['desktop']))} variant="outline">
+        Hide desktop only
+      </Button>
+      <Button onPress={() => setHidden(new Set())} variant="outline">
+        Show all
+      </Button>
+    </ChartContainer>
+  );
+}
+
+// Given `hiddenSeries` and `onHiddenSeriesChange`, the container reports each
+// toggle and shows what the app passes back.
+export const Controlled: Story = {
+  play: async ({ canvas }) => {
+    const desktop = canvas.getByRole('button', { name: 'Desktop' });
+    const mobile = canvas.getByRole('button', { name: 'Mobile' });
+    await expect(mobile).toHaveAttribute('aria-pressed', 'false');
+    await expect(line('mobile')).toBeNull();
+    // As many hidden as before, but a different series.
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Hide desktop only' }),
+    );
+    await waitFor(() => expect(line('desktop')).toBeNull());
+    await expect(line('mobile')).not.toBeNull();
+    await expect(mobile).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(mobile);
+    await expect(canvas.getByTestId('hidden-series')).toHaveTextContent(
+      'desktop, mobile',
+    );
+    await waitFor(() => expect(line('desktop')).toBeNull());
+    await userEvent.click(canvas.getByRole('button', { name: 'Show all' }));
+    await waitFor(() => expect(line('mobile')).not.toBeNull());
+    await expect(desktop).toHaveAttribute('aria-pressed', 'true');
+  },
+  render: () => <ControlledLegendChart />,
 };
