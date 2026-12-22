@@ -19,6 +19,25 @@ const emulateReducedMotion: BrowserCommand<[isReduced: boolean]> = (
 ) =>
   page.emulateMedia({ reducedMotion: isReduced ? 'reduce' : 'no-preference' });
 
+// Visual runs (VITE_VISUAL) write one image per story and project.
+const screenshotPath = ({
+  arg,
+  ext,
+  project,
+  root,
+}: {
+  arg: string;
+  ext: string;
+  project: { name: string };
+  root: string;
+}) =>
+  path.join(
+    root,
+    '.visual',
+    project.name.split(' ', 1)[0] ?? project.name,
+    `${arg}${ext}`,
+  );
+
 // The CLI and CI run, and axe-check, every story in both themes, plus stories
 // tagged forced-colors under Windows High Contrast emulation, in its light and
 // dark palettes. Storybook's test panel gets light only: it names every project
@@ -67,20 +86,14 @@ export default defineConfig({
             }),
           ],
           test: {
+            // Storybook's plugin blocks file writes, screenshots included,
+            // unless the project allows them.
+            api: { allowWrite: process.env.VITE_VISUAL === 'true' },
             browser: {
               commands: { emulateReducedMotion, movePointerOffscreen },
               enabled: true,
-              // Visual runs (VITE_VISUAL) write one image per story and project.
               expect: {
-                toMatchScreenshot: {
-                  resolveScreenshotPath: ({ arg, ext, project, root }) =>
-                    path.join(
-                      root,
-                      '.visual',
-                      project.name.split(' ', 1)[0] ?? project.name,
-                      `${arg}${ext}`,
-                    ),
-                },
+                toMatchScreenshot: { resolveScreenshotPath: screenshotPath },
               },
               headless: true,
               instances: [{ browser: 'chromium' }],
