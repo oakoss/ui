@@ -29,6 +29,7 @@ import { themes } from 'storybook/theming';
 import { checkLabelInName } from '#/helpers/label-in-name';
 import { parkPointer, resetFocusVisible } from '#/helpers/pointer';
 import { withTooltipCooldown } from '#/helpers/tooltip-cooldown';
+import { viewports } from '#/helpers/viewport';
 import { captureStory, watchInput } from '#/helpers/visual';
 
 // Installs swap icons at `shadcn add` time; Storybook resolves them live.
@@ -288,6 +289,7 @@ const preview: Preview = {
       matchers: { color: /(?:background|color)$/iu, date: /Date$/iu },
     },
     docs: { container: ThemedDocsContainer },
+    viewport: { options: viewports },
   },
   tags: ['autodocs'],
 };

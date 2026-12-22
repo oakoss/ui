@@ -1,3 +1,23 @@
+import { MINIMAL_VIEWPORTS, type ViewportMap } from 'storybook/viewport';
+
+export const viewports = {
+  ...MINIMAL_VIEWPORTS,
+  phone: {
+    name: 'Phone',
+    styles: { height: '900px', width: '375px' },
+    type: 'mobile',
+  },
+} satisfies ViewportMap;
+
+// A story's globals that run it, its Visual capture included, at a phone's
+// size, upright even when the toolbar has rotated the last one.
+export const phoneViewport = {
+  viewport: {
+    isRotated: false,
+    value: 'phone' satisfies keyof typeof viewports,
+  },
+};
+
 export async function atViewportSize(
   width: number,
   height: number,
@@ -21,17 +41,6 @@ export async function atViewportWidth(
   check: () => Promise<void>,
 ) {
   await atViewportSize(width, innerHeight, check);
-}
-
-// A story's beforeEach that runs the whole story, its Visual capture
-// included, at a phone's width, and puts the viewport back after.
-export async function phoneWidth() {
-  const browser = await loadBrowser();
-  const { innerHeight, innerWidth } = globalThis;
-  await browser.page.viewport(375, innerHeight);
-  return async () => {
-    await browser.page.viewport(innerWidth, innerHeight);
-  };
 }
 
 async function loadBrowser() {

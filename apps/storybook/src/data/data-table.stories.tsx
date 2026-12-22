@@ -5,7 +5,7 @@ import { RouterProvider } from 'react-aria-components';
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 
 import { clickReal } from '#/helpers/pointer';
-import { phoneWidth } from '#/helpers/viewport';
+import { phoneViewport } from '#/helpers/viewport';
 
 import {
   bodyRows,
@@ -461,10 +461,9 @@ export const RightToLeft: Story = {
   },
 };
 
-// On a phone the pager wraps and drops first and last, keeping one step
-// each way.
+// On a phone the pager drops first and last, keeping one step each way.
 export const Phone: Story = {
-  beforeEach: phoneWidth,
+  globals: phoneViewport,
   play: async ({ canvas }) => {
     const names = canvas
       .getAllByRole('button')

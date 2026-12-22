@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import { phoneWidth } from '#/helpers/viewport';
+import { phoneViewport } from '#/helpers/viewport';
 
 import {
   bodyRows,
@@ -241,7 +241,7 @@ export const LateCommitKeepsTyping: Story = {
 // On a phone the search takes the toolbar's width and the rest wraps.
 export const Phone: Story = {
   args: { defaultState: paidFilter },
-  beforeEach: phoneWidth,
+  globals: phoneViewport,
   play: async ({ canvas }) => {
     const toolbar = searchBox(canvas).closest('[data-slot=data-table-toolbar]');
     await expect(toolbar).not.toBeNull();
