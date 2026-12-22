@@ -18,19 +18,6 @@ import {
   visitorsConfig,
 } from './chart-demo';
 
-function HideableBars() {
-  return (
-    <ChartContainer
-      config={visitorsConfig}
-      description="Desktop and mobile visitors from January to June."
-      title="Visitors by month"
-    >
-      <ChartPlot definition={visitorsBarsChart} />
-      <ChartLegend />
-    </ChartContainer>
-  );
-}
-
 // Set while RedrawnBars is mounted, so the play function can redraw it and
 // count the renders.
 const redrawn: { draw?: () => void; renders: number } = { renders: 0 };
@@ -208,6 +195,14 @@ export const TooltipClear: Story = {
 // Hiding the focused point's series leaves no focus on it: focus comes back
 // to the first point still drawn, with only the shown series spoken.
 export const FocusAfterHide: Story = {
+  args: {
+    children: (
+      <>
+        <ChartPlot definition={visitorsBarsChart} />
+        <ChartLegend />
+      </>
+    ),
+  },
   play: async ({ canvas }) => {
     await focusChart();
     await userEvent.keyboard('{ArrowRight}{ArrowRight}');
@@ -219,7 +214,6 @@ export const FocusAfterHide: Story = {
     );
     await expect(outlinedBars()).toHaveLength(1);
   },
-  render: () => <HideableBars />,
 };
 
 // A redraw while the chart has focus restores it, outline and all.

@@ -9,6 +9,13 @@ import { scaleLinear } from '@tanstack/charts/scales/linear';
 import { scalePoint } from '@tanstack/charts/scales/point';
 import { tooltip } from '@tanstack/charts/tooltip';
 
+// The text the charts draw: the axes' labels.
+export function tickLabels() {
+  return [...document.querySelectorAll('svg text')].map(
+    (text) => text.textContent,
+  );
+}
+
 export const visitorsConfig = {
   desktop: { color: 'var(--color-chart-1)', label: 'Desktop' },
   mobile: { color: 'var(--color-chart-2)', label: 'Mobile' },

@@ -39,6 +39,11 @@ export function cellOf(id: string, column: number) {
   return cell;
 }
 
+// The opacity of the shadow a sticky cell draws once content scrolls under it.
+export function cue(element: Element, pseudo: '::after' | '::before') {
+  return Number(getComputedStyle(element, pseudo).opacity);
+}
+
 // The first color of a computed linear-gradient, the tint a row paints.
 export function gradientColor(image: string) {
   const start = image.indexOf('(') + 1;

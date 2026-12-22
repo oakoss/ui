@@ -14,7 +14,7 @@ import { tokenColor } from '#/helpers/color';
 import { part } from '#/helpers/parts';
 import { hoverReal } from '#/helpers/pointer';
 
-import { cellOf, InvoiceTable } from './table-demo';
+import { cellOf, cue, InvoiceTable } from './table-demo';
 
 const meta = {
   args: {
@@ -37,10 +37,6 @@ function centerOf(element: Element) {
     box.left + box.width / 2,
     box.top + box.height / 2,
   );
-}
-
-function cue(element: Element, pseudo: '::after' | '::before') {
-  return Number(getComputedStyle(element, pseudo).opacity);
 }
 
 function scrollTo(options: ScrollToOptions) {
