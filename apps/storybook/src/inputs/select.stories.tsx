@@ -1,6 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import * as Icon from '@oakoss/ui/components/icons';
+import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { FieldLabel } from '@oakoss/ui/components/ui/inputs/field';
+import {
+  RadioGroup,
+  RadioGroupItem,
+} from '@oakoss/ui/components/ui/inputs/radio-group';
 import {
   Select,
   SelectContent,
@@ -10,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@oakoss/ui/components/ui/inputs/select';
+import { useState } from 'react';
 import { Select as AriaSelect } from 'react-aria-components';
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 
@@ -108,6 +115,52 @@ export const WithDescription: Story = {
     await expect(
       canvas.getByRole('button', { name: /Fruit/u }),
     ).toHaveAccessibleDescription('Picked fresh daily.');
+  },
+};
+
+// Text inside the trigger joins its name, after the label, before or after a
+// pick; an element is decoration.
+export const Text: Story = {
+  args: { description: 'Ships tomorrow.', end: 'incl. tax', start: 'Ship to:' },
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole('button', { name: /Fruit/u });
+    await userEvent.click(button);
+    await userEvent.click(await screen.findByRole('option', { name: 'Apple' }));
+    await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
+    await expect(button).toHaveTextContent('Apple');
+    await expect(button).toHaveAccessibleName('Fruit Ship to: Apple incl. tax');
+    await expect(button).toHaveAccessibleDescription('Ships tomorrow.');
+    await expect(within(button).getByText('Ship to:')).toBeVisible();
+    await expect(within(button).getByText('incl. tax')).toBeVisible();
+    await expect(canvas.getAllByText('Ship to:')).toHaveLength(1);
+    await expect(
+      button.querySelector('[data-slot=select-value]')?.nextElementSibling,
+    ).toHaveTextContent('incl. tax');
+    await expect(
+      canvas.getByRole('button', { name: 'Select an item Size' }),
+    ).not.toHaveAccessibleDescription();
+  },
+  render: (args) => (
+    <div className="flex flex-col gap-4">
+      <SingleSelect {...args} />
+      <SingleSelect label="Size" start={<Icon.Search aria-hidden />}>
+        {fruits}
+      </SingleSelect>
+    </div>
+  ),
+};
+
+export const TextWithAriaLabel: Story = {
+  args: {
+    'aria-label': 'Fruit',
+    end: 'incl. tax',
+    label: undefined,
+    start: 'Ship to',
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button')).toHaveAccessibleName(
+      'Fruit Ship to Select an item incl. tax',
+    );
   },
 };
 
@@ -252,6 +305,70 @@ export const InvalidCustomLayout: Story = {
       </SelectContent>
     </AriaSelect>
   ),
+};
+
+// A valid Select inside an invalid group keeps its normal border: the trigger
+// reads its own Select's validation, not any invalid ancestor.
+export const ValidInsideInvalidGroup: Story = {
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole('button', { name: /Which one/u });
+    for (const animation of button.getAnimations()) animation.finish();
+    const probe = document.createElement('div');
+    probe.style.color = 'var(--color-input)';
+    document.body.append(probe);
+    await expect(getComputedStyle(button).borderTopColor).toBe(
+      getComputedStyle(probe).color,
+    );
+    probe.remove();
+  },
+  render: () => (
+    <RadioGroup errorMessage="Choose a plan." isInvalid label="Plan">
+      <RadioGroupItem value="free">Free</RadioGroupItem>
+      <RadioGroupItem value="other">Other</RadioGroupItem>
+      <SingleSelect label="Which one">
+        <SelectItem id="a">A</SelectItem>
+      </SingleSelect>
+    </RadioGroup>
+  ),
+};
+
+type Fruit = { id: string; name: string };
+
+const FruitSelect = Select<Fruit>;
+
+const fruitItems: Fruit[] = [
+  { id: 'apple', name: 'Apple' },
+  { id: 'pear', name: 'Pear' },
+];
+
+// Options built from items re-render when outside state they read changes,
+// through dependencies.
+export const Dependencies: Story = {
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Shout' }));
+    await userEvent.click(canvas.getByRole('button', { name: /Fruit/u }));
+    const list = await screen.findByRole('listbox');
+    await waitFor(() =>
+      expect(within(list).getByRole('option', { name: 'APPLE' })).toBeVisible(),
+    );
+  },
+  render: function Render() {
+    const [shout, setShout] = useState(false);
+    return (
+      <div className="flex flex-col gap-4">
+        <Button onPress={() => setShout(true)} variant="outline">
+          Shout
+        </Button>
+        <FruitSelect dependencies={[shout]} items={fruitItems} label="Fruit">
+          {(item) => (
+            <SelectItem>
+              {shout ? item.name.toUpperCase() : item.name}
+            </SelectItem>
+          )}
+        </FruitSelect>
+      </div>
+    );
+  },
 };
 
 // The selected option is marked, and the list is a single-select listbox.
