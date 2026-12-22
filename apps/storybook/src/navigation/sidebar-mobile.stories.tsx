@@ -4,7 +4,7 @@ import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { useState } from 'react';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 
-import { atViewportWidth, phoneWidth } from '#/helpers/viewport';
+import { atViewportWidth, phoneViewport } from '#/helpers/viewport';
 
 import { closed } from '../overlays/dialog-demo';
 import { settled } from '../overlays/overlay-test';
@@ -111,7 +111,7 @@ export const MobileLabel: Story = {
 // The phone layout, open and closed, for the Visual run.
 export const PhoneOpen: Story = {
   args: { isMobileOpen: true },
-  beforeEach: phoneWidth,
+  globals: phoneViewport,
   play: async () => {
     await phoneLayout();
     await settled(await screen.findByRole('dialog', { name: 'Main' }));
@@ -119,7 +119,7 @@ export const PhoneOpen: Story = {
 };
 
 export const PhoneClosed: Story = {
-  beforeEach: phoneWidth,
+  globals: phoneViewport,
   play: async () => {
     await phoneLayout();
     await expect(sidebarTrigger()).toHaveAttribute('aria-expanded', 'false');
