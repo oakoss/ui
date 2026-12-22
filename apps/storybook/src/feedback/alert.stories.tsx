@@ -11,6 +11,7 @@ import {
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { expect } from 'storybook/test';
 
+import { tokenColor } from '#/helpers/color';
 import { part } from '#/helpers/parts';
 
 function AlertDemo(props: AlertProps) {
@@ -262,28 +263,18 @@ export const ForcedColors: Story = {
   tags: ['forced-colors'],
 };
 
-// The computed color a CSS color value resolves to here.
-function colorOf(value: string) {
-  const probe = document.createElement('span');
-  probe.style.color = value;
-  document.body.append(probe);
-  const color = getComputedStyle(probe).color;
-  probe.remove();
-  return color;
-}
-
 async function expectColors(
   alert: HTMLElement,
   roles: { bg: string; border: string; fg: string; muted: string },
 ) {
   const style = getComputedStyle(alert);
-  await expect(style.backgroundColor).toBe(colorOf(`var(--color-${roles.bg})`));
+  await expect(style.backgroundColor).toBe(tokenColor(`--color-${roles.bg}`));
   await expect(style.borderTopColor).toBe(
-    colorOf(`var(--color-${roles.border})`),
+    tokenColor(`--color-${roles.border}`),
   );
-  await expect(style.color).toBe(colorOf(`var(--color-${roles.fg})`));
+  await expect(style.color).toBe(tokenColor(`--color-${roles.fg}`));
   await expect(getComputedStyle(part('alert-description', alert)).color).toBe(
-    colorOf(`var(--color-${roles.muted})`),
+    tokenColor(`--color-${roles.muted}`),
   );
 }
 

@@ -5,6 +5,8 @@ import { Button, buttonStyles } from '@oakoss/ui/components/ui/inputs/button';
 import { Link } from 'react-aria-components';
 import { expect, userEvent } from 'storybook/test';
 
+import { tokenColor } from '#/helpers/color';
+
 const meta = {
   args: { children: 'Button' },
   component: Button,
@@ -172,15 +174,6 @@ export const RenderPropClassName: Story = {
   },
 };
 
-function ringColor(): string {
-  const probe = document.createElement('div');
-  probe.style.color = 'var(--ring)';
-  document.body.append(probe);
-  const { color } = getComputedStyle(probe);
-  probe.remove();
-  return color;
-}
-
 export const FocusRing: Story = {
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button', { name: /button/iu });
@@ -191,7 +184,7 @@ export const FocusRing: Story = {
     await expect(style.outlineWidth).toBe('3px');
     // The transition fades outline-color in from currentColor.
     await Promise.all(button.getAnimations().map((a) => a.finished));
-    await expect(style.outlineColor).toBe(ringColor());
+    await expect(style.outlineColor).toBe(tokenColor('--ring'));
     await expect(style.boxShadow).toBe('none');
   },
 };

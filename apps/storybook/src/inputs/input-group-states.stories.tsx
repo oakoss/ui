@@ -10,6 +10,8 @@ import {
 } from '@oakoss/ui/components/ui/inputs/input-group';
 import { expect, fn, userEvent } from 'storybook/test';
 
+import { tokenColor } from '#/helpers/color';
+
 const meta = {
   component: InputGroup,
   title: 'Inputs/Input Group/States',
@@ -30,20 +32,11 @@ function group(input: HTMLElement) {
   return element;
 }
 
-function resolved(value: string) {
-  const probe = document.createElement('div');
-  probe.style.color = value;
-  document.body.append(probe);
-  const { color } = getComputedStyle(probe);
-  probe.remove();
-  return color;
-}
-
 // Outside a field the border follows the input's own aria-invalid, or the
 // group's isInvalid.
 export const InvalidOutsideField: Story = {
   play: async ({ canvas }) => {
-    const destructive = resolved('var(--color-destructive-text)');
+    const destructive = tokenColor('--color-destructive-text');
     for (const name of ['Amount', 'Total']) {
       const input = canvas.getByRole('textbox', { name });
       await expect(getComputedStyle(group(input)).borderTopColor).toBe(

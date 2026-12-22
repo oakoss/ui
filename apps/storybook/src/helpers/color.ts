@@ -21,18 +21,27 @@ export function contrast(top: string, bottom: string) {
   return (light + 0.05) / (dark + 0.05);
 }
 
-// An element's computed background painted over the page, translucent ones
-// included, in paintedColor's "r,g,b", so it compares with a screenshot.
+// An element's computed background as flatColor paints it.
 export function flatBackground(element: Element) {
+  return flatColor(getComputedStyle(element).backgroundColor);
+}
+
+// A color painted over the page, translucent ones included, in
+// paintedColor's "r,g,b", so it compares with a screenshot.
+export function flatColor(color: string) {
   const context = canvas();
-  const color = getComputedStyle(element).backgroundColor;
   for (const layer of ['white', page(), color]) paint(context, layer);
   const [r = 0, g = 0, b = 0] = pixel(context);
   return `${r},${g},${b}`;
 }
 
-// A CSS variable's color as the browser computes it.
+// A CSS variable's color as the browser computes it. An undefined one throws:
+// it would resolve to the inherited color, which the component's own broken
+// style often falls back to as well.
 export function tokenColor(variable: string, root: Element = document.body) {
+  if (getComputedStyle(root).getPropertyValue(variable) === '') {
+    throw new Error(`${variable} is not defined`);
+  }
   return computedColor(`var(${variable})`, root);
 }
 

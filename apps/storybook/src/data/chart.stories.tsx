@@ -13,7 +13,7 @@ import { scaleLinear } from '@tanstack/charts/scales/linear';
 import { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import { computedColor, flatBackground } from '#/helpers/color';
+import { flatBackground, tokenColor } from '#/helpers/color';
 import { paintedColor } from '#/helpers/paint';
 import { part } from '#/helpers/parts';
 
@@ -85,15 +85,13 @@ export const SeriesColors: Story = {
   play: async () => {
     const host = document.querySelector('.ts-chart-host');
     if (!host) throw new Error('No chart');
-    // The fallback keeps an unset variable from matching the inherited text
-    // color, which is the same gray.
     for (const n of [1, 2, 3, 4, 5]) {
-      await expect(
-        computedColor(`var(--ts-chart-${n}, transparent)`, host),
-      ).toBe(computedColor(`var(--color-chart-${n})`));
+      await expect(tokenColor(`--ts-chart-${n}`, host)).toBe(
+        tokenColor(`--color-chart-${n}`),
+      );
     }
-    await expect(computedColor('var(--ts-chart-6, transparent)', host)).toBe(
-      computedColor('var(--color-muted-foreground)'),
+    await expect(tokenColor('--ts-chart-6', host)).toBe(
+      tokenColor('--color-muted-foreground'),
     );
   },
 };

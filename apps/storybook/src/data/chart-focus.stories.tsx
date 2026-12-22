@@ -8,7 +8,7 @@ import { ChartLegend } from '@oakoss/ui/components/ui/data/chart/chart-legend';
 import { useEffect, useMemo, useState } from 'react';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
-import { computedColor, contrast } from '#/helpers/color';
+import { computedColor, contrast, tokenColor } from '#/helpers/color';
 import { hoverReal } from '#/helpers/pointer';
 
 import {
@@ -105,7 +105,7 @@ export const LineRing: Story = {
     await expect(
       contrast(stroke, getComputedStyle(document.body).backgroundColor),
     ).toBeGreaterThanOrEqual(3);
-    await expect(fill).toBe(computedColor('var(--color-background)'));
+    await expect(fill).toBe(tokenColor('--color-background'));
   },
 };
 

@@ -7,6 +7,8 @@ import { Textarea } from '@oakoss/ui/components/ui/inputs/textarea';
 import { TextField as AriaTextField } from 'react-aria-components';
 import { expect, userEvent } from 'storybook/test';
 
+import { tokenColor } from '#/helpers/color';
+
 const meta = {
   args: { label: 'Bio', placeholder: 'A few words about you' },
   component: TextareaField,
@@ -51,7 +53,7 @@ export const Invalid: Story = {
       'Keep it under 200 characters.',
     );
     await expect(borderColor(textarea)).toBe(
-      resolved('var(--color-destructive-text)'),
+      tokenColor('--color-destructive-text'),
     );
   },
 };
@@ -178,13 +180,4 @@ export const ForcedColors: Story = {
 function borderColor(element: HTMLElement): string {
   for (const animation of element.getAnimations()) animation.finish();
   return getComputedStyle(element).borderTopColor;
-}
-
-function resolved(value: string): string {
-  const probe = document.createElement('div');
-  probe.style.color = value;
-  document.body.append(probe);
-  const { color } = getComputedStyle(probe);
-  probe.remove();
-  return color;
 }

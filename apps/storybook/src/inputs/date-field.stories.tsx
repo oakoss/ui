@@ -198,7 +198,7 @@ export const Focus: Story = {
     for (const animation of border.getAnimations()) animation.finish();
     await expect(getComputedStyle(border).outlineStyle).toBe('solid');
     await expect(getComputedStyle(border).outlineColor).toBe(
-      computedColor('var(--ring)', border),
+      tokenColor('--ring', border),
     );
     await expect(getComputedStyle(day).backgroundColor).toBe(
       tokenColor('--color-accent'),

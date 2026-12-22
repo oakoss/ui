@@ -7,6 +7,7 @@ import {
 } from '@oakoss/ui/components/ui/inputs/combobox';
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 
+import { tokenColor } from '#/helpers/color';
 import { whilePressed } from '#/helpers/press';
 
 import { openedList, OpenList } from './combobox-test';
@@ -172,13 +173,9 @@ export const Invalid: Story = {
     const group = input.closest<HTMLElement>('[data-slot=input-group]');
     if (!group) throw new Error('No group');
     for (const animation of group.getAnimations()) animation.finish();
-    const probe = document.createElement('div');
-    probe.style.color = 'var(--color-destructive-text)';
-    document.body.append(probe);
     await expect(getComputedStyle(group).borderTopColor).toBe(
-      getComputedStyle(probe).color,
+      tokenColor('--color-destructive-text'),
     );
-    probe.remove();
   },
 };
 
