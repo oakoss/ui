@@ -12,7 +12,7 @@ const stories = defineConfig({
     { files: ['**/*.stories.tsx'], rules: { 'no-await-in-loop': 'off' } },
     // Stories split by reason, not length, as code does; see testing.md.
     {
-      files: ['src/**/*.{ts,tsx}'],
+      files: ['{.storybook,src}/**/*.{ts,tsx}'],
       rules: { 'max-lines': ['error', { max: 600 }] },
     },
   ],
