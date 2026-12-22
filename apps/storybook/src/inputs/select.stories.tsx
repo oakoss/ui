@@ -20,6 +20,8 @@ import { useState } from 'react';
 import { Select as AriaSelect } from 'react-aria-components';
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 
+import { tokenColor } from '#/helpers/color';
+
 const SingleSelect = Select<object>;
 
 const onChange = fn<(value: unknown) => void>();
@@ -171,13 +173,9 @@ export const Invalid: Story = {
     const trigger = canvas.getByRole('button', { name: /Fruit/u });
     await expect(trigger).toHaveAccessibleDescription('Choose a fruit.');
     for (const animation of trigger.getAnimations()) animation.finish();
-    const probe = document.createElement('div');
-    probe.style.color = 'var(--color-destructive-text)';
-    document.body.append(probe);
     await expect(getComputedStyle(trigger).borderTopColor).toBe(
-      getComputedStyle(probe).color,
+      tokenColor('--color-destructive-text'),
     );
-    probe.remove();
   },
 };
 
@@ -212,13 +210,9 @@ export const ItemDescription: Story = {
     const team = within(list).getByRole('option', { name: 'Team' });
     await expect(team).toHaveAccessibleDescription('Up to 5 seats');
     // An option without focus keeps its description muted.
-    const probe = document.createElement('div');
-    probe.style.color = 'var(--color-muted-foreground)';
-    document.body.append(probe);
     await expect(
       getComputedStyle(within(list).getByText('Unlimited')).color,
-    ).toBe(getComputedStyle(probe).color);
-    probe.remove();
+    ).toBe(tokenColor('--color-muted-foreground'));
     await expect(trigger).toHaveAccessibleName(/Team/u);
     await expect(trigger).not.toHaveAccessibleName(/Up to 5 seats/u);
   },
@@ -286,13 +280,9 @@ export const InvalidCustomLayout: Story = {
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button', { name: /Country/u });
     for (const animation of button.getAnimations()) animation.finish();
-    const probe = document.createElement('div');
-    probe.style.color = 'var(--color-destructive-text)';
-    document.body.append(probe);
     await expect(getComputedStyle(button).borderTopColor).toBe(
-      getComputedStyle(probe).color,
+      tokenColor('--color-destructive-text'),
     );
-    probe.remove();
   },
   render: () => (
     <AriaSelect className="flex flex-col gap-2" isInvalid>
@@ -313,13 +303,9 @@ export const ValidInsideInvalidGroup: Story = {
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button', { name: /Which one/u });
     for (const animation of button.getAnimations()) animation.finish();
-    const probe = document.createElement('div');
-    probe.style.color = 'var(--color-input)';
-    document.body.append(probe);
     await expect(getComputedStyle(button).borderTopColor).toBe(
-      getComputedStyle(probe).color,
+      tokenColor('--color-input'),
     );
-    probe.remove();
   },
   render: () => (
     <RadioGroup errorMessage="Choose a plan." isInvalid label="Plan">
