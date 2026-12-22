@@ -11,7 +11,7 @@ import {
 } from '@oakoss/ui/components/ui/data/table';
 import { expect, waitFor } from 'storybook/test';
 
-import { contrast, flatBackground } from '#/helpers/color';
+import { contrast, flatBackground, flatColor } from '#/helpers/color';
 import { paintedColor } from '#/helpers/paint';
 import { hoverReal } from '#/helpers/pointer';
 
@@ -29,14 +29,7 @@ type Story = StoryObj<typeof meta>;
 
 // A translucent tint as painted over the page, as an opaque rgb() color.
 function onPage(color: string) {
-  const context = document.createElement('canvas').getContext('2d');
-  if (!context) throw new Error('No canvas');
-  for (const fill of [getComputedStyle(document.body).backgroundColor, color]) {
-    context.fillStyle = fill;
-    context.fillRect(0, 0, 1, 1);
-  }
-  const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
-  return `rgb(${red} ${green} ${blue})`;
+  return `rgb(${flatColor(color)})`;
 }
 
 function tint(id: string) {

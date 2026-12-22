@@ -126,7 +126,7 @@ export const Focus: Story = {
     for (const animation of group.getAnimations()) animation.finish();
     await expect(getComputedStyle(group).outlineStyle).toBe('solid');
     await expect(getComputedStyle(group).outlineColor).toBe(
-      computedColor('var(--ring)', group),
+      tokenColor('--ring', group),
     );
   },
 };
