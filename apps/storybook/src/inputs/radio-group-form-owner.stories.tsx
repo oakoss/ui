@@ -37,6 +37,56 @@ if (!customElements.get('missing-control')) {
   customElements.define('missing-control', MissingControl);
 }
 
+// A group finds its form at each event, not once: one it joins by id from
+// outside, one that mounts after the group, and a submit stopped by a
+// control outside the form that joins it by id all count.
+export const FormOwner: Story = {
+  play: async ({ canvas }) => {
+    const [byId, blocked, later] = canvas.getAllByRole('radiogroup');
+    if (!byId || !blocked || !later) throw new Error('Missing groups');
+    await userEvent.click(canvas.getByRole('button', { name: 'Send by id' }));
+    await expect(byId).toHaveAttribute('data-invalid', 'true');
+    await userEvent.click(canvas.getByRole('button', { name: 'Send blocked' }));
+    await expect(blocked).toHaveAttribute('data-invalid', 'true');
+    await expect(later).not.toHaveAttribute('data-invalid');
+    await userEvent.click(canvas.getByRole('button', { name: 'Add form' }));
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Send later' }),
+    );
+    await expect(later).toHaveAttribute('data-invalid', 'true');
+  },
+  render: () => <FormOwnerDemo />,
+};
+
+function FormOwnerDemo() {
+  const [hasForm, setHasForm] = useState(false);
+  return (
+    <div className="flex flex-col items-start gap-6">
+      <form id="radio-by-id" onSubmit={preventSubmit}>
+        <Button type="submit">Send by id</Button>
+      </form>
+      <Required form="radio-by-id" label="By id" />
+      <form
+        className="flex flex-col items-start gap-6"
+        id="radio-blocked"
+        onSubmit={preventSubmit}
+      >
+        <Required label="Blocked" />
+        <Button type="submit">Send blocked</Button>
+      </form>
+      <input aria-label="Name" form="radio-blocked" required />
+      <Required form="radio-later" label="Later" />
+      {hasForm ? (
+        <form id="radio-later" onSubmit={preventSubmit}>
+          <Button type="submit">Send later</Button>
+        </form>
+      ) : (
+        <Button onPress={() => setHasForm(true)}>Add form</Button>
+      )}
+    </div>
+  );
+}
+
 // `matches` rather than `dataset`, which needs an `instanceof HTMLElement`
 // check that fails for an element from another window.
 function isInvalidIn(root: ParentNode) {
@@ -179,9 +229,9 @@ function FrameHost() {
   );
 }
 
-function Required({ label }: { label: string }) {
+function Required({ form, label }: { form?: string; label: string }) {
   return (
-    <RadioGroup isRequired label={label} validationBehavior="aria">
+    <RadioGroup form={form} isRequired label={label} validationBehavior="aria">
       <RadioGroupItem value="free">Free</RadioGroupItem>
       <RadioGroupItem value="team">Team</RadioGroupItem>
     </RadioGroup>

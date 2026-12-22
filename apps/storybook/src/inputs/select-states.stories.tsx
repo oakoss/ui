@@ -4,7 +4,11 @@ import { Select, SelectItem } from '@oakoss/ui/components/ui/inputs/select';
 import { setInteractionModality } from 'react-aria-components';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 
+import { computedColor, tokenColor } from '#/helpers/color';
+
 const SingleSelect = Select<object>;
+
+const MultipleSelect = Select<object, 'multiple'>;
 
 const fruits = (
   <>
@@ -89,13 +93,9 @@ export const DisabledItemForcedColors: Story = {
   play: async () => {
     const list = await screen.findByRole('listbox');
     const banana = within(list).getByRole('option', { name: 'Banana' });
-    const probe = document.createElement('div');
-    probe.style.color = 'GrayText';
-    document.body.append(probe);
     await expect(getComputedStyle(banana).color).toBe(
-      getComputedStyle(probe).color,
+      computedColor('GrayText'),
     );
-    probe.remove();
   },
   tags: ['forced-colors'],
 };
@@ -120,13 +120,9 @@ export const FocusedOption: Story = {
     const apple = within(list).getByRole('option', { name: 'Apple' });
     await waitFor(() => expect(apple).toHaveAttribute('data-focused', 'true'));
     for (const animation of apple.getAnimations()) animation.finish();
-    const probe = document.createElement('div');
-    probe.style.backgroundColor = 'var(--color-accent)';
-    document.body.append(probe);
     await expect(getComputedStyle(apple).backgroundColor).toBe(
-      getComputedStyle(probe).backgroundColor,
+      tokenColor('--color-accent'),
     );
-    probe.remove();
     await expect(getComputedStyle(within(apple).getByText('Crisp')).color).toBe(
       getComputedStyle(apple).color,
     );
@@ -164,13 +160,9 @@ export const Placeholder: Story = {
   play: async ({ canvas }) => {
     const value = canvas.getByText('Pick a fruit');
     await expect(value).toHaveAttribute('data-placeholder', 'true');
-    const probe = document.createElement('div');
-    probe.style.color = 'var(--color-muted-foreground)';
-    document.body.append(probe);
     await expect(getComputedStyle(value).color).toBe(
-      getComputedStyle(probe).color,
+      tokenColor('--color-muted-foreground'),
     );
-    probe.remove();
   },
 };
 
@@ -233,6 +225,57 @@ export const LongOptionList: Story = {
   },
 };
 
+// Several picks show as a list in the user's language, and the list stays
+// open between picks.
+export const Multiple: Story = {
+  play: async ({ canvas }) => {
+    await userEvent.click(trigger(canvas));
+    const list = await screen.findByRole('listbox');
+    await expect(list).toHaveAttribute('aria-multiselectable', 'true');
+    await userEvent.click(within(list).getByRole('option', { name: 'Apple' }));
+    await userEvent.click(within(list).getByRole('option', { name: 'Pear' }));
+    await expect(list).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
+    await expect(trigger(canvas)).toHaveTextContent('Apple and Pear');
+    await waitFor(() => expect(trigger(canvas)).toHaveFocus());
+  },
+  render: () => (
+    <MultipleSelect label="Fruit" selectionMode="multiple">
+      {fruits}
+    </MultipleSelect>
+  ),
+};
+
+// The open list checks each pick, and the trigger lists them.
+export const MultipleSelected: Story = {
+  play: async ({ canvas }) => {
+    const list = await screen.findByRole('listbox');
+    await expect(list).toHaveAttribute('aria-multiselectable', 'true');
+    for (const name of ['Apple', 'Pear']) {
+      const option = within(list).getByRole('option', { name });
+      await expect(option).toHaveAttribute('aria-selected', 'true');
+      await expect(
+        option.querySelector('[data-slot=select-item-indicator]'),
+      ).not.toBeNull();
+    }
+    await expect(
+      within(list).getByRole('option', { name: 'Banana' }),
+    ).toHaveAttribute('aria-selected', 'false');
+    await expect(trigger(canvas)).toHaveTextContent('Apple and Pear');
+  },
+  render: () => (
+    <MultipleSelect
+      defaultOpen
+      defaultValue={['apple', 'pear']}
+      label="Fruit"
+      selectionMode="multiple"
+    >
+      {fruits}
+    </MultipleSelect>
+  ),
+};
+
 // The focused option takes the system's selection colors in forced colors.
 export const ForcedColors: Story = {
   play: async ({ canvas }) => {
@@ -246,13 +289,9 @@ export const ForcedColors: Story = {
       if (!option) throw new Error('No focused option');
       return option;
     });
-    const probe = document.createElement('div');
-    probe.style.backgroundColor = 'Highlight';
-    document.body.append(probe);
     await expect(getComputedStyle(focused).backgroundColor).toBe(
-      getComputedStyle(probe).backgroundColor,
+      computedColor('Highlight'),
     );
-    probe.remove();
   },
   tags: ['forced-colors'],
 };
