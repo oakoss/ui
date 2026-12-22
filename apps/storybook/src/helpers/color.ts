@@ -31,8 +31,13 @@ export function flatBackground(element: Element) {
   return `${r},${g},${b}`;
 }
 
-// A CSS variable's color as the browser computes it.
+// A CSS variable's color as the browser computes it. An undefined one throws:
+// it would resolve to the inherited color, which the component's own broken
+// style often falls back to as well.
 export function tokenColor(variable: string, root: Element = document.body) {
+  if (getComputedStyle(root).getPropertyValue(variable) === '') {
+    throw new Error(`${variable} is not defined`);
+  }
   return computedColor(`var(${variable})`, root);
 }
 
