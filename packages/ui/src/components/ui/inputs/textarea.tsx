@@ -18,7 +18,7 @@ import { cx } from '#/lib/cx';
 const styles = tv({
   base: [
     'outline-hidden focus:outline-(length:--ring-width) focus:outline-offset-2 focus:outline-ring focus:outline-solid',
-    'w-full min-w-0 rounded-control border border-input bg-field px-control-x text-ui text-foreground transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 data-invalid:border-destructive-text forced-colors:disabled:opacity-100',
+    'w-full min-w-0 rounded-control border border-input bg-field px-control-x text-ui text-foreground transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 data-invalid:border-destructive-text forced-colors:disabled:opacity-100 pointer-coarse:text-base',
     // Without maxRows its variable is unset, so max-h computes to none.
     'max-h-[calc(var(--textarea-height)+(var(--textarea-max-rows)-1)*1lh)] min-h-[calc(var(--textarea-height)+(var(--textarea-min-rows)-1)*1lh)] py-[calc((var(--textarea-height)-1lh-2px)/2)] disabled:resize-none',
   ],

@@ -9,7 +9,7 @@ import { describe, expect, test } from 'vitest';
 const recipes = {
   fieldSurface: {
     classes:
-      'w-full min-w-0 rounded-control border border-input bg-field px-control-x text-ui text-foreground transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 data-invalid:border-destructive-text forced-colors:disabled:opacity-100',
+      'w-full min-w-0 rounded-control border border-input bg-field px-control-x text-ui text-foreground transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 data-invalid:border-destructive-text forced-colors:disabled:opacity-100 pointer-coarse:text-base',
     copies: {
       'packages/ui/src/components/ui/inputs/input.tsx': 1,
       'packages/ui/src/components/ui/inputs/native-select.tsx': 1,
