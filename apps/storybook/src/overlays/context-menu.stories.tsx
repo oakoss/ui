@@ -110,9 +110,6 @@ export const RightClick: Story = {
   },
 };
 
-// Shift+F10 and the context menu key make the browser fire contextmenu on
-// the focused target, which tests can't press, so the story sends that
-// event. The menu opens on its first item, and Escape returns focus.
 // A popover that controls its own open state opens at its trigger, not where the
 // menu was opened.
 export const OpensPopover: Story = {
@@ -158,6 +155,9 @@ export const OpensPopover: Story = {
   },
 };
 
+// Shift+F10 and the context menu key make the browser fire contextmenu on
+// the focused target, which tests can't press, so the story sends that
+// event. The menu opens on its first item, and Escape returns focus.
 export const Keyboard: Story = {
   play: async ({ canvas }) => {
     const target = canvas.getByRole('button', { name: 'report.pdf' });
