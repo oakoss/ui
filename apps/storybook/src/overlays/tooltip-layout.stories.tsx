@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { expect } from 'storybook/test';
 
-import { expectSlide } from './overlay-test';
+import { driftAsTriggerMoves, expectSlide } from './overlay-test';
 import {
   settledTooltip,
   tooltipArrow,
@@ -103,6 +103,20 @@ export const SlideRight: Story = {
   play: async () => {
     const { tooltip } = await settledTooltip();
     await expectSlide(tooltip, '-4px');
+  },
+};
+
+// The tooltip slides along with its trigger.
+export const FollowsTrigger: Story = {
+  play: async () => {
+    const { tooltip } = await settledTooltip();
+    const trigger = document.querySelector('[data-slot=button]');
+    if (!(trigger instanceof HTMLElement)) throw new TypeError('No trigger');
+    await expect(await driftAsTriggerMoves(tooltip, trigger)).toEqual({
+      across: 0,
+      down: 0,
+      resized: 0,
+    });
   },
 };
 

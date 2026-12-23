@@ -7,6 +7,8 @@ import {
   Popover as AriaPopover,
   type PopoverProps as AriaPopoverProps,
   composeRenderProps,
+  PopoverContext,
+  useSlottedContext,
 } from 'react-aria-components';
 
 import { OverlayButtons } from '#/components/ui/inputs/button';
@@ -17,6 +19,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '#/components/ui/overlays/dialog';
+import { useFollowTrigger } from '#/hooks/use-overlay-open';
 import { cn, defined } from '#/lib/cx';
 
 export type PopoverContentProps = {
@@ -85,12 +88,15 @@ export function PopoverContent({
   style,
   ...props
 }: PopoverContentProps) {
+  const context = useSlottedContext(PopoverContext, props.slot);
+  const followRef = useFollowTrigger(props.triggerRef ?? context?.triggerRef);
   return (
     <AriaPopover
       className={cn(panel, className)}
       data-slot="popover-content"
       offset={offset ?? (showArrow ? 12 : 8)}
       placement={placement}
+      ref={followRef}
       // Clears React Aria's inline z-index of 100000, so z-(--z-popover) applies.
       style={composeRenderProps(style, (value) => ({
         zIndex: undefined,

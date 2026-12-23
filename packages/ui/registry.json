@@ -2961,7 +2961,7 @@
       "name": "overlay-open",
       "type": "registry:item",
       "title": "Overlay Open",
-      "description": "What Tooltip and Hover Card share to own their open state, so a disabled trigger keeps its overlay closed and reports the close.",
+      "description": "What Tooltip, Popover and Hover Card share: a popup that follows a trigger as it moves, and open state that a disabled trigger keeps closed and reports.",
       "files": [
         {
           "path": "src/hooks/use-overlay-open.ts",
@@ -3155,6 +3155,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/overlay-open",
         "oakoss/ui/button",
         "oakoss/ui/dialog"
       ],
