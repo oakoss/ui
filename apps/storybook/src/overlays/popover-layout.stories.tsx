@@ -22,6 +22,8 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+const screenTop = 20;
+
 function arrowRotation() {
   return arrowStyle().rotate;
 }
@@ -30,6 +32,50 @@ function arrowStyle() {
   const svg = document.querySelector('[data-slot=popover-arrow] svg');
   if (!(svg instanceof SVGElement)) throw new TypeError('No arrow');
   return getComputedStyle(svg);
+}
+
+function belowPanel(panel: HTMLElement) {
+  return Math.round(visibleBottom() - panel.getBoundingClientRect().bottom);
+}
+
+// Safari's offsetTop can be far from where the screen is on a scrolled page. The
+// fakes sit on the prototype, under the correction PopoverContent makes.
+function fakeSafari(fakes: { offsetTop: number; scale: number }) {
+  const height = innerHeight - 100;
+  const values = { ...fakes, height };
+  const originals = Object.getOwnPropertyDescriptors(VisualViewport.prototype);
+  for (const [key, value] of Object.entries(values)) {
+    Object.defineProperty(VisualViewport.prototype, key, {
+      configurable: true,
+      get: () => value,
+    });
+  }
+  Object.defineProperty(VisualViewport.prototype, 'pageTop', {
+    configurable: true,
+    get: () => scrollY + screenTop,
+  });
+  Object.defineProperty(navigator, 'userAgent', {
+    configurable: true,
+    value: 'AppleWebKit/605.1.15 Version/27.0 Mobile Safari/604.1',
+  });
+  document.body.style.paddingBlock = '1000px';
+  return () => {
+    Object.defineProperties(VisualViewport.prototype, originals);
+    Reflect.deleteProperty(navigator, 'userAgent');
+    document.body.style.paddingBlock = '';
+    scrollTo(0, 0);
+  };
+}
+
+async function openScrolled(button: HTMLElement, top = 300) {
+  scrollBy(0, button.getBoundingClientRect().top - top);
+  await wait(50);
+  await userEvent.click(button);
+  return settledPopover();
+}
+
+function visibleBottom() {
+  return screenTop + (visualViewport?.height ?? 0);
 }
 
 // With an arrow the panel sits 12px out, and the arrow, filled like the panel,
@@ -141,6 +187,58 @@ export const FollowsTrigger: Story = {
     await userEvent.keyboard('{Escape}');
     await closed();
     await expectIdle();
+  },
+};
+
+// In a zoomed Safari on a scrolled page, a popover fills the space it opens into,
+// and one beside its trigger moves up to fit.
+export const FitsZoomedPage: Story = {
+  args: { containerPadding: 30, defaultOpen: false, rows: 60 },
+  beforeEach: () => fakeSafari({ offsetTop: -2000, scale: 1.15 }),
+  play: async ({ canvas }) => {
+    const { panel } = await openScrolled(canvas.getByRole('button'));
+    await expect(belowPanel(panel)).toBe(30);
+    dispatchEvent(new Event('resize'));
+    await wait(100);
+    await expect(belowPanel(panel)).toBe(30);
+    await userEvent.keyboard('{Escape}');
+    await closed();
+  },
+};
+
+// With the on-screen keyboard open, one opening upwards fills the space above.
+export const FitsAboveKeyboard: Story = {
+  args: { defaultOpen: false, placement: 'top', rows: 60, shouldFlip: false },
+  beforeEach: () => fakeSafari({ offsetTop: 2000, scale: 1 }),
+  play: async ({ canvas }) => {
+    const { box } = await openScrolled(canvas.getByRole('button'));
+    await expect(Math.round(box.top)).toBe(screenTop + 12);
+    await userEvent.keyboard('{Escape}');
+    await closed();
+  },
+};
+
+export const FitsZoomedPageBeside: Story = {
+  args: {
+    defaultOpen: false,
+    maxHeight: 200,
+    placement: 'right top',
+    rows: 60,
+    showArrow: true,
+  },
+  beforeEach: () => fakeSafari({ offsetTop: -2000, scale: 1.15 }),
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole('button');
+    const { panel } = await openScrolled(button, visibleBottom() - 60);
+    await expect(panel.offsetHeight).toBe(200);
+    const arrow = panel.querySelector('[data-slot=popover-arrow]');
+    const arrowBox = arrow?.getBoundingClientRect() ?? new DOMRect();
+    const buttonBox = button.getBoundingClientRect();
+    await expect(arrowBox.top).toBeGreaterThan(buttonBox.top);
+    await expect(arrowBox.bottom).toBeLessThan(buttonBox.bottom);
+    await expect(belowPanel(panel)).toBe(12);
+    await userEvent.keyboard('{Escape}');
+    await closed();
   },
 };
 
