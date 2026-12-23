@@ -6,6 +6,7 @@ import {
   useEffect,
   useEffectEvent,
   useLayoutEffect,
+  useRef,
 } from 'react';
 import {
   Button as AriaButton,
@@ -154,9 +155,9 @@ function NumberFieldGroup({
 }
 
 // The number typed so far, which the form submits before a blur or Enter
-// commits it: a keyboard-shortcut attempt judges it, and commits it as a blur
-// would only when empty, since committing a typed number clamps or snaps it
-// after the form has read it.
+// commits it: a keyboard-shortcut attempt judges it, and empties the field when
+// it's no number, such as "-", since the form sends an empty value then.
+// Committing a typed number would clamp or snap it after the form has read it.
 function TrackTyped({
   fieldRef,
   liveRef,
@@ -166,22 +167,32 @@ function TrackTyped({
 }) {
   const state = use(NumberFieldStateContext);
   const readState = useEffectEvent(() => state);
+  // The text as last edited. A number shown in a format React Aria can't read
+  // back, such as compact "2.5M", parses as no number too, but nobody typed it.
+  const editRef = useRef<string>(null);
   useLayoutEffect(() => {
     liveRef.current = state === null ? null : { value: state.numberValue };
   });
   useEffect(() => {
     const root = fieldRef.current?.getRootNode() ?? document;
+    const trackEdit = ({ target }: Event) => {
+      const inputs = fieldRef.current?.querySelectorAll('input') ?? [];
+      const edited = [...inputs].find((input) => input === target);
+      if (edited) editRef.current = edited.value;
+    };
     const commit = (event: Event) => {
       const field = fieldRef.current;
       const typed = readState();
       if (!field || !typed || event.target !== fieldForm(field)) return;
       if (isSubmitAttempt(event) && Number.isNaN(typed.numberValue)) {
-        typed.commit();
+        typed.commit(typed.inputValue === editRef.current ? '' : undefined);
       }
     };
     root.addEventListener('submit', commit, { capture: true });
+    root.addEventListener('input', trackEdit, { capture: true });
     return () => {
       root.removeEventListener('submit', commit, { capture: true });
+      root.removeEventListener('input', trackEdit, { capture: true });
     };
   }, [fieldRef]);
   return null;

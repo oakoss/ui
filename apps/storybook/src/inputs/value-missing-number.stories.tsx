@@ -108,8 +108,8 @@ export const CommitClears: Story = {
   },
 };
 
-// A keyboard-shortcut submit commits only an empty field, and only on an
-// attempt: a typed number is sent as shown, unclamped, and a draft submit
+// A keyboard-shortcut submit commits only a field that holds no number, and only
+// on an attempt: a typed number is sent as shown, unclamped, and a draft submit
 // leaves the field as typed.
 export const SubmitKeepsTyped: Story = {
   play: async ({ canvas, canvasElement }) => {
@@ -128,6 +128,22 @@ export const SubmitKeepsTyped: Story = {
     await expect(await canvas.findByText('Sent []')).toBeVisible();
     await expect(canvas.getByText('Changes 0')).toBeVisible();
     await expect(rootOf(canvasElement)).not.toHaveAttribute('data-invalid');
+    // Typing that's no number yet is sent as empty, so the field shows empty
+    // rather than the number committed before it.
+    await userEvent.type(count, '7');
+    await userEvent.tab();
+    form.requestSubmit();
+    await expect(await canvas.findByText('Sent [7]')).toBeVisible();
+    await userEvent.clear(count);
+    await userEvent.type(count, '-');
+    form.requestSubmit(draft);
+    await expect(await canvas.findByText('Sent []')).toBeVisible();
+    await expect(count).toHaveValue('-');
+    form.requestSubmit();
+    await waitFor(async () => {
+      await expect(count).toHaveValue('');
+    });
+    await expect(rootOf(canvasElement)).toHaveAttribute('data-invalid', 'true');
   },
   render: function Render() {
     const [sent, setSent] = useState<null | string>(null);
@@ -155,6 +171,45 @@ export const SubmitKeepsTyped: Story = {
         </button>
         {sent === null ? null : <p>{`Sent [${sent}]`}</p>}
         <p>{`Changes ${changes}`}</p>
+      </Form>
+    );
+  },
+};
+
+// React Aria can't read back a number shown in these notations, and takes "1E0"
+// for a partial entry, but nobody typed either, so a submit leaves them alone.
+export const UnreadableNotation: Story = {
+  play: async ({ canvas, canvasElement }) => {
+    canvasElement.querySelector('form')?.requestSubmit();
+    await expect(await canvas.findByText('Submitted')).toBeVisible();
+    await expect(canvas.getByRole('textbox', { name: 'Users' })).toHaveValue(
+      '2.5M',
+    );
+    await expect(canvas.getByRole('textbox', { name: 'Mass' })).toHaveValue(
+      '1E0',
+    );
+  },
+  render: function Render() {
+    const [isSubmitted, setIsSubmitted] = useState(false);
+    return (
+      <Form
+        onSubmit={(event) => {
+          event.preventDefault();
+          setIsSubmitted(true);
+        }}
+        validationBehavior="aria"
+      >
+        <NumberField
+          defaultValue={2_500_000}
+          formatOptions={{ notation: 'compact' }}
+          label="Users"
+        />
+        <NumberField
+          defaultValue={1}
+          formatOptions={{ notation: 'scientific' }}
+          label="Mass"
+        />
+        {isSubmitted ? <p>Submitted</p> : null}
       </Form>
     );
   },
