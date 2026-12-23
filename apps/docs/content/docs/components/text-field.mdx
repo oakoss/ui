@@ -115,6 +115,13 @@ React Aria renders a native `<input>` and links it to its parts:
 The border reaches 3:1 against the page at rest and when invalid, and the focus
 outline shows for any focus, mouse included.
 
+On touch screens the text is 16px, because Safari on iPhone and iPad zooms the
+page into a focused field with smaller text. In a [custom layout](#custom-layout),
+that size wins over a text size you pass to `Input`, so set a larger one for
+touch too: `<Input className="text-lg pointer-coarse:text-lg" />`. Avoid
+`maximum-scale=1` in the viewport tag, which can stop people from zooming the page
+([WCAG 1.4.4](https://www.w3.org/WAI/WCAG22/Understanding/resize-text)).
+
 The input keeps the browser's own keyboard behavior; React Aria adds no keys.
 
 ## API
