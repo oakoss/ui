@@ -30,7 +30,7 @@ import { isEmptyNode } from '#/lib/empty-node';
 // forced colors a disabled field grays its addons instead of fading.
 const groupStyles = tv({
   base: [
-    'group/input-group relative flex w-full min-w-0 items-center rounded-control border border-input bg-field text-ui transition-colors',
+    'group/input-group relative flex w-full min-w-0 items-center rounded-control border border-input bg-field text-ui transition-colors pointer-coarse:text-base',
     'has-[>input:focus,>textarea:focus,>[data-slot=date-input][data-focus-within],>[data-slot=date-range-input]:focus-within]:outline-(length:--ring-width) has-[>input:focus,>textarea:focus,>[data-slot=date-input][data-focus-within],>[data-slot=date-range-input]:focus-within]:outline-offset-2 has-[>input:focus,>textarea:focus,>[data-slot=date-input][data-focus-within],>[data-slot=date-range-input]:focus-within]:outline-ring has-[>input:focus,>textarea:focus,>[data-slot=date-input][data-focus-within],>[data-slot=date-range-input]:focus-within]:outline-solid',
     'has-[>:disabled,>[data-slot=date-range-input]>:disabled]:opacity-50 has-[>[aria-invalid=true]]:border-destructive-text data-invalid:border-destructive-text forced-colors:has-[>:disabled,>[data-slot=date-range-input]>:disabled]:opacity-100 forced-colors:has-[>:disabled,>[data-slot=date-range-input]>:disabled]:[&>[data-slot=input-group-addon]]:text-[GrayText]',
     'has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto',
@@ -44,7 +44,7 @@ const groupStyles = tv({
 });
 
 const addonStyles = tv({
-  base: "flex cursor-text items-center gap-2 text-sm font-medium text-muted-foreground select-none [&>svg:not([class*='size-'])]:size-4",
+  base: "flex cursor-text items-center gap-2 text-sm font-medium text-muted-foreground select-none [&>svg:not([class*='size-'])]:size-4 pointer-coarse:[:where(&_:is(input,select,textarea))]:text-base",
   defaultVariants: { align: 'inline-start' },
   variants: {
     align: {
