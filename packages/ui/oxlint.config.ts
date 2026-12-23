@@ -264,7 +264,11 @@ const arbitraryValues: Record<string, string[]> = {
     ...colorVariables('menu'),
     ...listOption,
   ],
-  'src/components/ui/overlays/menu.tsx': scrollsInPopover,
+  // A submenu below its item stays inside React Aria's 12px viewport padding.
+  'src/components/ui/overlays/menu.tsx': [
+    ...scrollsInPopover,
+    'max-w-[calc(100%-24px)]',
+  ],
   'src/components/ui/overlays/popover.tsx': overlayArrow,
   // A bottom sheet clears the home indicator on notched phones.
   'src/components/ui/overlays/sheet.tsx': [

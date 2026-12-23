@@ -176,7 +176,62 @@ export const Submenu: Story = {
   },
 };
 
-// Right to left, a submenu opens on the left and its chevron points there.
+// With room on neither side of its item, as in a zoomed view, a submenu sits
+// below it, and goes back beside it once there's room. Its text wraps the same
+// wherever it lands, so it doesn't slide into place.
+export const SubmenuCramped: Story = {
+  args: {
+    children: (
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger>Share</DropdownMenuSubTrigger>
+        <DropdownMenuSubContent>
+          <DropdownMenuItem>
+            Send a copy to everyone in this workspace
+          </DropdownMenuItem>
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>
+    ),
+  },
+  play: async () => {
+    const view = visualViewport;
+    if (!view) throw new TypeError('No visual viewport');
+    const { menu } = await openMenu();
+    const trigger = within(menu).getByRole('menuitem', { name: 'Share' });
+    const item = trigger.getBoundingClientRect();
+    const fakes = {
+      offsetLeft: item.left - 30,
+      pageLeft: item.left - 30,
+      width: item.width + 60,
+    };
+    for (const [key, value] of Object.entries(fakes)) {
+      Object.defineProperty(view, key, { configurable: true, value });
+    }
+    try {
+      await userEvent.keyboard('{ArrowDown}{ArrowRight}');
+      const sub = await screen.findByRole('menu', { name: 'Share' });
+      const panel = sub.closest<HTMLElement>(
+        '[data-slot=dropdown-menu-sub-content]',
+      );
+      if (!panel) throw new Error('No submenu panel');
+      await settled(panel);
+      await expect(panel.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        item.bottom - 1,
+      );
+      for (const key of Object.keys(fakes)) Reflect.deleteProperty(view, key);
+      dispatchEvent(new Event('resize'));
+      await waitFor(async () => {
+        await expect(panel.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+          item.right - 1,
+        );
+      });
+    } finally {
+      for (const key of Object.keys(fakes)) Reflect.deleteProperty(view, key);
+    }
+  },
+};
+
+// Right to left, a submenu opens on the left and its chevron points there, even
+// with the menu against the right edge and no room there.
 export const SubmenuRightToLeft: Story = {
   args: { children: share },
   globals: { locale: 'ar-EG' },
@@ -197,6 +252,11 @@ export const SubmenuRightToLeft: Story = {
       trigger.getBoundingClientRect().left + 1,
     );
   },
+  render: (args) => (
+    <div className="flex">
+      <DropdownMenuDemo {...args} />
+    </div>
+  ),
 };
 
 // An item with an href is a link.

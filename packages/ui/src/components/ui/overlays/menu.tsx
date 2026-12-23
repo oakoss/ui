@@ -1,7 +1,9 @@
+import { type RefObject, useCallback, useRef, useState } from 'react';
 import {
   Menu as AriaMenu,
   type MenuProps as AriaMenuProps,
 } from 'react-aria-components';
+import { mergeProps } from 'react-aria/mergeProps';
 
 import type { MenuKind } from '#/components/ui/overlays/menu-item';
 
@@ -26,17 +28,30 @@ export function MenuContent<T extends object>({
   className,
   crossOffset,
   emptyLabel,
+  getTargetRect,
   kind,
+  menuRef,
   offset,
   part = 'content',
   placement,
   shouldFlip,
   ...props
-}: { kind: MenuKind; part?: 'content' | 'sub-content' } & MenuContentProps<T>) {
+}: {
+  kind: MenuKind;
+  menuRef?: RefObject<HTMLDivElement | null>;
+  part?: 'content' | 'sub-content';
+} & MenuContentProps<T> &
+  Pick<PopoverContentProps, 'getTargetRect'>) {
   return (
     <PopoverContent
       className={cn('w-auto min-w-32 p-1', className)}
-      {...defined({ crossOffset, offset, placement, shouldFlip })}
+      {...defined({
+        crossOffset,
+        getTargetRect,
+        offset,
+        placement,
+        shouldFlip,
+      })}
       data-slot={`${kind}-${part}`}
     >
       <AriaMenu<T>
@@ -45,27 +60,61 @@ export function MenuContent<T extends object>({
         {...defined({
           renderEmptyState: emptyState(emptyLabel, 'px-2 py-1.5'),
         })}
-        {...props}
+        {...mergeProps(props, defined({ ref: menuRef }))}
       />
     </PopoverContent>
   );
 }
 
 // A submenu opens beside its item; the cross offset takes off the panel's
-// padding and border, so its first item sits level with the trigger.
+// padding and border, so its first item sits level with the trigger. With room
+// on neither side it opens below or above the item, where React Aria keeps it in
+// view: beside, it would run off the page. Its width is fixed there, or wrapping
+// text would change it with each shift.
 export function MenuSubContent<T extends object>({
+  className,
   crossOffset = -5,
   offset = 0,
   placement = 'end top',
+  shouldFlip = true,
   ...props
 }: { kind: MenuKind } & MenuContentProps<T>) {
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [isCramped, setIsCramped] = useState(false);
+  const canMove = shouldFlip && /^(?:end|left|right|start)/u.test(placement);
+  // React Aria calls it before each placement, with the submenu rendered.
+  const measureRoom = useCallback(
+    (item: Element) => {
+      const submenu = menuRef.current?.closest<HTMLElement>('[data-trigger]');
+      if (submenu) {
+        setIsCramped(submenu.offsetWidth + offset > roomBeside(item));
+      }
+      return null;
+    },
+    [offset],
+  );
+  const isMoved = canMove && isCramped;
   return (
     <MenuContent<T>
       {...props}
-      crossOffset={crossOffset}
+      {...(isMoved
+        ? { placement: 'bottom start' }
+        : { crossOffset, placement })}
+      className={cn(isMoved && 'w-max max-w-[calc(100%-24px)]', className)}
+      getTargetRect={measureRoom}
+      menuRef={menuRef}
       offset={offset}
       part="sub-content"
-      placement={placement}
+      shouldFlip={shouldFlip}
     />
   );
+}
+
+// The wider space between the item and the sides of the visible page.
+function roomBeside(item: Element) {
+  const view = visualViewport;
+  const { left, right } = item.getBoundingClientRect();
+  const start = view ? view.pageLeft - scrollX : 0;
+  const end = start + (view?.width ?? innerWidth);
+  return Math.max(left - start, end - right);
 }

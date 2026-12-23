@@ -2922,7 +2922,7 @@
         "oakoss/ui/menu-item",
         "oakoss/ui/popover"
       ],
-      "dependencies": ["react-aria-components"],
+      "dependencies": ["react-aria", "react-aria-components"],
       "files": [
         {
           "path": "src/components/ui/overlays/menu.tsx",
