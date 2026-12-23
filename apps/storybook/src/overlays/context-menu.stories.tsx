@@ -9,6 +9,8 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from '@oakoss/ui/components/ui/overlays/context-menu';
+import { PopoverContent } from '@oakoss/ui/components/ui/overlays/popover';
+import { useRef, useState } from 'react';
 import { Pressable } from 'react-aria-components';
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 
@@ -105,6 +107,51 @@ export const RightClick: Story = {
     );
     await menuClosed();
     await expect(onAction.mock.lastCall?.[0]).toBe('rename');
+  },
+};
+
+// A popover that controls its own open state opens at its trigger, not where the
+// menu was opened.
+export const OpensPopover: Story = {
+  play: async ({ canvas }) => {
+    const target = canvas.getByRole('button', { name: 'report.pdf' });
+    await userEvent.pointer({ keys: '[MouseRight]', target });
+    await userEvent.click(
+      await screen.findByRole('menuitem', { name: 'Rename' }),
+    );
+    const note = await screen.findByText('New name');
+    const panel = note.closest('[data-slot=popover-content]');
+    if (!(panel instanceof HTMLElement)) throw new TypeError('No panel');
+    await settled(panel);
+    const anchor = canvas.getByText('Anchor').getBoundingClientRect();
+    await expect(
+      Math.round(panel.getBoundingClientRect().top - anchor.bottom),
+    ).toBe(8);
+  },
+  render: function Render() {
+    const anchorRef = useRef<HTMLSpanElement>(null);
+    const [isOpen, setIsOpen] = useState(false);
+    return (
+      <ContextMenuTrigger>
+        <Pressable>
+          <div className="h-40 w-96" role="button" tabIndex={0}>
+            report.pdf
+          </div>
+        </Pressable>
+        <ContextMenu onAction={() => setIsOpen(true)}>
+          <ContextMenuItem id="rename">Rename</ContextMenuItem>
+        </ContextMenu>
+        <span ref={anchorRef}>Anchor</span>
+        <PopoverContent
+          aria-label="Rename"
+          isOpen={isOpen}
+          onOpenChange={setIsOpen}
+          triggerRef={anchorRef}
+        >
+          <p>New name</p>
+        </PopoverContent>
+      </ContextMenuTrigger>
+    );
   },
 };
 

@@ -22,6 +22,8 @@ import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 
 import { tokenColor } from '#/helpers/color';
 
+import { expectIdle } from '../overlays/overlay-test';
+
 const SingleSelect = Select<object>;
 
 const onChange = fn<(value: unknown) => void>();
@@ -46,6 +48,14 @@ const meta = {
 export default meta;
 
 type Story = StoryObj<typeof meta>;
+
+// React Aria renders a closed Select's options out of sight to read them, and
+// that copy doesn't watch the trigger as an open popup does.
+export const ClosedIsIdle: Story = {
+  play: async () => {
+    await expectIdle();
+  },
+};
 
 async function open(trigger: HTMLElement) {
   await userEvent.click(trigger);

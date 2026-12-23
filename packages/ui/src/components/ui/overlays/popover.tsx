@@ -1,5 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react';
-
+import { type ComponentProps, type ReactNode, use, useCallback } from 'react';
 import {
   Dialog as AriaDialog,
   type DialogProps as AriaDialogProps,
@@ -7,6 +6,9 @@ import {
   Popover as AriaPopover,
   type PopoverProps as AriaPopoverProps,
   composeRenderProps,
+  OverlayTriggerStateContext,
+  PopoverContext,
+  useSlottedContext,
 } from 'react-aria-components';
 
 import { OverlayButtons } from '#/components/ui/inputs/button';
@@ -17,6 +19,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '#/components/ui/overlays/dialog';
+import { useFollowTrigger } from '#/hooks/use-overlay-open';
 import { cn, defined } from '#/lib/cx';
 
 export type PopoverContentProps = {
@@ -79,18 +82,38 @@ export function PopoverBody({
 export function PopoverContent({
   children,
   className,
+  getTargetRect,
   offset,
   placement = 'bottom',
   showArrow = false,
   style,
   ...props
 }: PopoverContentProps) {
+  const context = useSlottedContext(PopoverContext, props.slot);
+  const followRef = useFollowTrigger(props.triggerRef ?? context?.triggerRef);
+  const state = use(OverlayTriggerStateContext);
+  // A popover that controls its own open state doesn't open at a context menu's
+  // point.
+  const isOwn = props.isOpen !== undefined || props.defaultOpen !== undefined;
+  const point = isOwn ? undefined : state?.point;
+  const measureTarget = useCallback(
+    (target: Element) => {
+      const rect = getTargetRect
+        ? getTargetRect(target)
+        : point && new DOMRect(point.x, point.y);
+      correctOffsetTop();
+      return rect;
+    },
+    [getTargetRect, point],
+  );
   return (
     <AriaPopover
       className={cn(panel, className)}
       data-slot="popover-content"
+      getTargetRect={measureTarget}
       offset={offset ?? (showArrow ? 12 : 8)}
       placement={placement}
+      ref={followRef}
       // Clears React Aria's inline z-index of 100000, so z-(--z-popover) applies.
       style={composeRenderProps(style, (value) => ({
         zIndex: undefined,
@@ -138,6 +161,26 @@ export function PopoverTitle({
 
 export function PopoverTrigger(props: ComponentProps<typeof DialogTrigger>) {
   return <DialogTrigger {...props} />;
+}
+
+// WebKit's offsetTop can disagree with the page's scroll while the page is zoomed
+// or the on-screen keyboard is open, and React Aria 1.23 limits a popover's
+// height by it, down to nothing. It measures the target right before it places
+// the popover, so offsetTop is corrected for that one calculation, as in
+// https://github.com/adobe/react-spectrum/pull/10892.
+function correctOffsetTop() {
+  const view = visualViewport;
+  if (!view || !/AppleWebKit(?!.*Chrome)/u.test(navigator.userAgent)) return;
+  // React Aria counts from the top of the page when zoomed, else of the screen.
+  const scrolled =
+    view.scale > 1 ? 0 : (document.scrollingElement?.scrollTop ?? 0);
+  Object.defineProperty(view, 'offsetTop', {
+    configurable: true,
+    value: Math.max(0, view.pageTop - scrolled),
+  });
+  queueMicrotask(() => {
+    Reflect.deleteProperty(view, 'offsetTop');
+  });
 }
 
 // Points down; rotated toward the trigger for the other placements.

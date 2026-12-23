@@ -5,10 +5,12 @@ import {
   type TooltipProps as AriaTooltipProps,
   TooltipTrigger as AriaTooltipTrigger,
   composeRenderProps,
+  TooltipContext,
   TooltipTriggerStateContext,
+  useSlottedContext,
 } from 'react-aria-components';
 
-import { useOverlayOpen } from '#/hooks/use-overlay-open';
+import { useFollowTrigger, useOverlayOpen } from '#/hooks/use-overlay-open';
 import { cn, cx } from '#/lib/cx';
 
 export type TooltipProps = { children: ReactNode; className?: string } & Omit<
@@ -37,6 +39,9 @@ export function Tooltip({
   style,
   ...props
 }: TooltipProps) {
+  const followRef = useFollowTrigger(
+    useSlottedContext(TooltipContext)?.triggerRef,
+  );
   return (
     <AriaTooltip
       className={cx(panel, className)}
@@ -45,6 +50,7 @@ export function Tooltip({
       data-react-aria-top-layer="true"
       data-slot="tooltip-content"
       offset={offset}
+      ref={followRef}
       // Clears React Aria's inline z-index of 100000, so z-(--z-tooltip) applies.
       style={composeRenderProps(style, (value) => ({
         zIndex: undefined,

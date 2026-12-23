@@ -1,8 +1,37 @@
 import { setInteractionModality } from 'react-aria-components';
-import { expect, screen, userEvent, waitFor } from 'storybook/test';
+import { expect, screen, spyOn, userEvent, waitFor } from 'storybook/test';
 
 // Long enough for a delayed open or close on a busy CI runner.
 export const slowTimeout = 3000;
+
+// How far the popup drifts from its trigger as the trigger slides across and
+// down with no resize, then as it jumps back while React Aria places the popup
+// itself, on a resize.
+export async function driftAsTriggerMoves(
+  popup: HTMLElement,
+  trigger: HTMLElement,
+) {
+  const gap = () => {
+    const box = popup.getBoundingClientRect();
+    const target = trigger.getBoundingClientRect();
+    return { x: box.left - target.left, y: box.top - target.top };
+  };
+  const rest = gap();
+  const drift = async () => {
+    await wait(300);
+    const { x, y } = gap();
+    return Math.round(Math.hypot(x - rest.x, y - rest.y));
+  };
+  trigger.style.transition = 'margin 100ms';
+  trigger.style.marginInlineStart = '200px';
+  const across = await drift();
+  trigger.style.marginBlockStart = '100px';
+  const down = await drift();
+  trigger.style.transition = 'none';
+  trigger.style.margin = '0px';
+  dispatchEvent(new Event('resize'));
+  return { across, down, resized: await drift() };
+}
 
 // Resolves once the element starts its exit, which marks when a close delay
 // ended; the element stays mounted until the transition finishes.
@@ -25,6 +54,14 @@ export async function expectAfter<T>(
   const result = await find();
   await expect(performance.now() - start).toBeGreaterThanOrEqual(delay - 5);
   return result;
+}
+
+// Runs nothing each frame, as a page with no popup open should.
+export async function expectIdle() {
+  const frames = spyOn(globalThis, 'requestAnimationFrame');
+  await wait(200);
+  await expect(frames).not.toHaveBeenCalled();
+  frames.mockRestore();
 }
 
 // The element enters from, and exits toward, `translate`, fading and scaling
