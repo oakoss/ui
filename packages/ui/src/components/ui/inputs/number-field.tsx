@@ -6,7 +6,6 @@ import {
   useEffect,
   useEffectEvent,
   useLayoutEffect,
-  useRef,
 } from 'react';
 import {
   Button as AriaButton,
@@ -34,11 +33,23 @@ import {
 } from '#/hooks/use-field-validation';
 import { cn, cx, defined } from '#/lib/cx';
 
+// React Aria reads its number back from the formatted text, and can't in the
+// other notations, where "7K" comes back as 7, or in digits set apart from the
+// locale; a locale sets its own with -u-nu-.
+export type NumberFieldFormat = {
+  notation?: 'standard' | undefined;
+  numberingSystem?: never;
+} & Omit<
+  Intl.NumberFormatOptions,
+  'compactDisplay' | 'notation' | 'numberingSystem'
+>;
+
 export type NumberFieldProps = {
   errorTiming?: ErrorTiming;
+  formatOptions?: NumberFieldFormat;
   ref?: Ref<HTMLDivElement>;
   requiredLabel?: string;
-} & Omit<AriaNumberFieldProps, 'children'> &
+} & Omit<AriaNumberFieldProps, 'children' | 'formatOptions'> &
   Shortcut<LayoutProps>;
 
 export type NumberFieldStepperProps = {
@@ -57,6 +68,7 @@ type LayoutProps = {
 export function NumberField({
   children,
   className,
+  formatOptions,
   placeholder,
   size,
   steppers = 'split',
@@ -69,6 +81,7 @@ export function NumberField({
       className={cx('group/number-field flex flex-col gap-2', className)}
       data-slot="number-field"
       {...required.fieldProps}
+      {...defined({ formatOptions: readable(formatOptions) })}
     >
       {children === undefined ? (
         fieldLayout(
@@ -154,6 +167,14 @@ function NumberFieldGroup({
   );
 }
 
+function readable(
+  format: NumberFieldFormat | undefined,
+): Intl.NumberFormatOptions | undefined {
+  return (
+    format && { ...format, notation: 'standard', numberingSystem: undefined }
+  );
+}
+
 // The number typed so far, which the form submits before a blur or Enter
 // commits it: a keyboard-shortcut attempt judges it, and empties the field when
 // it's no number, such as "-", since the form sends an empty value then.
@@ -167,32 +188,24 @@ function TrackTyped({
 }) {
   const state = use(NumberFieldStateContext);
   const readState = useEffectEvent(() => state);
-  // The text as last edited. A number shown in a format React Aria can't read
-  // back, such as compact "2.5M", parses as no number too, but nobody typed it.
-  const editRef = useRef<string>(null);
   useLayoutEffect(() => {
     liveRef.current = state === null ? null : { value: state.numberValue };
   });
   useEffect(() => {
     const root = fieldRef.current?.getRootNode() ?? document;
-    const trackEdit = ({ target }: Event) => {
-      const inputs = fieldRef.current?.querySelectorAll('input') ?? [];
-      const edited = [...inputs].find((input) => input === target);
-      if (edited) editRef.current = edited.value;
-    };
     const commit = (event: Event) => {
       const field = fieldRef.current;
       const typed = readState();
       if (!field || !typed || event.target !== fieldForm(field)) return;
+      // Digits React Aria can't read are a number the field was given.
+      const hasDigit = /\p{Nd}/u.test(typed.inputValue);
       if (isSubmitAttempt(event) && Number.isNaN(typed.numberValue)) {
-        typed.commit(typed.inputValue === editRef.current ? '' : undefined);
+        typed.commit(hasDigit ? undefined : '');
       }
     };
     root.addEventListener('submit', commit, { capture: true });
-    root.addEventListener('input', trackEdit, { capture: true });
     return () => {
       root.removeEventListener('submit', commit, { capture: true });
-      root.removeEventListener('input', trackEdit, { capture: true });
     };
   }, [fieldRef]);
   return null;

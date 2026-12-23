@@ -267,6 +267,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
     await gotoHydrated(page, shared);
     await openPanel(page);
+    // Fading in, its text measures too little contrast.
+    await page
+      .locator('[data-slot=popover-content]')
+      .evaluate((element) =>
+        Promise.all(element.getAnimations().map((a) => a.finished)),
+      );
     const { violations } = await new AxeBuilder({ page })
       .include('[data-slot=popover]')
       .analyze();

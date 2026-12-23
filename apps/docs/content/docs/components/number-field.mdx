@@ -59,6 +59,16 @@ or a unit, and screen readers read the formatted value. A percentage steps by
 0.01 unless you set `step`. A unit `Intl` can't format, such as seats, goes
 in the label.
 
+The field shows the whole number: compact ("2.5M"), scientific and engineering
+notation aren't supported, since React Aria reads the number back from the text
+and gets 7 from "7K". Put a short version in the `description` instead. For the
+same reason `numberingSystem` isn't an option; choose the digits in the locale,
+such as `th-TH-u-nu-thai`. Type options kept in a variable as
+`NumberFieldFormat`.
+
+Leaving an edited field rounds it to the decimals shown, so a typed 2.345 in a
+US dollar field becomes 2.35; set `maximumFractionDigits` to keep more.
+
 <ComponentPreview name="number-field-format">
   <NumberFieldFormat />
 </ComponentPreview>

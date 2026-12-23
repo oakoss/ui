@@ -176,45 +176,6 @@ export const SubmitKeepsTyped: Story = {
   },
 };
 
-// React Aria can't read back a number shown in these notations, and takes "1E0"
-// for a partial entry, but nobody typed either, so a submit leaves them alone.
-export const UnreadableNotation: Story = {
-  play: async ({ canvas, canvasElement }) => {
-    canvasElement.querySelector('form')?.requestSubmit();
-    await expect(await canvas.findByText('Submitted')).toBeVisible();
-    await expect(canvas.getByRole('textbox', { name: 'Users' })).toHaveValue(
-      '2.5M',
-    );
-    await expect(canvas.getByRole('textbox', { name: 'Mass' })).toHaveValue(
-      '1E0',
-    );
-  },
-  render: function Render() {
-    const [isSubmitted, setIsSubmitted] = useState(false);
-    return (
-      <Form
-        onSubmit={(event) => {
-          event.preventDefault();
-          setIsSubmitted(true);
-        }}
-        validationBehavior="aria"
-      >
-        <NumberField
-          defaultValue={2_500_000}
-          formatOptions={{ notation: 'compact' }}
-          label="Users"
-        />
-        <NumberField
-          defaultValue={1}
-          formatOptions={{ notation: 'scientific' }}
-          label="Mass"
-        />
-        {isSubmitted ? <p>Submitted</p> : null}
-      </Form>
-    );
-  },
-};
-
 // React Aria's own range check, under commitBehavior="validate", keeps
 // reporting beside the missing-value check, required or not.
 export const Range: Story = {
