@@ -145,6 +145,25 @@ export const Currency: Story = {
   },
 };
 
+// A notation or digits React Aria can't read back show the whole number in the
+// locale's digits instead, so stepping keeps it.
+export const WholeNumber: Story = {
+  args: {
+    defaultValue: 2_500_000,
+    // @ts-expect-error a caller without types can still pass it
+    formatOptions: { notation: 'compact', numberingSystem: 'thai' },
+    label: 'Users',
+  },
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('textbox', { name: 'Users' });
+    await expect(input).toHaveValue('2,500,000');
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Increase Users' }),
+    );
+    await expect(input).toHaveValue('2,500,001');
+  },
+};
+
 // Fields are in StepperLayouts' order. Names are translated right to left,
 // so the steppers are found by slot.
 async function checkLayouts(isRtl: boolean) {
