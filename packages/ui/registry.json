@@ -3190,6 +3190,30 @@
       ]
     },
     {
+      "name": "drawer",
+      "type": "registry:ui",
+      "title": "Drawer",
+      "description": "Panel that slides up from the bottom of the screen and swipes away, with optional heights that a swipe or its handle steps through.",
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/scroll-region",
+        "oakoss/ui/icons",
+        "oakoss/ui/button",
+        "oakoss/ui/dialog"
+      ],
+      "dependencies": ["react-aria-components@^1.23"],
+      "cssVars": { "theme": { "animate-drawer-backdrop": "drawer-backdrop" } },
+      "css": { "@keyframes drawer-backdrop": { "from": { "opacity": "0" } } },
+      "files": [
+        {
+          "path": "src/components/ui/overlays/drawer.tsx",
+          "type": "registry:ui",
+          "target": "@ui/overlays/drawer.tsx"
+        }
+      ]
+    },
+    {
       "name": "tooltip",
       "type": "registry:ui",
       "title": "Tooltip",

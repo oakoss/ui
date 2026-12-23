@@ -252,6 +252,14 @@ const arbitraryValues: Record<string, string[]> = {
     ...selectionStates,
     'motion-safe:transition-[width,height,translate]',
   ],
+  // The panel leaves a strip of page to tap; the 100dvh and 100vh match React
+  // Aria's Sheet, whose scroller and overscroll padding use them.
+  'src/components/ui/overlays/drawer.tsx': [
+    'bottom-[100vh]',
+    'max-h-[calc(100%-(--spacing(8)))]',
+    'pb-[calc(max(var(--spacing-panel),env(safe-area-inset-bottom))+var(--sheet-scroll-padding-y,0px))]',
+    'scroll-mt-[100dvh]',
+  ],
   'src/components/ui/overlays/menu-item.tsx': [
     ...colorVariables('menu'),
     ...listOption,
@@ -284,6 +292,8 @@ const componentVariables = defineConfig({
         // A fill's width is the value, which only a style can set.
         'src/components/ui/feedback/meter.tsx',
         'src/components/ui/feedback/progress.tsx',
+        // So is a snap point's height.
+        'src/components/ui/overlays/drawer.tsx',
         // The rule can't read composeRenderProps, which sets Textarea's row
         // counts and clears an overlay's inline z-index while keeping React
         // Aria's style type, and no option exempts an unreadable style.

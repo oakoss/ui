@@ -41,6 +41,7 @@ const recipes = {
       'packages/ui/src/components/ui/navigation/sidebar-menu.tsx': 1,
       'packages/ui/src/components/ui/navigation/tabs.tsx': 1,
       'packages/ui/src/components/ui/overlays/dialog.tsx': 1,
+      'packages/ui/src/components/ui/overlays/drawer.tsx': 1,
     },
   },
   inputFocusRing: {
@@ -89,6 +90,7 @@ const recipes = {
       'packages/ui/src/components/ui/inputs/radio-group.tsx': 1,
       'packages/ui/src/components/ui/inputs/select.tsx': 1,
       'packages/ui/src/components/ui/inputs/switch.tsx': 1,
+      'packages/ui/src/components/ui/overlays/drawer.tsx': 1,
     },
   },
 };

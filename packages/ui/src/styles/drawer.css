@@ -1,0 +1,9 @@
+@theme inline {
+  --animate-drawer-backdrop: drawer-backdrop;
+
+  @keyframes drawer-backdrop {
+    from {
+      opacity: 0;
+    }
+  }
+}

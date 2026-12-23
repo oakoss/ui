@@ -207,6 +207,8 @@ Settled in `ui-lwb.4` (2026-10-03), after surveying 16 libraries' text fields fr
 
   TanStack Table drives the data features on plain table parts instead (the data-table item); `registry.test.ts` lists Table as Radix-based (2026-10-15).
 
+- **`drawer` is in after all, written on React Aria's Sheet rather than ported.** It was left out because shadcn's is built on Base UI, even in the React Aria base, and a bottom Sheet stood in for it. React Aria has since added its own Sheet, with swipe to close and snap points, which `side="bottom"` can't do. The `drawer` item uses it, opens from the bottom only, and records no `meta.upstream` (2026-12-22).
+
 - **Overlays take the theme from `<html>`.** React Aria portals them to `<body>`; the same e2e test shows a dialog following the class on `<html>`. Previews have no theme of their own today, so a theme set on a preview wrapper is untested; it shouldn't reach a portaled overlay (inferred), so a theme switcher (`ui-dqp.11`) should set its attributes on `<html>`, as Storybook does.
 
 ## Sources

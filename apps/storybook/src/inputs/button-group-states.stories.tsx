@@ -11,6 +11,10 @@ import {
   DialogTrigger,
 } from '@oakoss/ui/components/ui/overlays/dialog';
 import {
+  Drawer,
+  DrawerTrigger,
+} from '@oakoss/ui/components/ui/overlays/drawer';
+import {
   Popover,
   PopoverTrigger,
 } from '@oakoss/ui/components/ui/overlays/popover';
@@ -150,6 +154,25 @@ export const DialogInside: Story = {
           <Button>Copy link</Button>
         </Dialog>
       </DialogTrigger>
+    </ButtonGroup>
+  ),
+};
+
+export const DrawerInside: Story = {
+  play: async () => {
+    const inside = await screen.findByRole('button', { name: 'Copy link' });
+    await expect(inside).toHaveAttribute('data-variant', 'solid');
+    await expect(inside).toHaveAttribute('data-size', 'md');
+  },
+  render: (args) => (
+    <ButtonGroup {...args} size="sm">
+      <Button>Save</Button>
+      <DrawerTrigger defaultOpen>
+        <Button>Share</Button>
+        <Drawer aria-label="Share">
+          <Button>Copy link</Button>
+        </Drawer>
+      </DrawerTrigger>
     </ButtonGroup>
   ),
 };
