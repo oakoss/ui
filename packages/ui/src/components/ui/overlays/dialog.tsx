@@ -16,6 +16,7 @@ import {
 import { tv, type VariantProps } from 'tailwind-variants/lite';
 
 import * as Icon from '#/components/icons';
+import { useStrings } from '#/components/strings-provider';
 import {
   Button,
   type ButtonProps,
@@ -28,7 +29,7 @@ export type DialogCloseProps = DistributiveOmit<ButtonProps, 'slot'>;
 
 export type DialogContentProps = {
   children: ReactNode;
-  closeLabel?: string;
+  closeLabel?: string | undefined;
   // Names the dialog's part, and prefixes the panel's and the close button's.
   'data-slot'?: string;
   showCloseButton?: boolean;
@@ -50,14 +51,14 @@ export type DialogContentProps = {
   >;
 
 export type DialogFooterProps = {
-  closeLabel?: string;
+  closeLabel?: string | undefined;
   showCloseButton?: boolean;
 } & ComponentProps<'div'>;
 
 export type DialogProps = {
   children: ReactNode;
   className?: string;
-  closeLabel?: string;
+  closeLabel?: string | undefined;
   // Names the dialog's part, a prefix for its overlay, panel and close button.
   'data-slot'?: string;
   showCloseButton?: boolean;
@@ -75,6 +76,15 @@ type DialogNameProps = {
   'aria-labelledby'?: string | undefined;
   role?: AriaDialogProps['role'] | undefined;
 };
+
+// Sheet and Drawer share these, as they share Dialog's parts.
+export const dialogStrings = { closeLabel: 'Close' };
+
+declare global {
+  interface OakossUiStrings {
+    dialog: typeof dialogStrings;
+  }
+}
 
 // A bottom sheet below `sm`, centered from `sm`; `full` fills every width.
 const styles = tv({
@@ -114,7 +124,7 @@ export function Dialog({
   'aria-labelledby': ariaLabelledby,
   children,
   className,
-  closeLabel = 'Close',
+  closeLabel,
   'data-slot': slot = 'dialog',
   isDismissable = true,
   role,
@@ -186,12 +196,13 @@ export function DialogContent({
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledby,
   children,
-  closeLabel = 'Close',
+  closeLabel,
   'data-slot': slot = 'dialog',
   role,
   showCloseButton = true,
   ...props
 }: DialogContentProps) {
+  const strings = useStrings('dialog', dialogStrings);
   return (
     <AriaModal data-slot={`${slot}-content`} {...props}>
       <AriaDialog
@@ -207,7 +218,7 @@ export function DialogContent({
         <OverlayButtons>{children}</OverlayButtons>
         {showCloseButton ? (
           <DialogClose
-            aria-label={closeLabel}
+            aria-label={closeLabel ?? strings.closeLabel}
             className="absolute end-4 top-4"
             data-slot={`${slot}-close`}
             size="icon-sm"
@@ -242,10 +253,11 @@ export function DialogDescription({
 export function DialogFooter({
   children,
   className,
-  closeLabel = 'Close',
+  closeLabel,
   showCloseButton = false,
   ...props
 }: DialogFooterProps) {
+  const strings = useStrings('dialog', dialogStrings);
   return (
     <div
       className={cn(
@@ -256,7 +268,9 @@ export function DialogFooter({
       {...props}
     >
       {children}
-      {showCloseButton ? <DialogClose>{closeLabel}</DialogClose> : null}
+      {showCloseButton ? (
+        <DialogClose>{closeLabel ?? strings.closeLabel}</DialogClose>
+      ) : null}
     </div>
   );
 }

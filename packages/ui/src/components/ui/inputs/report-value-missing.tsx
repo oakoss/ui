@@ -34,6 +34,7 @@ import {
   type ValidationResult,
 } from 'react-aria-components';
 
+import { useStrings } from '#/components/strings-provider';
 import {
   type FieldMessages,
   requiredMessage,
@@ -45,6 +46,30 @@ import {
   useMissingAttempt,
   useMissingOnSubmit,
 } from '#/hooks/use-field-validation';
+
+// Each field's message for a missing value; TextareaField and InputOTP share
+// textField's.
+const defaultStrings = {
+  checkbox: 'Check this box.',
+  checkboxGroup: 'Select at least one option.',
+  combobox: 'Select an option.',
+  dateField: 'Enter a date.',
+  datePicker: 'Enter a date.',
+  dateRangePicker: 'Enter a date range.',
+  numberField: 'Enter a number.',
+  radioGroup: 'Select an option.',
+  searchField: 'Enter a value.',
+  select: 'Select an option.',
+  switch: 'Turn this on.',
+  textField: 'Enter a value.',
+  timeField: 'Enter a time.',
+};
+
+declare global {
+  interface OakossUiStrings {
+    required: typeof defaultStrings;
+  }
+}
 
 const validity = {
   badInput: false,
@@ -80,10 +105,10 @@ export type FieldValidation = {
 export type Requirement<T, E> = Readonly<{
   commitOn?: CommitOn;
   context: Context<ContextValue<T, E>>;
-  defaultLabel: string;
   // Native validation keeps the browser's own, translated message unless
-  // requiredLabel words it, or the field rewords it.
+  // requiredLabel or a StringsProvider words it, or the field rewords it.
   rewordsNative?: boolean;
+  string: keyof typeof defaultStrings;
 }>;
 
 export type RequirementProps = {
@@ -159,11 +184,10 @@ export function useFieldRequirement<
   }: P,
 ) {
   const fieldRef = useObjectRef(ref);
-  const missingLabel = labelOr(requiredLabel, requirement.defaultLabel);
+  const wording = useRequiredLabel(requirement.string, requiredLabel);
   const own: Own<T> = useSlottedContext(requirement.context, rest.slot);
   const validation = useValidation(rest, own);
-  const isReworded =
-    requirement.rewordsNative === true || missingLabel === requiredLabel;
+  const isReworded = requirement.rewordsNative === true || wording.isWorded;
   const gate = useErrorGate(fieldRef, gated(rest, own), {
     commitOn: requirement.commitOn ?? 'blur',
     isAria: validation.isAria,
@@ -177,15 +201,31 @@ export function useFieldRequirement<
       end,
       errorMessage:
         errorMessage ??
-        (isReworded ? requiredMessage(errors, missingLabel) : undefined),
+        (isReworded ? requiredMessage(errors, wording.label) : undefined),
       errors,
       label,
       start,
     },
-    missingLabel,
+    missingLabel: wording.label,
     own,
     props: { ...rest, ...gate },
     validation,
+  };
+}
+
+// A missing value's message, and whether the app worded it, by prop or
+// provider, rather than us.
+export function useRequiredLabel(
+  field: keyof typeof defaultStrings,
+  requiredLabel: string | undefined,
+) {
+  const worded = labelOr(
+    requiredLabel,
+    useStrings('required', {})[field] ?? '',
+  );
+  return {
+    isWorded: worded !== '',
+    label: labelOr(worded, defaultStrings[field]),
   };
 }
 
@@ -260,49 +300,49 @@ export const missingFields = {
   // empty, as native validation sees it.
   comboBox: missingField({
     context: ComboBoxContext,
-    defaultLabel: 'Select an option.',
     isEmpty: (state, { allowsCustomValue }) =>
       isNoSelection(state) && (!allowsCustomValue || state.inputValue === ''),
     stateContext: ComboBoxStateContext,
+    string: 'combobox',
   }),
   dateField: missingField({
     context: DateFieldContext,
-    defaultLabel: 'Enter a date.',
     isEmpty: isNullValue,
     stateContext: DateFieldStateContext,
+    string: 'dateField',
   }),
   datePicker: missingField({
     context: DatePickerContext,
-    defaultLabel: 'Enter a date.',
     isEmpty: isNullValue,
     stateContext: DatePickerStateContext,
+    string: 'datePicker',
   }),
   // Missing either end, as a pair of required native inputs with one blank.
   dateRangePicker: missingField({
     context: DateRangePickerContext,
-    defaultLabel: 'Enter a date range.',
     isEmpty: ({ value }) => value.start === null || value.end === null,
     stateContext: DateRangePickerStateContext,
+    string: 'dateRangePicker',
   }),
   radioGroup: missingField({
     commitOn: 'change',
     context: RadioGroupContext,
-    defaultLabel: 'Select an option.',
     isEmpty: (state) => state.selectedValue === null,
     stateContext: RadioGroupStateContext,
+    string: 'radioGroup',
   }),
   select: missingField({
     commitOn: 'change',
     context: SelectContext,
-    defaultLabel: 'Select an option.',
     isEmpty: isNoSelection,
     stateContext: SelectStateContext,
+    string: 'select',
   }),
   timeField: missingField({
     context: TimeFieldContext,
-    defaultLabel: 'Enter a time.',
     isEmpty: isNullValue,
     stateContext: TimeFieldStateContext,
+    string: 'timeField',
   }),
 } as const;
 
@@ -394,32 +434,32 @@ export const requiredFields = {
   checkbox: requiredField({
     commitOn: 'change',
     context: CheckboxFieldContext,
-    defaultLabel: 'Check this box.',
     isEmpty: isOff,
+    string: 'checkbox',
   }),
   number: requiredField({
     commitOn: 'change',
     context: NumberFieldContext,
-    defaultLabel: 'Enter a number.',
     isEmpty: (value: number) => Number.isNaN(value),
+    string: 'numberField',
   }),
   search: requiredField({
     context: SearchFieldContext,
-    defaultLabel: 'Enter a value.',
     isEmpty: isBlank,
+    string: 'searchField',
   }),
   // The browser's message speaks of a checkbox, so a switch rewords it.
   switch: requiredField({
     commitOn: 'change',
     context: SwitchFieldContext,
-    defaultLabel: 'Turn this on.',
     isEmpty: isOff,
     rewordsNative: true,
+    string: 'switch',
   }),
   text: requiredField({
     context: TextFieldContext,
-    defaultLabel: 'Enter a value.',
     isEmpty: isBlank,
+    string: 'textField',
   }),
 } as const;
 

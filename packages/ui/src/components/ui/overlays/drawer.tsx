@@ -18,6 +18,7 @@ import {
 } from 'react-aria-components';
 
 import * as Icon from '#/components/icons';
+import { useStrings } from '#/components/strings-provider';
 import { OverlayButtons } from '#/components/ui/inputs/button';
 import {
   DialogBody,
@@ -26,6 +27,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  dialogStrings,
   DialogTitle,
 } from '#/components/ui/overlays/dialog';
 import { useScrollContainer } from '#/hooks/use-scroll-region';
@@ -70,7 +72,7 @@ export function Drawer({
   'aria-labelledby': ariaLabelledby,
   children,
   className,
-  closeLabel = 'Close',
+  closeLabel,
   handleLabel = 'Change height',
   showCloseButton = true,
   snapPoints,
@@ -166,10 +168,11 @@ function cappedHeight(point: DrawerSnapPoint) {
   return `min(${typeof point === 'number' ? `${point}px` : point}, 100%)`;
 }
 
-function CloseButton({ label }: { label: string }) {
+function CloseButton({ label }: { label: string | undefined }) {
+  const strings = useStrings('dialog', dialogStrings);
   return (
     <DrawerClose
-      aria-label={label}
+      aria-label={label ?? strings.closeLabel}
       className="absolute end-4 top-4"
       size="icon-sm"
       variant="ghost"
@@ -238,7 +241,7 @@ function Panel({
   names,
   showCloseButton,
 }: {
-  closeLabel: string;
+  closeLabel: string | undefined;
   handleLabel: string;
   heights: string[];
   names: Pick<
