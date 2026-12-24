@@ -25,6 +25,10 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+function hide(event: Event) {
+  event.stopImmediatePropagation();
+}
+
 function Website({ isInvalid = false }: { isInvalid?: boolean }) {
   return (
     <TextField isInvalid={isInvalid}>
@@ -84,6 +88,46 @@ export const FocusRing: Story = {
     await expect(getComputedStyle(input).borderTopWidth).toBe('0px');
   },
   render: () => <Website />,
+};
+
+// Safari on iPhone seems to drop :focus while React Aria still counts the input
+// as focused, and the input drew its own square outline instead of the group's.
+export const FocusRingWithoutFocus: Story = {
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('textbox', { name: 'Website' });
+    const group = input.parentElement;
+    if (!group) throw new Error('No group');
+    await userEvent.click(input);
+    const types = ['blur', 'focusout'];
+    for (const type of types) addEventListener(type, hide, { capture: true });
+    input.blur();
+    for (const type of types) {
+      removeEventListener(type, hide, { capture: true });
+    }
+    await expect(input.matches(':focus')).toBe(false);
+    await expect(input).toHaveAttribute('data-focused', 'true');
+    await expect(getComputedStyle(group).outlineStyle).toBe('solid');
+    await expect(getComputedStyle(input).outlineStyle).toBe('none');
+  },
+  render: () => <Website />,
+};
+
+// A plain input has :focus but none of React Aria's state, as Command's input
+// has while an arrow key highlights an item.
+export const FocusRingPlainInput: Story = {
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('textbox', { name: 'Plain' });
+    const group = input.parentElement;
+    if (!group) throw new Error('No group');
+    await userEvent.click(input);
+    await expect(getComputedStyle(group).outlineStyle).toBe('solid');
+    await expect(getComputedStyle(input).outlineStyle).toBe('none');
+  },
+  render: () => (
+    <InputGroup>
+      <input aria-label="Plain" />
+    </InputGroup>
+  ),
 };
 
 // A focused addon button shows its own outline, not the group's too.
@@ -238,6 +282,8 @@ export const WithTextarea: Story = {
     await expect(getComputedStyle(group).flexDirection).toBe('column');
     await userEvent.click(canvas.getByText('Markdown supported'));
     await expect(textarea).toHaveFocus();
+    await expect(getComputedStyle(group).outlineStyle).toBe('solid');
+    await expect(getComputedStyle(textarea).outlineStyle).toBe('none');
   },
   render: () => (
     <TextField>
