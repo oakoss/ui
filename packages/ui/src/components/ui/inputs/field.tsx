@@ -1,5 +1,11 @@
-import type { ComponentProps, ReactNode } from 'react';
-
+import {
+  type ComponentProps,
+  type ReactNode,
+  use,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import {
   FieldError as AriaFieldError,
   type FieldErrorProps as AriaFieldErrorProps,
@@ -7,14 +13,16 @@ import {
   type LabelProps as AriaLabelProps,
   Text as AriaText,
   type TextProps as AriaTextProps,
+  FieldErrorContext,
   LabelContext,
+  TextContext,
   useSlottedContext,
   type ValidationResult,
 } from 'react-aria-components';
 import { tv, type VariantProps } from 'tailwind-variants/lite';
 
 import { Separator } from '#/components/ui/layout/separator';
-import { cn, cx } from '#/lib/cx';
+import { cn, cx, defined } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
 
 export function FieldSet({ className, ...props }: ComponentProps<'fieldset'>) {
@@ -154,6 +162,14 @@ export function errorList(errors: readonly unknown[] | undefined): ReactNode {
   ));
 }
 
+const press = { isDown: false, listeners: new Set<() => void>() };
+
+const isPressing = () => press.isDown;
+
+// For the page's life, since the press that shows a field's error can start
+// before any FieldError mounts.
+if (typeof document !== 'undefined') trackPress();
+
 export function FieldDescription({ className, ...props }: AriaTextProps) {
   return (
     <AriaText
@@ -168,29 +184,32 @@ export function FieldDescription({ className, ...props }: AriaTextProps) {
   );
 }
 
-export function FieldError({
-  children,
-  className,
-  errors,
-  ...props
-}: FieldErrorProps) {
-  // Children that render nothing fall through to the errors; a render
-  // function is React Aria's and always counts.
-  const own =
-    typeof children !== 'function' && isEmptyNode(children)
-      ? undefined
-      : children;
+// Its message keeps its place in the layout until a press ends; see trackPress.
+export function FieldError(props: FieldErrorProps) {
+  const validation = use(FieldErrorContext);
+  const text = use(TextContext);
+  const current = useMemo(() => ({ props, validation }), [props, validation]);
+  const isPressed = useSyncExternalStore(watchPress, isPressing, () => false);
+  const [settled, setSettled] = useState(isPressed ? undefined : current);
+  if (!isPressed && settled !== current) setSettled(current);
+  const held =
+    isPressed && settled?.validation?.isInvalid === true ? settled : undefined;
+  const shown = held ?? current;
+  const { className, id, ...rest } = shown.props;
+  // React Aria looks for the message by id once, as the field's validity
+  // changes: a new one is in the page, out of the layout, and a held one the
+  // field has cleared gives up its id.
+  const isCleared = held !== undefined && validation?.isInvalid !== true;
   return (
-    <AriaFieldError
-      {...props}
-      className={cx(
-        'flex flex-col gap-1 text-sm text-destructive-text',
-        className,
-      )}
-      data-slot="field-error"
-    >
-      {own ?? errorList(errors)}
-    </AriaFieldError>
+    <FieldErrorContext value={shown.validation}>
+      <TextContext value={isCleared ? null : text}>
+        <Message
+          {...rest}
+          {...defined({ id: isCleared ? undefined : id })}
+          className={cx(isPressed && !held && 'sr-only!', className)}
+        />
+      </TextContext>
+    </FieldErrorContext>
   );
 }
 
@@ -291,10 +310,92 @@ export function requiredMessage(
   };
 }
 
+function Message({ children, className, errors, ...props }: FieldErrorProps) {
+  // Children that render nothing fall through to the errors; a render
+  // function is React Aria's and always counts.
+  const own =
+    typeof children !== 'function' && isEmptyNode(children)
+      ? undefined
+      : children;
+  return (
+    <AriaFieldError
+      {...props}
+      className={cx(
+        'flex flex-col gap-1 text-sm text-destructive-text',
+        className,
+      )}
+      data-slot="field-error"
+    >
+      {own ?? errorList(errors)}
+    </AriaFieldError>
+  );
+}
+
 function messageOf(error: unknown): string | undefined {
   if (typeof error === 'string') return error;
   if (typeof error === 'object' && error !== null && 'message' in error) {
     return typeof error.message === 'string' ? error.message : undefined;
   }
   return undefined;
+}
+
+function setDown(isDown: boolean) {
+  if (press.isDown === isDown) return;
+  press.isDown = isDown;
+  for (const listener of press.listeners) listener();
+}
+
+// Follows whether the primary button or a finger is down. A press moves focus
+// out of a field before it clicks, and a message that came or went in between
+// would move what's under the pointer, so the click would miss it.
+function trackPress() {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const start = (event: MouseEvent) => {
+    if (event.button !== 0) return;
+    clearTimeout(timer);
+    setDown(true);
+  };
+  const end = () => {
+    clearTimeout(timer);
+    setDown(false);
+  };
+  // For a press that ends without a click. A touch moves focus on the
+  // mousedown after its pointerup, which takes over from this timer.
+  const release = () => {
+    clearTimeout(timer);
+    timer = setTimeout(end, 0);
+  };
+  const capture = { capture: true };
+  document.addEventListener('pointerdown', start, capture);
+  document.addEventListener('mousedown', start, capture);
+  document.addEventListener('pointerup', release, capture);
+  document.addEventListener('mouseup', release, capture);
+  // A click has its target by now, and Form scrolls to the message after it. A
+  // drag, a menu, a frame or another window can take a press unreleased.
+  for (const type of ['click', 'pointercancel', 'contextmenu', 'dragend']) {
+    document.addEventListener(type, end, capture);
+  }
+  const endIf = (isOver: boolean) => {
+    if (isOver) end();
+  };
+  document.addEventListener(
+    'pointermove',
+    ({ buttons }) => endIf(buttons === 0),
+    capture,
+  );
+  document.addEventListener(
+    'pointerout',
+    ({ relatedTarget }) => endIf(relatedTarget instanceof HTMLIFrameElement),
+    capture,
+  );
+  // A key held since before the press repeats during it.
+  document.addEventListener('keydown', ({ repeat }) => endIf(!repeat), capture);
+  window.addEventListener('blur', end);
+}
+
+function watchPress(listener: () => void) {
+  press.listeners.add(listener);
+  return () => {
+    press.listeners.delete(listener);
+  };
 }

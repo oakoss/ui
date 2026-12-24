@@ -13,12 +13,17 @@ import {
 } from '@oakoss/ui/components/ui/inputs/combobox';
 import { DateField } from '@oakoss/ui/components/ui/inputs/date-field';
 import { DatePicker } from '@oakoss/ui/components/ui/inputs/date-picker';
+import { FieldError, FieldLabel } from '@oakoss/ui/components/ui/inputs/field';
 import { Form } from '@oakoss/ui/components/ui/inputs/form';
+import { Input } from '@oakoss/ui/components/ui/inputs/input';
 import { InputOTP } from '@oakoss/ui/components/ui/inputs/input-otp';
 import { NumberField } from '@oakoss/ui/components/ui/inputs/number-field';
 import { Select, SelectItem } from '@oakoss/ui/components/ui/inputs/select';
 import { TextField } from '@oakoss/ui/components/ui/inputs/text-field';
-import { expect, screen, userEvent, waitFor } from 'storybook/test';
+import { useState } from 'react';
+import { expect, fireEvent, screen, userEvent, waitFor } from 'storybook/test';
+
+import { clickReal } from '#/helpers/pointer';
 
 const meta = { title: 'Inputs/Error timing' } satisfies Meta;
 
@@ -191,6 +196,214 @@ export const TypedAndPicked: Story = {
         label="Due"
         validate={(date) => (date.day === 5 ? 'Not the fifth.' : null)}
       />
+    </Form>
+  ),
+};
+
+const boxOf = (element: Element) => {
+  const { height, top } = element.getBoundingClientRect();
+  return { height, top };
+};
+
+// A press takes focus from a field before it clicks, so a message that came or
+// went then would move the button away: it waits for the press to end. The
+// field still announces its error and names it as its description.
+export const ClickBelow: StoryObj<{ hasOwnId: boolean }> = {
+  args: { hasOwnId: false },
+  play: async ({ canvas, canvasElement }) => {
+    for (const mode of ['aria', 'native']) {
+      const input = canvas.getByRole('textbox', { name: `Name, ${mode}` });
+      const cancel = canvas.getByRole('button', { name: `Cancel ${mode}` });
+      await userEvent.type(input, 'a');
+      const before = boxOf(cancel);
+      await clickReal(cancel);
+      await expect(canvas.getByRole('status')).toHaveTextContent(
+        `Cancelled ${mode}`,
+      );
+      // The message takes its place once the click has landed.
+      await waitFor(async () => {
+        await expect(boxOf(cancel).top).toBeGreaterThan(before.top + 10);
+      });
+      await expect(input).toHaveAccessibleDescription('Too short.');
+      await userEvent.type(input, 'bc');
+      await clickReal(canvas.getByRole('button', { name: `Save ${mode}` }));
+      await expect(canvas.getByRole('status')).toHaveTextContent(
+        `Saved ${mode}`,
+      );
+      await waitFor(async () => {
+        await expect(boxOf(cancel)).toEqual(before);
+      });
+      await expect(input).not.toHaveAttribute('aria-describedby');
+    }
+    await expect(
+      canvasElement.querySelector('[data-slot="form-announcer"]'),
+    ).toHaveTextContent('Too short.');
+  },
+  render: function Render({ hasOwnId }) {
+    const [last, setLast] = useState('');
+    return (
+      <>
+        {(['aria', 'native'] as const).map((mode) => (
+          <Form
+            key={mode}
+            onSubmit={(event) => {
+              event.preventDefault();
+              setLast(`Saved ${mode}`);
+            }}
+            validationBehavior={mode}
+          >
+            <TextField validate={tooShort}>
+              <FieldLabel>Name, {mode}</FieldLabel>
+              <Input />
+              {hasOwnId ? <FieldError id={`${mode}-error`} /> : <FieldError />}
+            </TextField>
+            <Button type="submit">Save {mode}</Button>
+            <Button onPress={() => setLast(`Cancelled ${mode}`)}>
+              Cancel {mode}
+            </Button>
+          </Form>
+        ))}
+        <output>{last}</output>
+      </>
+    );
+  },
+};
+
+export const ClickBelowOwnId: typeof ClickBelow = {
+  ...ClickBelow,
+  args: { hasOwnId: true },
+};
+
+// The press that shows a field's first error starts before its FieldError
+// mounts, when the field renders one only while invalid.
+export const ClickBelowMounted: Story = {
+  play: async ({ canvas }) => {
+    await userEvent.type(canvas.getByRole('textbox', { name: 'Name' }), 'a');
+    await clickReal(canvas.getByRole('button', { name: 'Cancel' }));
+    await expect(canvas.getByRole('status')).toHaveTextContent('Cancelled');
+    await expect(await canvas.findByText('Too short.')).toBeVisible();
+  },
+  render: function Render() {
+    const [error, setError] = useState<null | string>(null);
+    const [last, setLast] = useState('');
+    return (
+      <Form validationBehavior="aria">
+        <TextField
+          isInvalid={error !== null}
+          onBlur={() => setError('Too short.')}
+        >
+          <FieldLabel>Name</FieldLabel>
+          <Input />
+          {error === null ? null : <FieldError>{error}</FieldError>}
+        </TextField>
+        <Button onPress={() => setLast('Cancelled')}>Cancel</Button>
+        <output>{last}</output>
+      </Form>
+    );
+  },
+};
+
+// Form scrolls to the first invalid field with its message in place, from a
+// Save that stays on screen.
+export const SubmitFromFixedBar: Story = {
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('textbox', { name: 'Name' });
+    await userEvent.type(input, 'a');
+    scrollTo(0, 0);
+    await clickReal(canvas.getByRole('button', { name: 'Save' }));
+    await waitFor(async () => {
+      await expect(scrollY).toBeGreaterThan(0);
+    });
+    const { bottom } = canvas.getByText('Too short.').getBoundingClientRect();
+    await expect(Math.floor(bottom)).toBeLessThanOrEqual(innerHeight);
+  },
+  render: () => (
+    <Form onSubmit={preventSubmit} validationBehavior="aria">
+      <div className="h-screen" />
+      <TextField label="Name" validate={tooShort} />
+      <div className="h-screen" />
+      <Button className="fixed end-4 top-4" type="submit">
+        Save
+      </Button>
+    </Form>
+  ),
+};
+
+// Whether the message takes up space.
+function isPlaced() {
+  const message = document.querySelector('[data-slot="field-error"]');
+  if (!message) throw new Error('No message');
+  return getComputedStyle(message).position === 'static';
+}
+
+async function leaveOn(input: HTMLElement, startPress: () => Promise<unknown>) {
+  await userEvent.type(input, 'a');
+  await startPress();
+  input.blur();
+  await waitFor(isPlaced);
+}
+
+// A message waits for any end of a press the page can hear of, since some
+// presses, such as one released outside the window, send no release.
+export const PressEnds: Story = {
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('textbox', { name: 'Name' });
+    const { body } = document;
+    const frame = canvas.getByTitle('Frame');
+    const ends = [
+      () => fireEvent.pointerUp(body),
+      () => fireEvent.click(body),
+      () => fireEvent.pointerCancel(body),
+      () => fireEvent.contextMenu(body),
+      () => fireEvent.dragEnd(body),
+      () => fireEvent.pointerMove(body, { buttons: 0 }),
+      () => fireEvent.pointerOut(body, { relatedTarget: frame }),
+      () => fireEvent.keyDown(body, { key: 'Escape' }),
+      () => dispatchEvent(new Event('blur')),
+    ];
+    for (const end of ends) {
+      await leaveOn(input, () => fireEvent.pointerDown(body, { button: 0 }));
+      await fireEvent.pointerMove(body, { buttons: 1 });
+      await fireEvent.keyDown(body, { key: 'Shift', repeat: true });
+      await expect(isPlaced()).toBe(false);
+      await end();
+      await waitFor(() => expect(isPlaced()).toBe(true));
+      await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
+      await waitFor(() => expect(isPlaced).toThrow('No message'));
+    }
+    // A secondary press doesn't click, so nothing waits for it.
+    await leaveOn(input, () => fireEvent.pointerDown(body, { button: 2 }));
+    await expect(isPlaced()).toBe(true);
+  },
+  render: () => (
+    <Form onSubmit={preventSubmit} validationBehavior="aria">
+      <TextField label="Name" validate={tooShort} />
+      <Button type="reset">Reset</Button>
+      <iframe className="h-8" sandbox="" title="Frame" />
+    </Form>
+  ),
+};
+
+// A tap moves focus on the mousedown after its pointerup, so the message waits
+// for the mouseup.
+export const Tap: Story = {
+  play: async ({ canvas }) => {
+    const { body } = document;
+    await leaveOn(canvas.getByRole('textbox', { name: 'Name' }), async () => {
+      await fireEvent.pointerDown(body, { button: 0 });
+      await fireEvent.pointerUp(body);
+      await fireEvent.mouseDown(body, { button: 0 });
+    });
+    await new Promise((resolve) => {
+      setTimeout(resolve, 20);
+    });
+    await expect(isPlaced()).toBe(false);
+    await fireEvent.mouseUp(body);
+    await waitFor(() => expect(isPlaced()).toBe(true));
+  },
+  render: () => (
+    <Form onSubmit={preventSubmit} validationBehavior="aria">
+      <TextField label="Name" validate={tooShort} />
     </Form>
   ),
 };
