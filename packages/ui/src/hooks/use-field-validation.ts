@@ -43,6 +43,17 @@ export function fieldForm(field: Element): HTMLFormElement | null {
   return isForm(form) ? form : field.closest('form');
 }
 
+// The element's text as a screen reader has it, without `aria-hidden` parts.
+export function textOf(element: Element | null): string {
+  if (!element) return '';
+  const copy = element.cloneNode(true);
+  if (!isHTMLOrSVGElement(copy)) return '';
+  for (const hidden of copy.querySelectorAll('[aria-hidden="true"]')) {
+    hidden.remove();
+  }
+  return copy.textContent.replaceAll(/\s+/gu, ' ').trim();
+}
+
 // The isInvalid and onChange a field passes React Aria so that, under aria
 // validation, its errors wait for the timing; an isInvalid the consumer
 // controls, or a server error from Form, keeps its own timing. See
@@ -247,10 +258,59 @@ function isNode(value: unknown): value is Node {
 
 const modifiers = new Set(['Alt', 'Control', 'Meta', 'Shift']);
 
+// A React Aria disclosure's closed panel, such as Accordion's.
+const closedSection = '[hidden="until-found"]';
+
+// Whether opening the closed sections around the element would show it.
+export function canOpen(element: Element): boolean {
+  if (
+    !element.closest(closedSection) ||
+    getComputedStyle(element).visibility !== 'visible'
+  )
+    return false;
+  const path: Element[] = [];
+  for (let at: Element | null = element; at; at = at.parentElement) {
+    if (!at.matches(closedSection)) path.push(at);
+  }
+  return path.every(
+    (at) =>
+      !at.matches('[inert], [aria-hidden="true"]') &&
+      getComputedStyle(at).display !== 'none',
+  );
+}
+
+// The controls that make the browser block the form's submit, in page order.
+export function invalidControls(form: HTMLFormElement): Element[] {
+  return formControls(form).filter(
+    (control): control is Element =>
+      isHTMLOrSVGElement(control) && control.matches(':invalid:not(fieldset)'),
+  );
+}
+
+// Whether a disclosure around the element is still animating closed, which
+// can't be opened until it has. React Aria sizes only a disclosure's panel so.
+export function isClosing(element: Element): boolean {
+  const closing = `[aria-hidden="true"][style*="--disclosure-panel-height"]:not(${closedSection})`;
+  let panel = element.closest(closing);
+  while (panel) {
+    if (panel.getAnimations().length > 0) return true;
+    panel = panel.parentElement?.closest(closing) ?? null;
+  }
+  return false;
+}
+
 // A modifier key alone, which a screen reader's commands send too, so it
 // doesn't count as the user acting on the form.
 export function isModifierPress(event: Event): boolean {
   return modifiers.has(String(Reflect.get(event, 'key')));
+}
+
+// Whether the element is visible and not inert or hidden from screen readers.
+export function isShown(element: Element): boolean {
+  return (
+    element.checkVisibility({ visibilityProperty: true }) &&
+    !element.closest('[aria-hidden="true"], [inert]')
+  );
 }
 
 // Whether an event is an attempt to submit its form: any `invalid`, or a
@@ -260,6 +320,24 @@ export function isSubmitAttempt(event: Event): boolean {
   const form = event.target;
   if (event.type !== 'submit' || !isForm(form)) return false;
   return !isUnvalidatedSubmit(event) && !isFormPending(form);
+}
+
+// Opens the closed sections around the element that `asked` doesn't hold yet,
+// as the browser's find in page does: a disclosure answers `beforematch` by
+// expanding at once. It doesn't bubble here, or an outer section would hear an
+// inner one's and close. Outermost first.
+export function openSections(element: Element, asked: Set<Element>): Element[] {
+  const sections: Element[] = [];
+  let section = element.closest(closedSection);
+  while (section) {
+    if (!asked.has(section)) sections.unshift(section);
+    section = section.parentElement?.closest(closedSection) ?? null;
+  }
+  for (const each of sections) {
+    asked.add(each);
+    each.dispatchEvent(new Event('beforematch'));
+  }
+  return sections;
 }
 
 // Registers how Form reads its pending state; returns the release.
