@@ -62,6 +62,13 @@ pass `isInvalid` or `errorTiming="change"` to show it at once. Native
 validation shows errors at commit or submit itself, so `errorTiming` does
 nothing there.
 
+Pressing a button leaves the field above it, so an error could appear mid-press,
+move the button and lose the click. Field messages wait for the press to end
+before they take up or give back space. If you compose a field from its parts,
+keep `FieldError` rendered, since one you remove can't hold its place. Content
+of your own that appears when a field loses focus doesn't wait, and can still
+move a button.
+
 ### Server errors
 
 Errors passed to `validationErrors` after a submit, such as a server's, take
