@@ -67,7 +67,7 @@ export const fr = {
   required: {
     checkbox: 'Check this box.',
     checkboxGroup: 'Select at least one option.',
-    comboBox: 'Select an option.',
+    combobox: 'Select an option.',
     dateField: 'Enter a date.',
     datePicker: 'Enter a date.',
     dateRangePicker: 'Enter a date range.',
@@ -84,9 +84,11 @@ export const fr = {
 
 `OakossUiStrings` is a global type, so there's nothing to import. `satisfies`
 makes TypeScript report any string you leave out, including those of a
-component you add later. It can't tell when a line is still in English. To
-translate only some strings, use `satisfies UiStrings` instead, imported from
-the provider's file; the rest stay English, and so does a blank one.
+component you add later. The required messages ship together, so it asks for
+all of them even if you installed one field. It can't tell when a line is still
+in English. To translate only some strings, use `satisfies PartialStrings`
+instead, imported from the provider's file; the rest stay English, and so does
+a blank one.
 
 A prop on one component wins over the provider, and a provider inside another
 changes only the strings it names. After adding a provider, remove any label
@@ -110,12 +112,15 @@ Build the strings from your library's translate function. With i18next:
 import { type ReactNode, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { StringsProvider, type UiStrings } from '@/components/strings-provider';
+import {
+  StringsProvider,
+  type PartialStrings,
+} from '@/components/strings-provider';
 
 export function TranslatedStrings({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const strings = useMemo(
-    (): UiStrings => ({
+    (): PartialStrings => ({
       dialog: { closeLabel: t('close') },
       required: { textField: t('enterValue') },
     }),
@@ -126,8 +131,8 @@ export function TranslatedStrings({ children }: { children: ReactNode }) {
 ```
 
 `useMemo` keeps every component that reads the strings from rendering again
-each time this one does, and the `UiStrings` return type catches a misspelled
-name.
+each time this one does, and the `PartialStrings` return type catches a
+misspelled name.
 
 ### Native validation
 

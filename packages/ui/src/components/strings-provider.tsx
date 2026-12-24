@@ -6,11 +6,9 @@ declare global {
   interface OakossUiStrings {}
 }
 
-export type StringsProviderProps = { children: ReactNode; strings: UiStrings };
-
 // Any part of the installed components' text; `satisfies OakossUiStrings`
 // asks for all of it.
-export type UiStrings = {
+export type PartialStrings = {
   [G in keyof OakossUiStrings]?:
     | {
         [K in keyof OakossUiStrings[G]]?: OakossUiStrings[G][K] | undefined;
@@ -18,8 +16,13 @@ export type UiStrings = {
     | undefined;
 };
 
+export type StringsProviderProps = {
+  children: ReactNode;
+  strings: PartialStrings;
+};
+
 // Outermost first.
-const StringsContext = createContext<readonly UiStrings[]>([]);
+const StringsContext = createContext<readonly PartialStrings[]>([]);
 
 export function StringsProvider({ children, strings }: StringsProviderProps) {
   const outer = use(StringsContext);

@@ -52,7 +52,7 @@ import {
 const defaultStrings = {
   checkbox: 'Check this box.',
   checkboxGroup: 'Select at least one option.',
-  comboBox: 'Select an option.',
+  combobox: 'Select an option.',
   dateField: 'Enter a date.',
   datePicker: 'Enter a date.',
   dateRangePicker: 'Enter a date range.',
@@ -303,7 +303,7 @@ export const missingFields = {
     isEmpty: (state, { allowsCustomValue }) =>
       isNoSelection(state) && (!allowsCustomValue || state.inputValue === ''),
     stateContext: ComboBoxStateContext,
-    string: 'comboBox',
+    string: 'combobox',
   }),
   dateField: missingField({
     context: DateFieldContext,

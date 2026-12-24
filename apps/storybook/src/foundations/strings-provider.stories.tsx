@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import {
+  type PartialStrings,
   StringsProvider,
-  type UiStrings,
 } from '@oakoss/ui/components/strings-provider';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { Checkbox } from '@oakoss/ui/components/ui/inputs/checkbox';
@@ -205,7 +205,7 @@ export const RequiredAria: Story = {
     ]);
   },
   render: function Render() {
-    const [strings, setStrings] = useState<UiStrings>(french);
+    const [strings, setStrings] = useState<PartialStrings>(french);
     return (
       <StringsProvider strings={strings}>
         <Form
@@ -241,7 +241,7 @@ export const RequiredAria: Story = {
 const ownNames = {
   checkbox: 'checkbox',
   checkboxGroup: 'checkboxGroup',
-  comboBox: 'comboBox',
+  combobox: 'combobox',
   dateField: 'dateField',
   datePicker: 'datePicker',
   dateRangePicker: 'dateRangePicker',

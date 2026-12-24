@@ -56,7 +56,7 @@ function interfacesIn(name: string) {
   return found;
 }
 
-const provider = `import type { UiStrings } from '#/components/strings-provider';`;
+const provider = `import type { PartialStrings } from '#/components/strings-provider';`;
 const dialog = `${provider}
   import '#/components/ui/overlays/dialog';`;
 
@@ -64,8 +64,8 @@ describe('an app’s strings', () => {
   test('any part is enough, and satisfies asks for the rest', () => {
     expect(
       errorsIn(`${dialog}
-        export const none: UiStrings = {};
-        export const some: UiStrings = { dialog: {} };
+        export const none: PartialStrings = {};
+        export const some: PartialStrings = { dialog: {} };
         export const all = { dialog: { closeLabel: 'Fermer' } } satisfies OakossUiStrings;`),
     ).toEqual([]);
     expect(
@@ -76,17 +76,19 @@ describe('an app’s strings', () => {
   }, 30_000);
 
   test('the provider alone typechecks', () => {
-    expect(errorsIn(`${provider} export const s: UiStrings = {};`)).toEqual([]);
+    expect(
+      errorsIn(`${provider} export const s: PartialStrings = {};`),
+    ).toEqual([]);
   }, 30_000);
 
   test('a mistyped name or a component not installed is an error', () => {
     expect(
       errorsIn(
-        `${dialog} export const s: UiStrings = { dialog: { close: '' } };`,
+        `${dialog} export const s: PartialStrings = { dialog: { close: '' } };`,
       ),
     ).toEqual([expect.stringContaining("'close' does not exist")]);
     expect(
-      errorsIn(`${dialog} export const s: UiStrings = { required: {} };`),
+      errorsIn(`${dialog} export const s: PartialStrings = { required: {} };`),
     ).toEqual([expect.stringContaining("'required' does not exist")]);
   }, 30_000);
 });

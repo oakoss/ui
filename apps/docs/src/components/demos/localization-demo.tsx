@@ -1,7 +1,7 @@
 import * as Icon from '@oakoss/ui/components/icons';
 import {
+  type PartialStrings,
   StringsProvider,
-  type UiStrings,
 } from '@oakoss/ui/components/strings-provider';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { FieldLabel } from '@oakoss/ui/components/ui/inputs/field';
@@ -34,7 +34,7 @@ const strings = {
 } as const;
 
 // The components' own text, once for the whole app.
-const componentStrings: Record<keyof typeof strings, UiStrings> = {
+const componentStrings: Record<keyof typeof strings, PartialStrings> = {
   'ar-EG': { required: { textField: 'أدخل قيمة.' } },
   'en-US': { required: { textField: 'Enter a value.' } },
 };
