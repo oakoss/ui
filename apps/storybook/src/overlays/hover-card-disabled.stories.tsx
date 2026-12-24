@@ -212,6 +212,7 @@ export const DisableWhileClosed: Story = {
 // closed once enabled.
 export const MountedDisabled: Story = {
   args: { defaultOpen: true, disabled: true },
+  parameters: { docsFrame: false },
   play: async ({ args }) => {
     await expectClosed();
     await userEvent.click(screen.getByRole('button', { name: 'Enable' }));
@@ -251,6 +252,7 @@ export const ControlledClosed: Story = {
 // back once enabled.
 export const ControlledOpenReenabled: Story = {
   args: { fixedOpen: true },
+  parameters: { docsFrame: true },
   play: async ({ args }) => {
     await screen.findByRole('dialog');
     await userEvent.click(screen.getByRole('button', { name: 'Disable' }));

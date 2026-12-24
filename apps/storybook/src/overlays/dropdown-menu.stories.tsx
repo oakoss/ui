@@ -276,6 +276,7 @@ function BreadcrumbDemo({ defaultOpen }: { defaultOpen?: boolean }) {
 // A breadcrumb's collapsed crumbs sit in a menu outside the navigation, and
 // its items are links.
 export const InBreadcrumb: Story = {
+  parameters: { docsFrame: true },
   play: async () => {
     const { menu } = await openedMenu();
     const docs = within(menu).getByRole('menuitem', { name: 'Documentation' });

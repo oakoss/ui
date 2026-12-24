@@ -81,6 +81,7 @@ function TriggerInside() {
 // Focus a part took as it mounted still hands off when the window narrows.
 // The trigger's name comes from label, whatever aria-label says.
 export const MountFocusMovesOnPhoneWidth: Story = {
+  parameters: { docsFrame: true },
   play: async () => {
     const search = screen.getByRole('textbox', { name: 'Search' });
     await expect(search).toHaveFocus();
@@ -97,6 +98,7 @@ export const MountFocusMovesOnPhoneWidth: Story = {
 
 // A sidebar that starts collapsed to icons keeps focus a part took on mount.
 export const IconModeMountKeepsFocus: Story = {
+  parameters: { docsFrame: true },
   play: async () => {
     const search = screen.getByRole('textbox', { name: 'Search' });
     await settle();

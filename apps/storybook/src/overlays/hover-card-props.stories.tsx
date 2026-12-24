@@ -90,6 +90,7 @@ export const Controlled: Story = {
   args: {
     trigger: { isOpen: true, onOpenChange: fn<(isOpen: boolean) => void>() },
   },
+  parameters: { docsFrame: true },
   play: async ({ args }) => {
     const { trigger } = await settledCard();
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');

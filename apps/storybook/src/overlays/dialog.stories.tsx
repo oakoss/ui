@@ -124,6 +124,7 @@ export const WithoutCloseButton: Story = {
 };
 
 export const FooterCloseButton: Story = {
+  parameters: { docsFrame: true },
   play: async () => {
     const dialog = await screen.findByRole('dialog');
     await expect(
@@ -182,6 +183,7 @@ export const Controlled: Story = {
 // A dialog with no title takes its name from aria-label, on the dialog element
 // rather than the overlay.
 export const LabelWithoutTitle: Story = {
+  parameters: { docsFrame: true },
   play: async () => {
     const dialog = await screen.findByRole('dialog', { name: 'Settings' });
     await expect(dialog).toHaveAttribute('data-slot', 'dialog');
@@ -195,6 +197,7 @@ export const LabelWithoutTitle: Story = {
 
 // Ids from elements outside the dialog name and describe it.
 export const LabelledByAndDescribedBy: Story = {
+  parameters: { docsFrame: true },
   play: async () => {
     const dialog = await screen.findByRole('dialog');
     await expect(dialog).toHaveAccessibleName('Account');

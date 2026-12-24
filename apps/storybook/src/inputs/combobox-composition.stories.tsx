@@ -55,6 +55,7 @@ const produce = (
 // Sections group options under a header and divide themselves.
 export const Sections: Story = {
   args: { children: produce, end: <OpenList />, label: 'Produce' },
+  parameters: { docsFrame: true },
   play: async () => {
     const { list } = await openedList();
     const vegetables = within(list).getByRole('group', { name: 'Vegetables' });
@@ -94,6 +95,7 @@ export const ItemDescription: Story = {
     end: <OpenList />,
     label: 'Plan',
   },
+  parameters: { docsFrame: true },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('combobox')).toHaveValue('Organization');
     const { list } = await openedList();
@@ -112,6 +114,7 @@ export const ItemDescription: Story = {
 // In a custom layout with load-more, the list still takes its ComboBox's
 // items, and filters them.
 export const CustomLayoutLoadMore: Story = {
+  parameters: { docsFrame: true },
   play: async () => {
     const { list } = await openedList();
     const options = list.querySelectorAll('[data-slot=combobox-item]');
@@ -161,6 +164,7 @@ function CountryCombobox({ isOpen = false }: { isOpen?: boolean }) {
 
 // A custom layout composes the parts inside React Aria's ComboBox.
 export const CustomLayout: Story = {
+  parameters: { docsFrame: true },
   play: async () => {
     const { list } = await openedList();
     await expect(within(list).getAllByRole('option')).toHaveLength(2);

@@ -113,6 +113,7 @@ export const ZIndexOverride: Story = {
 // inert, so its link stays reachable. It placed itself while the dialog
 // scaled in, so a resize moves it to the settled trigger before the capture.
 export const InsideDialog: Story = {
+  parameters: { docsFrame: true },
   play: async () => {
     const card = await screen.findByRole('dialog', { name: 'Grace Hopper' });
     await expect(card.closest('[inert], [aria-hidden=true]')).toBeNull();

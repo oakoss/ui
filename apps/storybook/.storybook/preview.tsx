@@ -26,6 +26,7 @@ import {
 } from 'react-aria-components';
 import { themes } from 'storybook/theming';
 
+import { keepScrollInFrame, withDocsFrame } from '#/components/docs-frame';
 import { checkLabelInName } from '#/helpers/label-in-name';
 import { parkPointer, resetFocusVisible } from '#/helpers/pointer';
 import { withTooltipCooldown } from '#/helpers/tooltip-cooldown';
@@ -214,6 +215,7 @@ const preview: Preview = {
     await checkLabelInName(context.parameters);
     await captureStory(context);
   },
+  beforeAll: keepScrollInFrame,
   beforeEach: async () => {
     await parkPointer();
     await resetFocusVisible();
@@ -224,6 +226,7 @@ const preview: Preview = {
     return watchInput();
   },
   decorators: [
+    withDocsFrame,
     withTheme,
     withPalette,
     withLocale,

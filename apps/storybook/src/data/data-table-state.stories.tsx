@@ -150,6 +150,7 @@ export const NegativePageWithLink: Story = {
     linkedRowId: 'PAY-015',
     onPaginationChange: fn<(pagination: PaginationState) => void>(),
   },
+  parameters: { docsFrame: true },
   play: async ({ args, canvas }) => {
     await waitFor(() =>
       expect(pageLabel(canvas)).toHaveTextContent('Page 2 of 3'),
@@ -328,6 +329,7 @@ export const ServerToClient: StoryObj<typeof ServerToClientTable> = {
 
 // A linked row in server rows that arrive later takes focus once they do.
 export const LinkedRowArrivesLater: ServerStory = {
+  parameters: { docsFrame: true },
   ...server,
   args: { isLoadedLater: true, linkedRowId: 'PAY-003' },
   play: async ({ canvas }) => {
@@ -344,6 +346,7 @@ export const LinkedRowArrivesLater: ServerStory = {
 // scrolls it into view and focuses its header, once.
 export const LinkedRow: StoryObj<typeof PaymentsTable> = {
   args: { linkedRowId: 'PAY-023' },
+  parameters: { docsFrame: true },
   play: async ({ canvas }) => {
     await waitFor(() =>
       expect(pageLabel(canvas)).toHaveTextContent('Page 3 of 3'),

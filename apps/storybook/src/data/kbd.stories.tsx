@@ -111,6 +111,7 @@ export const InMenu: Story = {
 
 // Inside a tooltip, a key takes the tooltip's own text color.
 export const InTooltip: Story = {
+  parameters: { docsFrame: true },
   play: async () => {
     const tooltip = await waitFor(() => part('tooltip-content'));
     await expect(getComputedStyle(part('kbd', tooltip)).color).toBe(

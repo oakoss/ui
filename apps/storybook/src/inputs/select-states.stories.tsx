@@ -249,6 +249,7 @@ export const Multiple: Story = {
 
 // The open list checks each pick, and the trigger lists them.
 export const MultipleSelected: Story = {
+  parameters: { docsFrame: true },
   play: async ({ canvas }) => {
     const list = await screen.findByRole('listbox');
     await expect(list).toHaveAttribute('aria-multiselectable', 'true');

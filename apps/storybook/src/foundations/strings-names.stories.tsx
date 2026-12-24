@@ -163,6 +163,7 @@ export const CommandParts: Story = {
       </CommandDialog>
     ),
   },
+  parameters: { docsFrame: true },
   play: async () => {
     await userEvent.type(await screen.findByRole('searchbox'), 'zzz');
     await shows(['command.title', 'command.searchLabel', 'command.emptyLabel']);
@@ -173,6 +174,7 @@ export const DatePickerTime: Story = {
   args: {
     children: <DatePicker defaultOpen granularity="minute" label="Due" />,
   },
+  parameters: { docsFrame: true },
   play: () => shows(['datePicker.timeLabel']),
 };
 
@@ -180,6 +182,7 @@ export const DateRangePickerTimes: Story = {
   args: {
     children: <DateRangePicker defaultOpen granularity="minute" label="Stay" />,
   },
+  parameters: { docsFrame: true },
   play: () =>
     shows(['dateRangePicker.startTimeLabel', 'dateRangePicker.endTimeLabel']),
 };
@@ -195,6 +198,7 @@ export const DrawerHandle: Story = {
       </DrawerTrigger>
     ),
   },
+  parameters: { docsFrame: true },
   play: () => shows(['drawer.handleLabel', 'dialog.closeLabel']),
 };
 

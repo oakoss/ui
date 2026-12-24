@@ -153,6 +153,7 @@ export const Offset: Story = {
 // Inside an open dialog the tooltip stays out of the content React Aria makes
 // inert, so screen readers and the pointer can still reach it.
 export const InsideDialog: Story = {
+  parameters: { docsFrame: true },
   play: async () => {
     await screen.findByRole('dialog', { name: 'Layers' });
     await userEvent.tab();
@@ -247,6 +248,7 @@ export const DisableAfterRehover: Story = {
 // A controlled tooltip shows from isOpen and reports Escape.
 export const Controlled: Story = {
   args: { onOpenChange: fn<(isOpen: boolean) => void>() },
+  parameters: { docsFrame: true },
   play: async ({ args }) => {
     await expect(await screen.findByRole('tooltip')).toBeInTheDocument();
     screen.getByRole('button', { name: 'Save' }).focus();
