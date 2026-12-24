@@ -25,7 +25,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '#/components/ui/overlays/dropdown-menu';
-import { cn, defined } from '#/lib/cx';
+import { cn } from '#/lib/cx';
 
 import {
   DataTableBody,
@@ -311,11 +311,13 @@ export function DataTableAnnouncer({
   messages: Partial<DataTableMessages> | undefined;
 }) {
   const table = useDataTableContext();
-  const strings = useStrings('dataTable', dataTableStrings);
+  const strings = useStrings('dataTable', dataTableStrings, messages);
   // Read out as DataTablePagination shows it.
-  const { pageLabel: page } = useStrings('dataTablePagination', {
-    pageLabel: defaultPageLabel,
-  });
+  const { pageLabel: page } = useStrings(
+    'dataTablePagination',
+    { pageLabel: defaultPageLabel },
+    { pageLabel: messages?.page },
+  );
   const current = snapshotOf(table);
   const [previous, setPrevious] = useState(current);
   const [message, setMessage] = useState('');
@@ -326,13 +328,7 @@ export function DataTableAnnouncer({
   );
   if (changed.size > 0) {
     setPrevious(current);
-    setMessage(
-      describe(table, changed, current, {
-        ...strings,
-        page,
-        ...defined({ ...messages }),
-      }),
-    );
+    setMessage(describe(table, changed, current, { ...strings, page }));
   }
   return (
     <span className="sr-only" data-slot="data-table-announcer" role="status">

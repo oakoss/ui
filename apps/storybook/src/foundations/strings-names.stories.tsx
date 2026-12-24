@@ -479,6 +479,10 @@ export const TablePropsWin: Story = {
         'dataTable.selectionCleared',
       ),
     );
+    await userEvent.click(canvas.getByRole('button', { name: 'Own next' }));
+    await waitFor(() =>
+      expect(part('data-table-announcer')).toHaveTextContent('Own page change'),
+    );
   },
 };
 
@@ -506,6 +510,7 @@ export const TableStates: Story = {
       <>
         <StatusTable isLoading />
         <StatusTable />
+        <StatusTable emptyLabel={null} />
         <StatusTable data={payments} search="zzz" />
         <FailingTable />
       </>
@@ -519,6 +524,8 @@ export const TableStates: Story = {
       'dataTable.clearFiltersLabel',
     ];
     await shows(states);
+    // Null shows nothing, so only the first empty table says it.
+    await expect(canvas.getAllByText('dataTable.emptyLabel')).toHaveLength(1);
     const fetch = canvas.getByRole('button', { name: 'Fetch' });
     await userEvent.click(fetch);
     await userEvent.click(fetch);

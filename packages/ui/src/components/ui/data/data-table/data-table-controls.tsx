@@ -258,22 +258,17 @@ export function DataTableActionBar({
   selectedLabel,
   ...props
 }: DataTableActionBarProps) {
-  const strings = useStrings('dataTableActionBar', defaultLabels);
+  const labels = useStrings('dataTableActionBar', defaultLabels, {
+    allSelectedLabel,
+    clearLabel,
+    hiddenLabel,
+    label,
+    selectAllLabel,
+    selectedLabel,
+  });
   const { selected } = useDataTableSelection();
   if (selected === 0) return null;
-  return (
-    <ActionBar
-      labels={{
-        allSelectedLabel: allSelectedLabel ?? strings.allSelectedLabel,
-        clearLabel: clearLabel ?? strings.clearLabel,
-        hiddenLabel: hiddenLabel ?? strings.hiddenLabel,
-        label: label ?? strings.label,
-        selectAllLabel: selectAllLabel ?? strings.selectAllLabel,
-        selectedLabel: selectedLabel ?? strings.selectedLabel,
-      }}
-      {...props}
-    />
-  );
+  return <ActionBar labels={labels} {...props} />;
 }
 
 function ActionBar({

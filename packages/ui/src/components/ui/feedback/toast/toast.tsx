@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom';
 import { tv } from 'tailwind-variants/lite';
 
 import { useStrings } from '#/components/strings-provider';
-import { cn, defined } from '#/lib/cx';
+import { cn } from '#/lib/cx';
 
 import {
   announce,
@@ -185,8 +185,7 @@ const defaultStrings = { region: () => '' };
 // A landmark only while it holds toasts, so F6 never stops on an empty one.
 function ToastRegion(props: ToastRegionProps) {
   const { className, icons, items, placement, store } = props;
-  const own = defined({ ...props.messages });
-  const messages = { ...useStrings('toast', defaultStrings), ...own };
+  const messages = useStrings('toast', defaultStrings, props.messages);
   const { align, side } = placements[placement];
   const { ref, regionProps, stack } = useToastRegionParts({
     isExpanded: props.isExpanded,

@@ -47,6 +47,7 @@ export function OwnWordsTable() {
     data: payments,
     defaultState: {
       columnFilters: [{ id: 'status', value: ['paid'] }],
+      pagination: { pageIndex: 0, pageSize: 5 },
       selection: { ids: ['PAY-002'] },
     },
     enableRowSelection: true,
@@ -54,7 +55,11 @@ export function OwnWordsTable() {
   });
   return (
     <DataTable
-      messages={{ ...undefinedCleared, selected: () => 'Own count' }}
+      messages={{
+        ...undefinedCleared,
+        page: () => 'Own page change',
+        selected: () => 'Own count',
+      }}
       table={instance}
     >
       <DataTableFacetedFilter

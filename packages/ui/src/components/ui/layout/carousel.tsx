@@ -18,7 +18,7 @@ import { useLocale } from 'react-aria-components';
 import * as Icon from '#/components/icons';
 import { useStrings } from '#/components/strings-provider';
 import { Button, type ButtonProps } from '#/components/ui/inputs/button';
-import { cn, cx, defined } from '#/lib/cx';
+import { cn, cx } from '#/lib/cx';
 
 export type CarouselApi = UseEmblaCarouselType[1];
 
@@ -127,8 +127,7 @@ export function Carousel({
     plugins,
   );
   const state = useCarouselState(api);
-  const own = defined({ ...messages });
-  const text = { ...useStrings('carousel', defaultMessages), ...own };
+  const text = useStrings('carousel', defaultMessages, messages);
 
   useEffect(() => {
     if (api) setApi?.(api);

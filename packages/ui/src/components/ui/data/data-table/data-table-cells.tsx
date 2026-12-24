@@ -120,19 +120,17 @@ export function currencyColumn<TData extends RowData>(
 
 // A failed refetch keeps the rows it had, under the error.
 export function DataTableBody({
-  clearFiltersLabel,
-  emptyLabel,
   error,
   isRefetching,
   linkedRowId,
-  loadingLabel,
-  noResultsLabel,
   status,
+  ...labels
 }: DataTableBodyProps) {
   const table = useDataTableContext();
+  const strings = useStrings('dataTable', dataTableStrings, labels);
   const columns = table.getVisibleLeafColumns().length;
   if (status.kind === 'loading') {
-    return <LoadingRows columns={columns} label={loadingLabel} />;
+    return <LoadingRows columns={columns} label={strings.loadingLabel} />;
   }
   if (status.kind !== 'rows') {
     return (
@@ -140,9 +138,9 @@ export function DataTableBody({
         {status.kind === 'failed' ? (
           <div role="alert">{error}</div>
         ) : status.kind === 'noResults' ? (
-          <NoResults clearLabel={clearFiltersLabel} label={noResultsLabel} />
+          <NoResults strings={strings} />
         ) : (
-          <BodyText label={emptyLabel} name="emptyLabel" />
+          strings.emptyLabel
         )}
       </MessageRow>
     );
@@ -262,18 +260,6 @@ function asText(value: unknown) {
     : '';
 }
 
-// Null shows nothing, so only undefined takes the default.
-function BodyText({
-  label,
-  name,
-}: {
-  label: ReactNode;
-  name: 'emptyLabel' | 'noResultsLabel';
-}) {
-  const strings = useStrings('dataTable', dataTableStrings);
-  return label === undefined ? strings[name] : label;
-}
-
 function DataTableCell({
   cell,
   isLinked,
@@ -388,14 +374,7 @@ function FormattedNumber({
 
 // The skeleton rows are hidden from assistive tech, so a visually hidden row
 // says what they stand for.
-function LoadingRows({
-  columns,
-  label,
-}: {
-  columns: number;
-  label: string | undefined;
-}) {
-  const strings = useStrings('dataTable', dataTableStrings);
+function LoadingRows({ columns, label }: { columns: number; label: string }) {
   const { pageSize } = useDataTableContext().state.pagination;
   const keys = Array.from({ length: Math.min(pageSize, 10) }, (_, row) =>
     String(row),
@@ -403,9 +382,7 @@ function LoadingRows({
   return (
     <TableBody data-slot="data-table-body">
       <TableRow className="sr-only">
-        <TableCell colSpan={Math.max(columns, 1)}>
-          {label ?? strings.loadingLabel}
-        </TableCell>
+        <TableCell colSpan={Math.max(columns, 1)}>{label}</TableCell>
       </TableRow>
       {keys.map((key) => (
         <TableRow aria-hidden key={key}>
@@ -441,25 +418,18 @@ function MessageRow({
   );
 }
 
-function NoResults({
-  clearLabel,
-  label,
-}: {
-  clearLabel: string | undefined;
-  label: ReactNode;
-}) {
-  const strings = useStrings('dataTable', dataTableStrings);
+function NoResults({ strings }: { strings: DataTableStrings }) {
   const clearFilters = useClearFilters();
   return (
     <div className="flex flex-col items-center gap-2">
-      <BodyText label={label} name="noResultsLabel" />
+      {strings.noResultsLabel}
       <Button
         intent="neutral"
         onPress={(event) => clearFilters(event.target)}
         size="sm"
         variant="outline"
       >
-        {clearLabel ?? strings.clearFiltersLabel}
+        {strings.clearFiltersLabel}
       </Button>
     </div>
   );
