@@ -1,3 +1,15 @@
+// Clicks with the real mouse. The browser runs React's updates between one
+// listener and the next only for its own events, never for a scripted click.
+export async function clickReal(element: HTMLElement) {
+  let browser;
+  try {
+    browser = await import('vitest/browser');
+  } catch {
+    throw new Error('clickReal runs only in the Vitest browser run');
+  }
+  await browser.userEvent.click(element);
+}
+
 // Reads an element while a real mouse holds it down, so CSS :active applies,
 // which Storybook's synthetic userEvent never triggers. Loads Vitest's browser
 // module on call, since it throws outside a Vitest run.

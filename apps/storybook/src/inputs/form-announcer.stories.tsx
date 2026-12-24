@@ -8,6 +8,8 @@ import { TextField } from '@oakoss/ui/components/ui/inputs/text-field';
 import { useEffect, useRef, useState } from 'react';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 
+import { clickReal } from '#/helpers/press';
+
 const meta = { title: 'Inputs/Form announcer' } satisfies Meta;
 
 export default meta;
@@ -52,7 +54,7 @@ export const Announced: Story = {
       await expect(linesOf(region)).toEqual(['Name', 'Too short.']);
     });
     region.replaceChildren();
-    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+    await clickReal(canvas.getByRole('button', { name: 'Save' }));
     await waitFor(async () => {
       await expect(canvas.getByRole('textbox', { name: 'Live' })).toHaveFocus();
     });
@@ -207,14 +209,21 @@ export const WithoutFocusOnce: Story = {
 };
 
 // With focusInvalid={false} nothing takes focus after a submit, so the first
-// error it shows is announced.
+// error it shows is announced, and no other before it.
 export const WithoutFocus: Story = {
   play: async ({ canvas, canvasElement }) => {
     const region = regionOf(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
-    await waitFor(async () => {
-      await expect(linesOf(region)).toEqual(['Name', 'Too short.']);
+    const heard: string[][] = [];
+    const observer = new MutationObserver(() => {
+      heard.push(linesOf(region));
     });
+    observer.observe(region, { childList: true });
+    await clickReal(canvas.getByRole('button', { name: 'Save' }));
+    await settle();
+    observer.disconnect();
+    await expect(heard.filter((lines) => lines.length > 0)).toEqual([
+      ['Name', 'Too short.'],
+    ]);
   },
   render: () => (
     <Form

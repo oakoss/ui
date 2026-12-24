@@ -432,7 +432,11 @@ function watchErrors(
     const field = records
       .flatMap((record) => turnedInvalid(record))
       .find((each) => fieldForm(each) === form && !hasFocusWithin(each));
-    if (field) announce(region, field);
+    if (!field) return;
+    // A real submit renders its errors before onSubmit hears of it.
+    requestAnimationFrame(() => {
+      if (attempt === 'none') announce(region, field);
+    });
   });
   const onSubmit = (event: Event) => {
     if (event.target !== form || !isSubmitAttempt(event)) return;
