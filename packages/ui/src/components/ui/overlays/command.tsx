@@ -14,6 +14,7 @@ import {
 } from 'react-aria-components';
 
 import * as Icon from '#/components/icons';
+import { useStrings } from '#/components/strings-provider';
 import { Input } from '#/components/ui/inputs/input';
 import {
   InputGroup,
@@ -75,8 +76,17 @@ export function Command({ className, filter, ...props }: CommandProps) {
   );
 }
 
-const defaultTitle = 'Command palette';
-const defaultSearchLabel = 'Search';
+const defaultStrings = {
+  emptyLabel: 'No results',
+  searchLabel: 'Search',
+  title: 'Command palette',
+};
+
+declare global {
+  interface OakossUiStrings {
+    command: typeof defaultStrings;
+  }
+}
 
 // An untyped spread's aria-label or aria-labelledby is dropped so it can't
 // replace the title; a blank title falls back to the default.
@@ -86,16 +96,17 @@ export function CommandDialog({
   children,
   className,
   showCloseButton = false,
-  title = defaultTitle,
+  title = '',
   ...props
 }: CommandDialogProps) {
+  const strings = useStrings('command', defaultStrings);
   return (
     <Dialog
       className={cn('gap-0 p-0 sm:mt-16 sm:self-start', className)}
       data-slot="command-dialog"
       showCloseButton={showCloseButton}
       {...props}
-      aria-label={title.trim() === '' ? defaultTitle : title}
+      aria-label={title.trim() === '' ? strings.title : title}
     >
       <SearchFieldContext value={{ autoFocus: true }}>
         {children}
@@ -134,6 +145,7 @@ export function CommandInput({
   placeholder,
   ...props
 }: CommandInputProps) {
+  const strings = useStrings('command', defaultStrings);
   const isNamed =
     ariaLabel.trim() !== '' || (props['aria-labelledby'] ?? '').trim() !== '';
   return (
@@ -142,7 +154,7 @@ export function CommandInput({
       data-slot="command-input-wrapper"
       {...props}
       {...defined({
-        'aria-label': isNamed ? ariaLabel || undefined : defaultSearchLabel,
+        'aria-label': isNamed ? ariaLabel || undefined : strings.searchLabel,
       })}
     >
       <InputGroup>
@@ -171,9 +183,10 @@ export function CommandItem<T extends object>({
 
 export function CommandList<T extends object>({
   className,
-  emptyLabel = 'No results',
+  emptyLabel,
   ...props
 }: CommandListProps<T>) {
+  const strings = useStrings('command', defaultStrings);
   return (
     <AriaMenu<T>
       className={cn(
@@ -182,7 +195,10 @@ export function CommandList<T extends object>({
       )}
       data-slot="command-list"
       {...defined({
-        renderEmptyState: emptyState(emptyLabel, 'py-6 text-center'),
+        renderEmptyState: emptyState(
+          emptyLabel ?? strings.emptyLabel,
+          'py-6 text-center',
+        ),
       })}
       {...props}
     />

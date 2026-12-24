@@ -6,10 +6,12 @@ import {
 import type { DistributiveOmit } from '#/components/ui/overlays/dialog';
 
 import * as Icon from '#/components/icons';
+import { useStrings } from '#/components/strings-provider';
 import { Kbd } from '#/components/ui/data/kbd';
 import { Button, type ButtonProps } from '#/components/ui/inputs/button';
 import {
   nameOr,
+  sidebarStrings,
   useSidebarInternals,
 } from '#/components/ui/navigation/sidebar-provider';
 import { Tooltip, TooltipTrigger } from '#/components/ui/overlays/tooltip';
@@ -34,10 +36,11 @@ export type SidebarTriggerProps = {
 export function SidebarRail({
   'aria-labelledby': _ariaLabelledby,
   className,
-  label = 'Toggle sidebar',
+  label,
   onPress,
   ...props
 }: SidebarRailProps) {
+  const strings = useStrings('sidebar', sidebarStrings);
   const { isMobile, toggleSidebar } = useSidebarInternals();
   if (isMobile) return null;
   return (
@@ -46,7 +49,7 @@ export function SidebarRail({
       excludeFromTabOrder
       preventFocusOnPress
       {...props}
-      aria-label={nameOr(label, 'Toggle sidebar')}
+      aria-label={nameOr(label, strings.toggleLabel)}
       className={cx(
         'visible absolute inset-y-0 z-20 flex w-4 cursor-ew-resize transition-colors ease-linear group-data-[side=end]:-start-2 group-data-[side=start]:-end-2 after:absolute after:inset-y-0 after:start-1/2 after:w-0.5 group-data-[collapsible=offcanvas]:hover:bg-sidebar hover:after:bg-sidebar-border',
         className,
@@ -63,10 +66,11 @@ export function SidebarRail({
 export function SidebarTrigger({
   'aria-controls': _ariaControls,
   'aria-labelledby': _ariaLabelledby,
-  label = 'Toggle sidebar',
+  label,
   onPress,
   ...props
 }: SidebarTriggerProps) {
+  const strings = useStrings('sidebar', sidebarStrings);
   const {
     collapsible,
     isMobile,
@@ -76,7 +80,7 @@ export function SidebarTrigger({
     sidebarId,
     toggleSidebar,
   } = useSidebarInternals();
-  const name = nameOr(label, 'Toggle sidebar');
+  const name = nameOr(label, strings.toggleLabel);
   const key =
     keyboardShortcut === false || collapsible === 'none'
       ? ''

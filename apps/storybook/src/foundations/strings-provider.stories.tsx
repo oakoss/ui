@@ -32,6 +32,7 @@ import {
   TextField,
 } from '@oakoss/ui/components/ui/inputs/text-field';
 import { TimeField } from '@oakoss/ui/components/ui/inputs/time-field';
+import { PaginationLink } from '@oakoss/ui/components/ui/navigation/pagination';
 import {
   Dialog,
   DialogFooter,
@@ -46,6 +47,8 @@ import { useState } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { expect, fn, screen, userEvent, waitFor } from 'storybook/test';
+
+import { Demo, demoStore, resetDemoStore } from '../feedback/toast-demo';
 
 const meta = {
   component: StringsProvider,
@@ -106,6 +109,55 @@ export const Precedence: Story = {
         </StringsProvider>
       </StringsProvider>
     </>
+  ),
+};
+
+// As a fetched dictionary may be typed: text where a function goes.
+const untyped: Record<string, Record<string, string>> = {
+  pagination: { pageLabel: 'Page' },
+  toast: { region: 'Toasts' },
+};
+
+const blankPage = { pagination: { pageLabel: () => '' } };
+
+// A function that returns nothing, or isn't one, leaves the outer words.
+export const UnusableFunctions: Story = {
+  play: async ({ canvas }) => {
+    await expect(
+      canvas
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('aria-label')),
+    ).toEqual(['Page 2', 'Page 2', 'Seite 2']);
+  },
+  render: () => {
+    const link = <PaginationLink href="#2">2</PaginationLink>;
+    return (
+      <>
+        <StringsProvider strings={blankPage}>{link}</StringsProvider>
+        <StringsProvider strings={untyped}>{link}</StringsProvider>
+        <StringsProvider
+          strings={{ pagination: { pageLabel: (page) => `Seite ${page}` } }}
+        >
+          <StringsProvider strings={blankPage}>{link}</StringsProvider>
+        </StringsProvider>
+      </>
+    );
+  },
+};
+
+// Toast has no English of its own, so React Aria words the region.
+export const UnusableToastRegion: Story = {
+  beforeEach: resetDemoStore,
+  play: async () => {
+    demoStore.show('Saved', { duration: Infinity });
+    await expect(
+      await screen.findByRole('region', { name: '1 notification.' }),
+    ).toBeInTheDocument();
+  },
+  render: () => (
+    <StringsProvider strings={untyped}>
+      <Demo />
+    </StringsProvider>
   ),
 };
 

@@ -13,6 +13,7 @@ import {
 } from 'react-aria-components';
 
 import * as Icon from '#/components/icons';
+import { useStrings } from '#/components/strings-provider';
 import { Button, type ButtonProps } from '#/components/ui/inputs/button';
 import { FieldLabel } from '#/components/ui/inputs/field';
 import {
@@ -45,10 +46,26 @@ export type DataTablePaginationProps = {
   previousLabel?: string | undefined;
 } & ComponentProps<'div'>;
 
-type StepLabels = Pick<
-  DataTablePaginationProps,
-  'firstLabel' | 'lastLabel' | 'nextLabel' | 'previousLabel'
+type StepLabels = Record<
+  'firstLabel' | 'lastLabel' | 'nextLabel' | 'previousLabel',
+  string
 >;
+
+const paginationStrings = {
+  firstLabel: 'First page',
+  lastLabel: 'Last page',
+  nextLabel: 'Next page',
+  pageLabel: defaultPageLabel,
+  pageSizeLabel: 'Rows per page',
+  previousLabel: 'Previous page',
+};
+
+declare global {
+  interface OakossUiStrings {
+    dataTableActionBar: Labels;
+    dataTablePagination: typeof paginationStrings;
+  }
+}
 
 const defaultPageSizes = [10, 20, 30, 40, 50];
 
@@ -86,12 +103,13 @@ export function DataTablePagination({
   firstLabel,
   lastLabel,
   nextLabel,
-  pageLabel = defaultPageLabel,
-  pageSizeLabel = 'Rows per page',
+  pageLabel,
+  pageSizeLabel,
   pageSizes = defaultPageSizes,
   previousLabel,
   ...props
 }: DataTablePaginationProps) {
+  const strings = useStrings('dataTablePagination', paginationStrings);
   const table = useDataTableContext();
   const { page, pageCount } = pageOf(table);
   return (
@@ -103,13 +121,18 @@ export function DataTablePagination({
       data-slot="data-table-pagination"
       {...props}
     >
-      <PageSize label={pageSizeLabel} pageSizes={pageSizes} />
-      <p className="font-medium">{pageLabel(page, pageCount)}</p>
+      <PageSize
+        label={pageSizeLabel ?? strings.pageSizeLabel}
+        pageSizes={pageSizes}
+      />
+      <p className="font-medium">
+        {(pageLabel ?? strings.pageLabel)(page, pageCount)}
+      </p>
       <PageSteps
-        firstLabel={firstLabel}
-        lastLabel={lastLabel}
-        nextLabel={nextLabel}
-        previousLabel={previousLabel}
+        firstLabel={firstLabel ?? strings.firstLabel}
+        lastLabel={lastLabel ?? strings.lastLabel}
+        nextLabel={nextLabel ?? strings.nextLabel}
+        previousLabel={previousLabel ?? strings.previousLabel}
       />
     </div>
   );
@@ -146,10 +169,10 @@ function PageSize({
 
 // First and last drop out on phones, where the bar wraps anyway.
 function PageSteps({
-  firstLabel = 'First page',
-  lastLabel = 'Last page',
-  nextLabel = 'Next page',
-  previousLabel = 'Previous page',
+  firstLabel,
+  lastLabel,
+  nextLabel,
+  previousLabel,
 }: StepLabels) {
   const table = useDataTableContext();
   // With no pages there's nowhere to step, even from a page kept for rows
@@ -212,12 +235,13 @@ function StepButton({
 }
 
 const defaultLabels: Labels = {
-  allSelectedLabel: (count) => `All ${String(count)} selected`,
+  allSelectedLabel: (count) => `All ${count.toLocaleString('en-US')} selected`,
   clearLabel: 'Clear selection',
-  hiddenLabel: (count) => `${String(count)} hidden by filter`,
+  hiddenLabel: (count) => `${count.toLocaleString('en-US')} hidden by filter`,
   label: 'Selected rows',
-  selectAllLabel: (count) => `Select all ${String(count)} matching`,
-  selectedLabel: (count) => `${String(count)} selected`,
+  selectAllLabel: (count) =>
+    `Select all ${count.toLocaleString('en-US')} matching`,
+  selectedLabel: (count) => `${count.toLocaleString('en-US')} selected`,
 };
 
 const clearSelector = '[data-slot=data-table-action-bar-clear]';
@@ -226,25 +250,26 @@ const clearSelector = '[data-slot=data-table-action-bar-clear]';
 // the table, so appearing moves only what follows, never the rows being
 // ticked. Escape inside it clears the selection.
 export function DataTableActionBar({
-  allSelectedLabel = defaultLabels.allSelectedLabel,
-  clearLabel = defaultLabels.clearLabel,
-  hiddenLabel = defaultLabels.hiddenLabel,
-  label = defaultLabels.label,
-  selectAllLabel = defaultLabels.selectAllLabel,
-  selectedLabel = defaultLabels.selectedLabel,
+  allSelectedLabel,
+  clearLabel,
+  hiddenLabel,
+  label,
+  selectAllLabel,
+  selectedLabel,
   ...props
 }: DataTableActionBarProps) {
+  const strings = useStrings('dataTableActionBar', defaultLabels);
   const { selected } = useDataTableSelection();
   if (selected === 0) return null;
   return (
     <ActionBar
       labels={{
-        allSelectedLabel,
-        clearLabel,
-        hiddenLabel,
-        label,
-        selectAllLabel,
-        selectedLabel,
+        allSelectedLabel: allSelectedLabel ?? strings.allSelectedLabel,
+        clearLabel: clearLabel ?? strings.clearLabel,
+        hiddenLabel: hiddenLabel ?? strings.hiddenLabel,
+        label: label ?? strings.label,
+        selectAllLabel: selectAllLabel ?? strings.selectAllLabel,
+        selectedLabel: selectedLabel ?? strings.selectedLabel,
       }}
       {...props}
     />

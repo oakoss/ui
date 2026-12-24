@@ -12,6 +12,7 @@ import type { Shortcut } from '#/components/ui/inputs/field';
 import type { ErrorTiming } from '#/hooks/use-field-validation';
 
 import * as Icon from '#/components/icons';
+import { useStrings } from '#/components/strings-provider';
 import { buttonStyles } from '#/components/ui/inputs/button';
 import {
   Calendar,
@@ -62,6 +63,14 @@ export type DatePickerProps<T extends DateValue = DateValue> = {
 } & Omit<AriaDatePickerProps<T>, 'children' | 'granularity'> &
   Shortcut<DatePickerLayoutProps>;
 
+const defaultStrings = { timeLabel: 'Time' };
+
+declare global {
+  interface OakossUiStrings {
+    datePicker: typeof defaultStrings;
+  }
+}
+
 const triggerStyles = buttonStyles({
   size: 'icon-sm',
   targetSize: false,
@@ -74,9 +83,10 @@ export function DatePicker<T extends DateValue = DateValue>({
   className,
   granularity,
   size,
-  timeLabel = 'Time',
+  timeLabel,
   ...rest
 }: DatePickerProps<T>) {
+  const strings = useStrings('datePicker', defaultStrings);
   const { props, ...missing } = useValueMissing(missingFields.datePicker, rest);
   const { decorations, fieldProps, layout } = useFieldShortcut(
     missing.messages,
@@ -98,7 +108,12 @@ export function DatePicker<T extends DateValue = DateValue>({
                 calendarProps={calendarProps}
                 decorations={decorations}
                 size={size}
-                time={{ ...props, isDisabled, isReadOnly, label: timeLabel }}
+                time={{
+                  ...props,
+                  isDisabled,
+                  isReadOnly,
+                  label: timeLabel ?? strings.timeLabel,
+                }}
               />,
             )({ isRequired }),
           missing.report,

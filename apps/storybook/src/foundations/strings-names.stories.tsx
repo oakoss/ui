@@ -1,0 +1,527 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+
+import { StringsProvider } from '@oakoss/ui/components/strings-provider';
+import {
+  ChartContainer,
+  ChartPlot,
+} from '@oakoss/ui/components/ui/data/chart/chart';
+import {
+  ChartLegend,
+  ChartTable,
+} from '@oakoss/ui/components/ui/data/chart/chart-legend';
+import {
+  actionsColumn,
+  selectionColumn,
+} from '@oakoss/ui/components/ui/data/data-table/data-table-cells';
+import { TagGroup } from '@oakoss/ui/components/ui/data/tag-group';
+import { Spinner } from '@oakoss/ui/components/ui/feedback/spinner';
+import { Button } from '@oakoss/ui/components/ui/inputs/button';
+import { Calendar } from '@oakoss/ui/components/ui/inputs/calendar';
+import {
+  Combobox,
+  ComboboxItem,
+} from '@oakoss/ui/components/ui/inputs/combobox';
+import { DatePicker } from '@oakoss/ui/components/ui/inputs/date-picker';
+import { DateRangePicker } from '@oakoss/ui/components/ui/inputs/date-range-picker';
+import { SearchField } from '@oakoss/ui/components/ui/inputs/search-field';
+import {
+  Pagination,
+  PaginationEllipsis,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from '@oakoss/ui/components/ui/navigation/pagination';
+import {
+  Command,
+  CommandDialog,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@oakoss/ui/components/ui/overlays/command';
+import { ContextualHelp } from '@oakoss/ui/components/ui/overlays/contextual-help';
+import {
+  Drawer,
+  DrawerTrigger,
+} from '@oakoss/ui/components/ui/overlays/drawer';
+import { expect, screen, userEvent, waitFor } from 'storybook/test';
+
+import { part } from '#/helpers/parts';
+import { phoneViewport } from '#/helpers/viewport';
+
+import {
+  emptyVisitorsChart,
+  overlaidVisitorsChart,
+  visitorsChart,
+  visitorsConfig,
+} from '../data/chart-demo';
+import {
+  type Payment,
+  paymentColumns,
+  payments,
+} from '../data/data-table-demo';
+import { FiltersTable, openFacet } from '../data/data-table-filters-demo';
+import {
+  FailingTable,
+  manyPayments,
+  OwnWordsTable,
+  StatusTable,
+} from '../data/data-table-strings-demo';
+import { Demo, demoStore, resetDemoStore } from '../feedback/toast-demo';
+import { CarouselDemo } from '../layout/carousel-demo';
+import { SidebarDemo } from '../navigation/sidebar-demo';
+import { names, shows } from './strings-names';
+
+const meta = {
+  args: { children: null, strings: names },
+  component: StringsProvider,
+  title: 'Foundations/Strings names',
+} satisfies Meta<typeof StringsProvider>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Inline: Story = {
+  args: {
+    children: (
+      <>
+        <Button isPending>Save</Button>
+        <Spinner />
+        <ContextualHelp>Help</ContextualHelp>
+        <ContextualHelp variant="info">Info</ContextualHelp>
+        <TagGroup aria-label="Tags" />
+        <SearchField />
+        <Pagination>
+          <PaginationPrevious href="#1" />
+          <PaginationLink href="#2">2</PaginationLink>
+          <PaginationEllipsis />
+          <PaginationNext href="#3" />
+        </Pagination>
+      </>
+    ),
+  },
+  play: () =>
+    shows([
+      'button.pendingLabel',
+      'spinner.label',
+      'contextualHelp.helpLabel',
+      'contextualHelp.infoLabel',
+      'tagGroup.emptyLabel',
+      'searchField.label',
+      'pagination.label',
+      'pagination.previousText',
+      'pagination.pageLabel 2',
+      'pagination.ellipsisLabel',
+      'pagination.nextText',
+    ]),
+};
+
+// Calendar and Combobox say what their Spinner does.
+export const LoadingSpinners: Story = {
+  args: {
+    children: (
+      <>
+        <Calendar aria-label="Day" isLoading />
+        <Combobox label="Fruit" loadingState="loading">
+          <ComboboxItem>Apple</ComboboxItem>
+        </Combobox>
+      </>
+    ),
+  },
+  play: () =>
+    waitFor(() =>
+      expect(
+        screen.getAllByRole('progressbar', { name: 'spinner.label' }),
+      ).toHaveLength(2),
+    ),
+};
+
+export const ComboboxParts: Story = {
+  args: {
+    children: (
+      <Combobox label="Fruit">
+        <ComboboxItem>Apple</ComboboxItem>
+      </Combobox>
+    ),
+  },
+  play: async ({ canvas }) => {
+    await userEvent.type(canvas.getByRole('combobox'), 'zzz');
+    await shows(['combobox.clearLabel', 'combobox.emptyLabel']);
+  },
+};
+
+export const CommandParts: Story = {
+  args: {
+    children: (
+      <CommandDialog isOpen>
+        <Command>
+          <CommandInput />
+          <CommandList aria-label="Commands">
+            <CommandItem>Open</CommandItem>
+          </CommandList>
+        </Command>
+      </CommandDialog>
+    ),
+  },
+  play: async () => {
+    await userEvent.type(await screen.findByRole('searchbox'), 'zzz');
+    await shows(['command.title', 'command.searchLabel', 'command.emptyLabel']);
+  },
+};
+
+export const DatePickerTime: Story = {
+  args: {
+    children: <DatePicker defaultOpen granularity="minute" label="Due" />,
+  },
+  play: () => shows(['datePicker.timeLabel']),
+};
+
+export const DateRangePickerTimes: Story = {
+  args: {
+    children: <DateRangePicker defaultOpen granularity="minute" label="Stay" />,
+  },
+  play: () =>
+    shows(['dateRangePicker.startTimeLabel', 'dateRangePicker.endTimeLabel']),
+};
+
+export const DrawerHandle: Story = {
+  args: {
+    children: (
+      <DrawerTrigger defaultOpen>
+        <Button>Open</Button>
+        <Drawer aria-label="Filters" snapPoints={[200]}>
+          <div className="h-96">Content</div>
+        </Drawer>
+      </DrawerTrigger>
+    ),
+  },
+  play: () => shows(['drawer.handleLabel', 'dialog.closeLabel']),
+};
+
+// The rail and the trigger do the same thing, so they share a name.
+export const SidebarToggles: Story = {
+  args: { children: <SidebarDemo /> },
+  play: async () => {
+    await shows(['sidebar.toggleLabel']);
+    for (const toggle of ['sidebar-rail', 'sidebar-trigger']) {
+      await expect(part(toggle)).toHaveAttribute(
+        'aria-label',
+        'sidebar.toggleLabel',
+      );
+    }
+  },
+};
+
+export const SidebarOnPhone: Story = {
+  args: { children: <SidebarDemo aria-label=" " isMobileOpen /> },
+  globals: phoneViewport,
+  play: async () => {
+    await expect(
+      await screen.findByRole('dialog', { name: 'sidebar.mobileLabel' }),
+    ).toBeInTheDocument();
+  },
+};
+
+export const CarouselParts: Story = {
+  args: { children: <CarouselDemo count={2} /> },
+  play: async ({ canvas }) => {
+    const parts = [
+      'carousel.carousel',
+      'carousel.slide 1 2',
+      'carousel.slideRole',
+      'carousel.slide 2 2',
+      'carousel.previous',
+      'carousel.next',
+    ];
+    await shows(parts);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'carousel.next' }),
+    );
+    await shows([...parts, 'carousel.showing 2 2']);
+  },
+};
+
+export const ToastParts: Story = {
+  args: { children: <Demo /> },
+  beforeEach: resetDemoStore,
+  play: async () => {
+    demoStore.show('Saving', {
+      action: { label: 'Undo', onPress: () => Promise.withResolvers().promise },
+    });
+    await userEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+    await shows(['toast.region 1', 'toast.pending', 'toast.close']);
+  },
+};
+
+const chart = {
+  config: visitorsConfig,
+  description: 'Desktop and mobile visitors from January to June.',
+  title: 'Visitors by month',
+};
+
+export const ChartStates: Story = {
+  args: {
+    children: (
+      <>
+        <ChartContainer {...chart}>
+          <ChartPlot definition={visitorsChart} status="loading" />
+        </ChartContainer>
+        <ChartContainer {...chart}>
+          <ChartPlot definition={visitorsChart} status="error" />
+        </ChartContainer>
+        <ChartContainer {...chart}>
+          <ChartPlot definition={emptyVisitorsChart} />
+        </ChartContainer>
+        <ChartContainer {...chart}>
+          <ChartPlot definition={visitorsChart} status="empty" />
+        </ChartContainer>
+      </>
+    ),
+  },
+  play: async ({ canvas }) => {
+    await shows(['chart.loadingLabel', 'chart.errorLabel', 'chart.emptyLabel']);
+    // With no points to draw, and with the status an app sets.
+    await expect(canvas.getAllByText('chart.emptyLabel')).toHaveLength(2);
+  },
+};
+
+export const ChartParts: Story = {
+  args: {
+    children: (
+      <ChartContainer {...chart}>
+        <ChartLegend />
+        <ChartPlot definition={overlaidVisitorsChart} />
+        <ChartTable defaultExpanded />
+      </ChartContainer>
+    ),
+  },
+  play: async ({ canvas }) => {
+    await shows([
+      'chart.legendLabel',
+      'chart.tableLabel',
+      'chart.categoryLabel',
+      'chart.seriesLabel',
+      'chart.valueLabel',
+    ]);
+    for (const name of ['Desktop', 'Mobile']) {
+      await userEvent.click(canvas.getByRole('button', { name }));
+    }
+    await shows(['chart.legendLabel', 'chart.hiddenLabel', 'chart.tableLabel']);
+  },
+};
+
+const columns = [
+  selectionColumn<Payment>(),
+  ...paymentColumns.slice(1),
+  actionsColumn<Payment>({ cell: () => null }),
+].filter(
+  (column, index, all) =>
+    column.id === undefined ||
+    all.findLastIndex((other) => other.id === column.id) === index,
+);
+
+const pagination = [
+  'dataTablePagination.pageSizeLabel',
+  'dataTablePagination.pageLabel 1 3',
+  'dataTablePagination.firstLabel',
+  'dataTablePagination.previousLabel',
+  'dataTablePagination.nextLabel',
+  'dataTablePagination.lastLabel',
+];
+
+const table = [
+  'dataTable.selectPageLabel',
+  'dataTable.actionsLabel',
+  'dataTable.selectRowLabel',
+];
+
+export const TableSelection: Story = {
+  args: { children: <FiltersTable columns={columns} /> },
+  play: async ({ canvas }) => {
+    const announcer = part('data-table-announcer');
+    await shows(['dataTable.columnsLabel', ...table, ...pagination]);
+    await userEvent.click(
+      canvas.getByRole('checkbox', { name: 'dataTable.selectPageLabel' }),
+    );
+    await shows([
+      'dataTable.columnsLabel',
+      ...table,
+      'dataTableActionBar.label',
+      'dataTableActionBar.selectedLabel 10',
+      'dataTableActionBar.selectAllLabel 25',
+      'dataTableActionBar.clearLabel',
+      ...pagination,
+      'dataTable.selected 10',
+    ]);
+    await userEvent.click(
+      canvas.getByRole('button', { name: /selectAllLabel/u }),
+    );
+    await expect(
+      await canvas.findByText('dataTableActionBar.allSelectedLabel 25'),
+    ).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'dataTableActionBar.clearLabel' }),
+    );
+    await waitFor(() =>
+      expect(announcer).toHaveTextContent('dataTable.selectionCleared'),
+    );
+  },
+};
+
+export const TableAnnouncements: Story = {
+  args: { children: <FiltersTable columns={columns} /> },
+  play: async ({ canvas }) => {
+    const announcer = part('data-table-announcer');
+    const says = (text: string) =>
+      waitFor(() => expect(announcer).toHaveTextContent(text));
+    const sort = canvas.getByRole('button', { name: 'Payment' });
+    await userEvent.click(sort);
+    await says('dataTable.sorted Payment ascending');
+    await userEvent.click(sort);
+    await says('dataTable.sorted Payment descending');
+    await userEvent.click(sort);
+    await says('dataTable.unsorted');
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'dataTablePagination.nextLabel' }),
+    );
+    await says('dataTablePagination.pageLabel 2 3');
+    await userEvent.type(canvas.getByRole('searchbox'), 'customer01');
+    await says('dataTable.results 1');
+  },
+};
+
+export const TableFilters: Story = {
+  args: {
+    children: (
+      <FiltersTable
+        columns={columns}
+        defaultState={{
+          columnFilters: [{ id: 'status', value: ['paid'] }],
+          selection: { ids: ['PAY-002'] },
+        }}
+      />
+    ),
+  },
+  play: async () => {
+    await shows([
+      'dataTableFilters.selectedLabel 1',
+      'dataTable.columnsLabel',
+      'dataTableFilters.chipsLabel',
+      'dataTableFilters.resetLabel',
+      ...table,
+      'dataTableActionBar.label',
+      'dataTableActionBar.selectedLabel 1',
+      'dataTableActionBar.hiddenLabel 1',
+      'dataTableActionBar.clearLabel',
+      'dataTablePagination.pageSizeLabel',
+      'dataTablePagination.pageLabel 1 1',
+      ...pagination.slice(2),
+    ]);
+    await openFacet('Customer');
+    const search = await screen.findByRole('searchbox', {
+      name: 'dataTableFilters.searchLabel',
+    });
+    await userEvent.type(search, 'zzz');
+    await expect(
+      await screen.findByText('dataTableFilters.emptyLabel'),
+    ).toBeVisible();
+  },
+};
+
+// Spread, as an app without exactOptionalPropertyTypes can pass one.
+const undefinedNext: object = { next: undefined };
+
+// A message left undefined keeps the provider's words.
+export const PropsWin: Story = {
+  args: {
+    children: (
+      <>
+        <ContextualHelp helpLabel="Own help">Help</ContextualHelp>
+        <PaginationNext href="#2" text="Own next" />
+        <CarouselDemo
+          count={1}
+          messages={{
+            ...undefinedNext,
+            carousel: 'Own carousel',
+            slide: () => 'Own slide',
+            slideRole: 'Own role',
+          }}
+        />
+        <Demo messages={{ close: 'Own close' }} />
+      </>
+    ),
+  },
+  beforeEach: resetDemoStore,
+  play: async ({ canvas }) => {
+    demoStore.show('Saved', { duration: Infinity });
+    await screen.findByRole('button', { name: 'Own close' });
+    await shows(['carousel.previous', 'carousel.next', 'toast.region 1']);
+    await expect(
+      canvas.getByRole('button', { name: 'Own help' }),
+    ).toBeVisible();
+    await expect(canvas.getByRole('link', { name: 'Own next' })).toBeVisible();
+  },
+};
+
+export const TablePropsWin: Story = {
+  args: { children: <OwnWordsTable /> },
+  play: async ({ canvas }) => {
+    await userEvent.click(
+      canvas.getByRole('checkbox', { name: 'dataTable.selectPageLabel' }),
+    );
+    await waitFor(() =>
+      expect(part('data-table-announcer')).toHaveTextContent('Own count'),
+    );
+    await shows(['dataTable.selectPageLabel', 'dataTable.actionsLabel']);
+    await userEvent.click(canvas.getByRole('button', { name: 'Own clear' }));
+    await waitFor(() =>
+      expect(part('data-table-announcer')).toHaveTextContent(
+        'dataTable.selectionCleared',
+      ),
+    );
+  },
+};
+
+// The English defaults, with no provider's words.
+export const LargeCounts: Story = {
+  args: { children: <FiltersTable data={manyPayments} />, strings: {} },
+  play: async ({ canvas }) => {
+    await userEvent.click(
+      canvas.getByRole('checkbox', { name: 'Select all on this page' }),
+    );
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Select all 1,200 matching' }),
+    );
+    await waitFor(() =>
+      expect(part('data-table-announcer')).toHaveTextContent(
+        '1,200 rows selected',
+      ),
+    );
+  },
+};
+
+export const TableStates: Story = {
+  args: {
+    children: (
+      <>
+        <StatusTable isLoading />
+        <StatusTable />
+        <StatusTable data={payments} search="zzz" />
+        <FailingTable />
+      </>
+    ),
+  },
+  play: async ({ canvas }) => {
+    const states = [
+      'dataTable.loadingLabel',
+      'dataTable.emptyLabel',
+      'dataTable.noResultsLabel',
+      'dataTable.clearFiltersLabel',
+    ];
+    await shows(states);
+    const fetch = canvas.getByRole('button', { name: 'Fetch' });
+    await userEvent.click(fetch);
+    await userEvent.click(fetch);
+    await shows([...states, 'dataTable.retryFailedLabel']);
+  },
+};

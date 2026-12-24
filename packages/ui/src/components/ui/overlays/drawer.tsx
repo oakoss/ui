@@ -33,6 +33,14 @@ import {
 import { useScrollContainer } from '#/hooks/use-scroll-region';
 import { cn, defined } from '#/lib/cx';
 
+const defaultStrings = { handleLabel: 'Change height' };
+
+declare global {
+  interface OakossUiStrings {
+    drawer: typeof defaultStrings;
+  }
+}
+
 export type DrawerProps = {
   'aria-describedby'?: string | undefined;
   'aria-label'?: string | undefined;
@@ -73,7 +81,7 @@ export function Drawer({
   children,
   className,
   closeLabel,
-  handleLabel = 'Change height',
+  handleLabel,
   showCloseButton = true,
   snapPoints,
   ...props
@@ -203,9 +211,10 @@ function Handle({
   label,
   stops,
 }: {
-  label: string;
+  label: string | undefined;
   stops: RefObject<HTMLDivElement | null> | undefined;
 }) {
+  const strings = useStrings('drawer', defaultStrings);
   const pill = (
     <span aria-hidden className="h-1 w-10 rounded-full border-2 border-input" />
   );
@@ -213,7 +222,7 @@ function Handle({
     'mx-auto flex h-6 w-16 shrink-0 items-center justify-center';
   return stops ? (
     <AriaButton
-      aria-label={label}
+      aria-label={label ?? strings.handleLabel}
       className={cn(
         'relative after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-1/2',
         'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
@@ -242,7 +251,7 @@ function Panel({
   showCloseButton,
 }: {
   closeLabel: string | undefined;
-  handleLabel: string;
+  handleLabel: string | undefined;
   heights: string[];
   names: Pick<
     DrawerProps,

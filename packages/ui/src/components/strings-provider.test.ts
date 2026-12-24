@@ -61,18 +61,40 @@ const dialog = `${provider}
   import '#/components/ui/overlays/dialog';`;
 
 describe('an app’s strings', () => {
+  // Dialog's button brings the groups of the components it uses.
   test('any part is enough, and satisfies asks for the rest', () => {
+    const rest = `button: { pendingLabel: '' }, spinner: { label: '' }`;
     expect(
       errorsIn(`${dialog}
         export const none: PartialStrings = {};
         export const some: PartialStrings = { dialog: {} };
-        export const all = { dialog: { closeLabel: 'Fermer' } } satisfies OakossUiStrings;`),
+        export const all = { dialog: { closeLabel: '' }, ${rest} } satisfies OakossUiStrings;`),
     ).toEqual([]);
     expect(
       errorsIn(
-        `${dialog} export const s = { dialog: {} } satisfies OakossUiStrings;`,
+        `${dialog} export const s = { dialog: {}, ${rest} } satisfies OakossUiStrings;`,
       ),
     ).toEqual([expect.stringContaining("'closeLabel' is missing")]);
+    expect(
+      errorsIn(
+        `${dialog} export const s = { dialog: { closeLabel: '' } } satisfies OakossUiStrings;`,
+      ),
+    ).toEqual([expect.stringContaining('spinner, button')]);
+  }, 30_000);
+
+  test('a group with translated defaults isn’t asked for, but is checked', () => {
+    const toast = `${provider} import '#/components/ui/feedback/toast/toast';`;
+    const rest = `button: { pendingLabel: '' }, spinner: { label: '' }`;
+    expect(
+      errorsIn(
+        `${toast} export const s = { ${rest} } satisfies OakossUiStrings;`,
+      ),
+    ).toEqual([]);
+    expect(
+      errorsIn(
+        `${toast} export const s: PartialStrings = { toast: { closes: '' } };`,
+      ),
+    ).toEqual([expect.stringContaining("'closes' does not exist")]);
   }, 30_000);
 
   test('the provider alone typechecks', () => {

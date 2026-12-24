@@ -57,6 +57,17 @@ type StateOptions = Pick<
 > &
   Required<Pick<SidebarProviderProps, 'defaultOpen' | 'keyboardShortcut'>>;
 
+export const sidebarStrings = {
+  mobileLabel: 'Sidebar',
+  toggleLabel: 'Toggle sidebar',
+};
+
+declare global {
+  interface OakossUiStrings {
+    sidebar: typeof sidebarStrings;
+  }
+}
+
 // A link a router or the isCurrent prop marks as the current page.
 export const currentPage = '[aria-current]:not([aria-current=false])';
 

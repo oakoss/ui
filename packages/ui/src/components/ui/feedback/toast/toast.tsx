@@ -7,7 +7,8 @@ import {
 import { createPortal } from 'react-dom';
 import { tv } from 'tailwind-variants/lite';
 
-import { cn } from '#/lib/cx';
+import { useStrings } from '#/components/strings-provider';
+import { cn, defined } from '#/lib/cx';
 
 import {
   announce,
@@ -35,6 +36,14 @@ export type ToasterMessages = {
   // React Aria's translated count ("2 notifications") otherwise.
   region?: (count: number) => string;
 };
+
+declare global {
+  interface OakossUiStrings {
+    // Optional, since each has a translated default: React Aria's, or the
+    // Button's pendingLabel.
+    toast?: ToasterMessages;
+  }
+}
 
 export type ToasterPlacement = keyof typeof placements;
 
@@ -170,14 +179,19 @@ function subscribeNever() {
   };
 }
 
+// Blank, so React Aria words the region.
+const defaultStrings = { region: () => '' };
+
 // A landmark only while it holds toasts, so F6 never stops on an empty one.
 function ToastRegion(props: ToastRegionProps) {
-  const { className, icons, items, messages, placement, store } = props;
+  const { className, icons, items, placement, store } = props;
+  const own = defined({ ...props.messages });
+  const messages = { ...useStrings('toast', defaultStrings), ...own };
   const { align, side } = placements[placement];
   const { ref, regionProps, stack } = useToastRegionParts({
     isExpanded: props.isExpanded,
     items,
-    label: messages?.region?.(items.length),
+    label: messages.region(items.length),
     side,
     store,
     visible: props.visible,
@@ -200,7 +214,7 @@ function ToastRegion(props: ToastRegionProps) {
         {stack.placed.map(({ item, slot }) => (
           <ToastItemView
             align={align}
-            closeLabel={messages?.close}
+            closeLabel={messages.close}
             icons={icons}
             item={item}
             key={item.instance}
@@ -208,7 +222,7 @@ function ToastRegion(props: ToastRegionProps) {
             onHeight={(height) => {
               stack.onHeight(item.instance, height);
             }}
-            pendingLabel={messages?.pending}
+            pendingLabel={messages.pending}
             side={side}
             slot={slot}
             store={store}

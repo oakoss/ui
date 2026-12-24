@@ -9,6 +9,7 @@ import {
 import type { Shortcut } from '#/components/ui/inputs/field';
 import type { ErrorTiming } from '#/hooks/use-field-validation';
 
+import { useStrings } from '#/components/strings-provider';
 import { RangeCalendar } from '#/components/ui/inputs/calendar';
 import {
   DateInput,
@@ -46,6 +47,17 @@ export type DateRangePickerProps<T extends DateValue = DateValue> = {
 } & Omit<AriaDateRangePickerProps<T>, 'children' | 'granularity'> &
   Shortcut<DateRangePickerLayoutProps>;
 
+const defaultStrings = {
+  endTimeLabel: 'End time',
+  startTimeLabel: 'Start time',
+};
+
+declare global {
+  interface OakossUiStrings {
+    dateRangePicker: typeof defaultStrings;
+  }
+}
+
 // React Aria names the segments "Start Date" and "End Date".
 export function DateRangeInput({ className }: { className?: string }) {
   return (
@@ -66,12 +78,13 @@ export function DateRangePicker<T extends DateValue = DateValue>({
   calendarProps,
   children,
   className,
-  endTimeLabel = 'End time',
+  endTimeLabel,
   granularity,
   size,
-  startTimeLabel = 'Start time',
+  startTimeLabel,
   ...rest
 }: DateRangePickerProps<T>) {
+  const strings = useStrings('dateRangePicker', defaultStrings);
   const { props, ...missing } = useValueMissing(
     missingFields.dateRangePicker,
     rest,
@@ -98,10 +111,10 @@ export function DateRangePicker<T extends DateValue = DateValue>({
                 size={size}
                 time={{
                   ...props,
-                  endLabel: endTimeLabel,
+                  endLabel: endTimeLabel ?? strings.endTimeLabel,
                   isDisabled,
                   isReadOnly,
-                  startLabel: startTimeLabel,
+                  startLabel: startTimeLabel ?? strings.startTimeLabel,
                 }}
               />,
             )({ isRequired }),
