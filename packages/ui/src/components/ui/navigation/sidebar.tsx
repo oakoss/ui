@@ -1,11 +1,13 @@
 import { type ComponentProps, useId, useLayoutEffect, useMemo } from 'react';
 import { tv } from 'tailwind-variants/lite';
 
+import { useStrings } from '#/components/strings-provider';
 import {
   nameOr,
   type SidebarCollapsible,
   SidebarLayoutContext,
   type SidebarSide,
+  sidebarStrings,
   useFocusHandoff,
   useSidebarInternals,
 } from '#/components/ui/navigation/sidebar-provider';
@@ -177,6 +179,7 @@ function MobileSidebar({
   ...props
 }: PartProps) {
   const { isOpenMobile, setOpenMobile } = useSidebarInternals();
+  const strings = useStrings('sidebar', sidebarStrings);
   const descriptionId = useId();
   const hasDescription = (mobileDescription ?? '').trim() !== '';
   const Inner = isNamed ? 'nav' : 'div';
@@ -184,7 +187,7 @@ function MobileSidebar({
     <Sheet
       aria-describedby={hasDescription ? descriptionId : undefined}
       aria-label={
-        isNamed ? props['aria-label'] : nameOr(mobileLabel, 'Sidebar')
+        isNamed ? props['aria-label'] : nameOr(mobileLabel, strings.mobileLabel)
       }
       aria-labelledby={props['aria-labelledby']}
       className="w-auto max-w-none bg-sidebar p-0 text-sidebar-foreground"

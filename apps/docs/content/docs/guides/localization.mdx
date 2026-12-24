@@ -61,8 +61,93 @@ translate each line:
 
 ```ts title="strings/fr.ts"
 export const fr = {
-  // Sheet and Drawer use these too.
+  button: { pendingLabel: 'Pending' },
+  carousel: {
+    carousel: 'carousel',
+    next: 'Next slide',
+    previous: 'Previous slide',
+    // The slides in view, such as [4, 5, 6].
+    showing: (slides, count) =>
+      slides.length === 1
+        ? `Slide ${slides[0]} of ${count}`
+        : `Slides ${slides.join(', ')} of ${count}`,
+    slide: (index, count) => `${index} of ${count}`,
+    slideRole: 'slide',
+  },
+  chart: {
+    categoryLabel: 'Category',
+    emptyLabel: 'No data',
+    errorLabel: 'The chart couldn’t load',
+    hiddenLabel: 'All series are hidden',
+    legendLabel: 'Series',
+    loadingLabel: 'Loading chart',
+    seriesLabel: 'Series',
+    tableLabel: 'View as table',
+    valueLabel: 'Value',
+  },
+  combobox: { clearLabel: 'Clear', emptyLabel: 'No results' },
+  command: {
+    emptyLabel: 'No results',
+    searchLabel: 'Search',
+    title: 'Command palette',
+  },
+  contextualHelp: { helpLabel: 'Help', infoLabel: 'Information' },
+  dataTable: {
+    actionsLabel: 'Actions',
+    clearFiltersLabel: 'Clear filters',
+    columnsLabel: 'Columns',
+    emptyLabel: 'No data.',
+    loadingLabel: 'Loading',
+    noResultsLabel: 'No results.',
+    results: (count) => `${count} ${count === 1 ? 'result' : 'results'}`,
+    retryFailedLabel: 'Retry failed',
+    selected: (count) => `${count} ${count === 1 ? 'row' : 'rows'} selected`,
+    selectionCleared: 'Selection cleared',
+    selectPageLabel: 'Select all on this page',
+    selectRowLabel: 'Select row',
+    // direction is always 'ascending' or 'descending', so translate it here.
+    sorted: (column, direction) =>
+      direction === 'ascending'
+        ? `Sorted by ${column}, ascending`
+        : `Sorted by ${column}, descending`,
+    unsorted: 'Sorting cleared',
+  },
+  dataTableActionBar: {
+    allSelectedLabel: (count) => `All ${count} selected`,
+    clearLabel: 'Clear selection',
+    hiddenLabel: (count) => `${count} hidden by filter`,
+    label: 'Selected rows',
+    selectAllLabel: (count) => `Select all ${count} matching`,
+    selectedLabel: (count) => `${count} selected`,
+  },
+  dataTableFilters: {
+    chipsLabel: 'Active filters',
+    emptyLabel: 'No matches',
+    resetLabel: 'Reset',
+    searchLabel: 'Search options',
+    selectedLabel: (count) => `${count} selected`,
+  },
+  dataTablePagination: {
+    firstLabel: 'First page',
+    lastLabel: 'Last page',
+    nextLabel: 'Next page',
+    pageLabel: (page, pageCount) => `Page ${page} of ${pageCount}`,
+    pageSizeLabel: 'Rows per page',
+    previousLabel: 'Previous page',
+  },
+  datePicker: { timeLabel: 'Time' },
+  dateRangePicker: { endTimeLabel: 'End time', startTimeLabel: 'Start time' },
+  // Sheet and Drawer use this too.
   dialog: { closeLabel: 'Close' },
+  drawer: { handleLabel: 'Change height' },
+  pagination: {
+    ellipsisLabel: 'More pages',
+    label: 'Pagination',
+    nextText: 'Next',
+    // page is the link's text, so a string.
+    pageLabel: (page) => `Page ${page}`,
+    previousText: 'Previous',
+  },
   // What a required field says when it's empty.
   required: {
     checkbox: 'Check this box.',
@@ -79,50 +164,116 @@ export const fr = {
     textField: 'Enter a value.',
     timeField: 'Enter a time.',
   },
+  searchField: { label: 'Search' },
+  sidebar: { mobileLabel: 'Sidebar', toggleLabel: 'Toggle sidebar' },
+  // Calendar and Combobox use this too.
+  spinner: { label: 'Loading' },
+  tagGroup: { emptyLabel: 'No tags' },
 } satisfies OakossUiStrings;
 ```
 
 `OakossUiStrings` is a global type, so there's nothing to import. `satisfies`
-makes TypeScript report any string you leave out, including those of a
-component you add later. The required messages ship together, so it asks for
-all of them even if you installed one field. It can't tell when a line is still
-in English. To translate only some strings, use `satisfies PartialStrings`
-instead, imported from the provider's file; the rest stay English, and so does
-a blank one.
+makes TypeScript report any string you leave out. That includes the strings of
+components installed along with yours, such as the Spinner inside Button, and
+all the required messages even if you installed one field. It can't tell when a
+line is still in English.
+
+When you add or update a component, its new strings are errors until you
+translate them. To translate only some, use `satisfies PartialStrings` instead,
+imported from the provider's file; the rest stay English, and so does a blank
+one, or a function that returns one. Text where a function belongs is ignored
+too, so type your strings and TypeScript reports it.
 
 A prop on one component wins over the provider, and a provider inside another
 changes only the strings it names. After adding a provider, remove any label
 props it now covers, or they keep their old wording.
 
-The close buttons of Dialog, Sheet and Drawer and the required messages read the
-provider so far. Other text, such as
-a button's `pendingLabel`, is a prop with an English default:
+Some text comes from React Aria, already translated: the clear button in a
+search field, the month buttons in a calendar and Toast's close button. It
+follows `I18nProvider`, and of these the provider can reword only Toast's,
+through `toast: { close, pending, region }`. A chart's role description, "chart",
+comes from TanStack Charts and is always English.
 
-```tsx
-<Button isPending pendingLabel={t('saving')}>
-  {t('save')}
-</Button>
+### Plurals and numbers
+
+Strings with a value in them are functions given the raw number, so they can
+follow your language's rules. (Our own English writes "12,500 selected", with
+a separator.) English has two plural forms; Polish needs more:
+
+```ts
+const plural = new Intl.PluralRules('pl');
+const number = new Intl.NumberFormat('pl');
+const rows: Partial<Record<Intl.LDMLPluralRule, string>> = {
+  few: 'wiersze',
+  one: 'wiersz',
+};
+
+export const pl = {
+  dataTable: {
+    // 1 wiersz, 3 wiersze, 12 500 wierszy
+    selected: (count) =>
+      `${number.format(count)} ${rows[plural.select(count)] ?? 'wierszy'}`,
+  },
+} satisfies PartialStrings;
 ```
+
+An i18n library does both for you.
 
 ### With an i18n library
 
-Build the strings from your library's translate function. With i18next:
+Build the strings from your library's messages, inside a function. Strings
+built when a file loads keep the language it loaded in, and on a server that
+can be another visitor's.
+
+With [Paraglide](https://paraglidejs.com):
+
+```tsx title="i18n/ui-strings.ts"
+import type { PartialStrings } from '@/components/strings-provider';
+import { m } from '../paraglide/messages.js';
+
+export const uiStrings = (): PartialStrings => ({
+  dataTable: { selected: (count) => m.rows_selected({ count }) },
+  dialog: { closeLabel: m.close() },
+});
+```
+
+In TanStack Start, render the providers in the root route, with one locale for
+both:
+
+```tsx title="routes/__root.tsx"
+function Root() {
+  const locale = getLocale();
+  const strings = useMemo(() => uiStrings(), []);
+  return (
+    <html dir={isRTL(locale) ? 'rtl' : 'ltr'} lang={locale}>
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        <I18nProvider locale={locale}>
+          <StringsProvider strings={strings}>
+            <Outlet />
+          </StringsProvider>
+        </I18nProvider>
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+```
+
+Paraglide's `setLocale` reloads the page, so the strings are built again in the
+new language. With `reload: false`, rebuild them yourself when it changes.
+
+With i18next, `t` changes with the language:
 
 ```tsx
-import { type ReactNode, useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
-
-import {
-  StringsProvider,
-  type PartialStrings,
-} from '@/components/strings-provider';
-
 export function TranslatedStrings({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const strings = useMemo(
     (): PartialStrings => ({
+      dataTable: { selected: (count) => t('rowsSelected', { count }) },
       dialog: { closeLabel: t('close') },
-      required: { textField: t('enterValue') },
     }),
     [t],
   );
@@ -134,6 +285,28 @@ export function TranslatedStrings({ children }: { children: ReactNode }) {
 each time this one does, and the `PartialStrings` return type catches a
 misspelled name.
 
+### Your own components
+
+A component you write can read its text the same way. Declare its group and
+call `useStrings`; `satisfies OakossUiStrings` then asks for its strings too:
+
+```tsx
+import { useStrings } from '@/components/strings-provider';
+
+const defaultStrings = { emptyLabel: 'No messages' };
+
+declare global {
+  interface OakossUiStrings {
+    inbox: typeof defaultStrings;
+  }
+}
+
+export function InboxEmpty() {
+  const strings = useStrings('inbox', defaultStrings);
+  return <p>{strings.emptyLabel}</p>;
+}
+```
+
 ### Native validation
 
 With native validation, text, search and number fields and a single checkbox
@@ -143,13 +316,6 @@ then.
 
 A field you build from its own parts, with `FieldError` among its children,
 always shows the browser's message; word it through `FieldError`.
-
-### Server components
-
-React Server Components aren't supported yet: no component has the
-`'use client'` directive. In an app that uses them, such as Next.js, render
-`StringsProvider` and its strings from your own client component. Strings with
-a value in them are functions, which can't pass from a server component.
 
 ### Monorepos
 

@@ -7,6 +7,7 @@ import {
 import { type ReactNode, useMemo, useRef } from 'react';
 import { Link, type LinkProps, useLocale } from 'react-aria-components';
 
+import { useStrings } from '#/components/strings-provider';
 import {
   TableBody,
   TableCell,
@@ -41,6 +42,48 @@ export type DataTableBodyLabels = {
   noResultsLabel?: ReactNode;
 };
 
+export type DataTableStrings = {
+  actionsLabel: string;
+  clearFiltersLabel: string;
+  columnsLabel: string;
+  emptyLabel: ReactNode;
+  loadingLabel: string;
+  noResultsLabel: ReactNode;
+  results: (count: number) => string;
+  retryFailedLabel: string;
+  selected: (count: number) => string;
+  selectionCleared: string;
+  selectPageLabel: string;
+  selectRowLabel: string;
+  sorted: (column: string, direction: 'ascending' | 'descending') => string;
+  unsorted: string;
+};
+
+export const dataTableStrings: DataTableStrings = {
+  actionsLabel: 'Actions',
+  clearFiltersLabel: 'Clear filters',
+  columnsLabel: 'Columns',
+  emptyLabel: 'No data.',
+  loadingLabel: 'Loading',
+  noResultsLabel: 'No results.',
+  results: (count) =>
+    `${count.toLocaleString('en-US')} ${count === 1 ? 'result' : 'results'}`,
+  retryFailedLabel: 'Retry failed',
+  selected: (count) =>
+    `${count.toLocaleString('en-US')} ${count === 1 ? 'row' : 'rows'} selected`,
+  selectionCleared: 'Selection cleared',
+  selectPageLabel: 'Select all on this page',
+  selectRowLabel: 'Select row',
+  sorted: (column, direction) => `Sorted by ${column}, ${direction}`,
+  unsorted: 'Sorting cleared',
+};
+
+declare global {
+  interface OakossUiStrings {
+    dataTable: DataTableStrings;
+  }
+}
+
 type DataTableBodyProps = {
   error: DataTableError;
   isRefetching: boolean;
@@ -50,7 +93,7 @@ type DataTableBodyProps = {
 
 export function actionsColumn<TData extends RowData>({
   cell,
-  label = 'Actions',
+  label,
 }: {
   cell: (row: DataRow<TData>) => ReactNode;
   label?: string;
@@ -59,9 +102,9 @@ export function actionsColumn<TData extends RowData>({
     cell: ({ row }) => <div className={cn(raised)}>{cell(row)}</div>,
     enableHiding: false,
     enableSorting: false,
-    header: () => <span className="sr-only">{label}</span>,
+    header: () => <ActionsHeader label={label} />,
     id: 'actions',
-    meta: { align: 'end', label },
+    meta: { align: 'end', label: label ?? dataTableStrings.actionsLabel },
   };
 }
 
@@ -77,13 +120,13 @@ export function currencyColumn<TData extends RowData>(
 
 // A failed refetch keeps the rows it had, under the error.
 export function DataTableBody({
-  clearFiltersLabel = 'Clear filters',
-  emptyLabel = 'No data.',
+  clearFiltersLabel,
+  emptyLabel,
   error,
   isRefetching,
   linkedRowId,
-  loadingLabel = 'Loading',
-  noResultsLabel = 'No results.',
+  loadingLabel,
+  noResultsLabel,
   status,
 }: DataTableBodyProps) {
   const table = useDataTableContext();
@@ -99,7 +142,7 @@ export function DataTableBody({
         ) : status.kind === 'noResults' ? (
           <NoResults clearLabel={clearFiltersLabel} label={noResultsLabel} />
         ) : (
-          emptyLabel
+          <BodyText label={emptyLabel} name="emptyLabel" />
         )}
       </MessageRow>
     );
@@ -188,26 +231,47 @@ export function numberColumn<TData extends RowData>(
 // last row pressed. Selection reads the table's state rather than the row,
 // so a memoized cell can't show a stale box.
 export function selectionColumn<TData extends RowData>({
-  label = 'Select all on this page',
-  rowLabel = () => 'Select row',
+  label,
+  rowLabel,
 }: {
   label?: string;
   rowLabel?: (row: DataRow<TData>) => string;
 } = {}): DataTableColumn<TData> {
   return {
-    cell: ({ row }) => <RowCheckbox label={rowLabel(row)} row={row} />,
+    cell: ({ row }) => <RowCheckbox label={rowLabel?.(row)} row={row} />,
     enableHiding: false,
     enableSorting: false,
     header: () => <PageCheckbox label={label} />,
     id: 'select',
-    meta: { className: 'w-0', label },
+    meta: {
+      className: 'w-0',
+      label: label ?? dataTableStrings.selectPageLabel,
+    },
   };
+}
+
+// A column is set up outside React, so its default text is read as it renders.
+function ActionsHeader({ label }: { label: string | undefined }) {
+  const strings = useStrings('dataTable', dataTableStrings);
+  return <span className="sr-only">{label ?? strings.actionsLabel}</span>;
 }
 
 function asText(value: unknown) {
   return typeof value === 'string' || typeof value === 'number'
     ? String(value)
     : '';
+}
+
+// Null shows nothing, so only undefined takes the default.
+function BodyText({
+  label,
+  name,
+}: {
+  label: ReactNode;
+  name: 'emptyLabel' | 'noResultsLabel';
+}) {
+  const strings = useStrings('dataTable', dataTableStrings);
+  return label === undefined ? strings[name] : label;
 }
 
 function DataTableCell({
@@ -324,7 +388,14 @@ function FormattedNumber({
 
 // The skeleton rows are hidden from assistive tech, so a visually hidden row
 // says what they stand for.
-function LoadingRows({ columns, label }: { columns: number; label: string }) {
+function LoadingRows({
+  columns,
+  label,
+}: {
+  columns: number;
+  label: string | undefined;
+}) {
+  const strings = useStrings('dataTable', dataTableStrings);
   const { pageSize } = useDataTableContext().state.pagination;
   const keys = Array.from({ length: Math.min(pageSize, 10) }, (_, row) =>
     String(row),
@@ -332,7 +403,9 @@ function LoadingRows({ columns, label }: { columns: number; label: string }) {
   return (
     <TableBody data-slot="data-table-body">
       <TableRow className="sr-only">
-        <TableCell colSpan={Math.max(columns, 1)}>{label}</TableCell>
+        <TableCell colSpan={Math.max(columns, 1)}>
+          {label ?? strings.loadingLabel}
+        </TableCell>
       </TableRow>
       {keys.map((key) => (
         <TableRow aria-hidden key={key}>
@@ -372,33 +445,35 @@ function NoResults({
   clearLabel,
   label,
 }: {
-  clearLabel: string;
+  clearLabel: string | undefined;
   label: ReactNode;
 }) {
+  const strings = useStrings('dataTable', dataTableStrings);
   const clearFilters = useClearFilters();
   return (
     <div className="flex flex-col items-center gap-2">
-      {label}
+      <BodyText label={label} name="noResultsLabel" />
       <Button
         intent="neutral"
         onPress={(event) => clearFilters(event.target)}
         size="sm"
         variant="outline"
       >
-        {clearLabel}
+        {clearLabel ?? strings.clearFiltersLabel}
       </Button>
     </div>
   );
 }
 
-function PageCheckbox({ label }: { label: string }) {
+function PageCheckbox({ label }: { label: string | undefined }) {
   const table = useDataTableContext();
+  const strings = useStrings('dataTable', dataTableStrings);
   const { rowSelection } = table.state;
   const rows = table.getRowModel().rows.filter((row) => row.getCanSelect());
   const selected = rows.filter((row) => rowSelection[row.id] === true).length;
   return (
     <Checkbox
-      aria-label={label}
+      aria-label={label ?? strings.selectPageLabel}
       className={cn(raised)}
       isDisabled={rows.length === 0}
       isIndeterminate={selected > 0 && selected < rows.length}
@@ -413,14 +488,15 @@ function RowCheckbox<TData extends RowData>({
   label,
   row,
 }: {
-  label: string;
+  label: string | undefined;
   row: DataRow<TData>;
 }) {
   const table = useDataTableContext();
+  const strings = useStrings('dataTable', dataTableStrings);
   const shiftRef = useRef(false);
   return (
     <Checkbox
-      aria-label={label}
+      aria-label={label ?? strings.selectRowLabel}
       className={cn(raised)}
       isDisabled={!row.getCanSelect()}
       isSelected={

@@ -12,6 +12,7 @@ import {
   useId,
 } from 'react';
 
+import { useStrings } from '#/components/strings-provider';
 import { Alert, AlertTitle } from '#/components/ui/feedback/alert';
 import { Skeleton } from '#/components/ui/feedback/skeleton';
 import { cn } from '#/lib/cx';
@@ -90,6 +91,24 @@ type ChartPlotStateProps = {
 
 type ChartPlotStateStyle = CSSProperties &
   Record<'--chart-aspect' | '--chart-height' | '--chart-width', string>;
+
+export const chartStrings = {
+  categoryLabel: 'Category',
+  emptyLabel: 'No data',
+  errorLabel: 'The chart couldn’t load',
+  hiddenLabel: 'All series are hidden',
+  legendLabel: 'Series',
+  loadingLabel: 'Loading chart',
+  seriesLabel: 'Series',
+  tableLabel: 'View as table',
+  valueLabel: 'Value',
+};
+
+declare global {
+  interface OakossUiStrings {
+    chart: typeof chartStrings;
+  }
+}
 
 // The figure: its visible caption names and describes the chart, and its
 // parts read the config and caption from context.
@@ -276,10 +295,11 @@ type ChartTooltipItemProps = {
 
 // Over the drawn axes when the plot has no points.
 export function ChartPlotEmpty({
-  emptyLabel = 'No data',
-  hiddenLabel = 'All series are hidden',
+  emptyLabel,
+  hiddenLabel,
   id,
 }: ChartPlotEmptyProps) {
+  const strings = useStrings('chart', chartStrings);
   const { config, hidden, scenes } = useChart();
   const scene = scenes.get(id);
   if (!scene || scene.points.length > 0) return null;
@@ -294,7 +314,9 @@ export function ChartPlotEmpty({
       )}
       data-slot="chart-empty"
     >
-      {isAllHidden ? hiddenLabel : emptyLabel}
+      {isAllHidden
+        ? (hiddenLabel ?? strings.hiddenLabel)
+        : (emptyLabel ?? strings.emptyLabel)}
     </div>
   );
 }
@@ -303,14 +325,15 @@ export function ChartPlotEmpty({
 export function ChartPlotState({
   aspectRatio,
   className,
-  emptyLabel = 'No data',
-  errorLabel = 'The chart couldn’t load',
+  emptyLabel,
+  errorLabel,
   fallback,
   height,
-  loadingLabel = 'Loading chart',
+  loadingLabel,
   status,
   width,
 }: ChartPlotStateProps) {
+  const strings = useStrings('chart', chartStrings);
   // Sized as TanStack sizes the plot: full width, and the aspect ratio unless
   // a height is given.
   const style: ChartPlotStateStyle = {
@@ -331,9 +354,9 @@ export function ChartPlotState({
     >
       {fallback ?? (
         <ChartPlotStateContent
-          emptyLabel={emptyLabel}
-          errorLabel={errorLabel}
-          loadingLabel={loadingLabel}
+          emptyLabel={emptyLabel ?? strings.emptyLabel}
+          errorLabel={errorLabel ?? strings.errorLabel}
+          loadingLabel={loadingLabel ?? strings.loadingLabel}
           status={status}
         />
       )}

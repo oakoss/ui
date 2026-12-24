@@ -2747,7 +2747,8 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
-        "oakoss/ui/spinner"
+        "oakoss/ui/spinner",
+        "oakoss/ui/strings-provider"
       ],
       "dependencies": [
         "react-aria-components",
@@ -3124,7 +3125,8 @@
         "oakoss/ui/cx",
         "oakoss/ui/icons",
         "oakoss/ui/button",
-        "oakoss/ui/popover"
+        "oakoss/ui/popover",
+        "oakoss/ui/strings-provider"
       ],
       "dependencies": ["react-aria-components"],
       "files": [
@@ -3280,7 +3282,8 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
-        "oakoss/ui/icons"
+        "oakoss/ui/icons",
+        "oakoss/ui/strings-provider"
       ],
       "dependencies": ["tailwind-variants"],
       "files": [
@@ -3473,7 +3476,8 @@
         "oakoss/ui/empty-node",
         "oakoss/ui/icons",
         "oakoss/ui/button",
-        "oakoss/ui/spinner"
+        "oakoss/ui/spinner",
+        "oakoss/ui/strings-provider"
       ],
       "dependencies": [
         "react-aria",
@@ -3573,7 +3577,8 @@
         "oakoss/ui/empty-node",
         "oakoss/ui/icons",
         "oakoss/ui/collection",
-        "oakoss/ui/field"
+        "oakoss/ui/field",
+        "oakoss/ui/strings-provider"
       ],
       "dependencies": ["react-aria-components", "tailwind-variants"],
       "files": [
@@ -3714,7 +3719,8 @@
         "oakoss/ui/input-group",
         "oakoss/ui/list-box",
         "oakoss/ui/popover",
-        "oakoss/ui/spinner"
+        "oakoss/ui/spinner",
+        "oakoss/ui/strings-provider"
       ],
       "dependencies": ["react-aria-components"],
       "files": [
@@ -3964,7 +3970,8 @@
         "oakoss/ui/theme",
         "oakoss/ui/cx",
         "oakoss/ui/icons",
-        "oakoss/ui/button"
+        "oakoss/ui/button",
+        "oakoss/ui/strings-provider"
       ],
       "dependencies": ["react-aria-components"],
       "files": [
@@ -3987,7 +3994,8 @@
         "oakoss/ui/theme",
         "oakoss/ui/cx",
         "oakoss/ui/icons",
-        "oakoss/ui/button"
+        "oakoss/ui/button",
+        "oakoss/ui/strings-provider"
       ],
       "dependencies": ["embla-carousel-react@^8", "react-aria-components"],
       "files": [
@@ -4103,7 +4111,8 @@
         "oakoss/ui/dialog",
         "oakoss/ui/input",
         "oakoss/ui/input-group",
-        "oakoss/ui/menu-item"
+        "oakoss/ui/menu-item",
+        "oakoss/ui/strings-provider"
       ],
       "dependencies": ["react-aria-components"],
       "files": [
@@ -4150,7 +4159,8 @@
         "oakoss/ui/field",
         "oakoss/ui/field-validation",
         "oakoss/ui/input",
-        "oakoss/ui/input-group"
+        "oakoss/ui/input-group",
+        "oakoss/ui/strings-provider"
       ],
       "dependencies": ["react-aria-components"],
       "files": [
@@ -4317,7 +4327,8 @@
         "oakoss/ui/field-validation",
         "oakoss/ui/input-group",
         "oakoss/ui/popover",
-        "oakoss/ui/time-field"
+        "oakoss/ui/time-field",
+        "oakoss/ui/strings-provider"
       ],
       "dependencies": ["@internationalized/date", "react-aria-components"],
       "files": [
@@ -4342,7 +4353,8 @@
         "oakoss/ui/field",
         "oakoss/ui/field-validation",
         "oakoss/ui/input-group",
-        "oakoss/ui/time-field"
+        "oakoss/ui/time-field",
+        "oakoss/ui/strings-provider"
       ],
       "dependencies": ["@internationalized/date", "react-aria-components"],
       "files": [
@@ -4375,7 +4387,8 @@
         "oakoss/ui/separator",
         "oakoss/ui/sheet",
         "oakoss/ui/skeleton",
-        "oakoss/ui/tooltip"
+        "oakoss/ui/tooltip",
+        "oakoss/ui/strings-provider"
       ],
       "dependencies": ["react-aria-components", "tailwind-variants"],
       "files": [
@@ -4426,7 +4439,8 @@
         "oakoss/ui/field",
         "oakoss/ui/select",
         "oakoss/ui/skeleton",
-        "oakoss/ui/table"
+        "oakoss/ui/table",
+        "oakoss/ui/strings-provider"
       ],
       "dependencies": ["@tanstack/react-table@^9", "react-aria-components"],
       "files": [
@@ -4471,7 +4485,8 @@
         "oakoss/ui/data-table",
         "oakoss/ui/list-box",
         "oakoss/ui/search-field",
-        "oakoss/ui/tag-group"
+        "oakoss/ui/tag-group",
+        "oakoss/ui/strings-provider"
       ],
       "dependencies": ["@tanstack/react-table@^9", "react-aria-components"],
       "files": [
@@ -4495,7 +4510,8 @@
         "oakoss/ui/button",
         "oakoss/ui/collapsible",
         "oakoss/ui/skeleton",
-        "oakoss/ui/table"
+        "oakoss/ui/table",
+        "oakoss/ui/strings-provider"
       ],
       "dependencies": [
         "@tanstack/charts@^1",

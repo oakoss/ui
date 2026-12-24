@@ -9,8 +9,17 @@ import {
 import { useFormStatus } from 'react-dom';
 import { tv, type VariantProps } from 'tailwind-variants/lite';
 
+import { useStrings } from '#/components/strings-provider';
 import { Spinner } from '#/components/ui/feedback/spinner';
 import { cn, cx, defined } from '#/lib/cx';
+
+const defaultStrings = { pendingLabel: 'Pending' };
+
+declare global {
+  interface OakossUiStrings {
+    button: typeof defaultStrings;
+  }
+}
 
 const defaults = {
   fullWidth: false,
@@ -111,7 +120,7 @@ export function Button({
   fullWidth,
   intent,
   isPending,
-  pendingLabel = 'Pending',
+  pendingLabel,
   size: ownSize,
   targetSize: ownTargetSize,
   variant: ownVariant,
@@ -173,14 +182,15 @@ export function OverlayButtons({ children }: { children: ReactNode }) {
 // A pending React Aria Button names itself with its progress bar, by the id it
 // provides through ProgressBarContext. Only the loader takes it, so a Spinner
 // in the button's own content can't claim the same id.
-function PendingLoader({ label }: { label: string }) {
+function PendingLoader({ label }: { label: string | undefined }) {
   const progress = useSlottedContext(ProgressBarContext);
+  const strings = useStrings('button', defaultStrings);
   return (
     <Spinner
       className="absolute inset-0 flex"
       data-slot="loader"
       id={progress?.id}
-      label={label}
+      label={label ?? strings.pendingLabel}
     />
   );
 }

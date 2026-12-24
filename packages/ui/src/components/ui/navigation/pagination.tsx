@@ -6,11 +6,26 @@ import {
 } from 'react-aria-components';
 
 import * as Icon from '#/components/icons';
+import { useStrings } from '#/components/strings-provider';
 import {
   type ButtonStyleProps,
   buttonStyles,
 } from '#/components/ui/inputs/button';
 import { cn, cx, defined } from '#/lib/cx';
+
+const defaultStrings = {
+  ellipsisLabel: 'More pages',
+  label: 'Pagination',
+  nextText: 'Next',
+  pageLabel: (page: string) => `Page ${page}`,
+  previousText: 'Previous',
+};
+
+declare global {
+  interface OakossUiStrings {
+    pagination: typeof defaultStrings;
+  }
+}
 
 export type PaginationEllipsisProps = {
   label?: string;
@@ -39,16 +54,14 @@ export type PaginationStepProps = { text?: string } & Omit<
 const current =
   'current:border-input current:font-semibold forced-colors:current:border-[Highlight] forced-colors:current:bg-[Highlight] forced-colors:current:bg-none forced-colors:current:text-[HighlightText] forced-colors:current:focus-visible:outline-[Highlight] forced-colors:current:forced-color-adjust-none';
 
-export function Pagination({
-  className,
-  label = 'Pagination',
-  ...props
-}: PaginationProps) {
+export function Pagination({ className, label, ...props }: PaginationProps) {
+  const strings = useStrings('pagination', defaultStrings);
+  const name = label ?? strings.label;
   return (
     <nav
       data-slot="pagination"
       {...props}
-      aria-label={label.trim() === '' ? undefined : label}
+      aria-label={name.trim() === '' ? undefined : name}
       className={cn('mx-auto flex w-full justify-center', className)}
     />
   );
@@ -69,9 +82,11 @@ export function PaginationContent({
 
 export function PaginationEllipsis({
   className,
-  label = 'More pages',
+  label,
   ...props
 }: PaginationEllipsisProps) {
+  const strings = useStrings('pagination', defaultStrings);
+  const name = label ?? strings.ellipsisLabel;
   return (
     <span
       data-slot="pagination-ellipsis"
@@ -82,7 +97,7 @@ export function PaginationEllipsis({
       )}
     >
       <Icon.Ellipsis />
-      {label.trim() === '' ? null : <span className="sr-only">{label}</span>}
+      {name.trim() === '' ? null : <span className="sr-only">{name}</span>}
     </span>
   );
 }
@@ -95,10 +110,11 @@ export function PaginationLink({
   children,
   className,
   isActive = false,
-  pageLabel = defaultPageLabel,
+  pageLabel,
   size = 'icon',
   ...props
 }: PaginationLinkProps) {
+  const strings = useStrings('pagination', defaultStrings);
   const isNamed =
     (props['aria-label'] ?? '').trim() !== '' ||
     (props['aria-labelledby'] ?? '').trim() !== '';
@@ -113,7 +129,9 @@ export function PaginationLink({
       {...props}
       {...defined({
         'aria-label':
-          isNamed || page === undefined ? props['aria-label'] : pageLabel(page),
+          isNamed || page === undefined
+            ? props['aria-label']
+            : (pageLabel ?? strings.pageLabel)(page),
       })}
       className={cx(
         [
@@ -136,9 +154,10 @@ export function PaginationLink({
 // read, and the link takes an icon button's size, chevron centered.
 export function PaginationNext({
   className,
-  text = 'Next',
+  text,
   ...props
 }: PaginationStepProps) {
+  const strings = useStrings('pagination', defaultStrings);
   return (
     <PaginationLink
       rel="next"
@@ -146,7 +165,7 @@ export function PaginationNext({
       {...props}
       className={cx('max-sm:size-control max-sm:has-data-icon:px-0', className)}
     >
-      <span className="max-sm:sr-only">{text}</span>
+      <span className="max-sm:sr-only">{text ?? strings.nextText}</span>
       <Icon.ChevronRight className="rtl:rotate-180" data-icon="inline-end" />
     </PaginationLink>
   );
@@ -154,9 +173,10 @@ export function PaginationNext({
 
 export function PaginationPrevious({
   className,
-  text = 'Previous',
+  text,
   ...props
 }: PaginationStepProps) {
+  const strings = useStrings('pagination', defaultStrings);
   return (
     <PaginationLink
       rel="prev"
@@ -165,11 +185,7 @@ export function PaginationPrevious({
       className={cx('max-sm:size-control max-sm:has-data-icon:px-0', className)}
     >
       <Icon.ChevronLeft className="rtl:rotate-180" data-icon="inline-start" />
-      <span className="max-sm:sr-only">{text}</span>
+      <span className="max-sm:sr-only">{text ?? strings.previousText}</span>
     </PaginationLink>
   );
-}
-
-function defaultPageLabel(page: string) {
-  return `Page ${page}`;
 }

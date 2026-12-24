@@ -4,6 +4,7 @@ import { type CSSProperties, useEffect } from 'react';
 import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
 
 import * as Icon from '#/components/icons';
+import { useStrings } from '#/components/strings-provider';
 import {
   Table,
   TableBody,
@@ -21,6 +22,7 @@ import {
 } from '#/components/ui/layout/collapsible';
 import { cn, cx } from '#/lib/cx';
 
+import { chartStrings } from './chart';
 import {
   axisText,
   categoryText,
@@ -78,8 +80,9 @@ type ChartTableText = Record<
 export function ChartLegend({
   className,
   isStatic = false,
-  label = 'Series',
+  label,
 }: ChartLegendProps) {
+  const strings = useStrings('chart', chartStrings);
   const { config, hidden, setHidden } = useChart();
   const series = chartSeriesKeys(config);
   if (isStatic || series.length < 2) {
@@ -96,7 +99,7 @@ export function ChartLegend({
   }
   return (
     <ToggleButtonGroup
-      aria-label={label}
+      aria-label={label ?? strings.legendLabel}
       className={cx(legendStyles, className)}
       data-slot="chart-legend"
       onSelectionChange={(visible) => {
@@ -116,14 +119,15 @@ export function ChartLegend({
 // category and a column per series where that holds every value, else a row
 // per point. A hidden series leaves the table too.
 export function ChartTable({
-  categoryLabel = 'Category',
+  categoryLabel,
   className,
-  label = 'View as table',
-  seriesLabel = 'Series',
-  valueLabel = 'Value',
+  label,
+  seriesLabel,
+  valueLabel,
   ...props
 }: ChartTableProps) {
   const { scenes } = useChart();
+  const strings = useStrings('chart', chartStrings);
   return (
     <Collapsible
       className={cn('flex flex-col gap-2', className)}
@@ -137,18 +141,18 @@ export function ChartTable({
         )}
       >
         <Icon.ChevronDown className="transition-transform group-aria-expanded:rotate-180 motion-reduce:transition-none" />
-        {label}
+        {label ?? strings.tableLabel}
       </CollapsibleTrigger>
       <CollapsibleContent>
         <div className="flex flex-col gap-4">
           {[...scenes].map(([id, scene]) =>
             scene.points.length === 0 ? null : (
               <ChartSceneTable
-                categoryLabel={categoryLabel}
+                categoryLabel={categoryLabel ?? strings.categoryLabel}
                 key={id}
                 points={scene.points}
-                seriesLabel={seriesLabel}
-                valueLabel={valueLabel}
+                seriesLabel={seriesLabel ?? strings.seriesLabel}
+                valueLabel={valueLabel ?? strings.valueLabel}
               />
             ),
           )}

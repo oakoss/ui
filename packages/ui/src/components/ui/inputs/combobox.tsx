@@ -24,6 +24,7 @@ import type { PopoverContentProps } from '#/components/ui/overlays/popover';
 import type { ErrorTiming } from '#/hooks/use-field-validation';
 
 import * as Icon from '#/components/icons';
+import { useStrings } from '#/components/strings-provider';
 import { Spinner } from '#/components/ui/feedback/spinner';
 import { buttonStyles } from '#/components/ui/inputs/button';
 import { Input, type InputSize } from '#/components/ui/inputs/input';
@@ -46,6 +47,14 @@ import {
   useValueMissing,
 } from '#/components/ui/inputs/report-value-missing';
 import { cn, cx, defined } from '#/lib/cx';
+
+const defaultStrings = { clearLabel: 'Clear', emptyLabel: 'No results' };
+
+declare global {
+  interface OakossUiStrings {
+    combobox: typeof defaultStrings;
+  }
+}
 
 const fieldButton = buttonStyles({
   size: 'icon-sm',
@@ -148,15 +157,16 @@ export function ComboboxItem<T extends object>(props: ComboboxItemProps<T>) {
 }
 
 export function ComboboxList<T extends object>({
-  emptyLabel = 'No results',
-  loadingLabel = 'Loading',
+  emptyLabel,
+  loadingLabel,
   loadingState,
   ...props
 }: ComboboxListProps<T>) {
+  const strings = useStrings('combobox', defaultStrings);
   return (
     <ListBox<T>
       {...props}
-      emptyLabel={emptyLabel}
+      emptyLabel={emptyLabel ?? strings.emptyLabel}
       isLoadingMore={loadingState === 'loadingMore'}
       kind="combobox"
       loadMore={<Spinner label={loadingLabel} />}
@@ -198,8 +208,9 @@ function ClearButton({
   label,
 }: {
   inputRef: RefObject<HTMLInputElement | null>;
-  label: string;
+  label: string | undefined;
 }) {
+  const strings = useStrings('combobox', defaultStrings);
   const state = use(ComboBoxStateContext);
   const trigger = useSlottedContext(ButtonContext);
   if (
@@ -212,7 +223,7 @@ function ClearButton({
   return (
     <ButtonContext value={null}>
       <AriaButton
-        aria-label={label}
+        aria-label={label ?? strings.clearLabel}
         className={cn(fieldButton)}
         data-slot="combobox-clear"
         excludeFromTabOrder
@@ -230,9 +241,9 @@ function ClearButton({
 }
 
 function Field({
-  clearLabel = 'Clear',
+  clearLabel,
   decorations,
-  loadingLabel = 'Loading',
+  loadingLabel,
   loadingState,
   placeholder,
   size,

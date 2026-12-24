@@ -11,6 +11,7 @@ import type { FieldMessages, Shortcut } from '#/components/ui/inputs/field';
 import type { ErrorTiming } from '#/hooks/use-field-validation';
 
 import * as Icon from '#/components/icons';
+import { useStrings } from '#/components/strings-provider';
 import { Input, type InputSize } from '#/components/ui/inputs/input';
 import {
   InputGroup,
@@ -25,7 +26,13 @@ import {
 import { cn, cx, defined } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
 
-const defaultSearchLabel = 'Search';
+const defaultStrings = { label: 'Search' };
+
+declare global {
+  interface OakossUiStrings {
+    searchField: typeof defaultStrings;
+  }
+}
 
 export type SearchFieldProps = {
   errorTiming?: ErrorTiming;
@@ -51,6 +58,7 @@ export function SearchField({
   size,
   ...props
 }: SearchFieldProps) {
+  const strings = useStrings('searchField', defaultStrings);
   const shownLabel =
     typeof label === 'string' && label.trim() === '' ? undefined : label;
   const isNamed =
@@ -72,7 +80,7 @@ export function SearchField({
         'aria-label':
           isNamed || children !== undefined
             ? ariaLabel || undefined
-            : defaultSearchLabel,
+            : strings.label,
       })}
       className={cx('group/search-field flex flex-col gap-2', className)}
       data-slot="search-field"

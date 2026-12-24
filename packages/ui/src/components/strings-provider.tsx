@@ -10,9 +10,7 @@ declare global {
 // asks for all of it.
 export type PartialStrings = {
   [G in keyof OakossUiStrings]?:
-    | {
-        [K in keyof OakossUiStrings[G]]?: OakossUiStrings[G][K] | undefined;
-      }
+    | { [K in keyof Group<G>]?: Group<G>[K] | null | undefined }
     | undefined;
 };
 
@@ -20,6 +18,9 @@ export type StringsProviderProps = {
   children: ReactNode;
   strings: PartialStrings;
 };
+
+// A group is optional when its strings have translated defaults, as Toast's do.
+type Group<G extends keyof OakossUiStrings> = NonNullable<OakossUiStrings[G]>;
 
 // Outermost first.
 const StringsContext = createContext<readonly PartialStrings[]>([]);
@@ -34,24 +35,41 @@ export function StringsProvider({ children, strings }: StringsProviderProps) {
 // over the English defaults. A prop goes before it: `label ?? strings.label`.
 export function useStrings<
   G extends keyof OakossUiStrings,
-  D extends Partial<OakossUiStrings[G]>,
->(group: G, defaults: D): D & Partial<OakossUiStrings[G]> {
+  D extends Partial<Group<G>>,
+>(group: G, defaults: D): D & Partial<Group<G>> {
   const layers = use(StringsContext);
-  return Object.assign(
-    {},
-    defaults,
-    ...layers.map((layer) => worded(layer[group] ?? {})),
+  const text: object[] = [defaults];
+  for (const layer of layers) {
+    text.push(worded(layer[group] ?? {}, Object.assign({}, ...text)));
+  }
+  return Object.assign({}, ...text);
+}
+
+function isBlank(value: unknown) {
+  return (
+    value === null ||
+    value === undefined ||
+    (typeof value === 'string' && value.trim() === '')
   );
 }
 
-// A blank string, as an export writes one nobody translated, words nothing.
-function worded(strings: object) {
+// A blank string, as an export writes one nobody translated, words nothing,
+// and so does a function that returns one. Plain text where a function goes,
+// which an untyped dictionary can hold, would crash the component.
+function worded(strings: object, outer: object) {
+  const fallbacks = new Map<string, unknown>(Object.entries(outer));
+  const entries: [string, unknown][] = Object.entries(strings);
   return Object.fromEntries(
-    Object.entries(strings).filter(
-      ([, value]) =>
-        value !== null &&
-        value !== undefined &&
-        (typeof value !== 'string' || value.trim() !== ''),
-    ),
+    entries.flatMap(([key, value]) => {
+      if (isBlank(value)) return [];
+      const fallback = fallbacks.get(key);
+      if (typeof fallback !== 'function') return [[key, value]];
+      if (typeof value !== 'function') return [];
+      const call = (...args: unknown[]): unknown => {
+        const text: unknown = Reflect.apply(value, undefined, args);
+        return isBlank(text) ? Reflect.apply(fallback, undefined, args) : text;
+      };
+      return [[key, call]];
+    }),
   );
 }

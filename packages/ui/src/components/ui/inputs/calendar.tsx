@@ -187,7 +187,7 @@ function Layout({
 function Months({
   heading,
   isLoading = false,
-  loadingLabel = 'Loading',
+  loadingLabel,
   months,
   renderCell,
 }: { months: number } & Omit<LayoutProps, 'errorMessage' | 'footer'>) {

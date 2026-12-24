@@ -16,6 +16,7 @@ import {
 } from 'react-aria-components';
 
 import * as Icon from '#/components/icons';
+import { useStrings } from '#/components/strings-provider';
 import { Badge } from '#/components/ui/data/badge';
 import { Tag, TagGroup } from '#/components/ui/data/tag-group';
 import { Button } from '#/components/ui/inputs/button';
@@ -78,17 +79,32 @@ type WithoutValue<T> = T extends unknown
   ? Omit<T, 'defaultValue' | 'onChange' | 'value'>
   : never;
 
+const defaultStrings = {
+  chipsLabel: 'Active filters',
+  emptyLabel: 'No matches',
+  resetLabel: 'Reset',
+  searchLabel: 'Search options',
+  selectedLabel: (count: number) => `${count.toLocaleString('en-US')} selected`,
+};
+
+declare global {
+  interface OakossUiStrings {
+    dataTableFilters: typeof defaultStrings;
+  }
+}
+
 // Picks the values a column shows, from the options in its meta; each count
 // follows the table's other filters.
 export function DataTableFacetedFilter({
   column: columnId,
   counts,
-  emptyLabel = 'No matches',
-  searchLabel = 'Search options',
+  emptyLabel,
+  searchLabel,
   searchThreshold = 7,
-  selectedLabel = defaultSelectedLabel,
+  selectedLabel,
   title,
 }: DataTableFacetedFilterProps) {
+  const strings = useStrings('dataTableFilters', defaultStrings);
   const table = useDataTableContext();
   const column = table.getColumn(columnId);
   const options = column?.columnDef.meta?.options;
@@ -110,14 +126,18 @@ export function DataTableFacetedFilter({
     >
       <FacetTrigger
         name={name}
-        selected={selected.length > 0 ? selectedLabel(selected.length) : null}
+        selected={
+          selected.length > 0
+            ? (selectedLabel ?? strings.selectedLabel)(selected.length)
+            : null
+        }
       />
       <ListBoxPopover className="w-60" kind="select">
         <OptionList
           count={count}
-          emptyLabel={emptyLabel}
+          emptyLabel={emptyLabel ?? strings.emptyLabel}
           options={options}
-          searchLabel={searchLabel}
+          searchLabel={searchLabel ?? strings.searchLabel}
           showsSearch={options.length > searchThreshold}
         />
       </ListBoxPopover>
@@ -130,10 +150,11 @@ export function DataTableFacetedFilter({
 // the search, then moves focus to the search field.
 export function DataTableFilterChips({
   className,
-  label = 'Active filters',
-  resetLabel = 'Reset',
+  label,
+  resetLabel,
   ...props
 }: DataTableFilterChipsProps) {
+  const strings = useStrings('dataTableFilters', defaultStrings);
   const table = useDataTableContext();
   const clearFilters = useClearFilters();
   const ref = useRef<HTMLDivElement>(null);
@@ -149,7 +170,7 @@ export function DataTableFilterChips({
     >
       {chips.length > 0 ? (
         <TagGroup
-          aria-label={label}
+          aria-label={label ?? strings.chipsLabel}
           items={chips}
           onRemove={(keys) => {
             removeChips(table, [...keys].map(String), chips, ref.current);
@@ -164,7 +185,7 @@ export function DataTableFilterChips({
         size="sm"
         variant="ghost"
       >
-        {resetLabel}
+        {resetLabel ?? strings.resetLabel}
       </Button>
     </div>
   );
@@ -246,10 +267,6 @@ function countOf(
     if (key !== undefined) facets.set(key, (facets.get(key) ?? 0) + total);
   }
   return (value) => facets.get(value) ?? 0;
-}
-
-function defaultSelectedLabel(count: number) {
-  return `${String(count)} selected`;
 }
 
 // React Aria names the trigger by the Select's label alone, which would leave

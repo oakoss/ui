@@ -16,8 +16,9 @@ import {
 import { useLocale } from 'react-aria-components';
 
 import * as Icon from '#/components/icons';
+import { useStrings } from '#/components/strings-provider';
 import { Button, type ButtonProps } from '#/components/ui/inputs/button';
-import { cn, cx } from '#/lib/cx';
+import { cn, cx, defined } from '#/lib/cx';
 
 export type CarouselApi = UseEmblaCarouselType[1];
 
@@ -73,6 +74,12 @@ const defaultMessages: CarouselMessages = {
   slideRole: 'slide',
 };
 
+declare global {
+  interface OakossUiStrings {
+    carousel: CarouselMessages;
+  }
+}
+
 const steps = {
   horizontal: {
     next: { icon: Icon.ChevronRight, place: 'inset-y-0 -end-12 my-auto' },
@@ -120,7 +127,8 @@ export function Carousel({
     plugins,
   );
   const state = useCarouselState(api);
-  const text = { ...defaultMessages, ...messages };
+  const own = defined({ ...messages });
+  const text = { ...useStrings('carousel', defaultMessages), ...own };
 
   useEffect(() => {
     if (api) setApi?.(api);

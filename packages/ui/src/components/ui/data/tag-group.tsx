@@ -12,10 +12,19 @@ import {
 import { tv, type VariantProps } from 'tailwind-variants/lite';
 
 import * as Icon from '#/components/icons';
+import { useStrings } from '#/components/strings-provider';
 import { FieldDescription, FieldLabel } from '#/components/ui/inputs/field';
 import { emptyState, itemTextValue } from '#/lib/collection';
 import { cn, cx, defined } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
+
+const defaultStrings = { emptyLabel: 'No tags' };
+
+declare global {
+  interface OakossUiStrings {
+    tagGroup: typeof defaultStrings;
+  }
+}
 
 const focusRing = cn(
   'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
@@ -124,12 +133,13 @@ export function TagGroup<T extends object>({
   className,
   dependencies,
   description,
-  emptyLabel = 'No tags',
+  emptyLabel,
   errorMessage,
   items,
   label,
   ...props
 }: TagGroupProps<T>) {
+  const strings = useStrings('tagGroup', defaultStrings);
   return (
     <AriaTagGroup
       className={cn('flex flex-col gap-2', className)}
@@ -144,7 +154,7 @@ export function TagGroup<T extends object>({
         {...defined({
           dependencies,
           items,
-          renderEmptyState: emptyState(emptyLabel),
+          renderEmptyState: emptyState(emptyLabel ?? strings.emptyLabel),
         })}
       >
         {children}

@@ -11,6 +11,7 @@ import {
 } from 'react';
 
 import * as Icon from '#/components/icons';
+import { useStrings } from '#/components/strings-provider';
 import {
   Table,
   TableHead,
@@ -24,9 +25,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '#/components/ui/overlays/dropdown-menu';
-import { cn } from '#/lib/cx';
+import { cn, defined } from '#/lib/cx';
 
-import { DataTableBody, type DataTableBodyLabels } from './data-table-cells';
+import {
+  DataTableBody,
+  type DataTableBodyLabels,
+  type DataTableStrings,
+  dataTableStrings,
+} from './data-table-cells';
 import {
   type DataTableError,
   dataTableStatus,
@@ -126,9 +132,10 @@ export function DataTableContent({
   linkedRowId,
   loadingLabel,
   noResultsLabel,
-  retryFailedLabel = 'Retry failed',
+  retryFailedLabel,
   ...props
 }: DataTableContentProps) {
+  const strings = useStrings('dataTable', dataTableStrings);
   const tableRef = useLinkedRow(linkedRowId, isLoading);
   const status = useStatus(error, isLoading);
   const canSelect = useDataTableContext().options.enableRowSelection !== false;
@@ -159,7 +166,7 @@ export function DataTableContent({
       <RetryAnnouncer
         isError={hasError(error)}
         isRefetching={isRefetching}
-        label={retryFailedLabel}
+        label={retryFailedLabel ?? strings.retryFailedLabel}
       />
     </>
   );
@@ -286,14 +293,53 @@ const sortNames = { asc: 'ascending', desc: 'descending' } as const;
 
 export type DataTableMessages = {
   page: (page: number, pageCount: number) => string;
-  results: (count: number) => string;
-  selected: (count: number) => string;
-  selectionCleared: string;
-  sorted: (column: string, direction: 'ascending' | 'descending') => string;
-  unsorted: string;
-};
+} & Pick<
+  DataTableStrings,
+  'results' | 'selected' | 'selectionCleared' | 'sorted' | 'unsorted'
+>;
+
+export type DataTableViewOptionsProps = { label?: string };
 
 type Snapshot = ReturnType<typeof snapshotOf>;
+
+// Sorting, paging, filtering and selecting change the table without moving
+// focus, so a polite live region says what changed. It compares with the
+// last render's values, as React suggests for state derived from changes.
+export function DataTableAnnouncer({
+  messages,
+}: {
+  messages: Partial<DataTableMessages> | undefined;
+}) {
+  const table = useDataTableContext();
+  const strings = useStrings('dataTable', dataTableStrings);
+  // Read out as DataTablePagination shows it.
+  const { pageLabel: page } = useStrings('dataTablePagination', {
+    pageLabel: defaultPageLabel,
+  });
+  const current = snapshotOf(table);
+  const [previous, setPrevious] = useState(current);
+  const [message, setMessage] = useState('');
+  const changed = new Set(
+    (['page', 'results', 'selected', 'sorting'] as const).filter(
+      (key) => current[key] !== previous[key],
+    ),
+  );
+  if (changed.size > 0) {
+    setPrevious(current);
+    setMessage(
+      describe(table, changed, current, {
+        ...strings,
+        page,
+        ...defined({ ...messages }),
+      }),
+    );
+  }
+  return (
+    <span className="sr-only" data-slot="data-table-announcer" role="status">
+      {message}
+    </span>
+  );
+}
 
 // Only the first sort column carries aria-sort, which ARIA allows on one
 // header at a time; later ones show their place in the order. A header
@@ -321,6 +367,58 @@ export function DataTableHead({ header, rowSpan = 1 }: DataTableHeadProps) {
         <FlexRender header={header} />
       )}
     </TableHead>
+  );
+}
+
+// Shows and hides the columns that can hide, staying open so several can
+// change at once. Display columns, such as selection and actions, stay.
+export function DataTableViewOptions({ label }: DataTableViewOptionsProps) {
+  const strings = useStrings('dataTable', dataTableStrings);
+  const table = useDataTableContext();
+  const columns = table
+    .getAllLeafColumns()
+    .filter((column) => column.accessorFn !== undefined && column.getCanHide());
+  const visible = columns
+    .filter((column) => column.getIsVisible())
+    .map((column) => column.id);
+
+  function show(keys: Selection) {
+    table.setColumnVisibility((previous) => ({
+      ...previous,
+      ...Object.fromEntries(
+        columns.map((column) => [
+          column.id,
+          keys === 'all' || keys.has(column.id),
+        ]),
+      ),
+    }));
+  }
+
+  return (
+    <DropdownMenuTrigger>
+      <Button
+        data-slot="data-table-view-options"
+        intent="neutral"
+        size="sm"
+        variant="outline"
+      >
+        <Icon.Columns aria-hidden data-icon="inline-start" />
+        {label ?? strings.columnsLabel}
+      </Button>
+      <DropdownMenu
+        onSelectionChange={show}
+        placement="bottom end"
+        selectedKeys={visible}
+        selectionMode="multiple"
+        shouldCloseOnSelect={false}
+      >
+        {columns.map((column) => (
+          <DropdownMenuItem id={column.id} key={column.id}>
+            {columnLabel(column)}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenu>
+    </DropdownMenuTrigger>
   );
 }
 
@@ -361,101 +459,6 @@ function DataTableSortButton({ header }: DataTableHeadProps) {
         </span>
       ) : null}
     </Button>
-  );
-}
-
-const defaultMessages: DataTableMessages = {
-  page: defaultPageLabel,
-  results: (count) => `${String(count)} ${count === 1 ? 'result' : 'results'}`,
-  selected: (count) =>
-    `${String(count)} ${count === 1 ? 'row' : 'rows'} selected`,
-  selectionCleared: 'Selection cleared',
-  sorted: (column, direction) => `Sorted by ${column}, ${direction}`,
-  unsorted: 'Sorting cleared',
-};
-
-export type DataTableViewOptionsProps = { label?: string };
-
-// Sorting, paging, filtering and selecting change the table without moving
-// focus, so a polite live region says what changed. It compares with the
-// last render's values, as React suggests for state derived from changes.
-export function DataTableAnnouncer({
-  messages,
-}: {
-  messages: Partial<DataTableMessages> | undefined;
-}) {
-  const table = useDataTableContext();
-  const current = snapshotOf(table);
-  const [previous, setPrevious] = useState(current);
-  const [message, setMessage] = useState('');
-  const changed = new Set(
-    (['page', 'results', 'selected', 'sorting'] as const).filter(
-      (key) => current[key] !== previous[key],
-    ),
-  );
-  if (changed.size > 0) {
-    setPrevious(current);
-    setMessage(
-      describe(table, changed, current, { ...defaultMessages, ...messages }),
-    );
-  }
-  return (
-    <span className="sr-only" data-slot="data-table-announcer" role="status">
-      {message}
-    </span>
-  );
-}
-
-// Shows and hides the columns that can hide, staying open so several can
-// change at once. Display columns, such as selection and actions, stay.
-export function DataTableViewOptions({
-  label = 'Columns',
-}: DataTableViewOptionsProps) {
-  const table = useDataTableContext();
-  const columns = table
-    .getAllLeafColumns()
-    .filter((column) => column.accessorFn !== undefined && column.getCanHide());
-  const visible = columns
-    .filter((column) => column.getIsVisible())
-    .map((column) => column.id);
-
-  function show(keys: Selection) {
-    table.setColumnVisibility((previous) => ({
-      ...previous,
-      ...Object.fromEntries(
-        columns.map((column) => [
-          column.id,
-          keys === 'all' || keys.has(column.id),
-        ]),
-      ),
-    }));
-  }
-
-  return (
-    <DropdownMenuTrigger>
-      <Button
-        data-slot="data-table-view-options"
-        intent="neutral"
-        size="sm"
-        variant="outline"
-      >
-        <Icon.Columns aria-hidden data-icon="inline-start" />
-        {label}
-      </Button>
-      <DropdownMenu
-        onSelectionChange={show}
-        placement="bottom end"
-        selectedKeys={visible}
-        selectionMode="multiple"
-        shouldCloseOnSelect={false}
-      >
-        {columns.map((column) => (
-          <DropdownMenuItem id={column.id} key={column.id}>
-            {columnLabel(column)}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenu>
-    </DropdownMenuTrigger>
   );
 }
 
