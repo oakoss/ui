@@ -32,17 +32,23 @@ export function StringsProvider({ children, strings }: StringsProviderProps) {
 }
 
 // A component's text: what the app's providers word, the nearest one first,
-// over the English defaults. A prop goes before it: `label ?? strings.label`.
+// over the English defaults. A prop goes before it: `label ?? strings.label`,
+// or `own` for several, where only undefined falls through.
 export function useStrings<
   G extends keyof OakossUiStrings,
   D extends Partial<Group<G>>,
->(group: G, defaults: D): D & Partial<Group<G>> {
+>(
+  group: G,
+  defaults: D,
+  own: { [K in keyof Group<G>]?: Group<G>[K] | undefined } = {},
+): D & Partial<Group<G>> {
   const layers = use(StringsContext);
   const text: object[] = [defaults];
   for (const layer of layers) {
     text.push(worded(layer[group] ?? {}, Object.assign({}, ...text)));
   }
-  return Object.assign({}, ...text);
+  const set = Object.entries(own).filter(([, value]) => value !== undefined);
+  return Object.assign({}, ...text, Object.fromEntries(set));
 }
 
 function isBlank(value: unknown) {
