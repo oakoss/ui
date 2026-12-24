@@ -8,7 +8,7 @@ import { TextField } from '@oakoss/ui/components/ui/inputs/text-field';
 import { useEffect, useRef, useState } from 'react';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 
-import { clickReal } from '#/helpers/press';
+import { clickReal } from '#/helpers/pointer';
 
 const meta = { title: 'Inputs/Form announcer' } satisfies Meta;
 

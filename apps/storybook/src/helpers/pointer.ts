@@ -6,7 +6,8 @@ declare module 'vitest/browser' {
 }
 
 // Storybook's userEvent dispatches on the element itself, so it never lands
-// on an overlay above it, such as a stretched link's.
+// on an overlay above it, such as a stretched link's, nor misses an element
+// that moves mid-press.
 export async function clickReal(element: Element) {
   let browser;
   try {
