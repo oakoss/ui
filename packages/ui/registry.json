@@ -2791,7 +2791,7 @@
       "type": "registry:item",
       "title": "Field Validation",
       "description": "What Form and the fields share to time errors under aria validation: when a field's errors show, the submit attempt, and a required field's missing value.",
-      "registryDependencies": ["oakoss/ui/field"],
+      "registryDependencies": ["oakoss/ui/field", "oakoss/ui/strings-provider"],
       "dependencies": ["react-aria", "react-aria-components"],
       "files": [
         {
@@ -2866,6 +2866,19 @@
           "path": "src/components/icon-placeholder.tsx",
           "type": "registry:component",
           "target": "@components/icon-placeholder.tsx"
+        }
+      ]
+    },
+    {
+      "name": "strings-provider",
+      "type": "registry:item",
+      "title": "Strings Provider",
+      "description": "StringsProvider: translate or reword the components' own text once for the whole app, from any i18n library, with useStrings, which the components read it through.",
+      "files": [
+        {
+          "path": "src/components/strings-provider.tsx",
+          "type": "registry:component",
+          "target": "@components/strings-provider.tsx"
         }
       ]
     },
@@ -3065,6 +3078,7 @@
         "oakoss/ui/theme",
         "oakoss/ui/cx",
         "oakoss/ui/scroll-region",
+        "oakoss/ui/strings-provider",
         "oakoss/ui/icons",
         "oakoss/ui/button"
       ],
@@ -3201,7 +3215,8 @@
         "oakoss/ui/scroll-region",
         "oakoss/ui/icons",
         "oakoss/ui/button",
-        "oakoss/ui/dialog"
+        "oakoss/ui/dialog",
+        "oakoss/ui/strings-provider"
       ],
       "dependencies": ["react-aria-components@^1.23"],
       "cssVars": { "theme": { "animate-drawer-backdrop": "drawer-backdrop" } },

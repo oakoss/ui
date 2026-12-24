@@ -42,9 +42,59 @@ alignment flip with `dir="rtl"`. Switch the demo to Arabic to see it.
 ## Strings
 
 React Aria translates its own strings, such as a search field's clear button,
-in over 30 languages. Text the components add themselves is a prop with an
-English default, so pass your translation, or wording you prefer, wherever you
-use the component:
+in over 30 languages. For the text our components add, wrap the app in
+`StringsProvider` once and pass your translations. It installs with every
+component that reads it:
+
+```tsx
+import { StringsProvider } from '@/components/strings-provider';
+
+<I18nProvider locale="fr-FR">
+  <StringsProvider strings={fr}>
+    <App />
+  </StringsProvider>
+</I18nProvider>;
+```
+
+Copy these English defaults, keep the groups for components you installed, and
+translate each line:
+
+```ts title="strings/fr.ts"
+export const fr = {
+  // Sheet and Drawer use these too.
+  dialog: { closeLabel: 'Close' },
+  // What a required field says when it's empty.
+  required: {
+    checkbox: 'Check this box.',
+    checkboxGroup: 'Select at least one option.',
+    comboBox: 'Select an option.',
+    dateField: 'Enter a date.',
+    datePicker: 'Enter a date.',
+    dateRangePicker: 'Enter a date range.',
+    numberField: 'Enter a number.',
+    radioGroup: 'Select an option.',
+    searchField: 'Enter a value.',
+    select: 'Select an option.',
+    switch: 'Turn this on.',
+    textField: 'Enter a value.',
+    timeField: 'Enter a time.',
+  },
+} satisfies OakossUiStrings;
+```
+
+`OakossUiStrings` is a global type, so there's nothing to import. `satisfies`
+makes TypeScript report any string you leave out, including those of a
+component you add later. It can't tell when a line is still in English. To
+translate only some strings, use `satisfies UiStrings` instead, imported from
+the provider's file; the rest stay English, and so does a blank one.
+
+A prop on one component wins over the provider, and a provider inside another
+changes only the strings it names. After adding a provider, remove any label
+props it now covers, or they keep their old wording.
+
+The close buttons of Dialog, Sheet and Drawer and the required messages read the
+provider so far. Other text, such as
+a button's `pendingLabel`, is a prop with an English default:
 
 ```tsx
 <Button isPending pendingLabel={t('saving')}>
@@ -52,8 +102,54 @@ use the component:
 </Button>
 ```
 
-Any i18n library works, since the components only take strings. To change a
-default everywhere, edit it in the copied component file.
+### With an i18n library
+
+Build the strings from your library's translate function. With i18next:
+
+```tsx
+import { type ReactNode, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { StringsProvider, type UiStrings } from '@/components/strings-provider';
+
+export function TranslatedStrings({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
+  const strings = useMemo(
+    (): UiStrings => ({
+      dialog: { closeLabel: t('close') },
+      required: { textField: t('enterValue') },
+    }),
+    [t],
+  );
+  return <StringsProvider strings={strings}>{children}</StringsProvider>;
+}
+```
+
+`useMemo` keeps every component that reads the strings from rendering again
+each time this one does, and the `UiStrings` return type catches a misspelled
+name.
+
+### Native validation
+
+With native validation, text, search and number fields and a single checkbox
+show the browser's own message, in the browser's language, until you word it
+with `requiredLabel` or the provider. Every other field shows our English until
+then.
+
+A field you build from its own parts, with `FieldError` among its children,
+always shows the browser's message; word it through `FieldError`.
+
+### Server components
+
+React Server Components aren't supported yet: no component has the
+`'use client'` directive. In an app that uses them, such as Next.js, render
+`StringsProvider` and its strings from your own client component. Strings with
+a value in them are functions, which can't pass from a server component.
+
+### Monorepos
+
+Keep one copy of the components per TypeScript project. Two copies at different
+versions declare the same strings twice, and TypeScript reports a conflict.
 
 ## Server rendering
 

@@ -287,6 +287,16 @@ const arbitraryValues: Record<string, string[]> = {
 
 const componentVariables = defineConfig({
   overrides: [
+    {
+      // Only an interface merges, so each component can add its strings; see
+      // components.md. strings-provider.test.ts fails on any other interface.
+      files: ['src/components/**/*.tsx'],
+      rules: { 'typescript/consistent-type-definitions': 'off' },
+    },
+    {
+      files: ['src/components/strings-provider.tsx'],
+      rules: { 'typescript/no-empty-object-type': 'off' },
+    },
     ...Object.entries(arbitraryValues).map(([file, allow]): OxlintOverride => ({
       files: [file],
       rules: { 'shadcn/no-arbitrary-values': ['error', { allow }] },

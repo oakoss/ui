@@ -23,7 +23,7 @@ export type SheetProps = {
   'aria-labelledby'?: string | undefined;
   children: ReactNode;
   className?: string;
-  closeLabel?: string;
+  closeLabel?: string | undefined;
   showCloseButton?: boolean;
   side?: SheetSide | undefined;
   size?: SheetSize;
@@ -86,7 +86,7 @@ export function Sheet({
   'aria-labelledby': ariaLabelledby,
   children,
   className,
-  closeLabel = 'Close',
+  closeLabel,
   isDismissable = true,
   showCloseButton = true,
   side = 'end',

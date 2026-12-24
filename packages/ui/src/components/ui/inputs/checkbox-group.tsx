@@ -27,8 +27,8 @@ import {
   requiredMessage,
 } from '#/components/ui/inputs/field';
 import {
-  labelOr,
   missingResult,
+  useRequiredLabel,
 } from '#/components/ui/inputs/report-value-missing';
 import {
   type ErrorTiming,
@@ -57,8 +57,6 @@ export type CheckboxGroupProps = {
 } & FieldMessages &
   Omit<AriaCheckboxGroupProps, 'children'>;
 
-const defaultRequiredLabel = 'Select at least one option.';
-
 const GroupContext = createContext<{
   targetSize: boolean;
   variant: 'card' | 'default';
@@ -74,13 +72,13 @@ export function CheckboxGroup({
   label,
   orientation = 'vertical',
   ref,
-  requiredLabel: requiredLabelProp,
+  requiredLabel,
   targetSize = true,
   variant = 'default',
   ...props
 }: CheckboxGroupProps) {
   const groupRef = useObjectRef(ref);
-  const requiredLabel = labelOr(requiredLabelProp, defaultRequiredLabel);
+  const missing = useRequiredLabel('checkboxGroup', requiredLabel);
   const gated = { ...props, ...useGroupGate(groupRef, props, errorTiming) };
   return (
     <AriaCheckboxGroup
@@ -95,7 +93,7 @@ export function CheckboxGroup({
         <>
           <ReportValueMissing
             groupRef={groupRef}
-            requiredLabel={requiredLabel}
+            requiredLabel={missing.label}
             slot={props.slot}
             validationBehavior={props.validationBehavior}
           />
@@ -105,7 +103,7 @@ export function CheckboxGroup({
         </>,
         {
           description,
-          errorMessage: errorMessage ?? requiredMessage(errors, requiredLabel),
+          errorMessage: errorMessage ?? requiredMessage(errors, missing.label),
           errors,
           label,
         },

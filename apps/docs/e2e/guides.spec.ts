@@ -18,6 +18,9 @@ test('the localization demo flips direction and translates strings', async ({
   // The app's own string, passed as a prop.
   const email = demo.getByRole('textbox', { name: 'البريد الإلكتروني' });
   await expect(email).toBeVisible();
+  // A component's own string, from StringsProvider.
+  await demo.getByRole('button', { name: 'حفظ' }).click();
+  await expect(demo.getByText('أدخل قيمة.')).toBeVisible();
   // React Aria's built-in string, translated with no work from the app.
   await expect(demo.getByRole('button', { name: 'مسح البحث' })).toBeAttached();
   // Logical padding: the search input's end padding (room for the clear
