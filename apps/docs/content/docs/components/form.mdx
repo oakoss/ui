@@ -109,10 +109,28 @@ errors another way, such as an error summary that takes focus itself.
 React Aria's `Form` passes validation to its fields, and in native validation
 focuses the first invalid field when the browser blocks a submit.
 
-This component adds, under aria validation:
+This component adds, in both:
+
+- **Closed sections:** when the first invalid field in page order is in a
+  closed Accordion or Collapsible, the form opens the section and focuses the
+  field. A disabled section opens too, or the form couldn't be submitted.
+  Under native validation, calling the form's `checkValidity()` yourself
+  counts as a submit, as it does for React Aria.
+- **Fields it can't show:** one hidden another way, such as in an inactive
+  tab's panel kept mounted with `shouldForceMount`, is skipped for the next
+  invalid field. If there's no other, its label and error are read out, so
+  show the user where it is yourself. An inactive tab's fields aren't on the
+  page by default, so nothing checks them.
+- **Leaving errors to you:** with `focusInvalid={false}`, sections stay closed
+  and the first error a submit shows is read out instead, unless React Aria
+  focuses its field, as it does a visible one under native validation. There,
+  calling `preventDefault` on a field's event in `onInvalid` leaves that field
+  to you, and the form goes to the next.
+
+And under aria validation:
 
 - **Focus on the first error:** after a submit attempt, focus moves to the
-  first visible invalid field in page order, including one joined to the form
+  first invalid field in page order, including one joined to the form
   by its `form` attribute. Screen readers then read its label and error. A
   date field takes focus at its first empty segment, and a radio group at its
   checked radio. The focus ring shows, as for keyboard focus. A Save draft
@@ -121,16 +139,13 @@ This component adds, under aria validation:
   Give fields a `scroll-margin-top` (`scroll-mt-*`) under a sticky header, so
   the header doesn't cover the focused field
   ([WCAG 2.4.11](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum)).
-- **Hidden fields:** an invalid field inside a closed accordion or tab panel
-  is skipped.
 - **Errors at commit:** a field isn't marked invalid (`aria-invalid`) while
   the user is still typing its first value; its error shows once they leave
   the field.
 - **Announced errors:** an error that shows once the user has left its field
   is read out politely, with the field's label, since their screen reader has
   moved on to the next field. Errors a submit attempt shows aren't: focus
-  moves to the first one. With `focusInvalid={false}`, the first of them is
-  read out instead. The form must use `validationBehavior="aria"` itself; a
+  moves to the first one. The form must use `validationBehavior="aria"` itself; a
   field that sets it inside a native form isn't announced.
 - **One submit at a time:** while the form is pending, it ignores another
   submit, such as Enter pressed in a text field. A submit it ignores runs no
@@ -181,7 +196,7 @@ A `<div>` that lays out the form's buttons in a row that wraps.
 ### useFocusInvalid
 
 Focuses the first invalid field of the form in `ref` after a submit attempt,
-as `Form` does.
+as `Form` does under aria validation, opening a closed section around it.
 
 #### Options
 
