@@ -12,23 +12,19 @@ import {
   intentStepRuleText,
 } from '@oakoss/tokens';
 
+import { recordExpansion, recordMarkdown } from './expansion-output';
 import {
-  type File,
-  type Node,
-  recordExpansion,
-  recordMarkdown,
-} from './expansion-output';
+  type Cell,
+  code,
+  own,
+  remarkElements,
+  searchable,
+  table,
+} from './remark-elements';
 import { tokenReference } from './token-reference';
 import { groupValues, type TokenValue } from './token-values';
 
-type Cell = Node | string;
-
 const family = families[axes.family.default];
-
-type TokenElement = {
-  attribute: string;
-  expand: (file: File, node: Node, value: string) => Node;
-};
 
 /**
 Writes `<TokenTable group>` into the `.md` output as a Markdown table of the
@@ -36,19 +32,7 @@ default family's light and dark values, while the page keeps the live
 table. Expands `<TokenRules set>` into a table on the page and in the
 output alike. Both give search one record per table row.
 */
-export function remarkTokenDocs() {
-  return (tree: Node, file: File) => {
-    transform(tree, (node, element) => {
-      const value = attribute(node, element.attribute);
-      if (value === undefined) {
-        throw new Error(`<${node.name}> needs a ${element.attribute}`);
-      }
-      return element.expand(file, node, value);
-    });
-  };
-}
-
-const elements: Record<string, TokenElement> = {
+export const remarkTokenDocs = remarkElements({
   TokenRules: {
     attribute: 'set',
     expand: (file, node, set) => {
@@ -66,7 +50,7 @@ const elements: Record<string, TokenElement> = {
       return searchable(node, rows);
     },
   },
-};
+});
 
 const ruleSets: Record<string, () => Cell[][]> = {
   charts: chartRows,
@@ -76,19 +60,8 @@ const ruleSets: Record<string, () => Cell[][]> = {
   neutral: neutralRows,
 };
 
-function attribute(node: Node, name: string): string | undefined {
-  const value = node.attributes?.find((entry) => entry.name === name)?.value;
-  return typeof value === 'string' ? value : undefined;
-}
-
 function cell(token: TokenValue | undefined): string {
   return `\`${token?.source ?? ''}\` \`${token?.color ?? ''}\``;
-}
-
-function cellText(cell: Cell): string {
-  return typeof cell === 'string'
-    ? cell.replaceAll('`', '')
-    : (cell.value ?? '');
 }
 
 function chartRows(): Cell[][] {
@@ -103,10 +76,6 @@ function chartRows(): Cell[][] {
         : seriesText(charts.series[index]),
     ]),
   ];
-}
-
-function code(value: string): Node {
-  return { type: 'inlineCode', value };
 }
 
 function contrastRows(): Cell[][] {
@@ -153,17 +122,6 @@ function described({
   return usage === undefined ? description : `${description} ${usage}`;
 }
 
-// Role descriptions mark names with backticks, so a string cell's
-// backticked parts become inline code.
-function inline(text: string): Node[] {
-  return text
-    .split('`')
-    .map((part, index) =>
-      index % 2 === 1 ? code(part) : { type: 'text', value: part },
-    )
-    .filter(({ value }) => value !== '');
-}
-
 function intentRows(): Cell[][] {
   const intentName = '{intent}';
   return [
@@ -176,14 +134,19 @@ function intentRows(): Cell[][] {
   ];
 }
 
+function markdownRow(row: Cell[]): string {
+  const cells = row.map((cell) =>
+    typeof cell === 'string' ? cell : `\`${cell.value ?? ''}\``,
+  );
+  return `| ${cells.join(' | ')} |`;
+}
+
 function markdownTable(rows: Cell[][]): string {
-  const line = (row: Cell[]) =>
-    `| ${row.map((cell) => (typeof cell === 'string' ? cell : `\`${cell.value ?? ''}\``)).join(' | ')} |`;
   const [head = [], ...body] = rows;
   return [
-    line(head),
+    markdownRow(head),
     `| ${head.map(() => '---').join(' | ')} |`,
-    ...body.map((row) => line(row)),
+    ...body.map((row) => markdownRow(row)),
   ].join('\n');
 }
 
@@ -201,36 +164,10 @@ function neutralRows(): Cell[][] {
   ];
 }
 
-// A table's own entry, so a name like `toString` isn't read off the prototype.
-function own<T>(table: Record<string, T>, key: string): T | undefined {
-  return Object.hasOwn(table, key) ? table[key] : undefined;
-}
-
-// Search indexes paragraphs, and a table has none, so each row becomes one.
-function searchable(node: Node, rows: Cell[][]): Node {
-  const contents = rows
-    .slice(1)
-    .map((row) => ({ content: row.map((cell) => cellText(cell)).join(' ') }));
-  return { ...node, data: { structuredData: { contents } } };
-}
-
 function seriesText(series: ChartSeries<string> | undefined): string {
   if (series === undefined) return '';
   const { hue, steps } = series;
   return `${hue} ${steps.light} (light), ${steps.dark} (dark)`;
-}
-
-function table(rows: Cell[][]): Node {
-  return {
-    children: rows.map((row) => ({
-      children: row.map((cell) => ({
-        children: typeof cell === 'string' ? inline(cell) : [cell],
-        type: 'tableCell',
-      })),
-      type: 'tableRow',
-    })),
-    type: 'table',
-  };
 }
 
 function tokenValues(groupId: string): Cell[][] {
@@ -244,19 +181,4 @@ function tokenValues(groupId: string): Cell[][] {
       token.description,
     ]),
   ];
-}
-
-function transform(
-  node: Node,
-  expand: (node: Node, element: TokenElement) => Node,
-): Node {
-  const element =
-    node.type === 'mdxJsxFlowElement' && node.name !== undefined
-      ? own(elements, node.name)
-      : undefined;
-  if (element !== undefined) return expand(node, element);
-  if (node.children) {
-    node.children = node.children.map((child) => transform(child, expand));
-  }
-  return node;
 }

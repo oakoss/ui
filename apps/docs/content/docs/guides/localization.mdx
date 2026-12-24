@@ -57,120 +57,10 @@ import { StringsProvider } from '@/components/strings-provider';
 ```
 
 Copy these English defaults, keep the groups for components you installed, and
-translate each line:
+translate each line. The [Strings](/docs/guides/strings) page says where each
+one shows:
 
-```ts title="strings/fr.ts"
-export const fr = {
-  button: { pendingLabel: 'Pending' },
-  carousel: {
-    carousel: 'carousel',
-    next: 'Next slide',
-    previous: 'Previous slide',
-    // The slides in view, such as [4, 5, 6].
-    showing: (slides, count) =>
-      slides.length === 1
-        ? `Slide ${slides[0]} of ${count}`
-        : `Slides ${slides.join(', ')} of ${count}`,
-    slide: (index, count) => `${index} of ${count}`,
-    slideRole: 'slide',
-  },
-  chart: {
-    categoryLabel: 'Category',
-    emptyLabel: 'No data',
-    errorLabel: 'The chart couldn’t load',
-    hiddenLabel: 'All series are hidden',
-    legendLabel: 'Series',
-    loadingLabel: 'Loading chart',
-    seriesLabel: 'Series',
-    tableLabel: 'View as table',
-    valueLabel: 'Value',
-  },
-  combobox: { clearLabel: 'Clear', emptyLabel: 'No results' },
-  command: {
-    emptyLabel: 'No results',
-    searchLabel: 'Search',
-    title: 'Command palette',
-  },
-  contextualHelp: { helpLabel: 'Help', infoLabel: 'Information' },
-  dataTable: {
-    actionsLabel: 'Actions',
-    clearFiltersLabel: 'Clear filters',
-    columnsLabel: 'Columns',
-    emptyLabel: 'No data.',
-    loadingLabel: 'Loading',
-    noResultsLabel: 'No results.',
-    results: (count) => `${count} ${count === 1 ? 'result' : 'results'}`,
-    retryFailedLabel: 'Retry failed',
-    selected: (count) => `${count} ${count === 1 ? 'row' : 'rows'} selected`,
-    selectionCleared: 'Selection cleared',
-    selectPageLabel: 'Select all on this page',
-    selectRowLabel: 'Select row',
-    // direction is always 'ascending' or 'descending', so translate it here.
-    sorted: (column, direction) =>
-      direction === 'ascending'
-        ? `Sorted by ${column}, ascending`
-        : `Sorted by ${column}, descending`,
-    unsorted: 'Sorting cleared',
-  },
-  dataTableActionBar: {
-    allSelectedLabel: (count) => `All ${count} selected`,
-    clearLabel: 'Clear selection',
-    hiddenLabel: (count) => `${count} hidden by filter`,
-    label: 'Selected rows',
-    selectAllLabel: (count) => `Select all ${count} matching`,
-    selectedLabel: (count) => `${count} selected`,
-  },
-  dataTableFilters: {
-    chipsLabel: 'Active filters',
-    emptyLabel: 'No matches',
-    resetLabel: 'Reset',
-    searchLabel: 'Search options',
-    selectedLabel: (count) => `${count} selected`,
-  },
-  dataTablePagination: {
-    firstLabel: 'First page',
-    lastLabel: 'Last page',
-    nextLabel: 'Next page',
-    pageLabel: (page, pageCount) => `Page ${page} of ${pageCount}`,
-    pageSizeLabel: 'Rows per page',
-    previousLabel: 'Previous page',
-  },
-  datePicker: { timeLabel: 'Time' },
-  dateRangePicker: { endTimeLabel: 'End time', startTimeLabel: 'Start time' },
-  // Sheet and Drawer use this too.
-  dialog: { closeLabel: 'Close' },
-  drawer: { handleLabel: 'Change height' },
-  pagination: {
-    ellipsisLabel: 'More pages',
-    label: 'Pagination',
-    nextText: 'Next',
-    // page is the link's text, so a string.
-    pageLabel: (page) => `Page ${page}`,
-    previousText: 'Previous',
-  },
-  // What a required field says when it's empty.
-  required: {
-    checkbox: 'Check this box.',
-    checkboxGroup: 'Select at least one option.',
-    combobox: 'Select an option.',
-    dateField: 'Enter a date.',
-    datePicker: 'Enter a date.',
-    dateRangePicker: 'Enter a date range.',
-    numberField: 'Enter a number.',
-    radioGroup: 'Select an option.',
-    searchField: 'Enter a value.',
-    select: 'Select an option.',
-    switch: 'Turn this on.',
-    textField: 'Enter a value.',
-    timeField: 'Enter a time.',
-  },
-  searchField: { label: 'Search' },
-  sidebar: { mobileLabel: 'Sidebar', toggleLabel: 'Toggle sidebar' },
-  // Calendar and Combobox use this too.
-  spinner: { label: 'Loading' },
-  tagGroup: { emptyLabel: 'No tags' },
-} satisfies OakossUiStrings;
-```
+<StringsFile />
 
 `OakossUiStrings` is a global type, so there's nothing to import. `satisfies`
 makes TypeScript report any string you leave out. That includes the strings of
@@ -197,8 +87,7 @@ comes from TanStack Charts and is always English.
 ### Plurals and numbers
 
 Strings with a value in them are functions given the raw number, so they can
-follow your language's rules. (Our own English writes "12,500 selected", with
-a separator.) English has two plural forms; Polish needs more:
+follow your language's rules. English has two plural forms; Polish needs more:
 
 ```ts
 const plural = new Intl.PluralRules('pl');

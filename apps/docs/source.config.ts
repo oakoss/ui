@@ -3,6 +3,7 @@ import { remarkAutoTypeTable } from 'fumadocs-typescript';
 
 import { codeThemes } from './src/lib/code-themes';
 import { remarkComponentDocs } from './src/lib/remark-component-docs';
+import { remarkStringDocs } from './src/lib/remark-string-docs';
 import { remarkTokenDocs } from './src/lib/remark-token-docs';
 import {
   remarkTypeTableMarkdown,
@@ -18,6 +19,7 @@ export default defineConfig({
       remarkTypeTableMarkdown,
       remarkComponentDocs,
       remarkTokenDocs,
+      remarkStringDocs,
     ],
   },
 });
