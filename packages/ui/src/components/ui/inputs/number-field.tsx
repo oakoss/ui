@@ -153,9 +153,13 @@ function InputForm({
   );
 }
 
-function isNativelyRequired(field: Element): boolean {
-  const input = field.querySelector<HTMLInputElement>('input:required');
-  return input?.willValidate === true && input.form?.noValidate === false;
+// By attribute, since a control named noValidate replaces the form's property.
+function isNativelyRequired(input: HTMLInputElement): boolean {
+  return (
+    input.required &&
+    input.willValidate &&
+    input.form?.hasAttribute('novalidate') === false
+  );
 }
 
 function NumberFieldGroup({
@@ -198,8 +202,6 @@ function readable(
 // commits it: a keyboard-shortcut attempt judges it, and empties the field when
 // it's no number, such as "-", since the form sends an empty value then.
 // Committing a typed number would clamp or snap it after the form has read it.
-// The browser let a required one through, since its text isn't empty, so that
-// submit stops and the browser reports the field once it's empty.
 function TrackTyped({
   fieldRef,
   liveRef,
@@ -209,7 +211,7 @@ function TrackTyped({
 }) {
   const state = use(NumberFieldStateContext);
   const readState = useEffectEvent(() => state);
-  const blockedRef = useRef<HTMLFormElement>(null);
+  const stopPartial = useEffectEvent(useStopPartial(state?.inputValue));
   useLayoutEffect(() => {
     liveRef.current = state === null ? null : { value: state.numberValue };
   });
@@ -218,15 +220,17 @@ function TrackTyped({
     const commit = (event: Event) => {
       const field = fieldRef.current;
       const typed = readState();
-      if (!field || !typed || event.target !== fieldForm(field)) return;
+      if (
+        !field ||
+        !typed ||
+        event.target !== fieldForm(field) ||
+        !isSubmitAttempt(event) ||
+        !Number.isNaN(typed.numberValue)
+      )
+        return;
       // Digits React Aria can't read are a number the field was given.
       const hasDigit = /\p{Nd}/u.test(typed.inputValue);
-      if (!isSubmitAttempt(event) || !Number.isNaN(typed.numberValue)) return;
-      if (!hasDigit && isNativelyRequired(field)) {
-        event.preventDefault();
-        event.stopPropagation();
-        blockedRef.current = fieldForm(field);
-      }
+      if (!hasDigit && typed.inputValue !== '') stopPartial(event);
       typed.commit(hasDigit ? undefined : '');
     };
     root.addEventListener('submit', commit, { capture: true });
@@ -234,10 +238,36 @@ function TrackTyped({
       root.removeEventListener('submit', commit, { capture: true });
     };
   }, [fieldRef]);
-  useEffect(() => {
-    const form = blockedRef.current;
-    blockedRef.current = null;
-    form?.reportValidity();
-  }, [state?.inputValue]);
   return null;
+}
+
+// The browser lets a required field through with a partial entry, since its
+// text isn't empty. Stops that submit, then has the browser report the field
+// once it's empty, which an app that holds the value may make it a moment
+// later, unless the user types, leaves the field or submits first.
+function useStopPartial(inputValue: string | undefined) {
+  const inputRef = useSlottedContext(InputContext)?.ref;
+  const readInput = () =>
+    inputRef && 'current' in inputRef ? inputRef.current : null;
+  const stoppedRef = useRef<HTMLInputElement>(null);
+  const forget = () => {
+    stoppedRef.current = null;
+  };
+  useEffect(() => {
+    if (stoppedRef.current?.reportValidity() === false) {
+      stoppedRef.current = null;
+    }
+  }, [inputValue]);
+  return (event: Event) => {
+    const input = readInput();
+    if (!input || !isNativelyRequired(input)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    stoppedRef.current = input;
+    // The stopped submit itself never gets as far as the form.
+    input.form?.addEventListener('submit', forget, { once: true });
+    for (const type of ['blur', 'input']) {
+      input.addEventListener(type, forget, { once: true });
+    }
+  };
 }

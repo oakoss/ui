@@ -207,6 +207,11 @@ export const Range: Story = {
 
 const onSubmit = fn(preventSubmit);
 
+const settle = () =>
+  new Promise((resolve) => {
+    setTimeout(resolve, 100);
+  });
+
 const quantity = (canvasElement: HTMLElement) => {
   const form = canvasElement.querySelector('form');
   const input = canvasElement.querySelector<HTMLInputElement>(
@@ -222,7 +227,7 @@ export const NativePartial: Story = {
   beforeEach: () => {
     onSubmit.mockClear();
   },
-  play: async ({ canvasElement }) => {
+  play: async ({ canvas, canvasElement }) => {
     const { form, input } = quantity(canvasElement);
     await userEvent.type(input, '-');
     form.requestSubmit();
@@ -232,17 +237,102 @@ export const NativePartial: Story = {
     await expect(input).toHaveValue('');
     await expect(input).toHaveFocus();
     await expect(onSubmit).not.toHaveBeenCalled();
+    // An optional field's partial entry is sent as empty.
     await userEvent.type(input, '-5');
+    await userEvent.type(canvas.getByRole('textbox', { name: 'Tip' }), '-');
     form.requestSubmit();
     await expect(onSubmit).toHaveBeenCalledOnce();
-    await userEvent.tab();
+    // The stopped submit was reported once: emptying the field is no error.
+    await userEvent.clear(input);
+    await settle();
     await expect(rootOf(canvasElement)).not.toHaveAttribute('data-invalid');
+    form.noValidate = true;
+    await userEvent.type(input, '-');
+    form.requestSubmit();
+    await expect(onSubmit).toHaveBeenCalledTimes(2);
   },
   render: () => (
     <Form onSubmit={onSubmit}>
       <NumberField isRequired label="Quantity" name="quantity" />
+      <NumberField label="Tip" name="tip" />
     </Form>
   ),
+};
+
+// An app that holds the value may empty the field a moment later; the error
+// waits for it.
+export const NativePartialHeld: Story = {
+  beforeEach: () => {
+    onSubmit.mockClear();
+  },
+  play: async ({ canvasElement }) => {
+    const { form, input } = quantity(canvasElement);
+    await userEvent.clear(input);
+    await userEvent.type(input, '-');
+    form.requestSubmit();
+    await waitFor(async () => {
+      await expect(rootOf(canvasElement)).toHaveAttribute('data-invalid');
+    });
+    await expect(input).toHaveValue('');
+    await expect(onSubmit).not.toHaveBeenCalled();
+  },
+  render: function Held() {
+    const [value, setValue] = useState(5);
+    return (
+      <Form onSubmit={onSubmit}>
+        <NumberField
+          isRequired
+          label="Quantity"
+          onChange={(next) => {
+            setTimeout(() => {
+              setValue(next);
+            }, 50);
+          }}
+          value={value}
+        />
+      </Form>
+    );
+  },
+};
+
+// An app that puts its own number in place of a partial entry leaves nothing to
+// report, then or once a later submit empties the field.
+export const NativePartialReplaced: Story = {
+  play: async ({ canvas, canvasElement }) => {
+    const { form, input } = quantity(canvasElement);
+    await userEvent.clear(input);
+    await userEvent.type(input, '-');
+    form.requestSubmit();
+    await waitFor(() => expect(input).toHaveValue('0'));
+    form.requestSubmit();
+    await expect(await canvas.findByText('Saved')).toBeVisible();
+    await waitFor(() => expect(input).toHaveValue(''));
+    await settle();
+    await expect(rootOf(canvasElement)).not.toHaveAttribute('data-invalid');
+  },
+  render: function Replaced() {
+    const [value, setValue] = useState(5);
+    const [isSaved, setIsSaved] = useState(false);
+    return (
+      <Form
+        onSubmit={(event) => {
+          event.preventDefault();
+          setIsSaved(true);
+          setValue(NaN);
+        }}
+      >
+        <NumberField
+          isRequired
+          label="Quantity"
+          onChange={(next) => {
+            setValue(Number.isNaN(next) ? 0 : next);
+          }}
+          value={value}
+        />
+        {isSaved ? <p>Saved</p> : null}
+      </Form>
+    );
+  },
 };
 
 // A field outside the form it names blocks its submit, as one inside does.

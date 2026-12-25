@@ -19,6 +19,7 @@ import {
   DatePickerStateContext,
   DateRangePickerContext,
   DateRangePickerStateContext,
+  FieldErrorContext,
   FormContext,
   NumberFieldContext,
   RadioGroupContext,
@@ -88,7 +89,7 @@ const validity = {
 // InputGroup's slots, named here so a field needn't install InputGroup.
 export type FieldRequirementProps = {
   end?: ReactNode;
-  ref?: Ref<HTMLDivElement>;
+  ref?: Ref<HTMLDivElement> | undefined;
   requiredLabel?: string;
   start?: ReactNode;
 } & FieldMessages &
@@ -375,7 +376,13 @@ export function useValueMissing<
       validation={validation}
     />
   );
-  return { fieldRef, messages, props, report };
+  // For a custom layout, which has no other way to the default error's words.
+  const layout = (content: ReactNode) => (
+    <WordedErrors label={missingLabel}>
+      {withReport(content, report)}
+    </WordedErrors>
+  );
+  return { fieldRef, layout, messages, props, report };
 }
 
 export function withReport(content: ReactNode, report: ReactNode) {
@@ -418,6 +425,28 @@ function ReportValueMissing<S extends ValidationState>({
       state?.updateValidation(missingResult(isMissing, requiredLabel));
   });
   return null;
+}
+
+// Has the FieldError inside word a missing value as the field's own does, in
+// place of the browser's message.
+function WordedErrors({
+  children,
+  label,
+}: {
+  children: ReactNode;
+  label: string;
+}) {
+  const validation = use(FieldErrorContext);
+  const isMissing = validation?.validationDetails.valueMissing === true;
+  return (
+    <FieldErrorContext
+      value={
+        isMissing ? { ...validation, validationErrors: [label] } : validation
+      }
+    >
+      {children}
+    </FieldErrorContext>
+  );
 }
 
 const requiredField = <V, C extends ValueProps<V>>(

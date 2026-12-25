@@ -94,9 +94,7 @@ export const CustomRoots: Story = {
       rootOf(canvasElement, 'select'),
       rootOf(canvasElement, 'combobox'),
     ];
-    for (const root of roots) {
-      await expect(root).not.toHaveAttribute('data-invalid');
-    }
+    await expect(canvasElement.querySelector('[data-invalid]')).toBeNull();
     const save = canvas.getByRole('button', { name: 'Save' });
     await userEvent.click(save);
     for (const root of roots) {
@@ -104,6 +102,7 @@ export const CustomRoots: Story = {
     }
     await expect(canvas.getByText('Pick a fruit.')).toBeVisible();
     await expect(canvas.getByText('Select an option.')).toBeVisible();
+    await expect(canvas.getAllByText('Out of stock.')).toHaveLength(2);
     await userEvent.click(canvas.getByRole('button', { name: /Fruit/u }));
     await userEvent.click(await screen.findByRole('option', { name: 'Apple' }));
     await expect(roots[0]).not.toHaveAttribute('data-invalid');
@@ -127,6 +126,61 @@ export const CustomRoots: Story = {
       </SelectRoot>
       <ComboboxRoot isRequired>
         <FieldLabel>Color</FieldLabel>
+        <Input />
+        <FieldError />
+        <ComboboxContent>
+          <ComboboxList>
+            <ComboboxItem id="red">Red</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </ComboboxRoot>
+      <SelectRoot defaultValue="kiwi" validate={() => 'Out of stock.'}>
+        <FieldLabel>Snack</FieldLabel>
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <FieldError />
+        <SelectContent>
+          <SelectItem id="kiwi">Kiwi</SelectItem>
+        </SelectContent>
+      </SelectRoot>
+      <ComboboxRoot defaultValue="blue" validate={() => 'Out of stock.'}>
+        <FieldLabel>Trim</FieldLabel>
+        <Input />
+        <FieldError />
+        <ComboboxContent>
+          <ComboboxList>
+            <ComboboxItem id="blue">Blue</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </ComboboxRoot>
+      <Button type="submit">Save</Button>
+    </Form>
+  ),
+};
+
+// Under the browser's own validation the roots word it too, and ComboboxRoot
+// takes several options.
+export const CustomRootsNative: Story = {
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+    await expect(await canvas.findByText('Pick a fruit.')).toBeVisible();
+    await expect(canvas.getByText('Select an option.')).toBeVisible();
+  },
+  render: () => (
+    <Form className="flex flex-col items-start gap-4" onSubmit={preventSubmit}>
+      <SelectRoot isRequired requiredLabel="Pick a fruit.">
+        <FieldLabel>Fruit</FieldLabel>
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <FieldError />
+        <SelectContent>
+          <SelectItem id="apple">Apple</SelectItem>
+        </SelectContent>
+      </SelectRoot>
+      <ComboboxRoot isRequired selectionMode="multiple">
+        <FieldLabel>Colors</FieldLabel>
         <Input />
         <FieldError />
         <ComboboxContent>

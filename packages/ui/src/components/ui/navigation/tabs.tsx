@@ -88,7 +88,7 @@ export function TabsContent({
   className,
   ref,
   ...props
-}: { ref?: Ref<HTMLDivElement> } & AriaTabPanelProps) {
+}: { ref?: Ref<HTMLDivElement> | undefined } & AriaTabPanelProps) {
   const { id, shouldForceMount } = props;
   const panelRef = useObjectRef(ref);
   const state = use(TabListStateContext);

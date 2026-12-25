@@ -38,7 +38,6 @@ import {
 import {
   missingFields,
   useValueMissing,
-  withReport,
 } from '#/components/ui/inputs/report-value-missing';
 import { cx, defined } from '#/lib/cx';
 
@@ -74,7 +73,7 @@ export type SelectProps<T extends object, M extends Mode = 'single'> = {
 
 export type SelectRootProps<T extends object, M extends Mode = 'single'> = {
   errorTiming?: ErrorTiming;
-  ref?: Ref<HTMLDivElement>;
+  ref?: Ref<HTMLDivElement> | undefined;
   requiredLabel?: string;
 } & AriaSelectProps<T, M>;
 
@@ -156,9 +155,7 @@ export function SelectRoot<T extends object, M extends Mode = 'single'>({
   const { props, ...missing } = useValueMissing(missingFields.select, rest);
   return (
     <AriaSelect<T, M> data-slot="select" {...props} ref={missing.fieldRef}>
-      {composeRenderProps(children, (content) =>
-        withReport(content, missing.report),
-      )}
+      {composeRenderProps(children, missing.layout)}
     </AriaSelect>
   );
 }

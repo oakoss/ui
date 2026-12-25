@@ -46,7 +46,6 @@ import {
 import {
   missingFields,
   useValueMissing,
-  withReport,
 } from '#/components/ui/inputs/report-value-missing';
 import { cn, cx, defined } from '#/lib/cx';
 
@@ -84,11 +83,14 @@ export type ComboboxProps<T extends object> = {
   Options<T> &
   Parts;
 
-export type ComboboxRootProps<T extends object> = {
+// Combobox chooses one option; a custom layout can choose several.
+export type ComboboxRootProps<T extends object, M extends Mode = 'single'> = {
   errorTiming?: ErrorTiming;
-  ref?: Ref<HTMLDivElement>;
+  ref?: Ref<HTMLDivElement> | undefined;
   requiredLabel?: string;
-} & AriaComboBoxProps<T>;
+} & AriaComboBoxProps<T, M>;
+
+type Mode = 'multiple' | 'single';
 
 type Options<T extends object> =
   | ({
@@ -184,16 +186,14 @@ export function ComboboxList<T extends object>({
 
 // React Aria's ComboBox for a custom layout, which reports a missing value and
 // times its errors as Combobox does.
-export function ComboboxRoot<T extends object>({
+export function ComboboxRoot<T extends object, M extends Mode = 'single'>({
   children,
   ...rest
-}: ComboboxRootProps<T>) {
+}: ComboboxRootProps<T, M>) {
   const { props, ...missing } = useValueMissing(missingFields.comboBox, rest);
   return (
-    <AriaComboBox<T> data-slot="combobox" {...props} ref={missing.fieldRef}>
-      {composeRenderProps(children, (content) =>
-        withReport(content, missing.report),
-      )}
+    <AriaComboBox<T, M> data-slot="combobox" {...props} ref={missing.fieldRef}>
+      {composeRenderProps(children, missing.layout)}
     </AriaComboBox>
   );
 }
