@@ -9,6 +9,7 @@ import {
   SelectValue as AriaSelectValue,
   type SelectValueProps as AriaSelectValueProps,
   ButtonContext,
+  composeRenderProps,
   FieldErrorContext,
   useSlottedContext,
 } from 'react-aria-components';
@@ -37,6 +38,7 @@ import {
 import {
   missingFields,
   useValueMissing,
+  withReport,
 } from '#/components/ui/inputs/report-value-missing';
 import { cx, defined } from '#/lib/cx';
 
@@ -59,7 +61,7 @@ export type SelectContentProps<T extends object> = ListBoxOptions<T> &
 export type SelectItemProps<T extends object = object> = ListBoxItemProps<T>;
 
 // The children are the options; label, description and errors sit around the
-// trigger. A custom layout composes these parts inside React Aria's Select.
+// trigger. A custom layout composes these parts inside SelectRoot.
 export type SelectProps<T extends object, M extends Mode = 'single'> = {
   errorTiming?: ErrorTiming;
   ref?: Ref<HTMLDivElement>;
@@ -69,6 +71,12 @@ export type SelectProps<T extends object, M extends Mode = 'single'> = {
   InputGroupSlots &
   ListBoxOptions<T> &
   Omit<AriaSelectProps<T, M>, 'children'>;
+
+export type SelectRootProps<T extends object, M extends Mode = 'single'> = {
+  errorTiming?: ErrorTiming;
+  ref?: Ref<HTMLDivElement>;
+  requiredLabel?: string;
+} & AriaSelectProps<T, M>;
 
 export type SelectTriggerProps = {
   children?: ReactNode;
@@ -137,6 +145,22 @@ export function SelectHeader(props: AriaHeaderProps) {
 // The trigger shows an option's label without its description.
 export function SelectItem<T extends object>(props: SelectItemProps<T>) {
   return <ListBoxItem<T> kind="select" {...props} />;
+}
+
+// React Aria's Select for a custom layout, which reports a missing value and
+// times its errors as Select does.
+export function SelectRoot<T extends object, M extends Mode = 'single'>({
+  children,
+  ...rest
+}: SelectRootProps<T, M>) {
+  const { props, ...missing } = useValueMissing(missingFields.select, rest);
+  return (
+    <AriaSelect<T, M> data-slot="select" {...props} ref={missing.fieldRef}>
+      {composeRenderProps(children, (content) =>
+        withReport(content, missing.report),
+      )}
+    </AriaSelect>
+  );
 }
 
 export function SelectSection<T extends object>(

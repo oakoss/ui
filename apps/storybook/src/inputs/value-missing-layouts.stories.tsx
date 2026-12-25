@@ -3,7 +3,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
   Combobox,
+  ComboboxContent,
   ComboboxItem,
+  ComboboxList,
+  ComboboxRoot,
 } from '@oakoss/ui/components/ui/inputs/combobox';
 import {
   DateField,
@@ -14,10 +17,18 @@ import {
   DatePickerGroup,
 } from '@oakoss/ui/components/ui/inputs/date-picker';
 import { FieldError, FieldLabel } from '@oakoss/ui/components/ui/inputs/field';
-import { Select, SelectItem } from '@oakoss/ui/components/ui/inputs/select';
+import { Input } from '@oakoss/ui/components/ui/inputs/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectRoot,
+  SelectTrigger,
+  SelectValue,
+} from '@oakoss/ui/components/ui/inputs/select';
 import { TimeField } from '@oakoss/ui/components/ui/inputs/time-field';
 import { Form } from 'react-aria-components';
-import { expect, userEvent, waitFor } from 'storybook/test';
+import { expect, screen, userEvent, waitFor } from 'storybook/test';
 
 const meta = { title: 'Inputs/Value missing/Layouts' } satisfies Meta;
 
@@ -70,6 +81,60 @@ export const CustomChildren: Story = {
         </DatePickerGroup>
         <FieldError />
       </DatePicker>
+      <Button type="submit">Save</Button>
+    </Form>
+  ),
+};
+
+// The roots report as Select and Combobox do: only after an attempt, in the
+// app's words or ours, until the field is filled.
+export const CustomRoots: Story = {
+  play: async ({ canvas, canvasElement }) => {
+    const roots = [
+      rootOf(canvasElement, 'select'),
+      rootOf(canvasElement, 'combobox'),
+    ];
+    for (const root of roots) {
+      await expect(root).not.toHaveAttribute('data-invalid');
+    }
+    const save = canvas.getByRole('button', { name: 'Save' });
+    await userEvent.click(save);
+    for (const root of roots) {
+      await expect(root).toHaveAttribute('data-invalid', 'true');
+    }
+    await expect(canvas.getByText('Pick a fruit.')).toBeVisible();
+    await expect(canvas.getByText('Select an option.')).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: /Fruit/u }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Apple' }));
+    await expect(roots[0]).not.toHaveAttribute('data-invalid');
+    await expect(roots[1]).toHaveAttribute('data-invalid', 'true');
+  },
+  render: () => (
+    <Form
+      className="flex flex-col items-start gap-4"
+      onSubmit={preventSubmit}
+      validationBehavior="aria"
+    >
+      <SelectRoot isRequired requiredLabel="Pick a fruit.">
+        <FieldLabel>Fruit</FieldLabel>
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <FieldError />
+        <SelectContent>
+          <SelectItem id="apple">Apple</SelectItem>
+        </SelectContent>
+      </SelectRoot>
+      <ComboboxRoot isRequired>
+        <FieldLabel>Color</FieldLabel>
+        <Input />
+        <FieldError />
+        <ComboboxContent>
+          <ComboboxList>
+            <ComboboxItem id="red">Red</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </ComboboxRoot>
       <Button type="submit">Save</Button>
     </Form>
   ),
