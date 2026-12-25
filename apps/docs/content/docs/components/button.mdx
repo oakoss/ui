@@ -9,6 +9,7 @@ import { ButtonCustomColors } from '#/components/demos/button-custom-colors';
 import { ButtonDemo } from '#/components/demos/button-demo';
 import { ButtonIconOnly } from '#/components/demos/button-icon-only';
 import { ButtonLinks } from '#/components/demos/button-links';
+import { ButtonLongLabel } from '#/components/demos/button-long-label';
 import { ButtonPending } from '#/components/demos/button-pending';
 import { ButtonVariants } from '#/components/demos/button-variants';
 
@@ -40,6 +41,32 @@ import { Button } from '#/components/ui/inputs/button';
 
 <ComponentPreview name="button-variants">
   <ButtonVariants />
+</ComponentPreview>
+
+Pick the look by how much the action matters on its screen:
+
+- **`solid`:** the one main action, such as Save. Two side by side compete, so
+  give the second another look.
+- **`soft` or `outline`:** actions beside the main one, such as Cancel or
+  Export. Use one of the two throughout an app; `outline` stands out more on a
+  tinted surface.
+- **`ghost`:** actions that repeat or sit in a toolbar, table row or card,
+  where a border on each would be noise.
+- **`link`:** a minor action inside text or beside a field. It still acts like
+  a button; to go to another page, use a [link](#links).
+
+A destructive action takes `intent="destructive"` in whichever look its place
+calls for.
+
+### Long labels
+
+A label wraps and the button grows once it's as wide as its container, so
+translated text and text enlarged to 200% stay readable. In a row, let the
+buttons wrap too, with `flex-wrap`. A link styled with `buttonStyles` keeps one
+line.
+
+<ComponentPreview name="button-long-label">
+  <ButtonLongLabel />
 </ComponentPreview>
 
 ### Custom colors

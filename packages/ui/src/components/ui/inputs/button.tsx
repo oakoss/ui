@@ -32,7 +32,8 @@ const defaults = {
 const styles = tv({
   base: [
     'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
-    'relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-control border border-transparent text-ui font-medium whitespace-nowrap transition select-none',
+    // Each size's h-fit keeps a taller neighbor in a row from stretching it.
+    'relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-control border border-transparent text-center text-ui font-medium whitespace-nowrap transition select-none',
     // React Aria keeps an open overlay's trigger pressed and places a popup from
     // its box as it opens, so an open trigger snaps to full size, unanimated.
     'not-data-rac:active:scale-97 disabled:pointer-events-none disabled:opacity-50 aria-expanded:transition-colors pending:cursor-default pressed:scale-97 pressed:aria-expanded:scale-100',
@@ -68,9 +69,9 @@ const styles = tv({
       icon: 'size-control',
       'icon-lg': 'size-control-lg',
       'icon-sm': 'size-control-sm',
-      lg: 'h-control-lg px-control-x has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2',
-      md: 'h-control px-control-x has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2',
-      sm: 'h-control-sm gap-1.5 px-control-x has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5',
+      lg: 'h-fit min-h-control-lg px-control-x py-1 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2',
+      md: 'h-fit min-h-control px-control-x py-1 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2',
+      sm: 'h-fit min-h-control-sm gap-1.5 px-control-x py-0.5 has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5',
     },
     targetSize: {
       false: '',
@@ -136,7 +137,10 @@ export function Button({
       data-slot="button"
       {...props}
       className={cx(
-        styles({ fullWidth, intent, size, targetSize, variant }),
+        cn(
+          styles({ fullWidth, intent, size, targetSize, variant }),
+          'max-w-full whitespace-normal',
+        ),
         className,
       )}
       data-intent={intent ?? defaults.intent}
@@ -147,14 +151,7 @@ export function Button({
     >
       {composeRenderProps(children, (resolved, { isPending }) => (
         <>
-          <span
-            className={cn(
-              'inline-flex items-center justify-center gap-[inherit]',
-              isPending && 'opacity-0',
-            )}
-          >
-            {resolved}
-          </span>
+          <Label isPending={isPending}>{resolved}</Label>
           {isPending ? <PendingLoader label={pendingLabel} /> : null}
         </>
       ))}
@@ -176,6 +173,27 @@ export function OverlayButtons({ children }: { children: ReactNode }) {
     <ButtonStyleContext value={{}}>
       <FormPendingContext value={false}>{children}</FormPendingContext>
     </ButtonStyleContext>
+  );
+}
+
+// w-max keeps a squeezed wrapper or table cell as wide as the label, which wraps
+// only where the button meets its container's edge.
+function Label({
+  children,
+  isPending,
+}: {
+  children: ReactNode;
+  isPending: boolean;
+}) {
+  return (
+    <span
+      className={cn(
+        'inline-flex w-max max-w-full items-center justify-center gap-[inherit]',
+        isPending && 'opacity-0',
+      )}
+    >
+      {children}
+    </span>
   );
 }
 
