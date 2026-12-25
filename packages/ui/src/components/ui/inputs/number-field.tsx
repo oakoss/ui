@@ -6,12 +6,15 @@ import {
   useEffect,
   useEffectEvent,
   useLayoutEffect,
+  useRef,
 } from 'react';
 import {
   Button as AriaButton,
   NumberField as AriaNumberField,
   type NumberFieldProps as AriaNumberFieldProps,
+  InputContext,
   NumberFieldStateContext,
+  useSlottedContext,
 } from 'react-aria-components';
 
 import * as Icon from '#/components/icons';
@@ -75,6 +78,12 @@ export function NumberField({
   ...props
 }: NumberFieldProps) {
   const required = useRequiredValue(requiredFields.number, props);
+  const control = (content: ReactNode) => (
+    <InputForm form={props.form}>
+      {content}
+      <TrackTyped fieldRef={required.fieldProps.ref} liveRef={required.live} />
+    </InputForm>
+  );
   return (
     <AriaNumberField
       {...required.props}
@@ -83,30 +92,18 @@ export function NumberField({
       {...required.fieldProps}
       {...defined({ formatOptions: readable(formatOptions) })}
     >
-      {children === undefined ? (
-        fieldLayout(
-          <>
-            <NumberFieldGroup
-              placeholder={placeholder}
-              size={size}
-              steppers={steppers}
-            />
-            <TrackTyped
-              fieldRef={required.fieldProps.ref}
-              liveRef={required.live}
-            />
-          </>,
-          required.messages,
-        )
-      ) : (
-        <>
-          {children}
-          <TrackTyped
-            fieldRef={required.fieldProps.ref}
-            liveRef={required.live}
-          />
-        </>
-      )}
+      {children === undefined
+        ? fieldLayout(
+            control(
+              <NumberFieldGroup
+                placeholder={placeholder}
+                size={size}
+                steppers={steppers}
+              />,
+            ),
+            required.messages,
+          )
+        : control(children)}
     </AriaNumberField>
   );
 }
@@ -137,6 +134,28 @@ export function NumberFieldStepper({
       </AriaButton>
     </span>
   );
+}
+
+// React Aria gives `form` only to the hidden input that submits the number, so
+// the browser would never check the visible one with the form it names.
+function InputForm({
+  children,
+  form,
+}: {
+  children: ReactNode;
+  form: string | undefined;
+}) {
+  const input = useSlottedContext(InputContext);
+  return (
+    <InputContext value={{ ...input, ...defined({ form }) }}>
+      {children}
+    </InputContext>
+  );
+}
+
+function isNativelyRequired(field: Element): boolean {
+  const input = field.querySelector<HTMLInputElement>('input:required');
+  return input?.willValidate === true && input.form?.noValidate === false;
 }
 
 function NumberFieldGroup({
@@ -179,6 +198,8 @@ function readable(
 // commits it: a keyboard-shortcut attempt judges it, and empties the field when
 // it's no number, such as "-", since the form sends an empty value then.
 // Committing a typed number would clamp or snap it after the form has read it.
+// The browser let a required one through, since its text isn't empty, so that
+// submit stops and the browser reports the field once it's empty.
 function TrackTyped({
   fieldRef,
   liveRef,
@@ -188,6 +209,7 @@ function TrackTyped({
 }) {
   const state = use(NumberFieldStateContext);
   const readState = useEffectEvent(() => state);
+  const blockedRef = useRef<HTMLFormElement>(null);
   useLayoutEffect(() => {
     liveRef.current = state === null ? null : { value: state.numberValue };
   });
@@ -199,14 +221,23 @@ function TrackTyped({
       if (!field || !typed || event.target !== fieldForm(field)) return;
       // Digits React Aria can't read are a number the field was given.
       const hasDigit = /\p{Nd}/u.test(typed.inputValue);
-      if (isSubmitAttempt(event) && Number.isNaN(typed.numberValue)) {
-        typed.commit(hasDigit ? undefined : '');
+      if (!isSubmitAttempt(event) || !Number.isNaN(typed.numberValue)) return;
+      if (!hasDigit && isNativelyRequired(field)) {
+        event.preventDefault();
+        event.stopPropagation();
+        blockedRef.current = fieldForm(field);
       }
+      typed.commit(hasDigit ? undefined : '');
     };
     root.addEventListener('submit', commit, { capture: true });
     return () => {
       root.removeEventListener('submit', commit, { capture: true });
     };
   }, [fieldRef]);
+  useEffect(() => {
+    const form = blockedRef.current;
+    blockedRef.current = null;
+    form?.reportValidity();
+  }, [state?.inputValue]);
   return null;
 }

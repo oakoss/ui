@@ -6,7 +6,7 @@ import { Form } from '@oakoss/ui/components/ui/inputs/form';
 import { Input } from '@oakoss/ui/components/ui/inputs/input';
 import { NumberField } from '@oakoss/ui/components/ui/inputs/number-field';
 import { useState } from 'react';
-import { expect, userEvent, waitFor } from 'storybook/test';
+import { expect, fn, userEvent, waitFor } from 'storybook/test';
 
 const meta = { title: 'Inputs/Value missing/Number' } satisfies Meta;
 
@@ -202,5 +202,79 @@ export const Range: Story = {
       <NumberField commitBehavior="validate" label="Optional" maxValue={10} />
       <Button type="submit">Save</Button>
     </Form>
+  ),
+};
+
+const onSubmit = fn(preventSubmit);
+
+const quantity = (canvasElement: HTMLElement) => {
+  const form = canvasElement.querySelector('form');
+  const input = canvasElement.querySelector<HTMLInputElement>(
+    ':scope [data-slot="number-field"] input[type="text"]',
+  );
+  if (!form || !input) throw new Error('No form');
+  return { form, input };
+};
+
+// The browser takes "-" for a value, so a shortcut's submit would send an empty
+// one. The field empties, says it's required, and lets a number through.
+export const NativePartial: Story = {
+  beforeEach: () => {
+    onSubmit.mockClear();
+  },
+  play: async ({ canvasElement }) => {
+    const { form, input } = quantity(canvasElement);
+    await userEvent.type(input, '-');
+    form.requestSubmit();
+    await waitFor(async () => {
+      await expect(rootOf(canvasElement)).toHaveAttribute('data-invalid');
+    });
+    await expect(input).toHaveValue('');
+    await expect(input).toHaveFocus();
+    await expect(onSubmit).not.toHaveBeenCalled();
+    await userEvent.type(input, '-5');
+    form.requestSubmit();
+    await expect(onSubmit).toHaveBeenCalledOnce();
+    await userEvent.tab();
+    await expect(rootOf(canvasElement)).not.toHaveAttribute('data-invalid');
+  },
+  render: () => (
+    <Form onSubmit={onSubmit}>
+      <NumberField isRequired label="Quantity" name="quantity" />
+    </Form>
+  ),
+};
+
+// A field outside the form it names blocks its submit, as one inside does.
+export const FormOwner: Story = {
+  beforeEach: () => {
+    onSubmit.mockClear();
+  },
+  play: async ({ canvasElement }) => {
+    const { form, input } = quantity(canvasElement);
+    form.requestSubmit();
+    await waitFor(async () => {
+      await expect(input).toHaveFocus();
+    });
+    await expect(rootOf(canvasElement)).toHaveAttribute('data-invalid');
+    await expect(onSubmit).not.toHaveBeenCalled();
+    await userEvent.type(input, '3{Enter}');
+    await waitFor(async () => {
+      await expect(onSubmit).toHaveBeenCalledOnce();
+    });
+    await expect([...new FormData(form)]).toEqual([['quantity', '3']]);
+  },
+  render: () => (
+    <>
+      <Form id="number-owner" onSubmit={onSubmit}>
+        <Button type="submit">Save</Button>
+      </Form>
+      <NumberField
+        form="number-owner"
+        isRequired
+        label="Quantity"
+        name="quantity"
+      />
+    </>
   ),
 };
