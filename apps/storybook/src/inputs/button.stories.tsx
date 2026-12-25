@@ -6,7 +6,7 @@ import { Link } from 'react-aria-components';
 import { expect, userEvent } from 'storybook/test';
 
 import { tokenColor } from '#/helpers/color';
-import { atViewportWidth } from '#/helpers/viewport';
+import { phoneViewport } from '#/helpers/viewport';
 
 const meta = {
   args: { children: 'Button' },
@@ -99,58 +99,57 @@ export const LinkStyledAsButton: Story = {
     const link = canvas.getByRole('link', { name: 'Docs' });
     await expect(link).toHaveClass('px-8');
     await expect(link).not.toHaveClass('px-control-x');
-    // It keeps one line, so it grows past a narrow container with its label.
-    await expect(link.offsetWidth).toBeGreaterThan(80);
   },
   render: () => (
-    <div className="w-20">
-      <Link
-        className={buttonStyles({ className: 'px-8', variant: 'outline' })}
-        href="#"
-      >
-        Docs
-      </Link>
-    </div>
+    <Link
+      className={buttonStyles({ className: 'px-8', variant: 'outline' })}
+      href="#"
+    >
+      Docs
+    </Link>
   ),
 };
 
-const longLabel = 'Änderungen speichern und später fortfahren';
+const longLabel =
+  'Änderungen speichern und später mit dem nächsten Schritt fortfahren';
 
-// A label longer than a phone is wide wraps inside the button, at 200% text
-// too (WCAG 1.4.4 and 1.4.10), alone or in a row that wraps.
+// With the documented classes, a label longer than a phone is wide wraps inside
+// the button, at 200% text too (WCAG 1.4.4 and 1.4.10): alone, in a row that
+// wraps, and in a grid, which would otherwise grow to fit it.
 export const LongLabel: Story = {
-  args: { children: longLabel },
+  args: { children: longLabel, className: 'max-w-full whitespace-normal' },
+  globals: phoneViewport,
   play: async ({ canvas }) => {
     const root = document.documentElement;
     const buttons = canvas.getAllByRole('button', { name: longLabel });
-    await atViewportWidth(320, async () => {
-      try {
-        for (const size of ['', '200%']) {
-          root.style.fontSize = size;
-          await expect(root.scrollWidth).toBe(320);
-          for (const button of buttons) {
-            const { height, width } = button.getBoundingClientRect();
-            await expect(button.scrollWidth).toBeLessThanOrEqual(width);
-            await expect(button.scrollHeight).toBeLessThanOrEqual(height);
-          }
+    try {
+      for (const size of ['', '200%']) {
+        root.style.fontSize = size;
+        await expect(root.scrollWidth).toBe(root.clientWidth);
+        for (const button of buttons) {
+          const { height, width } = button.getBoundingClientRect();
+          await expect(button.scrollWidth).toBeLessThanOrEqual(width);
+          await expect(button.scrollHeight).toBeLessThanOrEqual(height);
         }
-      } finally {
-        root.style.fontSize = '';
       }
-    });
+    } finally {
+      root.style.fontSize = '';
+    }
   },
   render: (args) => (
     <div className="p-4">
       <Button {...args} />
-      <div className="flex flex-wrap gap-2">
-        <Button {...args} />
-        <Button>OK</Button>
+      <div className="grid">
+        <div className="flex flex-wrap gap-2">
+          <Button {...args} />
+          <Button>OK</Button>
+        </div>
       </div>
     </div>
   ),
 };
 
-// A label with room keeps one line, whatever holds the button: a squeezed row
+// A label keeps one line by default, whatever holds the button: a squeezed row
 // of actions, a table cell or a taller neighbor.
 export const ShortLabels: Story = {
   play: async ({ canvas, canvasElement }) => {

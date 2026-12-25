@@ -428,10 +428,7 @@ function DataTableSortButton({ header }: DataTableHeadProps) {
   const isMulti = useDataTableContext().state.sorting.length > 1;
   return (
     <Button
-      className={cn(
-        'max-w-none gap-1.5 whitespace-nowrap',
-        isEnd ? '-me-2.5' : '-ms-2.5',
-      )}
+      className={cn('gap-1.5', isEnd ? '-me-2.5' : '-ms-2.5')}
       data-slot="data-table-sort"
       intent="neutral"
       onPress={(event) =>
