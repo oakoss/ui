@@ -129,6 +129,32 @@ npx shadcn@latest add @oakoss/button
 Each page lists its own command. The files land in your project, so you can
 edit them freely.
 
+## Upgrade components
+
+Adding a component again brings it to the release your registry points at. List
+every component you use, so they and the files they share move together:
+
+```npm
+npx shadcn@latest add @oakoss/button @oakoss/dialog @oakoss/form --overwrite
+```
+
+- **Commit first.** `--overwrite` replaces your own edits as well, so compare
+  the result with your last commit and put back the ones you want. Add
+  `--dry-run` to list the files it would change without writing them.
+- **Leave out `base`.** Adding it again resets your theme to Zinc, repeats its
+  reduced-motion styles and installs `lucide-react`.
+- **Update the theme on its own.** Components add colors your theme lacks and
+  keep the ones it has. When a release changes the colors, add your family
+  again, such as `@oakoss/theme-mauve`. That replaces any theme color or radius
+  you changed. If you use `themes`, list it with your components.
+- **Look for new files.** A release can add shared ones, which matter if you
+  list the components' files somewhere, such as in a `tsconfig.json`.
+- **If you [pinned a release](#pin-a-release),** change the version in
+  `components.json` first.
+
+The [changelog](https://github.com/oakoss/ui/blob/main/packages/ui/CHANGELOG.md)
+lists what each release changed.
+
 ## Pin a release
 
 `/r/` always serves the latest release. To stay on one, point the registry at
@@ -139,8 +165,7 @@ its folder, `/v<version>/r/`, such as v0.5.0's:
 ```
 
 Every item and its dependencies then come from that release, until you change
-the version. The [changelog](https://github.com/oakoss/ui/blob/main/packages/ui/CHANGELOG.md)
-lists what each release changed.
+the version and [upgrade](#upgrade-components).
 
 To try a component before it's released, add it from the repository's `main`
 branch:
