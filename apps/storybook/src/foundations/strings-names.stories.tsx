@@ -45,6 +45,7 @@ import {
 } from '@oakoss/ui/components/ui/overlays/drawer';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 
+import { freezeDate } from '#/helpers/date';
 import { part } from '#/helpers/parts';
 import { phoneViewport } from '#/helpers/viewport';
 
@@ -128,6 +129,7 @@ export const LoadingSpinners: Story = {
       </>
     ),
   },
+  beforeEach: () => freezeDate(new Date(2026, 2, 14)),
   play: () =>
     waitFor(() =>
       expect(
@@ -174,6 +176,7 @@ export const DatePickerTime: Story = {
   args: {
     children: <DatePicker defaultOpen granularity="minute" label="Due" />,
   },
+  beforeEach: () => freezeDate(new Date(2026, 2, 14)),
   parameters: { docsFrame: true },
   play: () => shows(['datePicker.timeLabel']),
 };
@@ -182,6 +185,7 @@ export const DateRangePickerTimes: Story = {
   args: {
     children: <DateRangePicker defaultOpen granularity="minute" label="Stay" />,
   },
+  beforeEach: () => freezeDate(new Date(2026, 2, 14)),
   parameters: { docsFrame: true },
   play: () =>
     shows(['dateRangePicker.startTimeLabel', 'dateRangePicker.endTimeLabel']),
