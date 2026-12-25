@@ -137,10 +137,7 @@ export function Button({
       data-slot="button"
       {...props}
       className={cx(
-        cn(
-          styles({ fullWidth, intent, size, targetSize, variant }),
-          'max-w-full whitespace-normal',
-        ),
+        styles({ fullWidth, intent, size, targetSize, variant }),
         className,
       )}
       data-intent={intent ?? defaults.intent}
@@ -151,7 +148,14 @@ export function Button({
     >
       {composeRenderProps(children, (resolved, { isPending }) => (
         <>
-          <Label isPending={isPending}>{resolved}</Label>
+          <span
+            className={cn(
+              'inline-flex items-center justify-center gap-[inherit]',
+              isPending && 'opacity-0',
+            )}
+          >
+            {resolved}
+          </span>
           {isPending ? <PendingLoader label={pendingLabel} /> : null}
         </>
       ))}
@@ -173,27 +177,6 @@ export function OverlayButtons({ children }: { children: ReactNode }) {
     <ButtonStyleContext value={{}}>
       <FormPendingContext value={false}>{children}</FormPendingContext>
     </ButtonStyleContext>
-  );
-}
-
-// w-max keeps a squeezed wrapper or table cell as wide as the label, which wraps
-// only where the button meets its container's edge.
-function Label({
-  children,
-  isPending,
-}: {
-  children: ReactNode;
-  isPending: boolean;
-}) {
-  return (
-    <span
-      className={cn(
-        'inline-flex w-max max-w-full items-center justify-center gap-[inherit]',
-        isPending && 'opacity-0',
-      )}
-    >
-      {children}
-    </span>
   );
 }
 

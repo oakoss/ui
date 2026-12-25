@@ -2,4 +2,4 @@
 '@oakoss/ui': patch
 ---
 
-A Button's label wraps, and the button grows, once it's as wide as its container, so long, translated or enlarged labels no longer run off a phone's screen. A label that fits looks as it did, and so do Toggle, Pagination and links styled with `buttonStyles`, which keep one line. To keep one line anyway, pass `className="max-w-none whitespace-nowrap"`, which a button pulled out of a tight cell by a negative margin needs; to make one shorter than its size, set `min-h-*` as well as `h-*`.
+A Button with a long, translated or enlarged label can wrap instead of running off a phone's screen: pass `className="max-w-full whitespace-normal"`, and the button grows with its label. A link styled with `buttonStyles` takes the same classes. Labels keep one line by default. A Button's height is now a minimum, so making one shorter than its size takes `min-h-*` as well as `h-*`, and content taller than a line of text, such as an avatar, can make one taller.

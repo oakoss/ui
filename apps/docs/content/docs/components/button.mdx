@@ -60,10 +60,11 @@ calls for.
 
 ### Long labels
 
-A label wraps and the button grows once it's as wide as its container, so
-translated text and text enlarged to 200% stay readable. In a row, let the
-buttons wrap too, with `flex-wrap`. A link styled with `buttonStyles` keeps one
-line.
+A label keeps one line, so a long one can run off a phone. Add
+`className="max-w-full whitespace-normal"` to a button whose label is long,
+translated or written by a user: the label wraps at the edge of its container
+and the button grows, at 200% text too. In a row, let the buttons wrap as well,
+with `flex-wrap`. A link takes the same classes through `buttonStyles`.
 
 <ComponentPreview name="button-long-label">
   <ButtonLongLabel />
