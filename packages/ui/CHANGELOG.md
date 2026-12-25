@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.13.0 (2026-12-25)
+
+### Added
+
+`SelectRoot` and `ComboboxRoot` wrap a custom layout, in place of React Aria's `Select` and `ComboBox`. With them a required field left empty shows its error under aria validation, `errorTiming` works, and `requiredLabel` words the error. Layouts on React Aria's own keep working as they do now, without that error.
+
+Translate or reword the components' own text once for the whole app with `StringsProvider`. It covers the text every component adds, a prop still wins, and `satisfies OakossUiStrings` makes TypeScript report any string you leave out. The Localization guide has the strings to copy, and examples for Paraglide and i18next; the Strings page says where each one shows. Data Table now writes its counts with separators, such as "12,500 selected".
+
+### Fixed
+
+A Button with a long, translated or enlarged label can wrap instead of running off a phone's screen: pass `className="max-w-full whitespace-normal"`, and the button grows with its label. A link styled with `buttonStyles` takes the same classes. Labels keep one line by default. A Button's height is now a minimum, so making one shorter than its size takes `min-h-*` as well as `h-*`, and content taller than a line of text, such as an avatar, can make one taller.
+
+Submitting a Form whose first error is in a closed Accordion or Collapsible opens the section and focuses the field, under native and aria validation. Before, a field there was skipped, and with no other error the submit did nothing the user could see. An error in something the form can't open is read out if no other field can take focus.
+
+Form now installs a second file, `form-invalid.ts`, beside `form.tsx`. It holds the code that finds, shows and reads out invalid fields. Your imports don't change.
+
+Submitting a Form whose first error is in an unselected tab that stays mounted (`shouldForceMount`) selects the tab and focuses the field, which was skipped before. Take the new Tabs along with Form.
+
+Submitting a Form with errors no longer sends screen readers a second announcement, often about a different field than the one it focuses.
+
+The focus outline of a field with buttons or text beside its input, such as Combobox, Number Field and Search Field, always goes around the whole field. On an iPhone it could shrink to a square around the text box.
+
+Clicking or tapping a button or link below a field no longer does nothing when leaving the field shows or clears its error. The message waits for the press to end before it takes up space.
+
+A required Number Field that joins a form from outside, through `form`, blocks the submit while it's empty, under the browser's own validation.
+
+Number Field empties when a keyboard shortcut submits the form over a partial entry such as "-", and a required one shows its error. Under the browser's own validation, that also stops the submit. The form already sent an empty value, but the field put its last number back, so a saved number could be cleared with nothing to show it.
+
+NumberField keeps the right number. Compact, scientific and engineering `notation`, and `numberingSystem`, in `formatOptions` lost it: 2.5M turned into 0 on a step, and 7K into 7. They no longer type-check, and the field shows the whole number in the locale's digits. Options typed `Intl.NumberFormatOptions` need the new `NumberFieldFormat` type, and a wrapper needs this `NumberFieldProps` rather than React Aria's.
+
+Tooltip, Popover and everything built on them (menus, selects, comboboxes, date pickers, hover cards) slide along with their trigger when it moves while they're open, such as when content loads above it. They stayed behind unless something resized. Popovers, menus and lists also keep their full height on iPhone and iPad, where they could shrink to an empty sliver while the page was zoomed in or the keyboard was open. The code sits in `use-overlay-open`, which Popover now installs too, so take the new copy of that hook when you update.
+
+Dropdown Menu and Context Menu submenus stay on screen when neither side has room, such as on a small phone or a zoomed page: they open below or above their item instead of running off the page. One that fits beside its item without wrapping opens there as before.
+
+Fields use 16px text on touch screens, so Safari on iPhone and iPad no longer zooms the page when you tap one. It covers text fields, textareas, native selects, date and time fields, comboboxes, number and search fields and Command. Desktop sizes don't change. If you pass a larger text size to `Input` or `Textarea`, set it for touch too, such as `text-lg pointer-coarse:text-lg`.
+
 ## 0.12.0 (2026-12-23)
 
 ### Added
