@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "imports": {
-    "#/*": "./src/*.ts"
+    "#/*": "./src/*.ts",
+    "#/components/*": "./src/components/*.tsx"
   },
   "scripts": {
     "build-storybook": "storybook build",

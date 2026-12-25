@@ -42,6 +42,7 @@ type Story = StoryObj<typeof meta>;
 // defaultItems with a function child still filters by the input's text.
 export const DefaultItems: Story = {
   args: { defaultInputValue: 'pe', end: <OpenList trigger="input" /> },
+  parameters: { docsFrame: true },
   play: async () => {
     const { list } = await openedList();
     await expect(within(list).getAllByRole('option')).toHaveLength(1);
@@ -188,6 +189,7 @@ export const ItemText: Story = {
 // With nothing matching and no emptyLabel, the list says "No results".
 export const EmptyDefault: Story = {
   args: { defaultInputValue: 'zz', end: <OpenList trigger="input" /> },
+  parameters: { docsFrame: true },
   play: async () => {
     const { list } = await openedList();
     await expect(within(list).getByRole('option')).toHaveTextContent(
@@ -203,6 +205,7 @@ export const BlankEmptyLabel: Story = {
     emptyLabel: ' ',
     end: <OpenList trigger="input" />,
   },
+  parameters: { docsFrame: true },
   play: async () => {
     const { list } = await openedList();
     await expect(within(list).queryByRole('option')).toBeNull();
@@ -259,6 +262,7 @@ export const LoadMore: Story = {
     loadingState: 'loadingMore',
     onLoadMore,
   },
+  parameters: { docsFrame: true },
   play: async () => {
     const { list } = await openedList();
     await expect(
@@ -279,6 +283,7 @@ export const LoadMoreDefaultItems: Story = {
     end: <OpenList trigger="input" />,
     onLoadMore,
   },
+  parameters: { docsFrame: true },
   play: async () => {
     const { list } = await openedList();
     const options = list.querySelectorAll('[data-slot=combobox-item]');

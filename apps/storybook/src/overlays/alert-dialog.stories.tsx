@@ -124,6 +124,7 @@ export const Small: Story = {
 
 // Media holds an icon above the title, sized up when the icon has no size.
 export const Media: Story = {
+  parameters: { docsFrame: true },
   play: async () => {
     const dialog = await screen.findByRole('alertdialog');
     const media = slotOf(dialog, 'alert-dialog-media');

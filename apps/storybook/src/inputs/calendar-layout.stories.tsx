@@ -268,6 +268,7 @@ export const OwnStepper: Story = {
 // Inside a popover, a footer Button keeps the dialog's close slot, which the
 // calendar's own button context hides.
 export const DialogClose: Story = {
+  parameters: { docsFrame: true },
   play: async () => {
     const dialog = await screen.findByRole('dialog', { name: 'Pick a date' });
     await userEvent.click(within(dialog).getByRole('button', { name: 'Done' }));
@@ -324,6 +325,7 @@ export const ErrorButtonPress: Story = {
 };
 
 export const RangeDialogClose: Story = {
+  parameters: { docsFrame: true },
   play: DialogClose.play,
   render: () => (
     <PopoverTrigger defaultOpen>

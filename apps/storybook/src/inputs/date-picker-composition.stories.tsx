@@ -87,6 +87,7 @@ function PresetButtons() {
 
 // The open popover shows the presets in the calendar's footer.
 export const PresetsOpen: Story = {
+  parameters: { docsFrame: true },
   play: async () => {
     const dialog = await screen.findByRole('dialog');
     await settled(dialog);

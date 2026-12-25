@@ -55,6 +55,7 @@ const overlay: { finish?: () => void; innerSubmits: number } = {
 // stay their own: a plain form's submit Button and a nested Form are idle, and
 // the nested Form submits.
 export const OverlayFormsStayTheirOwn: Story = {
+  parameters: { docsFrame: true },
   play: async ({ canvasElement }) => {
     overlay.innerSubmits = 0;
     canvasElement.querySelector('form')?.requestSubmit();

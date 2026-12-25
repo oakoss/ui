@@ -438,6 +438,7 @@ export const LargerPageSize: Story = {
 // A linked row on a later page opens the table on that page, marked.
 export const LinkedRowOnLaterPage: Story = {
   args: { linkedRowId: 'PAY-015' },
+  parameters: { docsFrame: true },
   play: async ({ canvas }) => {
     await waitFor(() =>
       expect(pageLabel(canvas)).toHaveTextContent('Page 2 of 3'),

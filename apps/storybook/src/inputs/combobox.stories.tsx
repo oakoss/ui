@@ -143,6 +143,7 @@ export const Empty: Story = {
     emptyLabel: 'No fruit found',
     end: <OpenList trigger="input" />,
   },
+  parameters: { docsFrame: true },
   play: async () => {
     const { list } = await openedList();
     // React Aria gives the empty state the option role.
@@ -252,6 +253,7 @@ export const ButtonDecorationsKeyboard: Story = {
 // or scrolling an option into view scrolls the page and closes the list.
 export const FullWidthList: Story = {
   args: { end: <OpenList /> },
+  parameters: { docsFrame: true },
   play: async ({ canvas }) => {
     const input = canvas.getByRole('combobox', { name: 'Fruit' });
     const viewport = document.documentElement.clientWidth;
@@ -269,6 +271,7 @@ export const FullWidthList: Story = {
 // and buttons together.
 export const ListWidth: Story = {
   args: { className: 'w-96', end: <OpenList /> },
+  parameters: { docsFrame: true },
   play: async ({ canvas }) => {
     const input = canvas.getByRole('combobox', { name: 'Fruit' });
     const group = input.closest<HTMLElement>('[data-slot=input-group]');

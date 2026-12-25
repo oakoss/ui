@@ -118,6 +118,7 @@ export const FocusRaise: Story = {
 // A popover open from the group keeps Button's own defaults: the group
 // styles its Buttons, not an overlay's.
 export const OverlayInside: Story = {
+  parameters: { docsFrame: true },
   play: async () => {
     const inside = await screen.findByRole('button', { name: 'Delete' });
     await expect(inside).toHaveAttribute('data-variant', 'solid');
@@ -137,6 +138,7 @@ export const OverlayInside: Story = {
 };
 
 export const DialogInside: Story = {
+  parameters: { docsFrame: true },
   play: async () => {
     const inside = await screen.findByRole('button', { name: 'Copy link' });
     await expect(inside).toHaveAttribute('data-variant', 'solid');
@@ -159,6 +161,7 @@ export const DialogInside: Story = {
 };
 
 export const DrawerInside: Story = {
+  parameters: { docsFrame: true },
   play: async () => {
     const inside = await screen.findByRole('button', { name: 'Copy link' });
     await expect(inside).toHaveAttribute('data-variant', 'solid');

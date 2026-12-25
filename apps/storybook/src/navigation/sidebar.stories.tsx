@@ -384,6 +384,7 @@ export const Controlled: Story = {
   beforeEach: async () => {
     await cookieStore.delete(cookie);
   },
+  parameters: { docsFrame: false },
   play: async ({ args }) => {
     await userEvent.click(sidebarTrigger());
     await expect(args.onOpenChange).toHaveBeenCalledWith(false);

@@ -1,3 +1,5 @@
+import type { Parameters } from '@storybook/react-vite';
+
 import { expect } from 'storybook/test';
 
 // The Label in Name exemption in apps/docs/e2e/a11y.spec.ts, for stories; keep
@@ -11,7 +13,9 @@ const labelInNameRule = {
   selector: `*:not([${exemptAttribute}])`,
 };
 
-type A11yParameters = { a11y?: { config?: { rules?: { id: string }[] } } };
+type A11yParameters = {
+  a11y?: { config?: { rules?: { id: string }[] } };
+} & Parameters;
 
 // Marks the exempt items for axe, which runs after this, and checks each
 // one's name contains its label instead. A story's own rules replace the

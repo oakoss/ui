@@ -39,8 +39,13 @@ function belowPanel(panel: HTMLElement) {
 }
 
 // Safari's offsetTop can be far from where the screen is on a scrolled page. The
-// fakes sit on the prototype, under the correction PopoverContent makes.
-function fakeSafari(fakes: { offsetTop: number; scale: number }) {
+// fakes sit on the prototype, under the correction PopoverContent makes. A Docs
+// page would run this once for all its stories, which share one document.
+function fakeSafari(
+  viewMode: string,
+  fakes: { offsetTop: number; scale: number },
+) {
+  if (viewMode === 'docs') return undefined;
   const height = innerHeight - 100;
   const values = { ...fakes, height };
   const originals = Object.getOwnPropertyDescriptors(VisualViewport.prototype);
@@ -194,7 +199,8 @@ export const FollowsTrigger: Story = {
 // and one beside its trigger moves up to fit.
 export const FitsZoomedPage: Story = {
   args: { containerPadding: 30, defaultOpen: false, rows: 60 },
-  beforeEach: () => fakeSafari({ offsetTop: -2000, scale: 1.15 }),
+  beforeEach: ({ viewMode }) =>
+    fakeSafari(viewMode, { offsetTop: -2000, scale: 1.15 }),
   play: async ({ canvas }) => {
     const { panel } = await openScrolled(canvas.getByRole('button'));
     await expect(belowPanel(panel)).toBe(30);
@@ -209,7 +215,8 @@ export const FitsZoomedPage: Story = {
 // With the on-screen keyboard open, one opening upwards fills the space above.
 export const FitsAboveKeyboard: Story = {
   args: { defaultOpen: false, placement: 'top', rows: 60, shouldFlip: false },
-  beforeEach: () => fakeSafari({ offsetTop: 2000, scale: 1 }),
+  beforeEach: ({ viewMode }) =>
+    fakeSafari(viewMode, { offsetTop: 2000, scale: 1 }),
   play: async ({ canvas }) => {
     const { box } = await openScrolled(canvas.getByRole('button'));
     await expect(Math.round(box.top)).toBe(screenTop + 12);
@@ -226,7 +233,8 @@ export const FitsZoomedPageBeside: Story = {
     rows: 60,
     showArrow: true,
   },
-  beforeEach: () => fakeSafari({ offsetTop: -2000, scale: 1.15 }),
+  beforeEach: ({ viewMode }) =>
+    fakeSafari(viewMode, { offsetTop: -2000, scale: 1.15 }),
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button');
     const { panel } = await openScrolled(button, visibleBottom() - 60);

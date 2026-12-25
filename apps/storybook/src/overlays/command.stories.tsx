@@ -211,6 +211,7 @@ export const InDialog: Story = {
 // The open palette has its search focused and no close button.
 export const DialogOpen: Story = {
   decorators: [(Story) => <Story />],
+  parameters: { docsFrame: true },
   play: async () => {
     const dialog = await screen.findByRole('dialog', {
       name: 'Command palette',

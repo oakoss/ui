@@ -334,6 +334,7 @@ export const YearListOpen: Story = {
     ),
     maxValue: new CalendarDate(2027, 12, 31),
   },
+  parameters: { docsFrame: 720 },
   play: async ({ canvasElement }) => {
     const [list, ...others] = await screen.findAllByRole('listbox');
     if (!list) throw new Error('No list');

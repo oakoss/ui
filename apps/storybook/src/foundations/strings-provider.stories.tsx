@@ -169,6 +169,7 @@ const closeInFrench: Story['play'] = async () => {
 
 // The close button's only name; Sheet and Drawer share Dialog's.
 export const DialogCloseButton: Story = {
+  parameters: { docsFrame: true },
   play: closeInFrench,
   render: () => (
     <StringsProvider strings={french}>
@@ -181,6 +182,7 @@ export const DialogCloseButton: Story = {
 };
 
 export const SheetCloseButton: Story = {
+  parameters: { docsFrame: true },
   play: closeInFrench,
   render: () => (
     <StringsProvider strings={french}>
@@ -193,6 +195,7 @@ export const SheetCloseButton: Story = {
 };
 
 export const DrawerCloseButton: Story = {
+  parameters: { docsFrame: true },
   play: closeInFrench,
   render: () => (
     <StringsProvider strings={french}>

@@ -202,6 +202,7 @@ export const Open: Story = {
 
 // emptyLabel shows when the menu has no items; a blank one mounts nothing.
 export const Empty: Story = {
+  parameters: { docsFrame: true },
   play: async () => {
     const { menu } = await settledMenu();
     const empty = within(menu).getByText('No actions available');
@@ -213,6 +214,7 @@ export const Empty: Story = {
 };
 
 export const BlankEmptyLabel: Story = {
+  parameters: { docsFrame: true },
   play: async () => {
     const { menu } = await settledMenu();
     await expect(menu).toBeEmptyDOMElement();

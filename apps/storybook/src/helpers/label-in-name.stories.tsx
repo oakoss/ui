@@ -30,6 +30,7 @@ type Story = StoryObj<typeof meta>;
 export const OwnRules: Story = {
   parameters: {
     a11y: { config: { rules: [{ enabled: true, id: 'region' }] } },
+    docsFrame: true,
   },
   play: async () => {
     await expect(
