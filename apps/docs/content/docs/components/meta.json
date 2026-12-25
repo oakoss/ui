@@ -3,6 +3,7 @@
   "pages": [
     "---Buttons---",
     "button",
+    "action-group",
     "button-group",
     "toggle",
     "toggle-group",
