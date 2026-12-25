@@ -462,7 +462,8 @@ export const RightToLeft: Story = {
   },
 };
 
-// On a phone the pager drops first and last, keeping one step each way.
+// On a phone the pager drops first and last, keeping one step each way, and a
+// column as narrow as its heading still lines the two up.
 export const Phone: Story = {
   globals: phoneViewport,
   play: async ({ canvas }) => {
@@ -473,5 +474,17 @@ export const Phone: Story = {
     await expect(names).not.toContain('Last page');
     await expect(step(canvas, 'Next page')).toBeVisible();
     await expect(step(canvas, 'Previous page')).toBeVisible();
+
+    const { button } = sortButton(canvas, 'Payment');
+    const heading = within(button).getByText('Payment');
+    const cell = canvas.getByRole('rowheader', { name: 'PAY-001' });
+    const gap = textStart(heading) - textStart(cell);
+    await expect(Math.abs(gap)).toBeLessThan(2);
   },
 };
+
+function textStart(element: HTMLElement) {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  return range.getBoundingClientRect().left;
+}
