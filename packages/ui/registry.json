@@ -3001,6 +3001,11 @@
           "path": "src/components/ui/inputs/form.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/form.tsx"
+        },
+        {
+          "path": "src/components/ui/inputs/form-invalid.ts",
+          "type": "registry:ui",
+          "target": "@ui/inputs/form-invalid.ts"
         }
       ]
     },
