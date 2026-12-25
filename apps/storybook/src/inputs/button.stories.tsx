@@ -6,6 +6,7 @@ import { Link } from 'react-aria-components';
 import { expect, userEvent } from 'storybook/test';
 
 import { tokenColor } from '#/helpers/color';
+import { atViewportWidth } from '#/helpers/viewport';
 
 const meta = {
   args: { children: 'Button' },
@@ -98,14 +99,94 @@ export const LinkStyledAsButton: Story = {
     const link = canvas.getByRole('link', { name: 'Docs' });
     await expect(link).toHaveClass('px-8');
     await expect(link).not.toHaveClass('px-control-x');
+    // It keeps one line, so it grows past a narrow container with its label.
+    await expect(link.offsetWidth).toBeGreaterThan(80);
   },
   render: () => (
-    <Link
-      className={buttonStyles({ className: 'px-8', variant: 'outline' })}
-      href="#"
-    >
-      Docs
-    </Link>
+    <div className="w-20">
+      <Link
+        className={buttonStyles({ className: 'px-8', variant: 'outline' })}
+        href="#"
+      >
+        Docs
+      </Link>
+    </div>
+  ),
+};
+
+const longLabel = 'Änderungen speichern und später fortfahren';
+
+// A label longer than a phone is wide wraps inside the button, at 200% text
+// too (WCAG 1.4.4 and 1.4.10), alone or in a row that wraps.
+export const LongLabel: Story = {
+  args: { children: longLabel },
+  play: async ({ canvas }) => {
+    const root = document.documentElement;
+    const buttons = canvas.getAllByRole('button', { name: longLabel });
+    await atViewportWidth(320, async () => {
+      try {
+        for (const size of ['', '200%']) {
+          root.style.fontSize = size;
+          await expect(root.scrollWidth).toBe(320);
+          for (const button of buttons) {
+            const { height, width } = button.getBoundingClientRect();
+            await expect(button.scrollWidth).toBeLessThanOrEqual(width);
+            await expect(button.scrollHeight).toBeLessThanOrEqual(height);
+          }
+        }
+      } finally {
+        root.style.fontSize = '';
+      }
+    });
+  },
+  render: (args) => (
+    <div className="p-4">
+      <Button {...args} />
+      <div className="flex flex-wrap gap-2">
+        <Button {...args} />
+        <Button>OK</Button>
+      </div>
+    </div>
+  ),
+};
+
+// A label with room keeps one line, whatever holds the button: a squeezed row
+// of actions, a table cell or a taller neighbor.
+export const ShortLabels: Story = {
+  play: async ({ canvas, canvasElement }) => {
+    for (const button of canvas.getAllByRole('button')) {
+      await expect(button.offsetHeight).toBe(36);
+    }
+    for (const box of canvasElement.querySelectorAll('[data-box]')) {
+      await expect(box.scrollWidth).toBe(box.clientWidth);
+    }
+  },
+  render: () => (
+    <div className="w-85 space-y-4">
+      <div className="flex justify-between gap-4" data-box>
+        <p>Quarterly results for every region we sell in</p>
+        <div className="flex gap-2">
+          <Button>View details</Button>
+          <Button>Share</Button>
+        </div>
+      </div>
+      <div data-box>
+        <table>
+          <tbody>
+            <tr>
+              <td>Quarterly results for every region we sell in</td>
+              <td>
+                <Button>View full details</Button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div className="flex gap-2">
+        <div className="h-24 grow" />
+        <Button>Save</Button>
+      </div>
+    </div>
   ),
 };
 
@@ -116,7 +197,7 @@ export const CssCheck: Story = {
     const style = getComputedStyle(
       canvas.getByRole('button', { name: /button/iu }),
     );
-    await expect(style.whiteSpace).toBe('nowrap');
+    await expect(style.userSelect).toBe('none');
     await expect(style.cursor).toBe('pointer');
   },
 };
