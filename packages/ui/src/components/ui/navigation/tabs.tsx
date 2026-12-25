@@ -1,4 +1,5 @@
-import { createContext, use } from 'react';
+import { createContext, type Ref, use, useEffect, useEffectEvent } from 'react';
+import { useObjectRef } from 'react-aria';
 import {
   Tab as AriaTab,
   TabList as AriaTabList,
@@ -10,6 +11,7 @@ import {
   type TabsProps as AriaTabsProps,
   composeRenderProps,
   SelectionIndicator,
+  TabListStateContext,
 } from 'react-aria-components';
 import { tv } from 'tailwind-variants/lite';
 
@@ -80,7 +82,29 @@ export function Tabs({ className, variant = 'default', ...props }: TabsProps) {
 // outline, drawn inside its edge where a clipping parent can't hide it. It
 // isn't a control, so unlike the focus ring recipe it draws no outline at rest, which
 // forced colors would paint as a box.
-export function TabsContent({ className, ...props }: AriaTabPanelProps) {
+// An inactive panel that stays mounted selects its tab on `beforematch`, which
+// Form sends to show an invalid field inside, as an accordion's panel opens.
+export function TabsContent({
+  className,
+  ref,
+  ...props
+}: { ref?: Ref<HTMLDivElement> | undefined } & AriaTabPanelProps) {
+  const { id, shouldForceMount } = props;
+  const panelRef = useObjectRef(ref);
+  const state = use(TabListStateContext);
+  const select = useEffectEvent(() => {
+    if (id !== undefined) state?.setSelectedKey(id);
+  });
+  useEffect(() => {
+    const panel = panelRef.current;
+    const onBeforeMatch = () => {
+      select();
+    };
+    panel?.addEventListener('beforematch', onBeforeMatch);
+    return () => {
+      panel?.removeEventListener('beforematch', onBeforeMatch);
+    };
+  }, [panelRef, shouldForceMount]);
   return (
     <AriaTabPanel
       data-slot="tabs-content"
@@ -89,6 +113,7 @@ export function TabsContent({ className, ...props }: AriaTabPanelProps) {
         'flex-1 rounded-control text-sm outline-none focus-visible:outline-(length:--ring-width) focus-visible:-outline-offset-3 focus-visible:outline-ring focus-visible:outline-solid',
         className,
       )}
+      ref={panelRef}
     />
   );
 }

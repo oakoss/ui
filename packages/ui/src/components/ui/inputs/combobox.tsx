@@ -16,6 +16,7 @@ import {
   type AsyncListData,
   ButtonContext,
   ComboBoxStateContext,
+  composeRenderProps,
   useSlottedContext,
 } from 'react-aria-components';
 
@@ -81,6 +82,15 @@ export type ComboboxProps<T extends object> = {
   Omit<AriaComboBoxProps<T>, 'children' | 'defaultItems' | 'items'> &
   Options<T> &
   Parts;
+
+// Combobox chooses one option; a custom layout can choose several.
+export type ComboboxRootProps<T extends object, M extends Mode = 'single'> = {
+  errorTiming?: ErrorTiming;
+  ref?: Ref<HTMLDivElement> | undefined;
+  requiredLabel?: string;
+} & AriaComboBoxProps<T, M>;
+
+type Mode = 'multiple' | 'single';
 
 type Options<T extends object> =
   | ({
@@ -171,6 +181,20 @@ export function ComboboxList<T extends object>({
       kind="combobox"
       loadMore={<Spinner label={loadingLabel} />}
     />
+  );
+}
+
+// React Aria's ComboBox for a custom layout, which reports a missing value and
+// times its errors as Combobox does.
+export function ComboboxRoot<T extends object, M extends Mode = 'single'>({
+  children,
+  ...rest
+}: ComboboxRootProps<T, M>) {
+  const { props, ...missing } = useValueMissing(missingFields.comboBox, rest);
+  return (
+    <AriaComboBox<T, M> data-slot="combobox" {...props} ref={missing.fieldRef}>
+      {composeRenderProps(children, missing.layout)}
+    </AriaComboBox>
   );
 }
 

@@ -113,14 +113,15 @@ This component adds, in both:
 
 - **Closed sections:** when the first invalid field in page order is in a
   closed Accordion or Collapsible, the form opens the section and focuses the
-  field. A disabled section opens too, or the form couldn't be submitted.
+  field. A disabled section opens too, or the form couldn't be submitted. A
+  tab kept mounted with `shouldForceMount` is selected the same way.
   Under native validation, calling the form's `checkValidity()` yourself
   counts as a submit, as it does for React Aria.
-- **Fields it can't show:** one hidden another way, such as in an inactive
-  tab's panel kept mounted with `shouldForceMount`, is skipped for the next
-  invalid field. If there's no other, its label and error are read out, so
-  show the user where it is yourself. An inactive tab's fields aren't on the
-  page by default, so nothing checks them.
+- **Fields it can't show:** one hidden another way, such as in a section your
+  app controls and keeps closed, is skipped for the next invalid field. If
+  there's no other, its label and error are read out, so show the user where
+  it is yourself. Without `shouldForceMount`, an unselected tab's fields
+  aren't on the page, so nothing checks them.
 - **Leaving errors to you:** with `focusInvalid={false}`, sections stay closed
   and the first error a submit shows is read out instead, unless React Aria
   focuses its field, as it does a visible one under native validation. There,

@@ -6,6 +6,7 @@ import {
   ComboboxHeader,
   ComboboxItem,
   ComboboxList,
+  ComboboxRoot,
   ComboboxSection,
   ComboboxTrigger,
 } from '@oakoss/ui/components/ui/inputs/combobox';
@@ -15,7 +16,6 @@ import {
   InputGroup,
   InputGroupAddon,
 } from '@oakoss/ui/components/ui/inputs/input-group';
-import { ComboBox as AriaComboBox } from 'react-aria-components';
 import { expect, screen, userEvent, within } from 'storybook/test';
 
 import { openedList, OpenList } from './combobox-test';
@@ -122,7 +122,7 @@ export const CustomLayoutLoadMore: Story = {
     await expect(options[0]).toHaveTextContent('Pear');
   },
   render: () => (
-    <AriaComboBox
+    <ComboboxRoot
       className="flex flex-col gap-2"
       defaultInputValue="pe"
       defaultItems={fruits}
@@ -137,13 +137,13 @@ export const CustomLayoutLoadMore: Story = {
           {(fruit) => <ComboboxItem>{fruit.name}</ComboboxItem>}
         </ComboboxList>
       </ComboboxContent>
-    </AriaComboBox>
+    </ComboboxRoot>
   ),
 };
 
 function CountryCombobox({ isOpen = false }: { isOpen?: boolean }) {
   return (
-    <AriaComboBox className="flex flex-col gap-2">
+    <ComboboxRoot className="flex flex-col gap-2">
       {isOpen ? <OpenList /> : null}
       <FieldLabel>Country</FieldLabel>
       <InputGroup>
@@ -158,11 +158,11 @@ function CountryCombobox({ isOpen = false }: { isOpen?: boolean }) {
           <ComboboxItem id="cl">Chile</ComboboxItem>
         </ComboboxList>
       </ComboboxContent>
-    </AriaComboBox>
+    </ComboboxRoot>
   );
 }
 
-// A custom layout composes the parts inside React Aria's ComboBox.
+// A custom layout composes the parts inside ComboboxRoot.
 export const CustomLayout: Story = {
   parameters: { docsFrame: true },
   play: async () => {

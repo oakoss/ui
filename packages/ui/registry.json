@@ -3674,7 +3674,11 @@
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/tabs.tsx"
       },
       "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
-      "dependencies": ["react-aria-components", "tailwind-variants"],
+      "dependencies": [
+        "react-aria",
+        "react-aria-components",
+        "tailwind-variants"
+      ],
       "files": [
         {
           "path": "src/components/ui/navigation/tabs.tsx",

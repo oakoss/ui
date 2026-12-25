@@ -12,8 +12,9 @@ import {
 
 const invalid = '[data-invalid], [aria-invalid="true"]';
 
-// `hidden` too, for a section that was closing at the submit.
-const errorMarks = ['aria-invalid', 'data-invalid', 'hidden'];
+// `hidden` and `data-inert` too, for a section that was closing at the submit
+// or a tab that opens after it.
+const errorMarks = ['aria-invalid', 'data-inert', 'data-invalid', 'hidden'];
 
 const tabbable = [
   'input:not([type="hidden"])',
@@ -394,8 +395,10 @@ function trackAttempt(
   return { begin, check, current: () => attempt };
 }
 
-// A React Aria disclosure's closed panel, such as Accordion's.
-const closedSection = '[hidden="until-found"]';
+// A React Aria disclosure's closed panel, such as Accordion's, or the mounted
+// panel of a tab that isn't selected. One on its way out is about to unmount.
+const closedSection =
+  ':is([hidden="until-found"], [data-slot="tabs-content"][data-inert]:not([data-exiting]))';
 
 // Whether opening the closed sections around the element would show it.
 function canOpen(element: Element): boolean {

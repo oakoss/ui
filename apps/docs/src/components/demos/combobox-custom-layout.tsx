@@ -2,6 +2,7 @@ import {
   ComboboxContent,
   ComboboxItem,
   ComboboxList,
+  ComboboxRoot,
   ComboboxTrigger,
 } from '@oakoss/ui/components/ui/inputs/combobox';
 import {
@@ -13,12 +14,11 @@ import {
   InputGroup,
   InputGroupAddon,
 } from '@oakoss/ui/components/ui/inputs/input-group';
-import { ComboBox } from 'react-aria-components';
 
 export function ComboboxCustomLayout() {
   return (
     <div className="not-prose flex max-w-sm flex-col gap-4">
-      <ComboBox className="flex flex-col gap-2">
+      <ComboboxRoot className="flex flex-col gap-2">
         <FieldLabel>Country</FieldLabel>
         <InputGroup>
           <Input placeholder="Search countries" />
@@ -34,7 +34,7 @@ export function ComboboxCustomLayout() {
             <ComboboxItem id="jp">Japan</ComboboxItem>
           </ComboboxList>
         </ComboboxContent>
-      </ComboBox>
+      </ComboboxRoot>
     </div>
   );
 }

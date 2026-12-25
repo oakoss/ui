@@ -12,12 +12,12 @@ import {
   SelectContent,
   SelectHeader,
   SelectItem,
+  SelectRoot,
   SelectSection,
   SelectTrigger,
   SelectValue,
 } from '@oakoss/ui/components/ui/inputs/select';
 import { useState } from 'react';
-import { Select as AriaSelect } from 'react-aria-components';
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 
 import { tokenColor } from '#/helpers/color';
@@ -284,7 +284,7 @@ export const Sections: Story = {
   },
 };
 
-// A custom layout built on React Aria's Select still turns the trigger's
+// A custom layout still turns the trigger's
 // border destructive when invalid.
 export const InvalidCustomLayout: Story = {
   play: async ({ canvas }) => {
@@ -295,7 +295,7 @@ export const InvalidCustomLayout: Story = {
     );
   },
   render: () => (
-    <AriaSelect className="flex flex-col gap-2" isInvalid>
+    <SelectRoot className="flex flex-col gap-2" isInvalid>
       <FieldLabel>Country</FieldLabel>
       <SelectTrigger>
         <SelectValue />
@@ -303,7 +303,7 @@ export const InvalidCustomLayout: Story = {
       <SelectContent>
         <SelectItem id="ca">Canada</SelectItem>
       </SelectContent>
-    </AriaSelect>
+    </SelectRoot>
   ),
 };
 

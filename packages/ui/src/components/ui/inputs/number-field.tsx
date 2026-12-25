@@ -6,12 +6,15 @@ import {
   useEffect,
   useEffectEvent,
   useLayoutEffect,
+  useRef,
 } from 'react';
 import {
   Button as AriaButton,
   NumberField as AriaNumberField,
   type NumberFieldProps as AriaNumberFieldProps,
+  InputContext,
   NumberFieldStateContext,
+  useSlottedContext,
 } from 'react-aria-components';
 
 import * as Icon from '#/components/icons';
@@ -75,6 +78,12 @@ export function NumberField({
   ...props
 }: NumberFieldProps) {
   const required = useRequiredValue(requiredFields.number, props);
+  const control = (content: ReactNode) => (
+    <InputForm form={props.form}>
+      {content}
+      <TrackTyped fieldRef={required.fieldProps.ref} liveRef={required.live} />
+    </InputForm>
+  );
   return (
     <AriaNumberField
       {...required.props}
@@ -83,30 +92,18 @@ export function NumberField({
       {...required.fieldProps}
       {...defined({ formatOptions: readable(formatOptions) })}
     >
-      {children === undefined ? (
-        fieldLayout(
-          <>
-            <NumberFieldGroup
-              placeholder={placeholder}
-              size={size}
-              steppers={steppers}
-            />
-            <TrackTyped
-              fieldRef={required.fieldProps.ref}
-              liveRef={required.live}
-            />
-          </>,
-          required.messages,
-        )
-      ) : (
-        <>
-          {children}
-          <TrackTyped
-            fieldRef={required.fieldProps.ref}
-            liveRef={required.live}
-          />
-        </>
-      )}
+      {children === undefined
+        ? fieldLayout(
+            control(
+              <NumberFieldGroup
+                placeholder={placeholder}
+                size={size}
+                steppers={steppers}
+              />,
+            ),
+            required.messages,
+          )
+        : control(children)}
     </AriaNumberField>
   );
 }
@@ -136,6 +133,32 @@ export function NumberFieldStepper({
         )}
       </AriaButton>
     </span>
+  );
+}
+
+// React Aria gives `form` only to the hidden input that submits the number, so
+// the browser would never check the visible one with the form it names.
+function InputForm({
+  children,
+  form,
+}: {
+  children: ReactNode;
+  form: string | undefined;
+}) {
+  const input = useSlottedContext(InputContext);
+  return (
+    <InputContext value={{ ...input, ...defined({ form }) }}>
+      {children}
+    </InputContext>
+  );
+}
+
+// By attribute, since a control named noValidate replaces the form's property.
+function isNativelyRequired(input: HTMLInputElement): boolean {
+  return (
+    input.required &&
+    input.willValidate &&
+    input.form?.hasAttribute('novalidate') === false
   );
 }
 
@@ -188,6 +211,7 @@ function TrackTyped({
 }) {
   const state = use(NumberFieldStateContext);
   const readState = useEffectEvent(() => state);
+  const stopPartial = useEffectEvent(useStopPartial(state?.inputValue));
   useLayoutEffect(() => {
     liveRef.current = state === null ? null : { value: state.numberValue };
   });
@@ -196,12 +220,18 @@ function TrackTyped({
     const commit = (event: Event) => {
       const field = fieldRef.current;
       const typed = readState();
-      if (!field || !typed || event.target !== fieldForm(field)) return;
+      if (
+        !field ||
+        !typed ||
+        event.target !== fieldForm(field) ||
+        !isSubmitAttempt(event) ||
+        !Number.isNaN(typed.numberValue)
+      )
+        return;
       // Digits React Aria can't read are a number the field was given.
       const hasDigit = /\p{Nd}/u.test(typed.inputValue);
-      if (isSubmitAttempt(event) && Number.isNaN(typed.numberValue)) {
-        typed.commit(hasDigit ? undefined : '');
-      }
+      if (!hasDigit && typed.inputValue !== '') stopPartial(event);
+      typed.commit(hasDigit ? undefined : '');
     };
     root.addEventListener('submit', commit, { capture: true });
     return () => {
@@ -209,4 +239,35 @@ function TrackTyped({
     };
   }, [fieldRef]);
   return null;
+}
+
+// The browser lets a required field through with a partial entry, since its
+// text isn't empty. Stops that submit, then has the browser report the field
+// once it's empty, which an app that holds the value may make it a moment
+// later, unless the user types, leaves the field or submits first.
+function useStopPartial(inputValue: string | undefined) {
+  const inputRef = useSlottedContext(InputContext)?.ref;
+  const readInput = () =>
+    inputRef && 'current' in inputRef ? inputRef.current : null;
+  const stoppedRef = useRef<HTMLInputElement>(null);
+  const forget = () => {
+    stoppedRef.current = null;
+  };
+  useEffect(() => {
+    if (stoppedRef.current?.reportValidity() === false) {
+      stoppedRef.current = null;
+    }
+  }, [inputValue]);
+  return (event: Event) => {
+    const input = readInput();
+    if (!input || !isNativelyRequired(input)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    stoppedRef.current = input;
+    // The stopped submit itself never gets as far as the form.
+    input.form?.addEventListener('submit', forget, { once: true });
+    for (const type of ['blur', 'input']) {
+      input.addEventListener(type, forget, { once: true });
+    }
+  };
 }
