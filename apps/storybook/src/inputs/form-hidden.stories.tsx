@@ -23,6 +23,12 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@oakoss/ui/components/ui/layout/collapsible';
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@oakoss/ui/components/ui/navigation/tabs';
 import { useRef, useState } from 'react';
 import { expect, fn, userEvent, waitFor, type within } from 'storybook/test';
 
@@ -321,8 +327,47 @@ export const LeavesPrevented: Story = {
   },
 };
 
-// Form can't show Country, inside an inert part of the page, as an inactive tab
-// kept mounted is, so its section stays closed too.
+// A tab that isn't selected but stays mounted is selected, then the section
+// inside it opens.
+export const OpensTab: Story = {
+  play: async ({ canvas }) => {
+    await save(canvas);
+    const card = await canvas.findByRole('textbox', { name: /^Card/u });
+    await waitFor(() => expect(card).toHaveFocus());
+    await expect(canvas.getByRole('tab', { name: 'Billing' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await settle();
+    await expect(spoken()).toEqual([]);
+  },
+  render: () => (
+    <Form onSubmit={preventSubmit}>
+      <Tabs>
+        <TabsList aria-label="Settings">
+          <TabsTrigger id="profile">Profile</TabsTrigger>
+          <TabsTrigger id="billing">Billing</TabsTrigger>
+        </TabsList>
+        <TabsContent id="profile" shouldForceMount>
+          <TextField label="Name" name="name" />
+        </TabsContent>
+        <TabsContent id="billing" shouldForceMount>
+          <Collapsible>
+            <CollapsibleTrigger>Card</CollapsibleTrigger>
+            <CollapsibleContent>
+              <TextField isRequired label="Card number" name="card" />
+            </CollapsibleContent>
+          </Collapsible>
+        </TabsContent>
+      </Tabs>
+      <TextField isRequired label="Email" name="email" />
+      <Button type="submit">Save</Button>
+    </Form>
+  ),
+};
+
+// Form can't show Country, inside an inert part of the page, so its section
+// stays closed too.
 function Unopenable({ hasEmail }: { hasEmail: boolean }) {
   return (
     <Form onSubmit={preventSubmit}>
