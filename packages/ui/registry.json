@@ -3967,6 +3967,45 @@
       ]
     },
     {
+      "name": "file-field",
+      "type": "registry:ui",
+      "title": "File Field",
+      "description": "A labeled field for choosing files with a button, a drop or a paste: one or several, limited by type, size and number, listed with photo previews, and sent with the form. Its rows can show an app's own upload progress.",
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/icons",
+        "oakoss/ui/announce",
+        "oakoss/ui/button",
+        "oakoss/ui/field",
+        "oakoss/ui/field-validation",
+        "oakoss/ui/strings-provider"
+      ],
+      "dependencies": ["react-aria-components"],
+      "files": [
+        {
+          "path": "src/components/ui/inputs/file-field/file-field.tsx",
+          "type": "registry:ui",
+          "target": "@ui/inputs/file-field/file-field.tsx"
+        },
+        {
+          "path": "src/components/ui/inputs/file-field/file-item.tsx",
+          "type": "registry:ui",
+          "target": "@ui/inputs/file-field/file-item.tsx"
+        },
+        {
+          "path": "src/components/ui/inputs/file-field/use-file-field.ts",
+          "type": "registry:hook",
+          "target": "@ui/inputs/file-field/use-file-field.ts"
+        },
+        {
+          "path": "src/components/ui/inputs/file-field/file-field-core.ts",
+          "type": "registry:lib",
+          "target": "@ui/inputs/file-field/file-field-core.ts"
+        }
+      ]
+    },
+    {
       "name": "toggle-group",
       "type": "registry:ui",
       "title": "Toggle Group",

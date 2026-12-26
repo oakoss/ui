@@ -57,6 +57,7 @@ const defaultStrings = {
   dateField: 'Enter a date.',
   datePicker: 'Enter a date.',
   dateRangePicker: 'Enter a date range.',
+  fileField: 'Choose a file.',
   numberField: 'Enter a number.',
   radioGroup: 'Select an option.',
   searchField: 'Enter a value.',
@@ -465,6 +466,15 @@ export const requiredFields = {
     context: CheckboxFieldContext,
     isEmpty: isOff,
     string: 'checkbox',
+  }),
+  // A file field's value is how many files it has; see file-field.tsx. The browser's
+  // message speaks of filling it out.
+  file: requiredField({
+    commitOn: 'change',
+    context: TextFieldContext,
+    isEmpty: isBlank,
+    rewordsNative: true,
+    string: 'fileField',
   }),
   number: requiredField({
     commitOn: 'change',

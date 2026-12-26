@@ -1,0 +1,170 @@
+---
+title: File Field
+description: Choose files with a button, a drop or a paste.
+item: file-field
+reactAria: https://react-aria.adobe.com/FileTrigger
+---
+
+import { FileFieldDemo } from '#/components/demos/file-field-demo';
+import { FileFieldForm } from '#/components/demos/file-field-form';
+import { FileFieldLimits } from '#/components/demos/file-field-limits';
+import { FileFieldOne } from '#/components/demos/file-field-one';
+import { FileFieldProgress } from '#/components/demos/file-field-progress';
+
+<ComponentPreview name="file-field-demo">
+  <FileFieldDemo />
+</ComponentPreview>
+
+## Installation
+
+<ComponentInstall item="file-field" />
+
+## Usage
+
+```tsx
+import { FileField } from '#/components/ui/inputs/file-field/file-field';
+
+<FileField acceptedFileTypes={['image/*']} allowsMultiple label="Photos" />;
+```
+
+Choosing a file sends nothing anywhere. Read the files from `onChange`, or from
+the form's `FormData` under `name`, and upload them yourself.
+
+With `allowsMultiple`, new files join the ones already chosen. Without it, a new
+file replaces the last one. On a touch screen only the button shows, and the
+phone offers its photo library and camera when `acceptedFileTypes` allows
+photos.
+
+## Examples
+
+### One file
+
+`acceptedFileTypes` takes extensions and MIME types.
+
+<ComponentPreview name="file-field-one">
+  <FileFieldOne />
+</ComponentPreview>
+
+Use the extension for a type browsers don't know, such as `.ged`: they give
+those files no MIME type. When you list one beside other types, the picker shows
+every file, since iPhones otherwise gray the unknown one out. The field checks
+the type itself whichever way a file arrives.
+
+A type says what a file is called, not what's in it, so check the contents where
+you receive them.
+
+### Limits
+
+`maxFileSize` is in bytes, and `maxFiles` counts the files already chosen. A
+file of the wrong type or size is named with the reason, files past the limit get
+one message, and the rest are kept. `onRefuse` gets every refused file.
+
+<ComponentPreview name="file-field-limits">
+  <FileFieldLimits />
+</ComponentPreview>
+
+Say the limits in `description`, so nobody has to find them by trying.
+
+### In a form
+
+It validates and resets like the other fields in a
+[Form](/docs/components/form).
+
+<ComponentPreview name="file-field-form">
+  <FileFieldForm />
+</ComponentPreview>
+
+In a test, press the button and answer the file chooser, since the label leads
+to the button and not to a file input. With Playwright:
+
+```ts
+const chooser = page.waitForEvent('filechooser');
+await page.getByRole('button', { name: 'Scan Choose file' }).click();
+await (await chooser).setFiles('scan.png');
+```
+
+### Upload progress
+
+`renderItem` draws each file's row. Put your own progress, error or retry button
+inside a `FileItem`.
+
+<ComponentPreview name="file-field-progress">
+  <FileFieldProgress />
+</ComponentPreview>
+
+For a list of uploads outside the field, use `FileList` and `FileItem` alone. A
+`FileItem` takes `{ name, size, type }` for a file you no longer hold, which
+shows an icon in place of a photo.
+
+## Accessibility
+
+React Aria provides the button, the drop, and the label and messages.
+
+This component adds:
+
+- **Name:** the button is named by the label and its own text, such as "Photos
+  Choose files", and described by the description, the error and whether it's
+  required.
+- **Announcements:** screen readers hear how many files were added, which were
+  refused and why, and which was removed, through
+  [`announce`](/docs/guides/announcements).
+- **Focus:** removing a file moves focus to the next file's remove button, or
+  the one before it, or the field's button after the last.
+
+| Key                 | Action                                     |
+| ------------------- | ------------------------------------------ |
+| `Tab`               | Moves to the button, then each remove      |
+| `Space` / `Enter`   | On the button, opens the file picker       |
+| `Ctrl` or `Cmd`+`V` | On the button, adds a copied file or image |
+
+## API
+
+### FileField
+
+Takes the props below, and `form`, `id` and `style`.
+
+#### Props
+
+<auto-type-table
+  path="../../../../../packages/ui/src/components/ui/inputs/file-field/use-file-field.ts"
+  name="FileFieldProps"
+/>
+
+#### Data attributes
+
+| Attribute       | Present when         |
+| --------------- | -------------------- |
+| `data-slot`     | Always `file-field`  |
+| `data-disabled` | `isDisabled` is set  |
+| `data-invalid`  | The field is invalid |
+| `data-required` | `isRequired` is set  |
+
+The drop area, `data-slot="file-field-drop-zone"`, has `data-drop-target` while
+files are dragged over it.
+
+### FileItem
+
+An `<li>` for one file, and accepts all its props.
+
+#### Props
+
+<auto-type-table
+  path="../../../../../packages/ui/src/components/ui/inputs/file-field/file-item.tsx"
+  name="FileItemProps"
+/>
+
+#### Data attributes
+
+| Attribute   | Present when       |
+| ----------- | ------------------ |
+| `data-slot` | Always `file-item` |
+
+### FileList
+
+A `<ul>` around the items, and accepts all its props.
+
+#### Data attributes
+
+| Attribute   | Present when       |
+| ----------- | ------------------ |
+| `data-slot` | Always `file-list` |

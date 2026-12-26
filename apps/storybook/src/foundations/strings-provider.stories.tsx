@@ -17,6 +17,7 @@ import {
 import { DateField } from '@oakoss/ui/components/ui/inputs/date-field';
 import { DatePicker } from '@oakoss/ui/components/ui/inputs/date-picker';
 import { DateRangePicker } from '@oakoss/ui/components/ui/inputs/date-range-picker';
+import { FileField } from '@oakoss/ui/components/ui/inputs/file-field/file-field';
 import { Form } from '@oakoss/ui/components/ui/inputs/form';
 import { InputOTP } from '@oakoss/ui/components/ui/inputs/input-otp';
 import { NumberField } from '@oakoss/ui/components/ui/inputs/number-field';
@@ -300,6 +301,7 @@ const ownNames = {
   dateField: 'dateField',
   datePicker: 'datePicker',
   dateRangePicker: 'dateRangePicker',
+  fileField: 'fileField',
   numberField: 'numberField',
   radioGroup: 'radioGroup',
   searchField: 'searchField',
@@ -333,6 +335,7 @@ export const RequiredOwnString: Story = {
         <DateField isRequired label="Date field" />
         <DatePicker isRequired label="Date picker" />
         <DateRangePicker isRequired label="Date range picker" />
+        <FileField isRequired label="File field" />
         <NumberField isRequired label="Number field" />
         <RadioGroup isRequired label="Radio group">
           <RadioGroupItem value="one">One</RadioGroupItem>
