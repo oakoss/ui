@@ -103,7 +103,7 @@ export function NumberField({
             ),
             required.messages,
           )
-        : control(children)}
+        : required.layout(control(children))}
     </AriaNumberField>
   );
 }

@@ -73,6 +73,14 @@ export function SearchField({
     required.messages,
     required.props,
   );
+  const control = (
+    <Control
+      {...decorations}
+      enterKeyHint={enterKeyHint}
+      placeholder={placeholder}
+      size={size}
+    />
+  );
   return (
     <AriaSearchField
       {...fieldProps}
@@ -86,15 +94,7 @@ export function SearchField({
       data-slot="search-field"
       {...required.fieldProps}
     >
-      {children ??
-        layout(
-          <Control
-            {...decorations}
-            enterKeyHint={enterKeyHint}
-            placeholder={placeholder}
-            size={size}
-          />,
-        )}
+      {children === undefined ? layout(control) : required.layout(children)}
     </AriaSearchField>
   );
 }

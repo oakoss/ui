@@ -77,16 +77,17 @@ export function TextareaField({
       data-slot="textarea-field"
       {...required.fieldProps}
     >
-      {children ??
-        layout(
-          isUndecorated ? (
-            control
-          ) : (
-            <DecoratedInputGroup axis="block" size={size} {...decorations}>
-              {control}
-            </DecoratedInputGroup>
-          ),
-        )}
+      {children === undefined
+        ? layout(
+            isUndecorated ? (
+              control
+            ) : (
+              <DecoratedInputGroup axis="block" size={size} {...decorations}>
+                {control}
+              </DecoratedInputGroup>
+            ),
+          )
+        : required.layout(children)}
     </AriaTextField>
   );
 }
@@ -111,16 +112,17 @@ export function TextField({
       data-slot="text-field"
       {...required.fieldProps}
     >
-      {children ??
-        layout(
-          isUndecorated ? (
-            control
-          ) : (
-            <DecoratedInputGroup axis="inline" size={size} {...decorations}>
-              {control}
-            </DecoratedInputGroup>
-          ),
-        )}
+      {children === undefined
+        ? layout(
+            isUndecorated ? (
+              control
+            ) : (
+              <DecoratedInputGroup axis="inline" size={size} {...decorations}>
+                {control}
+              </DecoratedInputGroup>
+            ),
+          )
+        : required.layout(children)}
     </AriaTextField>
   );
 }

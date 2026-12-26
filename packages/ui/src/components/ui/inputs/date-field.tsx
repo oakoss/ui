@@ -75,21 +75,16 @@ export function DateField<T extends DateValue = DateValue>({
       data-slot="date-field"
       ref={missing.fieldRef}
     >
-      {children === undefined ? (
-        layout(
-          <>
-            <DateFieldGroup size={size} {...decorations}>
-              <DateInput />
-            </DateFieldGroup>
-            {missing.report}
-          </>,
-        )
-      ) : (
-        <>
-          {children}
-          {missing.report}
-        </>
-      )}
+      {children === undefined
+        ? layout(
+            <>
+              <DateFieldGroup size={size} {...decorations}>
+                <DateInput />
+              </DateFieldGroup>
+              {missing.report}
+            </>,
+          )
+        : missing.layout(children)}
     </AriaDateField>
   );
 }
