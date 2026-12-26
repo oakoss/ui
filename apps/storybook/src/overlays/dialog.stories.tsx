@@ -11,6 +11,8 @@ import {
 import { useState } from 'react';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 
+import { phoneViewport } from '#/helpers/viewport';
+
 import {
   closed,
   Demo,
@@ -20,6 +22,7 @@ import {
   stayedOpen,
   visible,
 } from './dialog-demo';
+import { settled } from './overlay-test';
 
 const meta = {
   render: (args) => <Demo {...args} />,
@@ -144,6 +147,41 @@ export const FooterCloseButton: Story = {
       </Dialog>
     </DialogTrigger>
   ),
+};
+
+// On a phone the buttons fill the footer, side by side while they fit and
+// stacked when they don't, always in the order focus reaches them. A label too
+// long for the footer wraps inside its button.
+export const FooterOnPhone: Story = {
+  globals: phoneViewport,
+  parameters: { docsFrame: true },
+  play: async () => {
+    const dialog = await screen.findByRole('dialog');
+    await settled(dialogParts(dialog).content);
+    const footer = dialog.querySelector('[data-slot=dialog-footer]');
+    if (!footer) throw new Error('No footer');
+    const boxes = () =>
+      [...footer.children].map((child) => child.getBoundingClientRect());
+    const { left, right } = footer.getBoundingClientRect();
+    const [cancel, save] = boxes();
+    await expect(cancel?.left).toBeCloseTo(left, 0);
+    await expect(save?.right).toBeCloseTo(right, 0);
+    await expect(save?.top).toBe(cancel?.top);
+    screen.getByText('Cancel').textContent = 'Discard everything';
+    screen.getByText('Save').textContent =
+      'Save these changes and close the editor';
+    const [first, second] = boxes();
+    await expect(second?.top).toBeGreaterThan(first?.bottom ?? 0);
+    await expect(first?.width).toBeCloseTo(right - left, 0);
+    const label = screen.getByText('Discard everything');
+    label.textContent =
+      'Discard everything that changed since this page was last saved by you';
+    const [longest] = boxes();
+    await expect(longest?.left).toBeCloseTo(left, 0);
+    await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+    await expect(longest?.height).toBeGreaterThan(first?.height ?? 0);
+  },
+  render: () => <Demo defaultOpen />,
 };
 
 export const AlertRole: Story = {
