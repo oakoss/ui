@@ -1,5 +1,6 @@
 import type { Key } from 'react-aria-components';
 
+import { CopyButton } from '@oakoss/ui/components/ui/inputs/copy-button';
 import { Select, SelectItem } from '@oakoss/ui/components/ui/inputs/select';
 import {
   ToggleGroup,
@@ -8,7 +9,6 @@ import {
 import { useState } from 'react';
 import { tokenReference } from 'virtual:token-reference';
 
-import { CopyButton } from '#/components/copy-button';
 import { groupValues, type TokenValue } from '#/lib/token-values';
 
 const { defaultFamily, families } = tokenReference;
@@ -158,7 +158,8 @@ function Row({ token }: { token: TokenValue }) {
           <CopyButton
             aria-label={`Copy --${name}`}
             className="font-mono"
-            text={() => `var(--${name})`}
+            size="sm"
+            text={`var(--${name})`}
             variant="ghost"
           >
             {`--${name}`}

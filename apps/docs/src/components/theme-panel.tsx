@@ -1,4 +1,5 @@
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
+import { CopyButton } from '@oakoss/ui/components/ui/inputs/copy-button';
 import { Select, SelectItem } from '@oakoss/ui/components/ui/inputs/select';
 import {
   ToggleGroup,
@@ -20,7 +21,6 @@ import { type ReactNode, useId, useState } from 'react';
 import { type Key, Link } from 'react-aria-components';
 import { themeOptions } from 'virtual:theme-options';
 
-import { CopyButton } from '#/components/copy-button';
 import { packageManagerKey, packageManagers } from '#/lib/package-managers';
 import { siteUrl } from '#/lib/site';
 import {
@@ -184,9 +184,13 @@ function Install({ theme, update }: { theme: ThemeState; update: Update }) {
       <code className="rounded-md bg-muted p-2 font-mono text-xs break-all">
         {command}
       </code>
-      <div className="flex gap-2">
-        <CopyButton text={() => command}>Copy command</CopyButton>
-        <CopyButton text={() => shareUrl(theme)}>Copy link</CopyButton>
+      <div className="flex flex-wrap gap-2">
+        <CopyButton size="sm" text={command} variant="outline">
+          Copy command
+        </CopyButton>
+        <CopyButton size="sm" text={() => shareUrl(theme)} variant="outline">
+          Copy link
+        </CopyButton>
         <Button
           className="ms-auto"
           onPress={() => update(null)}

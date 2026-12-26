@@ -101,10 +101,12 @@ test("pressing a token's name copies its var()", async ({ page }) => {
   });
   await gotoHydrated(page, '/docs/theming/tokens');
   const neutral = page.getByRole('group', { name: 'Neutral roles' });
-  await neutral
-    .getByRole('button', { exact: true, name: 'Copy --muted' })
-    .click();
-  await expect(neutral.getByRole('button', { name: 'Copied' })).toBeVisible();
+  const copy = neutral.getByRole('button', {
+    exact: true,
+    name: 'Copy --muted',
+  });
+  await copy.click();
+  await expect(copy).toHaveAttribute('data-result', 'copied');
   await expect(page.locator('html')).toHaveAttribute(
     'data-copied',
     'var(--muted)',
