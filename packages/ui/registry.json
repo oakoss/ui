@@ -3863,7 +3863,7 @@
       "name": "action-group",
       "type": "registry:ui",
       "title": "Action Group",
-      "description": "Row of related buttons with equal widths that all stack when the row doesn't fit, measured from their labels, with long labels that wrap once stacked and a size set once for its Buttons.",
+      "description": "Row of related buttons with equal widths, or full-width pairs, that all stack when they don't fit, measured from their labels, with long labels that wrap once stacked and a size set once for its Buttons.",
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",

@@ -7,6 +7,7 @@ reactAria: https://react-aria.adobe.com/Group
 
 import { ActionGroupAlign } from '#/components/demos/action-group-align';
 import { ActionGroupDemo } from '#/components/demos/action-group-demo';
+import { ActionGroupFullWidth } from '#/components/demos/action-group-full-width';
 import { ActionGroupStacked } from '#/components/demos/action-group-stacked';
 
 <ComponentPreview name="action-group-demo">
@@ -61,6 +62,17 @@ the width. `size` reaches every `Button` inside that doesn't set its own.
   <ActionGroupAlign />
 </ComponentPreview>
 
+### Full width
+
+`fullWidth` fills the space, such as a card or a phone screen, with pairs of
+equal buttons. With an odd number, the first takes a line of its own, so three
+actions show the main one above two others. They all stack when a pair doesn't
+fit.
+
+<ComponentPreview name="action-group-full-width">
+  <ActionGroupFullWidth />
+</ComponentPreview>
+
 ## Accessibility
 
 React Aria renders a `div` for the group.
@@ -83,7 +95,7 @@ This component adds:
 React Aria adds no keys.
 
 A server can't measure, so a server-rendered page first shows the buttons
-wrapped at their own widths, and the group sets its layout as React loads.
+wrapped at their own widths, or filling each line with `fullWidth`, and the group sets its layout as React loads.
 Printed pages wrap the same way, since paper is often narrower than the screen.
 
 ## API
@@ -102,13 +114,13 @@ accepts all its props except `role`, which follows whether it's named.
 
 #### Data attributes
 
-| Attribute            | Present when                              |
-| -------------------- | ----------------------------------------- |
-| `data-slot`          | Always `action-group`                     |
-| `data-layout`        | `row` or `stack`, once it's been measured |
-| `data-disabled`      | `isDisabled` is set                       |
-| `data-invalid`       | `isInvalid` is set                        |
-| `data-readonly`      | `isReadOnly` is set                       |
-| `data-hovered`       | A pointer hovers it                       |
-| `data-focus-within`  | Something inside has focus                |
-| `data-focus-visible` | Something inside has keyboard focus       |
+| Attribute            | Present when                                                            |
+| -------------------- | ----------------------------------------------------------------------- |
+| `data-slot`          | Always `action-group`                                                   |
+| `data-layout`        | `stack`, or `row` when it fits, pairs included, once it's been measured |
+| `data-disabled`      | `isDisabled` is set                                                     |
+| `data-invalid`       | `isInvalid` is set                                                      |
+| `data-readonly`      | `isReadOnly` is set                                                     |
+| `data-hovered`       | A pointer hovers it                                                     |
+| `data-focus-within`  | Something inside has focus                                              |
+| `data-focus-visible` | Something inside has keyboard focus                                     |

@@ -2,9 +2,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { ActionGroup } from '@oakoss/ui/components/ui/inputs/action-group';
 import { Button, buttonStyles } from '@oakoss/ui/components/ui/inputs/button';
-import { Link } from 'react-aria-components';
+import { useState } from 'react';
+import { FileTrigger, Link } from 'react-aria-components';
 import { renderToString } from 'react-dom/server';
-import { expect, waitFor } from 'storybook/test';
+import { expect, userEvent, waitFor } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
 
@@ -174,6 +175,19 @@ export const ServerRendered: Story = {
     );
     await expect(part('action-group', box)).not.toHaveAttribute('data-layout');
     await expect(box.scrollWidth).toBe(box.clientWidth);
+    // `fullWidth` fills each line meanwhile.
+    box.innerHTML = renderToString(
+      <ActionGroup fullWidth>
+        <Button>Save</Button>
+        <Button>Cancel</Button>
+      </ActionGroup>,
+    );
+    const [save, cancel] = boxes();
+    await expect(cancel?.right).toBeCloseTo(
+      box.getBoundingClientRect().right,
+      0,
+    );
+    await expect(cancel?.top).toBe(save?.top);
   },
   render: () => <div className="w-60" data-slot="box" />,
 };
@@ -261,6 +275,97 @@ export const ContentChanges: Story = {
     box.remove('tracking-[1rem]');
     document.fonts.dispatchEvent(new Event('loadingdone'));
     await shows('row');
+  },
+};
+
+// Pairs fill the width, an odd first button gets its own line, and all stack
+// when a pair doesn't fit, in a flex row too.
+export const FullWidth: Story = {
+  play: async ({ canvasElement }) => {
+    const layouts = [...canvasElement.querySelectorAll('[data-slot=box]')].map(
+      (box) =>
+        [...part('action-group', box).children].map((child) => {
+          const outer = box.getBoundingClientRect();
+          const { left, right, width } = child.getBoundingClientRect();
+          if (Math.abs(width - outer.width) < 1) return 'full';
+          const isEqual = Math.abs(width - (outer.width - 12) / 2) < 1;
+          if (isEqual && Math.abs(left - outer.left) < 1) return 'start';
+          return isEqual && Math.abs(right - outer.right) < 1 ? 'end' : width;
+        }),
+    );
+    await expect(layouts).toEqual([
+      ['full'],
+      ['start', 'end'],
+      ['full', 'start', 'end'],
+      ['start', 'end', 'start', 'end'],
+      ['full', 'full', 'full'],
+    ]);
+    const upload = [
+      ...part('upload', canvasElement).querySelectorAll('button'),
+    ];
+    await expect(upload[0]?.offsetTop).toBe(upload[1]?.offsetTop);
+  },
+  render: () => (
+    <div className="space-y-6">
+      {[
+        ['Save'],
+        ['Save', 'Cancel'],
+        ['Inspect directory', 'Check later', 'Dismiss'],
+        ['Save', 'Preview', 'Print', 'Delete'],
+      ].map((labels) => (
+        <div className="flex w-80" data-slot="box" key={labels.length}>
+          <ActionGroup fullWidth>
+            {labels.map((label) => (
+              <Button key={label}>{label}</Button>
+            ))}
+          </ActionGroup>
+        </div>
+      ))}
+      <div className="flex w-60" data-slot="box">
+        <ActionGroup fullWidth>
+          <Button>Save</Button>
+          <Button>Withdraw attribution</Button>
+          <Button>Neither candidate</Button>
+        </ActionGroup>
+      </div>
+      <div className="w-80" data-slot="upload">
+        <ActionGroup fullWidth>
+          <FileTrigger>
+            <Button>Upload</Button>
+          </FileTrigger>
+          <Button>Cancel</Button>
+        </ActionGroup>
+      </div>
+    </div>
+  ),
+};
+
+// Pairs can fit where a row of all the buttons didn't, so turning `fullWidth`
+// on measures a stacked group again.
+export const FullWidthTurnedOn: Story = {
+  play: async ({ canvas }) => {
+    await shows('stack');
+    await userEvent.click(canvas.getByRole('button', { name: 'Fill' }));
+    await shows('row');
+  },
+  render: function TurnedOn() {
+    const [isFull, setIsFull] = useState(false);
+    return (
+      <div className="w-60">
+        <ActionGroup fullWidth={isFull}>
+          <Button
+            onPress={() => {
+              setIsFull(true);
+            }}
+          >
+            Fill
+          </Button>
+          <Button>Preview</Button>
+          <Button>Print</Button>
+          <Button>Delete</Button>
+        </ActionGroup>
+      </div>
+    );
   },
 };
 
