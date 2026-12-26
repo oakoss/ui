@@ -1,0 +1,51 @@
+---
+title: Announcements
+description: Have a screen reader say what changed when nothing on screen says it.
+---
+
+import { AnnounceDemo } from '#/components/demos/announce-demo';
+
+`announce` has a screen reader say a short message, from anywhere in the app. It
+needs no setup, and works while a dialog is open.
+
+<ComponentPreview name="announce-demo">
+  <AnnounceDemo />
+</ComponentPreview>
+
+<ComponentInstall item="announce" />
+
+```tsx
+import { announce } from '#/lib/announce';
+
+announce('Newest first');
+announce('Connection lost', { priority: 'high' });
+```
+
+By default, a message waits until the screen reader finishes what it's saying.
+`priority: 'high'` interrupts, so keep it for what can't wait.
+
+## When to use it
+
+Use it for a result people can see but a screen reader would miss, such as a list
+that changed order.
+
+Don't use it when something already says it:
+
+- **Components that announce themselves:** [Toast](/docs/components/toast),
+  [Form](/docs/components/form) errors, [Data Table](/docs/components/data-table)
+  sorting, filtering and paging, [Carousel](/docs/components/carousel),
+  [Chart](/docs/components/chart),
+  [Copy Button](/docs/components/copy-button), and an
+  [Alert](/docs/components/alert) with a `role`.
+- **Text that appears on the page:** give its container `role="status"`, and
+  keep the container on the page while it's empty:
+
+  ```tsx
+  <p role="status">{isSaved ? 'All changes saved' : null}</p>
+  ```
+
+- **Moved focus:** a screen reader reads what gets focus.
+
+Keep messages to a few words, and don't send one on every keystroke: each waits
+its turn, so they pile up. `announce` doesn't go through `StringsProvider`, so
+translate the message before you pass it.

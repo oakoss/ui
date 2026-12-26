@@ -21,6 +21,7 @@ import {
   Combobox,
   ComboboxItem,
 } from '@oakoss/ui/components/ui/inputs/combobox';
+import { CopyButton } from '@oakoss/ui/components/ui/inputs/copy-button';
 import { DatePicker } from '@oakoss/ui/components/ui/inputs/date-picker';
 import { DateRangePicker } from '@oakoss/ui/components/ui/inputs/date-range-picker';
 import { SearchField } from '@oakoss/ui/components/ui/inputs/search-field';
@@ -43,8 +44,9 @@ import {
   Drawer,
   DrawerTrigger,
 } from '@oakoss/ui/components/ui/overlays/drawer';
-import { expect, screen, userEvent, waitFor } from 'storybook/test';
+import { expect, screen, spyOn, userEvent, waitFor } from 'storybook/test';
 
+import { announced, clearAnnouncer } from '#/helpers/announcer';
 import { freezeDate } from '#/helpers/date';
 import { part } from '#/helpers/parts';
 import { phoneViewport } from '#/helpers/viewport';
@@ -115,6 +117,24 @@ export const Inline: Story = {
       'pagination.ellipsisLabel',
       'pagination.nextText',
     ]),
+};
+
+export const CopyResults: Story = {
+  args: { children: <CopyButton text="T624-1496">Copy</CopyButton> },
+  beforeEach: () => clearAnnouncer,
+  play: async ({ canvas }) => {
+    const write = spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+    const button = canvas.getByRole('button');
+    await userEvent.click(button);
+    await waitFor(() =>
+      expect(announced()).toEqual(['copyButton.copiedLabel']),
+    );
+    write.mockRejectedValue(new Error('Refused'));
+    await userEvent.click(button);
+    await waitFor(() =>
+      expect(announced()).toContain('copyButton.failedLabel'),
+    );
+  },
 };
 
 // Calendar and Combobox say what their Spinner does.

@@ -195,6 +195,19 @@ export function Columns(props: IconProps) {
   );
 }
 
+export function Copy(props: IconProps) {
+  return (
+    <IconPlaceholder
+      hugeicons="Copy01Icon"
+      lucide="CopyIcon"
+      phosphor="CopyIcon"
+      remixicon="RiFileCopyLine"
+      tabler="IconCopy"
+      {...props}
+    />
+  );
+}
+
 export function Ellipsis(props: IconProps) {
   return (
     <IconPlaceholder

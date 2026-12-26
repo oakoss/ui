@@ -1,0 +1,133 @@
+---
+title: Copy Button
+description: Copies text, and shows and announces whether it worked.
+item: copy-button
+reactAria: https://react-aria.adobe.com/Button
+---
+
+import { CopyButtonDemo } from '#/components/demos/copy-button-demo';
+import { CopyButtonMenu } from '#/components/demos/copy-button-menu';
+import { CopyButtonRecord } from '#/components/demos/copy-button-record';
+import { CopyButtonShareLink } from '#/components/demos/copy-button-share-link';
+import { CopyButtonToast } from '#/components/demos/copy-button-toast';
+
+<ComponentPreview name="copy-button-demo">
+  <CopyButtonDemo />
+</ComponentPreview>
+
+## Installation
+
+<ComponentInstall item="copy-button" />
+
+## Usage
+
+```tsx
+import { CopyButton } from '#/components/ui/inputs/copy-button';
+
+<CopyButton text="T624-1496-0118">Copy reference</CopyButton>;
+```
+
+For two seconds after a press, the icon is a tick, or a warning if the browser
+refused. `text` can be a function, which runs on each press. It has to return
+the text at once, since a browser can refuse a copy that comes later than the
+press.
+
+**Browsers copy only on a secure page:** `https://`, or `localhost` while you
+develop. A dev server opened from a phone at a plain `http://` address always
+shows the warning.
+
+It takes every [Button](/docs/components/button) prop except a function as
+children. For a menu item or another control, use [`useCopy`](#usecopy).
+
+## Examples
+
+### Beside a value
+
+With only its icon, it needs an `aria-label` that says what it copies.
+
+<ComponentPreview name="copy-button-record">
+  <CopyButtonRecord />
+</ComponentPreview>
+
+### In a field
+
+An [Input Group](/docs/components/input-group) sizes it to fit.
+
+<ComponentPreview name="copy-button-share-link">
+  <CopyButtonShareLink />
+</ComponentPreview>
+
+### Explaining a failure
+
+`onResult` gets `'copied'` or `'failed'`, so the app can show a
+[Toast](/docs/components/toast) that says what to do instead. The toast
+announces itself, so turn the button's own announcement off with an empty
+`failedLabel`.
+
+<ComponentPreview name="copy-button-toast">
+  <CopyButtonToast />
+</ComponentPreview>
+
+### From a menu
+
+`useCopy` copies and announces the same way. Call it in the component around the
+menu, since the menu closes on the press.
+
+<ComponentPreview name="copy-button-menu">
+  <CopyButtonMenu />
+</ComponentPreview>
+
+## Accessibility
+
+React Aria provides the button's press handling and keyboard support.
+
+This component adds:
+
+- **Announcement:** screen readers hear "Copied" or "Couldn’t copy", through
+  [`announce`](/docs/guides/announcements). Change the words with `copiedLabel`
+  and `failedLabel`, or for the whole app with
+  [StringsProvider](/docs/guides/localization#strings).
+- **A steady name:** the button keeps its name, size and focus while it shows
+  the result.
+
+| Key               | Action |
+| ----------------- | ------ |
+| `Space` / `Enter` | Copies |
+
+## API
+
+### CopyButton
+
+Extends our [`Button`](/docs/components/button#api).
+
+#### Props
+
+<auto-type-table
+  path="../../../../../packages/ui/src/components/ui/inputs/copy-button.tsx"
+  name="CopyButtonProps"
+/>
+
+#### Data attributes
+
+| Attribute     | Present when                                       |
+| ------------- | -------------------------------------------------- |
+| `data-slot`   | Always `copy-button`                               |
+| `data-result` | `copied` or `failed`, for two seconds after a copy |
+
+It also has Button's own data attributes.
+
+### useCopy
+
+Takes an object with any of these options.
+
+<auto-type-table
+  path="../../../../../packages/ui/src/components/ui/inputs/copy-button.tsx"
+  name="UseCopyOptions"
+/>
+
+It returns:
+
+| Name     | What it is                                                                 |
+| -------- | -------------------------------------------------------------------------- |
+| `copy`   | A function that copies the text, or the text a function returns            |
+| `result` | `'copied'` or `'failed'` for two seconds after a copy, otherwise undefined |
