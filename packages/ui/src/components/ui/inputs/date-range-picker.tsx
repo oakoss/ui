@@ -93,6 +93,11 @@ export function DateRangePicker<T extends DateValue = DateValue>({
     missing.messages,
     props,
   );
+  const time = {
+    ...props,
+    endLabel: endTimeLabel ?? strings.endTimeLabel,
+    startLabel: startTimeLabel ?? strings.startTimeLabel,
+  };
   return (
     <AriaDateRangePicker<T>
       {...fieldProps}
@@ -102,24 +107,19 @@ export function DateRangePicker<T extends DateValue = DateValue>({
       ref={missing.fieldRef}
     >
       {({ isDisabled, isReadOnly, isRequired }) =>
-        withReport(
-          children ??
-            layout(
-              <DateRangePickerFields
-                calendarProps={calendarProps}
-                decorations={decorations}
-                size={size}
-                time={{
-                  ...props,
-                  endLabel: endTimeLabel ?? strings.endTimeLabel,
-                  isDisabled,
-                  isReadOnly,
-                  startLabel: startTimeLabel ?? strings.startTimeLabel,
-                }}
-              />,
-            )({ isRequired }),
-          missing.report,
-        )
+        children === undefined
+          ? withReport(
+              layout(
+                <DateRangePickerFields
+                  calendarProps={calendarProps}
+                  decorations={decorations}
+                  size={size}
+                  time={{ ...time, isDisabled, isReadOnly }}
+                />,
+              )({ isRequired }),
+              missing.report,
+            )
+          : missing.layout(children)
       }
     </AriaDateRangePicker>
   );

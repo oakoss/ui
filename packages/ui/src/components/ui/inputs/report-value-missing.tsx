@@ -198,6 +198,7 @@ export function useFieldRequirement<
   return {
     fieldRef,
     isReported: isReported(validation),
+    layout: customLayout(isReworded ? wording.label : undefined),
     messages: {
       description,
       end,
@@ -229,6 +230,13 @@ export function useRequiredLabel(
     isWorded: worded !== '',
     label: labelOr(worded, defaultStrings[field]),
   };
+}
+
+// For a custom layout, which has no other way to the default error's words.
+function customLayout(label: string | undefined) {
+  return (content: ReactNode) => (
+    <WordedErrors label={label}>{content}</WordedErrors>
+  );
 }
 
 // A context's isInvalid or name counts as the consumer's own.
@@ -365,7 +373,7 @@ export function useValueMissing<
   E extends Element,
   P extends FieldRequirementProps,
 >(field: MissingField<S, T, E>, fieldProps: P) {
-  const { fieldRef, isReported, messages, missingLabel, props, validation } =
+  const { fieldRef, isReported, missingLabel, validation, ...requirement } =
     useFieldRequirement(field, fieldProps);
   const report = (
     <ReportValueMissing
@@ -377,12 +385,9 @@ export function useValueMissing<
       validation={validation}
     />
   );
-  // For a custom layout, which has no other way to the default error's words.
-  const layout = (content: ReactNode) => (
-    <WordedErrors label={missingLabel}>
-      {withReport(content, report)}
-    </WordedErrors>
-  );
+  const layout = (content: ReactNode) =>
+    requirement.layout(withReport(content, report));
+  const { messages, props } = requirement;
   return { fieldRef, layout, messages, props, report };
 }
 
@@ -429,20 +434,22 @@ function ReportValueMissing<S extends ValidationState>({
 }
 
 // Has the FieldError inside word a missing value as the field's own does, in
-// place of the browser's message.
+// place of the browser's message, which stays without a label.
 function WordedErrors({
   children,
   label,
 }: {
   children: ReactNode;
-  label: string;
+  label: string | undefined;
 }) {
   const validation = use(FieldErrorContext);
   const isMissing = validation?.validationDetails.valueMissing === true;
   return (
     <FieldErrorContext
       value={
-        isMissing ? { ...validation, validationErrors: [label] } : validation
+        isMissing && label !== undefined
+          ? { ...validation, validationErrors: [label] }
+          : validation
       }
     >
       {children}
@@ -526,6 +533,7 @@ export function useRequiredValue<
   const ref = required.fieldRef;
   return {
     fieldProps: reported === undefined ? { ref } : { ref, validate: reported },
+    layout: required.layout,
     live: attempt.live,
     messages: required.messages,
     props,

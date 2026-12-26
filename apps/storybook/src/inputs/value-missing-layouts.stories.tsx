@@ -16,8 +16,14 @@ import {
   DatePicker,
   DatePickerGroup,
 } from '@oakoss/ui/components/ui/inputs/date-picker';
+import {
+  DateRangeInput,
+  DateRangePicker,
+} from '@oakoss/ui/components/ui/inputs/date-range-picker';
 import { FieldError, FieldLabel } from '@oakoss/ui/components/ui/inputs/field';
 import { Input } from '@oakoss/ui/components/ui/inputs/input';
+import { NumberField } from '@oakoss/ui/components/ui/inputs/number-field';
+import { SearchField } from '@oakoss/ui/components/ui/inputs/search-field';
 import {
   Select,
   SelectContent,
@@ -26,6 +32,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@oakoss/ui/components/ui/inputs/select';
+import {
+  TextareaField,
+  TextField,
+} from '@oakoss/ui/components/ui/inputs/text-field';
+import { Textarea } from '@oakoss/ui/components/ui/inputs/textarea';
 import { TimeField } from '@oakoss/ui/components/ui/inputs/time-field';
 import { Form } from 'react-aria-components';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
@@ -81,6 +92,93 @@ export const CustomChildren: Story = {
         </DatePickerGroup>
         <FieldError />
       </DatePicker>
+      <Button type="submit">Save</Button>
+    </Form>
+  ),
+};
+
+function TypedFields() {
+  return (
+    <>
+      <TextField isRequired requiredLabel="Your name.">
+        <FieldLabel>Name</FieldLabel>
+        <Input />
+        <FieldError />
+      </TextField>
+      <TextareaField isRequired requiredLabel="Your story.">
+        <FieldLabel>Story</FieldLabel>
+        <Textarea />
+        <FieldError />
+      </TextareaField>
+      <SearchField isRequired requiredLabel="Your topic.">
+        <FieldLabel>Topic</FieldLabel>
+        <Input />
+        <FieldError />
+      </SearchField>
+      <NumberField isRequired requiredLabel="Your age.">
+        <FieldLabel>Age</FieldLabel>
+        <Input />
+        <FieldError />
+      </NumberField>
+      <TextField isRequired>
+        <FieldLabel>City</FieldLabel>
+        <Input />
+        <FieldError />
+      </TextField>
+    </>
+  );
+}
+
+// Under the browser's own validation a custom layout words the error as the
+// default one does: requiredLabel, or a date field's own message, or else the
+// browser's.
+export const CustomChildrenNative: Story = {
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+    for (const message of [
+      'Your name.',
+      'Your story.',
+      'Your topic.',
+      'Your age.',
+      'Pick a day.',
+      'Enter a time.',
+      'Enter a date.',
+      'Enter a date range.',
+    ]) {
+      await expect(await canvas.findByText(message)).toBeVisible();
+    }
+    const city = canvas.getByRole('textbox', { name: 'City' });
+    if (!(city instanceof HTMLInputElement)) throw new TypeError('No input');
+    await expect(city.validationMessage).not.toBe('');
+    await expect(city).toHaveAccessibleDescription(city.validationMessage);
+  },
+  render: () => (
+    <Form className="flex flex-col items-start gap-4" onSubmit={preventSubmit}>
+      <TypedFields />
+      <DateField isRequired requiredLabel="Pick a day.">
+        <FieldLabel>Birthday</FieldLabel>
+        <DateInput />
+        <FieldError />
+      </DateField>
+      <TimeField isRequired>
+        <FieldLabel>Alarm</FieldLabel>
+        <DateInput />
+        <FieldError />
+      </TimeField>
+      <DatePicker isRequired>
+        <FieldLabel>Arrival</FieldLabel>
+        <DatePickerGroup>
+          <DateInput />
+        </DatePickerGroup>
+        <FieldError />
+      </DatePicker>
+      <DateRangePicker isRequired>
+        <FieldLabel>Stay</FieldLabel>
+        <DatePickerGroup>
+          <DateRangeInput />
+        </DatePickerGroup>
+        <FieldError />
+      </DateRangePicker>
       <Button type="submit">Save</Button>
     </Form>
   ),

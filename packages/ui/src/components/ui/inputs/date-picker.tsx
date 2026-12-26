@@ -101,23 +101,24 @@ export function DatePicker<T extends DateValue = DateValue>({
       ref={missing.fieldRef}
     >
       {({ isDisabled, isReadOnly, isRequired }) =>
-        withReport(
-          children ??
-            layout(
-              <DatePickerFields
-                calendarProps={calendarProps}
-                decorations={decorations}
-                size={size}
-                time={{
-                  ...props,
-                  isDisabled,
-                  isReadOnly,
-                  label: timeLabel ?? strings.timeLabel,
-                }}
-              />,
-            )({ isRequired }),
-          missing.report,
-        )
+        children === undefined
+          ? withReport(
+              layout(
+                <DatePickerFields
+                  calendarProps={calendarProps}
+                  decorations={decorations}
+                  size={size}
+                  time={{
+                    ...props,
+                    isDisabled,
+                    isReadOnly,
+                    label: timeLabel ?? strings.timeLabel,
+                  }}
+                />,
+              )({ isRequired }),
+              missing.report,
+            )
+          : missing.layout(children)
       }
     </AriaDatePicker>
   );

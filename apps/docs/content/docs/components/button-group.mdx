@@ -45,6 +45,29 @@ An icon size goes on each icon `Button`, whose type then requires a name.
   <ButtonGroupVertical />
 </ComponentPreview>
 
+### Long labels
+
+A vertical group's labels wrap to fit its container. Beside other content the
+group keeps the width its labels need on one line, up to the whole row;
+`min-w-0` has it share the row instead, and lets a narrower width you set, such
+as `w-40`, wrap them. In a squeezed table cell short labels can wrap too, and
+`min-w-max` stops that.
+
+A horizontal group keeps every label on one line, so give the long one
+`shrink whitespace-normal` and the others `h-auto`, which matches its height:
+
+```tsx
+<ButtonGroup>
+  <Button className="shrink whitespace-normal">
+    Save a copy to the shared folder
+  </Button>
+  <Button className="h-auto">Print</Button>
+</ButtonGroup>
+```
+
+For buttons that needn't touch, [Action Group](/docs/components/action-group)
+stacks them by itself when the row doesn't fit.
+
 ### With an input and text
 
 Any direct child joins, so an `Input` and `ButtonGroupText` take the shared
