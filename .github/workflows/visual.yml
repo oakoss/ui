@@ -37,25 +37,24 @@ env:
   TURBO_TELEMETRY_DISABLED: '1'
 
 jobs:
+  # Three jobs take a share of the story files each, and compare puts their
+  # images back together, so there's one comparison and one comment.
   capture:
+    name: capture (${{ matrix.shard }}/3)
     if: github.event_name == 'push' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
-    # A ~16-minute capture plus up to 8 waiting for the base capture.
-    timeout-minutes: 35
-    # reg-actions finds the base run's artifact and comments on the PR.
-    permissions:
-      actions: read
-      contents: read
-      pull-requests: write
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        shard: [1, 2, 3]
     # Matches Storybook's pinned Playwright; bump the two together.
-    container:
+    container: &playwright
       image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     steps:
       # The PR head, not checkout's default merge commit, since the base is the
-      # merge base's capture; reg-actions runs git merge-base, so full history.
+      # merge base's capture.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
@@ -68,26 +67,74 @@ jobs:
       # Capture needs no install script.
       - run: pnpm install --frozen-lockfile --ignore-scripts --no-runtime
 
-      - name: Capture every story
+      - name: Capture this shard's stories
         working-directory: apps/storybook
         env:
           CI: 'true'
+          SHARD: ${{ matrix.shard }}
           VITE_VISUAL: 'true'
-        run: pnpm exec vitest run --project '!scripts' --update=all --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/visual.json"
+        run: pnpm exec vitest run --project '!scripts' --shard="$SHARD/3" --update=all --reporter=default --reporter=github-actions --reporter=json --outputFile.json=".visual/shard-$SHARD.json"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual-shard-${{ matrix.shard }}
+          path: apps/storybook/.visual
+          if-no-files-found: error
+          include-hidden-files: true
+          # A re-run replaces its shard's images.
+          overwrite: true
+          # Re-running one failed job needs the others' images; after a week,
+          # re-run them all.
+          retention-days: 7
+
+  compare:
+    needs: capture
+    runs-on: ubuntu-latest
+    # A minute or two, plus up to 8 waiting for the base capture.
+    timeout-minutes: 15
+    # reg-actions finds the base run's artifact and comments on the PR.
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    container: *playwright
+    steps:
+      # reg-actions runs git merge-base, so full history.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          install: false
+
+      # Pairing renamed stories reads them with Storybook and TypeScript.
+      - run: pnpm install --frozen-lockfile --ignore-scripts --no-runtime
+
+      - name: Collect every shard's images
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          merge-multiple: true
+          path: apps/storybook/.visual
+          pattern: visual-shard-*
 
       # A screenshot path without the project, or a capture that wrote nothing,
       # would otherwise pass. captureStory marks a story that sent input
-      # (meta.didSendInput) instead of screenshotting it.
+      # (meta.didSendInput) instead of screenshotting it. Two shards writing the
+      # same path leave one image, which also fails the count.
       - name: Check each passed static story wrote one image
         working-directory: apps/storybook
         shell: node {0}
         run: |
           const fs = require('node:fs');
           const path = require('node:path');
-          const report = JSON.parse(
-            fs.readFileSync(path.join(process.env.RUNNER_TEMP, 'visual.json'), 'utf8'),
-          );
-          const tests = report.testResults.flatMap((file) => file.assertionResults);
+          const tests = [1, 2, 3].flatMap((shard) => {
+            const file = `.visual/shard-${shard}.json`;
+            const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+            return report.testResults.flatMap((result) => result.assertionResults);
+          });
           const passed = tests.filter((test) => test.status === 'passed');
           const interacting = passed.filter((test) => test.meta?.didSendInput === true).length;
           const expected = passed.length - interacting;

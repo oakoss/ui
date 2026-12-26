@@ -1,5 +1,3 @@
-import type { BrowserCommand } from 'vitest/node';
-
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';
 import path from 'node:path';
@@ -7,6 +5,11 @@ import {
   defineConfig,
   type TestProjectInlineConfiguration,
 } from 'vitest/config';
+import {
+  BaseSequencer,
+  type BrowserCommand,
+  type TestSpecification,
+} from 'vitest/node';
 
 // Hover checks run only while the pointer is in the viewport, so parking it
 // outside leaves nothing hovered; Playwright parks a reused page at (-1, -1).
@@ -18,6 +21,18 @@ const emulateReducedMotion: BrowserCommand<[isReduced: boolean]> = (
   isReduced,
 ) =>
   page.emulateMedia({ reducedMotion: isReduced ? 'reduce' : 'no-preference' });
+
+// Vitest lists the projects in the order their file searches finish, and breaks
+// ties between a file's projects by that order when it splits a `--shard` run.
+// Jobs that disagreed would skip the file in one project and run it twice in
+// another.
+class StableShards extends BaseSequencer {
+  override shard(files: TestSpecification[]) {
+    return super.shard(
+      files.toSorted((a, b) => a.project.name.localeCompare(b.project.name)),
+    );
+  }
+}
 
 // Visual runs (VITE_VISUAL) write one image per story and project.
 const screenshotPath = ({
@@ -116,6 +131,8 @@ export default defineConfig({
         }),
       ),
     ],
+    // Only CI shards, and a sequencer turns off `--sequence.shuffle.files`.
+    ...(isCI && { sequence: { sequencer: StableShards } }),
     // A failing story's console output reaches the CI log.
     silent: 'passed-only',
   },
