@@ -221,6 +221,19 @@ export function Ellipsis(props: IconProps) {
   );
 }
 
+export function File(props: IconProps) {
+  return (
+    <IconPlaceholder
+      hugeicons="File01Icon"
+      lucide="FileIcon"
+      phosphor="FileIcon"
+      remixicon="RiFileLine"
+      tabler="IconFile"
+      {...props}
+    />
+  );
+}
+
 export function Help(props: IconProps) {
   return (
     <IconPlaceholder
@@ -320,6 +333,19 @@ export function TriangleAlert(props: IconProps) {
       phosphor="WarningIcon"
       remixicon="RiAlertLine"
       tabler="IconAlertTriangle"
+      {...props}
+    />
+  );
+}
+
+export function Upload(props: IconProps) {
+  return (
+    <IconPlaceholder
+      hugeicons="Upload01Icon"
+      lucide="UploadIcon"
+      phosphor="UploadSimpleIcon"
+      remixicon="RiUploadLine"
+      tabler="IconUpload"
       {...props}
     />
   );

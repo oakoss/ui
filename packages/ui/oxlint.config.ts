@@ -214,6 +214,10 @@ const arbitraryValues: Record<string, string[]> = {
     'forced-colors:focus:text-[HighlightText]',
     '[scrollbar-width:none]',
   ],
+  // Forced colors drop the drop target's fill.
+  'src/components/ui/inputs/file-field/file-field.tsx': [
+    'forced-colors:data-drop-target:border-[Highlight]',
+  ],
   // A disabled field's addons gray like its native disabled input.
   'src/components/ui/inputs/input-group.tsx': [
     'forced-colors:has-[>:disabled,>[data-slot=date-range-input]>:disabled]:[&>[data-slot=input-group-addon]]:text-[GrayText]',
@@ -323,6 +327,10 @@ const componentVariables = defineConfig({
       // Safari drops the role from a list whose markers are hidden.
       files: ['src/components/ui/data/timeline.tsx'],
       rules: { 'jsx-a11y/no-redundant-roles': ['error', { ol: ['list'] }] },
+    },
+    {
+      files: ['src/components/ui/inputs/file-field/file-item.tsx'],
+      rules: { 'jsx-a11y/no-redundant-roles': ['error', { ul: ['list'] }] },
     },
     ...Object.entries(arbitraryValues).map(([file, allow]): OxlintOverride => ({
       files: [file],

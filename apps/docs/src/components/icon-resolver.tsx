@@ -23,6 +23,7 @@ import {
   Columns3Icon,
   CopyIcon,
   EllipsisIcon,
+  FileIcon,
   InfoIcon,
   LoaderCircleIcon,
   MinusIcon,
@@ -30,6 +31,7 @@ import {
   PlusIcon,
   SearchIcon,
   TriangleAlertIcon,
+  UploadIcon,
   XIcon,
 } from 'lucide-react';
 
@@ -53,6 +55,7 @@ export const lucideIcons = {
   Columns3Icon,
   CopyIcon,
   EllipsisIcon,
+  FileIcon,
   InfoIcon,
   LoaderCircleIcon,
   MinusIcon,
@@ -60,6 +63,7 @@ export const lucideIcons = {
   PlusIcon,
   SearchIcon,
   TriangleAlertIcon,
+  UploadIcon,
   XIcon,
 };
 
