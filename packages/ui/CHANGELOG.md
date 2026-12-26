@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.14.0 (2026-12-26)
+
+### Added
+
+Action Group lays out related buttons with equal widths, and stacks them all when the row does not fit. It measures its own labels and space, so there is no breakpoint to set, and long labels wrap once stacked. `align` places the row and `size` sets its Buttons. With `fullWidth`, the buttons fill the space in equal pairs, and an odd first one gets a line of its own.
+
+Timeline shows dated events in order beside a line. The line is solid, dashed or left out between any two events, and markers are solid, hollow or an icon, so an uncertain date or a gap doesn't look settled. Dates wrap in a shared column.
+
+### Fixed
+
+The footers of Dialog, Alert Dialog, Sheet and Drawer keep their buttons in the order you write them on a phone, so the keyboard reaches them the way they read. The buttons fill the width side by side, and stack when they don't fit. Before, they stacked with the last button on top, against the focus order. A small Alert Dialog keeps its two columns. A label too long for the footer wraps, and on wider screens so do buttons that don't fit in the row.
+
 ## 0.13.0 (2026-12-25)
 
 ### Added
