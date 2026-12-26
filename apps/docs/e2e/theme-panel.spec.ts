@@ -37,6 +37,14 @@ function themed(page: Page, attributes: string, name: string) {
   );
 }
 
+// Fumadocs' own shortcut, "d", fails WCAG 2.1.4, since nobody can turn it off.
+test('no single key switches between light and dark', async ({ page }) => {
+  await gotoHydrated(page, '/docs/components/button');
+  const before = await page.locator('html').getAttribute('class');
+  await page.keyboard.press('d');
+  await expect(page.locator('html')).toHaveAttribute('class', before ?? '');
+});
+
 test('a shared link applies its theme before any script loads', async ({
   page,
 }) => {

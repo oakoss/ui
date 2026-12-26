@@ -5,4 +5,5 @@ export const staticPages = [
   { file: 'api/search', path: '/api/search' },
   { file: 'llms.txt', path: '/llms.txt' },
   { file: 'llms-full.txt', path: '/llms-full.txt' },
+  { file: 'sitemap.xml', path: '/sitemap.xml' },
 ] as const;

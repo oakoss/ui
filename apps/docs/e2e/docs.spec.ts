@@ -98,13 +98,6 @@ test('calendar demos render only on the client', async ({ page }) => {
   expect(messages.filter(({ type }) => type === 'error')).toEqual([]);
 });
 
-test('no single key switches the theme', async ({ page }) => {
-  await gotoHydrated(page, '/docs/components/button');
-  const before = await page.locator('html').getAttribute('class');
-  await page.keyboard.press('d');
-  await expect(page.locator('html')).toHaveAttribute('class', before ?? '');
-});
-
 test('sidebar links navigate without a full page load', async ({ page }) => {
   await gotoHydrated(page, '/docs/components/button');
   // Survives client-side navigation and is lost on a full reload.
@@ -118,6 +111,7 @@ test('sidebar links navigate without a full page load', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Text Field',
   );
+  await expect(page).toHaveTitle('Text Field | oakoss/ui');
   await expect(page.getByLabel('Work email')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-e2e-marker', 'kept');
 });
@@ -295,5 +289,6 @@ test('an unknown URL shows the 404 page', async ({ page }) => {
   // The 404 page hydrates and runs the docs loader, which must keep it.
   await page.waitForLoadState('networkidle');
   await expect(page.getByText('Not Found')).toBeVisible();
+  await expect(page).toHaveTitle('Page not found | oakoss/ui');
   await expect(page.getByText('Something went wrong')).toHaveCount(0);
 });

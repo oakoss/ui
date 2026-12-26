@@ -10,7 +10,6 @@ import { themeOptions } from 'virtual:theme-options';
 
 import { IconProvider } from '#/components/icon-resolver';
 import { StaticSearchDialog } from '#/components/search';
-import { appName } from '#/lib/site';
 import { themeScript } from '#/lib/theme-state';
 import appCss from '#/styles/app.css?url';
 
@@ -26,7 +25,6 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { content: 'width=device-width, initial-scale=1', name: 'viewport' },
-      { title: appName },
     ],
     // Applies the chosen theme before paint, so the previews don't flash
     // the default.

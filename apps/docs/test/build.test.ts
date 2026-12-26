@@ -5,38 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { agentInstructions, pagePreamble } from '#/lib/llms';
 import { INHERITED_PREFIX } from '#/lib/props';
 import { siteUrl } from '#/lib/site';
-import { staticPages } from '#/lib/static-pages';
 
-const client = path.join(import.meta.dirname, '../dist/client');
-const content = path.join(import.meta.dirname, '../content/docs');
-
-type ContentPage = {
-  html: string;
-  markdown: string;
-  slug: string;
-  source: string;
-};
-
-function byPath(a: string, b: string) {
-  return a.localeCompare(b);
-}
-
-// Each content page with its source file and the files it prerenders to.
-function contentPages(dir = content, prefix = ''): ContentPage[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const slug = path.join(prefix, entry.name.replace(/\.mdx$/u, ''));
-    if (entry.isDirectory()) {
-      return contentPages(path.join(dir, entry.name), slug);
-    }
-    if (!entry.name.endsWith('.mdx')) return [];
-    return {
-      html: slug === 'index' ? 'docs/index.html' : `docs/${slug}/index.html`,
-      markdown: `docs/${slug}.md`,
-      slug,
-      source: path.join(dir, entry.name),
-    };
-  });
-}
+import { byPath, client, pages, read, visibleText } from './pages';
 
 function llmsArea(slug: string) {
   const [folder = '', ...rest] = slug.split('/');
@@ -59,10 +29,6 @@ function propsSection(file: string) {
   return text.slice(text.indexOf('Props'), text.indexOf('Also accepts'));
 }
 
-function read(file: string) {
-  return readFileSync(path.join(client, file), 'utf-8');
-}
-
 // Markdown link targets in a source file that are not absolute, an anchor, or
 // an external URL.
 function relativeLinks(source: string) {
@@ -73,17 +39,6 @@ function relativeLinks(source: string) {
     .toArray();
 }
 
-// Text a visitor sees, without the hydration payload in <script> tags.
-function visibleText(file: string) {
-  return read(file)
-    .replaceAll(/<script[\s\S]*?<\/script>/gu, '')
-    .replaceAll(/<[^>]+>/gu, ' ');
-}
-
-const pages = contentPages();
-// Listed here rather than read from staticPages, so dropping an entry there
-// fails instead of removing its own check.
-const unlinkedFiles = ['404.html', 'api/search', 'llms.txt', 'llms-full.txt'];
 const htmlFiles = readdirSync(client, { recursive: true })
   .map(String)
   .filter((file) => file.endsWith('.html'));
@@ -153,25 +108,6 @@ describe('component pages', () => {
     expect(read(markdown)).not.toContain('@oakoss/ui');
     // An unexpanded element means its Markdown wasn't recorded.
     expect(read(markdown)).not.toMatch(/<Component(?:Preview|Install)\b/u);
-  });
-});
-
-describe('prerendered site files', () => {
-  it('prerenders every unlinked route', () => {
-    expect(staticPages.map((page) => page.file)).toEqual(unlinkedFiles);
-  });
-
-  it.each(unlinkedFiles)('prerenders %s', (file) => {
-    expect(existsSync(path.join(client, file))).toBe(true);
-  });
-
-  it('prerenders a 404 page for the host', () => {
-    expect(visibleText('404.html')).toContain('Not Found');
-  });
-
-  it('bakes each page and the sidebar into static files for client navigation', () => {
-    const cache = path.join(client, '__tsr/staticServerFnCache');
-    expect(readdirSync(cache)).toHaveLength(pages.length + 1);
   });
 });
 
@@ -269,32 +205,5 @@ describe('llms output', () => {
 
   it.each(pages)('opens $slug.md with the preamble', ({ markdown }) => {
     expect(read(markdown).split('\n\n', 2)[1]).toBe(pagePreamble);
-  });
-});
-
-describe('site icons', () => {
-  const links = read('index.html')
-    .matchAll(/<link[^>]+rel="(?:icon|apple-touch-icon)"[^>]*>/gu)
-    .map(([tag]) =>
-      Object.fromEntries(
-        tag
-          .matchAll(/([\w-]+)="([^"]*)"/gu)
-          .map(([, name, value]) => [name, value]),
-      ),
-    )
-    .toArray();
-
-  it('links the ico, then the svg, then the touch icon', () => {
-    // `sizes` on the ico keeps SVG-capable browsers on the SVG.
-    expect(links).toEqual([
-      { href: '/favicon.ico', rel: 'icon', sizes: '32x32' },
-      { href: '/favicon.svg', rel: 'icon', type: 'image/svg+xml' },
-      { href: '/apple-touch-icon.png', rel: 'apple-touch-icon' },
-    ]);
-  });
-
-  it.each(links)('ships $href', ({ href }) => {
-    const file = path.join(client, String(href));
-    expect(existsSync(file)).toBe(true);
   });
 });

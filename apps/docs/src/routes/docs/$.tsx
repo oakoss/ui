@@ -22,12 +22,18 @@ import { Suspense, use, useEffect } from 'react';
 import { useMDXComponents } from '#/components/mdx';
 import { tocSlots } from '#/components/toc-slots';
 import { itemSourceUrl } from '#/lib/registry';
-import { markdownUrl } from '#/lib/site';
+import { markdownUrl, pageTitle } from '#/lib/site';
 import { docsClient, source } from '#/lib/source';
 
 export const Route = createFileRoute('/docs/$')({
   component: Page,
   errorComponent: PageError,
+  head: ({ loaderData }: { loaderData?: PageData }) => ({
+    meta: loaderData && [
+      { title: pageTitle(loaderData.title) },
+      { content: loaderData.description, name: 'description' },
+    ],
+  }),
   loader: async ({ params }) => {
     const slugs = params._splat?.split('/').filter(Boolean) ?? [];
     // The 404 page hydrates on unknown URLs; with no baked data for them, the
@@ -143,6 +149,7 @@ function PageError({ error }: ErrorComponentProps) {
     );
   return (
     <DocsPage>
+      <title>{pageTitle('This page couldn’t load')}</title>
       <DocsTitle>This page couldn’t load</DocsTitle>
       <DocsDescription>
         {isStale
