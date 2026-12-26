@@ -3860,6 +3860,29 @@
       ]
     },
     {
+      "name": "action-group",
+      "type": "registry:ui",
+      "title": "Action Group",
+      "description": "Row of related buttons with equal widths that all stack when the row doesn't fit, measured from their labels, with long labels that wrap once stacked and a size set once for its Buttons.",
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/button"
+      ],
+      "dependencies": [
+        "react-aria",
+        "react-aria-components",
+        "tailwind-variants"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/inputs/action-group.tsx",
+          "type": "registry:ui",
+          "target": "@ui/inputs/action-group.tsx"
+        }
+      ]
+    },
+    {
       "name": "button-group",
       "type": "registry:ui",
       "title": "Button Group",

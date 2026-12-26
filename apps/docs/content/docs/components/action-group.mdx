@@ -1,0 +1,114 @@
+---
+title: Action Group
+description: Related buttons with equal widths that stack together when they don't fit.
+item: action-group
+reactAria: https://react-aria.adobe.com/Group
+---
+
+import { ActionGroupAlign } from '#/components/demos/action-group-align';
+import { ActionGroupDemo } from '#/components/demos/action-group-demo';
+import { ActionGroupStacked } from '#/components/demos/action-group-stacked';
+
+<ComponentPreview name="action-group-demo">
+  <ActionGroupDemo />
+</ComponentPreview>
+
+## Installation
+
+<ComponentInstall item="action-group" />
+
+## Usage
+
+```tsx
+import { ActionGroup } from '#/components/ui/inputs/action-group';
+import { Button } from '#/components/ui/inputs/button';
+
+<ActionGroup>
+  <Button>Save changes</Button>
+  <Button variant="outline">Cancel</Button>
+</ActionGroup>;
+```
+
+The buttons share one row, each as wide as the widest label needs. When that
+row doesn't fit, they all stack. There's no breakpoint to set: the group
+measures its own labels and space, and again when either changes. Beside a
+title, make the group itself the flex item, so the title wraps before the
+buttons stack.
+
+Put the main action first. It leads the row and sits on top of the stack, and
+the keyboard follows the same order.
+
+For buttons joined into one control, use
+[Button Group](/docs/components/button-group).
+
+## Examples
+
+### Long labels
+
+A label too long for the stack wraps, with no classes to add. A link styled with
+`buttonStyles` does the same.
+
+<ComponentPreview name="action-group-stacked">
+  <ActionGroupStacked />
+</ComponentPreview>
+
+### Alignment and size
+
+`align` places the row at the start, center or end of its space; a stack fills
+the width. `size` reaches every `Button` inside that doesn't set its own.
+
+<ComponentPreview name="action-group-align">
+  <ActionGroupAlign />
+</ComponentPreview>
+
+## Accessibility
+
+React Aria renders a `div` for the group.
+
+This component adds:
+
+- **Role:** a group with `aria-label` or `aria-labelledby` has the `group`
+  role, so screen readers announce its name. An unnamed group only lays its
+  buttons out, with the `presentation` role. Name it when the buttons need
+  context, such as the same actions repeated for each record.
+- **Order:** the row and the stack both show the buttons in the order you write
+  them, so focus moves the way they read.
+- **Focus:** switching between a row and a stack keeps focus on the same
+  button.
+
+| Key   | Action                       |
+| ----- | ---------------------------- |
+| `Tab` | Moves to each button in turn |
+
+React Aria adds no keys.
+
+A server can't measure, so a server-rendered page first shows the buttons
+wrapped at their own widths, and the group sets its layout as React loads.
+Printed pages wrap the same way, since paper is often narrower than the screen.
+
+## API
+
+### ActionGroup
+
+Extends React Aria's [`Group`](https://react-aria.adobe.com/Group#api), and
+accepts all its props except `role`, which follows whether it's named.
+
+#### Props
+
+<auto-type-table
+  path="../../../../../packages/ui/src/components/ui/inputs/action-group.tsx"
+  name="ActionGroupProps"
+/>
+
+#### Data attributes
+
+| Attribute            | Present when                              |
+| -------------------- | ----------------------------------------- |
+| `data-slot`          | Always `action-group`                     |
+| `data-layout`        | `row` or `stack`, once it's been measured |
+| `data-disabled`      | `isDisabled` is set                       |
+| `data-invalid`       | `isInvalid` is set                        |
+| `data-readonly`      | `isReadOnly` is set                       |
+| `data-hovered`       | A pointer hovers it                       |
+| `data-focus-within`  | Something inside has focus                |
+| `data-focus-visible` | Something inside has keyboard focus       |
