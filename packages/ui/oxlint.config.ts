@@ -111,6 +111,10 @@ const arbitraryValues: Record<string, string[]> = {
     'forced-colors:[--chart-focus-fill:Canvas]',
     'forced-colors:[--chart-focus:CanvasText]',
   ],
+  // One label column shared by every item.
+  'src/components/ui/data/description-list.tsx': [
+    'sm:grid-cols-[fit-content(40%)_minmax(0,1fr)]',
+  ],
   // Forced colors repaint a transparent border, so the default look takes
   // the page color to stay borderless.
   'src/components/ui/data/item.tsx': ['forced-colors:border-[Canvas]'],
