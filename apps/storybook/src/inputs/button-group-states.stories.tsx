@@ -97,7 +97,7 @@ export const LongLabels: Story = {
     }
   },
   render: (args) => (
-    <div className="flex w-80 flex-col gap-4">
+    <div className="flex w-80 flex-col gap-6">
       <div className="flex">
         <ButtonGroup
           {...args}
