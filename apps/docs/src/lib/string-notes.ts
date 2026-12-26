@@ -64,6 +64,10 @@ export const stringNotes: Notes = {
     helpLabel: reader('The help button.'),
     infoLabel: reader('The button, in the info variant.'),
   },
+  copyButton: {
+    copiedLabel: reader('Announced when the text is copied.'),
+    failedLabel: reader('Announced when the browser refuses to copy.'),
+  },
   dataTable: {
     actionsLabel: reader('The heading of the actions column.'),
     clearFiltersLabel: screen('The button under “No results.”'),

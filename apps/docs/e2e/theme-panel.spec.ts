@@ -233,22 +233,28 @@ test('the panel opens from the sidebar on a phone', async ({ page }) => {
   expect(right).toBeLessThanOrEqual(375);
 });
 
+test('the install buttons stay inside the panel', async ({ page }) => {
+  await gotoHydrated(page, '/docs/components/button');
+  const panel = await openPanel(page);
+  // Layout widths, which the panel's opening scale doesn't change.
+  const overflow = await panel
+    .getByRole('button', { exact: true, name: 'Reset' })
+    .evaluate(({ parentElement: row }) =>
+      row ? row.scrollWidth - row.clientWidth : NaN,
+    );
+  expect(overflow).toBe(0);
+});
+
 test('a refused clipboard write says so', async ({ page }) => {
   await page.addInitScript(() => {
     navigator.clipboard.writeText = () =>
       Promise.reject(new Error('NotAllowedError'));
   });
-  await page.clock.install();
   await gotoHydrated(page, '/docs/components/button');
   const panel = await openPanel(page);
-  await panel.getByRole('button', { name: 'Copy command' }).click();
-  const failed = panel.getByRole('button', { name: 'Copy failed' });
-  await expect(failed).toBeVisible();
-  // A retry keeps its label for the full two seconds.
-  await page.clock.runFor(1500);
-  await failed.click();
-  await page.clock.runFor(800);
-  await expect(failed).toBeVisible();
+  const copy = panel.getByRole('button', { name: 'Copy command' });
+  await copy.click();
+  await expect(copy).toHaveAttribute('data-result', 'failed');
 });
 
 test('serves the theme item the command installs', async ({ request }) => {

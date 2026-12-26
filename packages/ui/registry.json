@@ -2840,6 +2840,19 @@
       ]
     },
     {
+      "name": "announce",
+      "type": "registry:item",
+      "title": "Announce",
+      "description": "announce(): have a screen reader say a short message about a change it would otherwise miss, from anywhere in the app and behind an open dialog too.",
+      "files": [
+        {
+          "path": "src/lib/announce.ts",
+          "type": "registry:lib",
+          "target": "@lib/announce.ts"
+        }
+      ]
+    },
+    {
       "name": "scroll-region",
       "type": "registry:item",
       "title": "Scroll Region",
@@ -3930,6 +3943,26 @@
           "path": "src/components/ui/inputs/button-group.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/button-group.tsx"
+        }
+      ]
+    },
+    {
+      "name": "copy-button",
+      "type": "registry:ui",
+      "title": "Copy Button",
+      "description": "Button that copies text, shows a tick or a warning for two seconds, and has screen readers say which; useCopy does the same for a menu item or another control.",
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/icons",
+        "oakoss/ui/button",
+        "oakoss/ui/announce",
+        "oakoss/ui/strings-provider"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/inputs/copy-button.tsx",
+          "type": "registry:ui",
+          "target": "@ui/inputs/copy-button.tsx"
         }
       ]
     },

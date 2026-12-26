@@ -37,6 +37,10 @@ export const names = {
     helpLabel: 'contextualHelp.helpLabel',
     infoLabel: 'contextualHelp.infoLabel',
   },
+  copyButton: {
+    copiedLabel: 'copyButton.copiedLabel',
+    failedLabel: 'copyButton.failedLabel',
+  },
   dataTable: {
     actionsLabel: 'dataTable.actionsLabel',
     clearFiltersLabel: 'dataTable.clearFiltersLabel',
