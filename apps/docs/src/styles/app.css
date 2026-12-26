@@ -4,11 +4,6 @@
 @import 'fumadocs-ui/css/preset.css';
 @source '../../content';
 
-/* Fumadocs' 45.1% gray reads 4.12:1 on its secondary surfaces, under WCAG AA's 4.5:1; dark mode sets its own. */
-@theme {
-  --color-fd-muted-foreground: hsl(0, 0%, 40%);
-}
-
 /* The theme panel's radius. Tokens like --radius-control resolve on <html>,
    so <html> takes the preview radius; body returns to the site's, and our
    components (overlays portaled to body included) take the preview's again. */
