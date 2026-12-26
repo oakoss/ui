@@ -441,3 +441,40 @@ export const PartialFailure: Story = {
     ).toBeChecked();
   },
 };
+
+function TaggingTable() {
+  const [isTagged, setIsTagged] = useState(false);
+  const table = useDataTable({
+    columns: paymentColumns,
+    data: payments.slice(0, 3),
+    enableRowSelection: true,
+    getRowId: (row) => row.id,
+  });
+  return (
+    <DataTable table={table}>
+      <DataTableContent aria-label="Payments" />
+      <DataTableActionBar>
+        <Button isDisabled={isTagged} onPress={() => setIsTagged(true)}>
+          Tag
+        </Button>
+      </DataTableActionBar>
+    </DataTable>
+  );
+}
+
+// An action in the bar keeps Button's own look, and focus when it disables
+// itself.
+export const ActionDisablesItself: Story = {
+  play: async ({ canvas }) => {
+    await userEvent.click(
+      canvas.getByRole('checkbox', { name: 'Select PAY-001' }),
+    );
+    const tag = canvas.getByRole('button', { name: 'Tag' });
+    await expect(tag).toHaveAttribute('data-variant', 'solid');
+    tag.focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(tag).toHaveAttribute('aria-disabled', 'true');
+    await expect(tag).toHaveFocus();
+  },
+  render: () => <TaggingTable />,
+};

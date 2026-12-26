@@ -275,8 +275,7 @@ Also accepts [Table](/docs/components/table)'s props.
 
 ### DataTableActionBar
 
-A React Aria [Toolbar](https://react-aria.adobe.com/Toolbar) with the
-selected count, Clear and your actions; it renders nothing while nothing is
+A floating [Toolbar](/docs/components/toolbar) with the selected count, Clear and your actions; it renders nothing while nothing is
 selected. `children` can be a function of the selection and its counts.
 
 #### Props
@@ -286,7 +285,7 @@ selected. `children` can be a function of the selection and its counts.
   name="DataTableActionBarProps"
 />
 
-Also accepts React Aria Toolbar's props.
+Also accepts `div` props.
 
 ### DataTablePagination
 
@@ -316,7 +315,9 @@ data columns that can hide.
 ### DataTableToolbar
 
 A `div` that lays out controls above the table, such as filters and the
-column menu, accepting `div` props.
+column menu, accepting `div` props. It only lays them out: each stays its own
+tab stop, unlike in a [Toolbar](/docs/components/toolbar), whose arrow keys
+would stop working in a search field.
 
 ### DataTableSearch
 

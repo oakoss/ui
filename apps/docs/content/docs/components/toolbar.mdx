@@ -1,0 +1,175 @@
+---
+title: Toolbar
+description: Related controls in a bar, with one Tab stop and arrow keys between them.
+item: toolbar
+reactAria: https://react-aria.adobe.com/Toolbar
+---
+
+import { ToolbarDemo } from '#/components/demos/toolbar-demo';
+import { ToolbarImageViewer } from '#/components/demos/toolbar-image-viewer';
+import { ToolbarVertical } from '#/components/demos/toolbar-vertical';
+
+<ComponentPreview name="toolbar-demo">
+  <ToolbarDemo />
+</ComponentPreview>
+
+## Installation
+
+<ComponentInstall item="toolbar" />
+
+## Usage
+
+```tsx
+import { Button } from '#/components/ui/inputs/button';
+import { Toolbar, ToolbarGroup } from '#/components/ui/inputs/toolbar';
+
+<Toolbar aria-label="Record">
+  <ToolbarGroup aria-label="Share">
+    <Button>Copy link</Button>
+    <Button>Print</Button>
+  </ToolbarGroup>
+  <Button isDisabled={isOldest}>Previous</Button>
+</Toolbar>;
+```
+
+It holds Buttons, [Toggles](/docs/components/toggle),
+[Toggle Groups](/docs/components/toggle-group), links, menus and Selects.
+Buttons inside are `ghost` and `neutral` unless they set their own look. Don't
+put one toolbar inside another.
+
+### When to use one
+
+Use a toolbar for three or more controls that act on the same thing, such as an
+image or a record. Keyboard users then pass the whole bar with one Tab.
+
+- **One or two buttons, or a form's Save and Cancel:** use
+  [Action Group](/docs/components/action-group) or plain Buttons.
+- **Links to other pages:** use a `nav`, such as
+  [Breadcrumb](/docs/components/breadcrumb) or
+  [Sidebar](/docs/components/sidebar).
+- **A search field with filters:** lay them out in a `div`. A text field needs
+  the arrow keys itself, as does a [Slider](/docs/components/slider), so keep
+  both out of a toolbar. A slider can go in a
+  [Popover](/docs/components/popover) opened from a button in the bar.
+
+### Which control to use
+
+- **Button:** does something, such as Print.
+- **Toggle:** turns one thing on or off, such as Photos.
+- **Toggle Group:** picks one of a few options, such as Tree or List.
+- **Toolbar Group:** keeps related controls close and names them for screen
+  readers. [Button Group](/docs/components/button-group) also joins their
+  edges.
+
+## Examples
+
+### Image viewer
+
+`variant="floating"` raises the bar over content. Each tooltip shows its
+shortcut, the percentage opens a menu, and changes are announced with
+[`announce`](/docs/guides/announcements). At the smallest zoom, Zoom out turns
+off but keeps focus.
+
+<ComponentPreview name="toolbar-image-viewer">
+  <ToolbarImageViewer />
+</ComponentPreview>
+
+A tooltip doesn't name its button, so each icon button still needs an
+`aria-label`. Shortcuts that are a single character should work only while focus
+is in the viewer, as here, so that speech control and typing elsewhere don't
+set them off.
+
+### Vertical and small
+
+`orientation="vertical"` stacks the controls and turns the groups, separators
+and arrow keys with them. `size` sets the Buttons, Toggles and Toggle Groups
+inside, icon ones included. A Select keeps its own `size`, so set it to match.
+
+<ComponentPreview name="toolbar-vertical">
+  <ToolbarVertical />
+</ComponentPreview>
+
+### When it doesn't fit
+
+A horizontal toolbar wraps onto another line. A separator can end up at the end
+of a line, so where a bar may wrap, space controls with `ToolbarGroup` instead.
+
+### Touch
+
+The controls sit too close for 44px hit areas, so those are off. For a bar used
+mostly by touch, `size="lg"` makes each control 40px tall, with icon buttons
+44px from one to the next.
+
+## Accessibility
+
+Follows the WAI-ARIA
+[toolbar pattern](https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/). React Aria
+provides each control's press handling.
+
+This component adds:
+
+- **One Tab stop:** Tab enters at the control you last used, and leaves the
+  whole bar. If that control has gone, Tab enters at the closest one left.
+- **Disabled Buttons keep focus:** a Button with `isDisabled` can be reached
+  with the arrow keys and is announced as unavailable, so one that turns itself
+  off doesn't lose your place. A disabled Toggle is skipped.
+- **A name:** the type requires `aria-label` or `aria-labelledby`.
+- **Groups:** a `ToolbarGroup` with a name has the `group` role. Without one it
+  only spaces its controls.
+- **Windows High Contrast:** separators and the floating bar's edge are borders,
+  so both stay visible.
+
+| Key                        | Action                                                         |
+| -------------------------- | -------------------------------------------------------------- |
+| `Tab`                      | Moves focus into or out of the toolbar                         |
+| `ArrowLeft` / `ArrowRight` | Moves between controls when horizontal; reversed right to left |
+| `ArrowUp` / `ArrowDown`    | Moves between controls when vertical                           |
+| `Home` / `End`             | Moves to the first or last control                             |
+
+The arrow keys stop at the ends.
+
+## API
+
+### Toolbar
+
+A `div`, and accepts all its props except `role`.
+
+#### Props
+
+<auto-type-table
+  path="../../../../../packages/ui/src/components/ui/inputs/toolbar.tsx"
+  name="ToolbarProps"
+/>
+
+#### Data attributes
+
+| Attribute          | Present when                        |
+| ------------------ | ----------------------------------- |
+| `data-slot`        | `toolbar`, unless you pass your own |
+| `data-orientation` | Always; `horizontal` or `vertical`  |
+| `data-size`        | Always; the controls' size          |
+| `data-variant`     | Always; `plain` or `floating`       |
+
+### ToolbarGroup
+
+A `div`, and accepts all its props except `role`, which follows whether it's
+named.
+
+#### Data attributes
+
+| Attribute          | Present when                              |
+| ------------------ | ----------------------------------------- |
+| `data-slot`        | `toolbar-group`, unless you pass your own |
+| `data-orientation` | Always; `horizontal` or `vertical`        |
+
+### ToolbarSeparator
+
+Our [`Separator`](/docs/components/separator), turned across the toolbar, and
+accepts all its props except `orientation`.
+
+#### Data attributes
+
+| Attribute          | Present when                                  |
+| ------------------ | --------------------------------------------- |
+| `data-slot`        | `toolbar-separator`, unless you pass your own |
+| `data-orientation` | Always; across the toolbar's orientation      |
