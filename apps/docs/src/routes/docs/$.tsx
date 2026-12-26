@@ -20,7 +20,7 @@ import { BookOpen, Code } from 'lucide-react';
 import { Suspense, use, useEffect } from 'react';
 
 import { useMDXComponents } from '#/components/mdx';
-import { tocSlots } from '#/components/toc-slots';
+import { ReloadButton } from '#/components/reload-button';
 import { itemSourceUrl } from '#/lib/registry';
 import { markdownUrl, pageTitle } from '#/lib/site';
 import { docsClient, source } from '#/lib/source';
@@ -70,12 +70,13 @@ const serverLoader = createServerFn({ method: 'GET' })
 
 type PageData = Awaited<ReturnType<typeof serverLoader>>;
 
-// The browser has each page's content by file path, and no list of pages.
+// The browser has each page's content by file path, and no list of pages. An
+// index page's address leaves "index" out.
 function clientPage(slugs: string[]) {
-  return (
-    docsClient.getPage(`${slugs.join('/')}.mdx`) ??
-    docsClient.getPage([...slugs, 'index.mdx'].join('/'))
-  );
+  return slugs.at(-1) === 'index'
+    ? undefined
+    : (docsClient.getPage(`${slugs.join('/')}.mdx`) ??
+        docsClient.getPage([...slugs, 'index.mdx'].join('/')));
 }
 
 function Content({
@@ -98,7 +99,7 @@ function Content({
   const MDX = page.body;
 
   return (
-    <DocsPage slots={{ toc: tocSlots }} toc={toc}>
+    <DocsPage toc={toc}>
       <DocsTitle>{title}</DocsTitle>
       <DocsDescription>{description}</DocsDescription>
       <div className="-mt-4 flex flex-row flex-wrap items-center gap-2 border-b pb-6">
@@ -159,14 +160,7 @@ function PageError({ error }: ErrorComponentProps) {
       <DocsBody>
         {isStale ? (
           <p>
-            <button
-              className="underline"
-              onClick={() => location.reload()}
-              type="button"
-            >
-              Reload the page
-            </button>{' '}
-            or pick another page from the sidebar.
+            <ReloadButton /> or pick another page from the sidebar.
           </p>
         ) : (
           <p>Pick another page from the sidebar.</p>

@@ -11,7 +11,7 @@ import { byPath, client, pages, read, visibleText } from './pages';
 // fails instead of removing its own check.
 const unlinkedFiles = [
   '404.html',
-  'api/search',
+  'api/search.json',
   'llms.txt',
   'llms-full.txt',
   'sitemap.xml',

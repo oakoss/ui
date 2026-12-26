@@ -113,7 +113,7 @@ describe('component pages', () => {
 
 describe('props and search output', () => {
   it.each([
-    'api/search',
+    'api/search.json',
     'llms-full.txt',
     ...pages.map((page) => page.markdown),
   ])('keeps prop-table data out of %s', (file) => {
@@ -150,9 +150,11 @@ describe('props and search output', () => {
   );
 
   it('indexes the install steps for search', () => {
-    expect(read('api/search')).toContain('Copy each file into your project');
+    expect(read('api/search.json')).toContain(
+      'Copy each file into your project',
+    );
     // Search records keep link text, not link syntax.
-    expect(read('api/search')).not.toContain('](');
+    expect(read('api/search.json')).not.toContain('](');
   });
 });
 

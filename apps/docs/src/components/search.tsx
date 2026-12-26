@@ -11,16 +11,13 @@ import {
   type SharedProps,
 } from 'fumadocs-ui/components/dialog/search';
 
+import { searchIndexPath } from '#/lib/site';
+
 export function StaticSearchDialog(props: SharedProps) {
-  const { data, isLoading, onSearchChange, search } = useStaticSearch();
+  const search = useStaticSearch({ from: searchIndexPath });
 
   return (
-    <SearchDialog
-      isLoading={isLoading}
-      onSearchChange={onSearchChange}
-      search={search}
-      {...props}
-    >
+    <SearchDialog {...search} {...props}>
       <SearchDialogOverlay />
       <SearchDialogContent>
         <SearchDialogHeader>
@@ -28,7 +25,7 @@ export function StaticSearchDialog(props: SharedProps) {
           <SearchDialogInput />
           <SearchDialogClose />
         </SearchDialogHeader>
-        <SearchDialogList items={data?.items ?? null} />
+        <SearchDialogList />
       </SearchDialogContent>
     </SearchDialog>
   );

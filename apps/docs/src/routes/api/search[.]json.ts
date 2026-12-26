@@ -5,7 +5,7 @@ import { source } from '#/lib/source';
 
 const server = createFromSource(source, { language: 'english' });
 
-// Prerendered as a static index that the browser searches with staticClient.
-export const Route = createFileRoute('/api/search')({
+// Prerendered as a static index that the browser searches; see search.tsx.
+export const Route = createFileRoute('/api/search.json')({
   server: { handlers: { GET: () => server.staticGET() } },
 });

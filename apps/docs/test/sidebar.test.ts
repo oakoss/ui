@@ -103,7 +103,7 @@ describe('sidebar groups in the generated output', () => {
   // A separator heads every folder after it in the breadcrumbs, so the
   // folders sit behind a nameless one.
   it('keeps Getting started out of the other areas in search', () => {
-    const search = readFileSync(path.join(client, 'api/search'), 'utf-8');
+    const search = readFileSync(path.join(client, 'api/search.json'), 'utf-8');
     expect(search).toContain('"breadcrumbs":["Docs","Components","Buttons"]');
     expect(search).toContain('"breadcrumbs":["Docs","Guides"]');
     expect(search).not.toMatch(
