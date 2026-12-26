@@ -47,7 +47,7 @@
     "eslint": "catalog:",
     "lefthook": "^2.1.16",
     "markdownlint-cli2": "^0.25.0",
-    "oxfmt": "^0.83.0",
+    "oxfmt": "^0.84.0",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "^7.0.2009",
     "shadcn": "catalog:",
