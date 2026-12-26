@@ -250,6 +250,8 @@ export function DialogDescription({
   );
 }
 
+// On a phone the buttons fill the width, side by side while they fit, in the
+// order written, so focus moves the way they read.
 export function DialogFooter({
   children,
   className,
@@ -261,7 +263,7 @@ export function DialogFooter({
   return (
     <div
       className={cn(
-        'flex flex-col-reverse gap-2 sm:flex-row sm:justify-end',
+        'flex flex-wrap justify-end gap-2 *:max-w-full *:whitespace-normal max-sm:*:grow',
         className,
       )}
       data-slot="dialog-footer"
