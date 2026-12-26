@@ -35,6 +35,22 @@ file replaces the last one. On a touch screen only the button shows, and the
 phone offers its photo library and camera when `acceptedFileTypes` allows
 photos.
 
+### Photos from an iPhone
+
+What Safari hands over depends on where the photo comes from:
+
+- **From the photo library,** an HEIC photo arrives as a JPEG, whatever
+  `acceptedFileTypes` says, and can be larger. The field checks the JPEG's type
+  and size, so a list of only HEIC refuses it: list `image/*` or `image/jpeg`
+  too.
+- **From the Files app,** an HEIC file arrives as it is. An app that needs
+  originals has to get them from there.
+- **From the camera,** a photo is named `image.jpg`, so several can share a name.
+  Store files under an id of your own.
+
+Browsers that can't draw HEIC, such as Chrome, show an icon in place of its
+preview.
+
 ## Examples
 
 ### One file
