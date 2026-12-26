@@ -268,6 +268,26 @@ jobs:
           target-hash: ${{ steps.base.outputs.target }}
           threshold-pixel: 50
 
+      # reg-actions only warns when its upload fails, which on main would leave
+      # later PRs comparing against an older capture.
+      - name: Check the capture uploaded
+        shell: node {0}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          const { GH_TOKEN, GITHUB_API_URL, GITHUB_REPOSITORY, GITHUB_RUN_ID } = process.env;
+          (async () => {
+            const res = await fetch(`${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?name=reg`, {
+              headers: { accept: 'application/vnd.github+json', authorization: `Bearer ${GH_TOKEN}` },
+            });
+            if (!res.ok) throw new Error(`listing the artifacts: HTTP ${res.status}`);
+            const { total_count: count } = await res.json();
+            if (!(count > 0)) throw new Error("the reg artifact did not upload; see reg-actions' log");
+          })().catch((error) => {
+            console.log(`::error title=Visual capture::${error.message}`);
+            process.exit(1);
+          });
+
       # The `reg` artifact holds every image; this collects only the flagged
       # ones. reg-actions leaves its workspace in __reg__, where 0_diff holds an
       # image per change past the threshold. Without a base every image is new.
