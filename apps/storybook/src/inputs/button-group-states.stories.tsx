@@ -18,7 +18,7 @@ import {
   Popover,
   PopoverTrigger,
 } from '@oakoss/ui/components/ui/overlays/popover';
-import { expect, screen, userEvent } from 'storybook/test';
+import { expect, screen, userEvent, within } from 'storybook/test';
 
 import { whilePressed } from '#/helpers/press';
 
@@ -60,6 +60,84 @@ export const VerticalSeparator: Story = {
       <ButtonGroupSeparator />
       <Button>Publish</Button>
     </ButtonGroup>
+  ),
+};
+
+// A long label wraps in a vertical group rather than run past its container,
+// and a short one keeps its line beside text that wants the room. A full-width
+// group, or one with `min-w-0`, leaves room for its neighbor. In a horizontal
+// group a label wraps when the app says so, and `h-auto` has the others match
+// its height.
+export const LongLabels: Story = {
+  play: async ({ canvas }) => {
+    for (const name of ['Vertical', 'Horizontal']) {
+      const group = canvas.getByRole('group', { name });
+      const box = group.getBoundingClientRect();
+      const long = within(group).getByRole('button', { name: /^Save a copy/u });
+      await expect(long.scrollWidth).toBeLessThanOrEqual(long.offsetWidth);
+      await expect(box.width).toBeLessThanOrEqual(320);
+      for (const child of group.children) {
+        await expect(child.getBoundingClientRect().right).toBeLessThanOrEqual(
+          box.right + 0.5,
+        );
+      }
+    }
+    const [label, more] = canvas.getByRole('group', {
+      name: 'Horizontal',
+    }).children;
+    await expect(more?.getBoundingClientRect().height).toBe(
+      label?.getBoundingClientRect().height,
+    );
+    const short = canvas.getByRole('button', { name: 'Zoom in' });
+    const single = canvas.getByRole('button', { name: 'Zoom' });
+    await expect(short.offsetHeight).toBe(single.offsetHeight);
+    for (const name of ['Full', 'Shared']) {
+      const row = canvas.getByRole('group', { name }).parentElement;
+      await expect(row?.scrollWidth).toBe(320);
+    }
+  },
+  render: (args) => (
+    <div className="flex w-80 flex-col gap-4">
+      <div className="flex">
+        <ButtonGroup
+          {...args}
+          aria-label="Full"
+          className="w-full"
+          orientation="vertical"
+        >
+          <Button>Open</Button>
+        </ButtonGroup>
+        <Button>Close</Button>
+      </div>
+      <div className="flex">
+        <ButtonGroup
+          {...args}
+          aria-label="Shared"
+          className="min-w-0"
+          orientation="vertical"
+        >
+          <Button>Send a copy to the shared research folder for later</Button>
+        </ButtonGroup>
+        <p>Anyone in the group can open what you put in the shared folder.</p>
+      </div>
+      <ButtonGroup {...args} aria-label="Vertical" orientation="vertical">
+        <Button>Save a copy to the shared research folder for later</Button>
+        <Button>Print</Button>
+      </ButtonGroup>
+      <ButtonGroup {...args} aria-label="Horizontal">
+        <Button className="shrink whitespace-normal">
+          Save a copy to the shared research folder for later
+        </Button>
+        <Button className="h-auto">Print</Button>
+      </ButtonGroup>
+      <div className="flex gap-4">
+        <p>Drag the map to move it, or use the buttons to see more of it.</p>
+        <ButtonGroup {...args} aria-label="Map" orientation="vertical">
+          <Button>Zoom in</Button>
+          <Button>Zoom</Button>
+        </ButtonGroup>
+      </div>
+    </div>
   ),
 };
 

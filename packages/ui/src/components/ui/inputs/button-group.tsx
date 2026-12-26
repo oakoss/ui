@@ -53,6 +53,8 @@ export function ButtonGroup({
           className={cx(
             [
               'flex w-fit items-stretch *:after:min-h-0 *:after:min-w-0 has-[>[data-slot=button-group]]:gap-2 orientation-vertical:flex-col',
+              // Without a variant, so an app's min-w-0 replaces it.
+              orientation === 'vertical' && 'min-w-fit *:whitespace-normal',
               // Joins a group's direct children along its data-orientation:
               // shared edges overlap by 1px, inner corners go square, the
               // focused child rises over its neighbors, and pressing doesn't
