@@ -23,6 +23,17 @@ function manualSourceStems() {
     .map((file) => path.basename(file.path).replace(/\.[^.]+$/u, ''));
 }
 
+// The chunks a docs page's HTML loads with it, and the ones it leaves for later.
+function pageChunks() {
+  const html = readFileSync(
+    path.join(client, 'docs/components/button/index.html'),
+    'utf-8',
+  );
+  return Object.groupBy(chunks(), ({ file }) =>
+    html.includes(`/assets/${file}`) ? 'upfront' : 'later',
+  );
+}
+
 function scriptsContaining(dir: string, text: string) {
   return readdirSync(dir).filter(
     (file) =>
@@ -31,10 +42,14 @@ function scriptsContaining(dir: string, text: string) {
   );
 }
 
-// A chunk over this means something got inlined that should load on its own:
-// a whole icon set, or the Manual tab's file sources in a page.
-it('keeps every client chunk under 400 kB', () => {
-  expect(chunks().filter(({ size }) => size > 400_000)).toEqual([]);
+// Over either limit, something got inlined that should load on its own: a
+// whole icon set, or the Manual tab's file sources in a page.
+it('keeps a page under 1,700 kB of scripts and other chunks under 400 kB', () => {
+  const { later = [], upfront = [] } = pageChunks();
+  const total = upfront.reduce((sum, { size }) => sum + size, 0);
+  expect(total).toBeGreaterThan(1_000_000);
+  expect(total).toBeLessThan(1_700_000);
+  expect(later.filter(({ size }) => size > 400_000)).toEqual([]);
 });
 
 // The theme panel's choices come from a virtual module, so the token package

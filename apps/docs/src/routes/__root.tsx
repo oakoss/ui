@@ -10,7 +10,6 @@ import { themeOptions } from 'virtual:theme-options';
 
 import { IconProvider } from '#/components/icon-resolver';
 import { StaticSearchDialog } from '#/components/search';
-import { appName } from '#/lib/site';
 import { themeScript } from '#/lib/theme-state';
 import appCss from '#/styles/app.css?url';
 
@@ -26,7 +25,6 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { content: 'width=device-width, initial-scale=1', name: 'viewport' },
-      { title: appName },
     ],
     // Applies the chosen theme before paint, so the previews don't flash
     // the default.
@@ -41,7 +39,11 @@ function RootComponent() {
         <HeadContent />
       </head>
       <body className="flex min-h-screen flex-col">
-        <RootProvider search={{ SearchDialog: StaticSearchDialog }}>
+        {/* A single-key shortcut nobody can turn off fails WCAG 2.1.4. */}
+        <RootProvider
+          search={{ SearchDialog: StaticSearchDialog }}
+          theme={{ hotKey: false }}
+        >
           <IconProvider>
             <Outlet />
             <Toaster />

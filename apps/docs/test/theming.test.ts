@@ -54,7 +54,7 @@ describe('theming pages', () => {
 
 describe('theming search', () => {
   it('indexes each token row for search', () => {
-    const search = read('api/search');
+    const search = read('api/search.json');
     expect(search).toMatch(
       /"url":"\/docs\/theming\/tokens#primary","content":"--primary-subtle /u,
     );

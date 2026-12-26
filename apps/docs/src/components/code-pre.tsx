@@ -32,7 +32,7 @@ type LineNumbers = {
 // Fumadocs' CodeBlock, except its scroll area follows useScrollRegion: an
 // untitled block is never a landmark and one that fits isn't a tab stop.
 // Focus is our outline, which keeps 3:1 and shows in forced colors. Each
-// block keeps its Shiki theme's background, which the token colors meet WCAG
+// block keeps its code theme's background, which the token colors meet WCAG
 // AA against; Fumadocs' card gray drops some under 4.5:1.
 export function CodePre({
   Actions: _actions,

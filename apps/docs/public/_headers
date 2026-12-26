@@ -1,0 +1,5 @@
+# Vite names these files by their contents, so a browser can use its copy at
+# once. Not immutable: the host sends this with a 404 too, such as for a file
+# missing mid-deploy, and an hour later the browser asks again.
+/assets/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=31536000
