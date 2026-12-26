@@ -323,8 +323,8 @@ jobs:
       - if: steps.app-token.outcome == 'failure' || steps.comment.outcome == 'failure'
         run: echo "::warning title=oakum comment::the release plan didn't reach the PR; it's in the oakum job's summary"
 
-  # jactionlint, a maintained actionlint fork that tracks new workflow syntax;
-  # the default profile, security rules included.
+  # arbitre checks the workflows and composite actions, with its default
+  # profile: correctness, security and policy rules.
   workflows:
     name: Workflows
     runs-on: ubuntu-latest
@@ -334,12 +334,12 @@ jobs:
         with:
           persist-credentials: false
 
-      # jactionlint skips `run:` blocks without shellcheck and still exits 0.
+      # arbitre skips `run:` blocks without shellcheck and still exits 0.
       - run: shellcheck --version
 
-      # The action downloads the jactionlint release it was published with, so
+      # The action downloads the arbitre release it was published with, so
       # pinning it pins the binary. No `shell: python` steps, so pyflakes is off.
-      - uses: jdx/jactionlint@a802612e0846e690cda57bfdd3113b53cf4683a2 # v2.7.2
+      - uses: jdx/arbitre@e96132ce6c8d7f0053b56b652f86d8b5ae3e8ef5 # v3.1.0
         with:
           args: --pyflakes=
 

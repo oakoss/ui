@@ -258,7 +258,7 @@ jobs:
 
       # Uploads the capture as the `reg` artifact. On a PR it compares against
       # the base capture and comments only when images changed.
-      - uses: reg-viz/reg-actions@f0cccbcab7e7ecf9b0434b719f1e842c97bcd2a7 # v3
+      - uses: reg-viz/reg-actions@cdaf9c9d2409528a2f16db4637466a08b11fc21d # v4.0.1
         with:
           comment-mode: changes
           disable-branch: true
