@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.15.0 (2026-12-26)
+
+### Added
+
+Copy Button copies text, shows a tick or a warning for two seconds, and has screen readers say which. `useCopy` does the same for a menu item or another control. `announce()` has a screen reader say any short message, from anywhere in the app and while a dialog is open.
+
+Description List shows labels and their values as an HTML description list, for the facts about one thing. `orientation="horizontal"` puts the labels beside their values in one shared column, and stacks them on phones. A label can have several values, and long ones wrap.
+
+File Field chooses files with a button, a drop or a paste. It takes one file or several, refuses by type, size or number while keeping the rest, lists what's chosen with photo previews, and works in a Form. `renderItem` puts an app's own upload progress in each row. A missing file's message is a new key, `fileField`, in the `required` strings.
+
+### Fixed
+
+Long labels in a vertical Button Group wrap instead of running past the container. The docs show the classes that do the same in a horizontal one.
+
+A field laid out by its children now shows `requiredLabel`, or your app's wording from `StringsProvider`, when it's left empty under the browser's own validation. It showed the browser's message instead. Date and time fields show their own message there too, such as "Enter a date."
+
 ## 0.14.0 (2026-12-26)
 
 ### Added
