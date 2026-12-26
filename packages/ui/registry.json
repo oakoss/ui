@@ -3518,6 +3518,20 @@
       ]
     },
     {
+      "name": "description-list",
+      "type": "registry:ui",
+      "title": "Description List",
+      "description": "Labels and their values as an HTML description list, stacked or side by side with one shared label column that stacks on phones, several values under a label, and long values that wrap.",
+      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
+      "files": [
+        {
+          "path": "src/components/ui/data/description-list.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data/description-list.tsx"
+        }
+      ]
+    },
+    {
       "name": "item",
       "type": "registry:ui",
       "title": "Item",

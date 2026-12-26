@@ -1,0 +1,137 @@
+---
+title: Description List
+description: Labels and their values, stacked or side by side.
+item: description-list
+---
+
+import { DescriptionListDemo } from '#/components/demos/description-list-demo';
+import { DescriptionListHelp } from '#/components/demos/description-list-help';
+import { DescriptionListHorizontal } from '#/components/demos/description-list-horizontal';
+
+<ComponentPreview name="description-list-demo">
+  <DescriptionListDemo />
+</ComponentPreview>
+
+## Installation
+
+<ComponentInstall item="description-list" />
+
+## Usage
+
+```tsx
+import {
+  DescriptionList,
+  DescriptionListDetails,
+  DescriptionListItem,
+  DescriptionListTerm,
+} from '#/components/ui/data/description-list';
+
+<DescriptionList>
+  <DescriptionListItem>
+    <DescriptionListTerm>Place</DescriptionListTerm>
+    <DescriptionListDetails>Nashville, Tennessee</DescriptionListDetails>
+  </DescriptionListItem>
+</DescriptionList>;
+```
+
+Use it for facts about one thing, such as a person, a source or an order:
+
+- **Several things with the same facts:** use a [Table](/docs/components/table),
+  so readers can compare down a column.
+- **A list of things to open or act on:** use [Item](/docs/components/item).
+- **Events in order:** use [Timeline](/docs/components/timeline).
+
+When a value is missing, say why in your own words, such as "Not recorded" or
+"Not searched yet". Those mean different things, and an empty value or a dash
+tells a reader neither.
+
+## Examples
+
+### Side by side
+
+`orientation="horizontal"` puts each label beside its values from `sm` up, and
+stacks them on a phone. The labels share one column, as wide as the widest, up
+to two fifths of the list or its longest word, where they wrap. An item can hold
+several values, and a long one wraps.
+
+- **Wrap every pair in a `DescriptionListItem`,** or it stays stacked instead
+  of sitting side by side.
+- **Space an item's values with a margin,** such as `className="mt-1"` on a
+  `DescriptionListDetails`. Side by side, an item ignores a row gap.
+- **The width that counts is the screen's, not the list's.** Leave the list
+  stacked in a narrow sidebar or panel.
+
+<ComponentPreview name="description-list-horizontal">
+  <DescriptionListHorizontal />
+</ComponentPreview>
+
+### Help beside a label
+
+A term takes any inline content, such as
+[Contextual Help](/docs/components/contextual-help).
+
+<ComponentPreview name="description-list-help">
+  <DescriptionListHelp />
+</ComponentPreview>
+
+## Accessibility
+
+It's an HTML description list, so screen readers can pair each label with its
+values. This component adds:
+
+- **Grouping:** each item is a `<div>` around its `<dt>` and `<dd>` elements,
+  which HTML allows and which leaves the pairing as it is.
+- **Order:** a label always comes before its values, in both layouts.
+- **Print:** an item doesn't split across two pages if it fits on one.
+
+It has no keyboard behavior of its own.
+
+## API
+
+### DescriptionList
+
+A `<dl>`, and accepts all its props.
+
+#### Props
+
+<auto-type-table
+  path="../../../../../packages/ui/src/components/ui/data/description-list.tsx"
+  name="DescriptionListProps"
+/>
+
+#### Data attributes
+
+| Attribute          | Present when                       |
+| ------------------ | ---------------------------------- |
+| `data-slot`        | Always `description-list`          |
+| `data-orientation` | Always; `vertical` or `horizontal` |
+
+### DescriptionListItem
+
+A `<div>` for one or more terms and their details, and accepts all its props.
+
+#### Data attributes
+
+| Attribute   | Present when                   |
+| ----------- | ------------------------------ |
+| `data-slot` | Always `description-list-item` |
+
+### DescriptionListTerm
+
+A `<dt>` for the label, and accepts all its props.
+
+#### Data attributes
+
+| Attribute   | Present when                   |
+| ----------- | ------------------------------ |
+| `data-slot` | Always `description-list-term` |
+
+### DescriptionListDetails
+
+A `<dd>` for a value, and accepts all its props.
+
+#### Data attributes
+
+| Attribute   | Present when                      |
+| ----------- | --------------------------------- |
+| `data-slot` | Always `description-list-details` |
