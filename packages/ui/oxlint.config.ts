@@ -135,6 +135,24 @@ const arbitraryValues: Record<string, string[]> = {
     'forced-colors:disabled:selected:text-[GrayText]',
     ...selectionStates,
   ],
+  // Columns shared by every item, and a line whose style the next item needs.
+  'src/components/ui/data/timeline.tsx': [
+    'grid-cols-[fit-content(33%)_auto_minmax(0,1fr)]',
+    // Half the dot, in rem. The background fills what rounding or a larger dot
+    // leaves, since a hollow dot means something else.
+    'border-[0.3125rem]',
+    '[print-color-adjust:exact]',
+    'forced-colors:bg-[CanvasText]',
+    '[--line-above:none]',
+    '[--line-below:solid]',
+    'last:[--line-below:none]',
+    'data-[line=dashed]:not-last:[--line-below:dashed]',
+    'data-[line=none]:[--line-below:none]',
+    '[[data-line=dashed]+&]:[--line-above:dashed]',
+    '[[data-line=solid]+&]:[--line-above:solid]',
+    'before:[border-inline-start-style:var(--line-above)]',
+    'after:[border-inline-start-style:var(--line-below)]',
+  ],
   'src/components/ui/feedback/alert.tsx': [
     ...colorVariables('alert', [
       'border',
@@ -296,6 +314,11 @@ const componentVariables = defineConfig({
     {
       files: ['src/components/strings-provider.tsx'],
       rules: { 'typescript/no-empty-object-type': 'off' },
+    },
+    {
+      // Safari drops the role from a list whose markers are hidden.
+      files: ['src/components/ui/data/timeline.tsx'],
+      rules: { 'jsx-a11y/no-redundant-roles': ['error', { ol: ['list'] }] },
     },
     ...Object.entries(arbitraryValues).map(([file, allow]): OxlintOverride => ({
       files: [file],

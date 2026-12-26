@@ -3536,6 +3536,20 @@
       ]
     },
     {
+      "name": "timeline",
+      "type": "registry:ui",
+      "title": "Timeline",
+      "description": "Ordered list of dated events beside a line, solid, dashed or broken between any two, with solid, hollow or icon markers and dates that wrap in a shared column, in either reading direction, in print and in Windows High Contrast.",
+      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
+      "files": [
+        {
+          "path": "src/components/ui/data/timeline.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data/timeline.tsx"
+        }
+      ]
+    },
+    {
       "name": "kbd",
       "type": "registry:ui",
       "title": "Kbd",

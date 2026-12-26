@@ -1,0 +1,164 @@
+---
+title: Timeline
+description: Dated events in order beside a line, with breaks and hollow markers for what isn't certain.
+item: timeline
+---
+
+import { TimelineDemo } from '#/components/demos/timeline-demo';
+import { TimelineIcons } from '#/components/demos/timeline-icons';
+import { TimelineUncertain } from '#/components/demos/timeline-uncertain';
+
+<ComponentPreview name="timeline-demo">
+  <TimelineDemo />
+</ComponentPreview>
+
+## Installation
+
+<ComponentInstall item="timeline" />
+
+## Usage
+
+```tsx
+import {
+  Timeline,
+  TimelineContent,
+  TimelineDate,
+  TimelineItem,
+  TimelineMarker,
+} from '#/components/ui/data/timeline';
+
+<Timeline aria-label="Rose Bell">
+  <TimelineItem>
+    <TimelineDate>
+      <time dateTime="1868">1868</time>
+    </TimelineDate>
+    <TimelineMarker />
+    <TimelineContent>
+      <h3 className="font-medium">Birth</h3>
+      <p>Recorded in the parish register at Franklin.</p>
+    </TimelineContent>
+  </TimelineItem>
+</Timeline>;
+```
+
+Write the date as you'd say it: "1868", "about 1904", "date unknown". Wrap one
+known date in `<time>`; a range or a guess is plain text, since `<time>` holds a
+single value. Leave `TimelineDate` out of every item to drop the column.
+
+The date column is as wide as the widest date, up to a third of the list or its
+longest word, where dates wrap.
+
+The line runs from one item to the next, so space events with padding on
+`TimelineContent` rather than a gap on the list, and leave an event out rather
+than hide it.
+
+## Examples
+
+### Uncertain events and gaps
+
+`line` on an item sets the line to the next one. A solid line reads as one
+story, so use `dashed` where the connection is a guess and `none` where nothing
+is known in between. `variant="outline"` makes a marker hollow. Say the same in
+words, since color and shape alone don't reach everyone.
+
+Put disputed events in a list of their own, with its own name, rather than among
+the established ones.
+
+<ComponentPreview name="timeline-uncertain">
+  <TimelineUncertain />
+</ComponentPreview>
+
+### Icons
+
+An icon in `TimelineMarker` takes the dot's place.
+
+<ComponentPreview name="timeline-icons">
+  <TimelineIcons />
+</ComponentPreview>
+
+## Accessibility
+
+There's no WAI-ARIA pattern for a timeline, so it's an ordered list.
+
+This component adds:
+
+- **List:** an `<ol>` with the `list` role, which Safari otherwise drops from a
+  list without visible numbers. Name it with `aria-label` or
+  `aria-labelledby`, such as the person it's about.
+- **Reading order:** each item reads its date, then its content.
+- **Markers and lines:** hidden from screen readers, so a hollow marker or a
+  dashed line needs words beside it.
+- **Forced colors and print:** both are drawn with borders, so they stay visible
+  in Windows High Contrast and on paper, and an event doesn't split across two
+  pages if it fits on one.
+
+It has no keyboard behavior of its own.
+
+## API
+
+### Timeline
+
+An `<ol>`, and accepts all its props.
+
+#### Data attributes
+
+| Attribute   | Present when      |
+| ----------- | ----------------- |
+| `data-slot` | Always `timeline` |
+
+### TimelineItem
+
+An `<li>` that holds a date, a marker and content, and accepts all its props.
+
+#### Props
+
+<auto-type-table
+  path="../../../../../packages/ui/src/components/ui/data/timeline.tsx"
+  name="TimelineItemProps"
+/>
+
+#### Data attributes
+
+| Attribute   | Present when                        |
+| ----------- | ----------------------------------- |
+| `data-slot` | Always `timeline-item`              |
+| `data-line` | Always; `solid`, `dashed` or `none` |
+
+### TimelineDate
+
+A `<div>` for the date, and accepts all its props.
+
+#### Data attributes
+
+| Attribute   | Present when           |
+| ----------- | ---------------------- |
+| `data-slot` | Always `timeline-date` |
+
+### TimelineMarker
+
+A `<span>` for the dot, or the icon in its place, and accepts all its props
+except `aria-hidden`.
+
+#### Props
+
+<auto-type-table
+  path="../../../../../packages/ui/src/components/ui/data/timeline.tsx"
+  name="TimelineMarkerProps"
+/>
+
+#### Data attributes
+
+| Attribute      | Present when                 |
+| -------------- | ---------------------------- |
+| `data-slot`    | Always `timeline-marker`     |
+| `data-variant` | Always; `solid` or `outline` |
+
+### TimelineContent
+
+A `<div>` for the event, and accepts all its props.
+
+#### Data attributes
+
+| Attribute   | Present when              |
+| ----------- | ------------------------- |
+| `data-slot` | Always `timeline-content` |
