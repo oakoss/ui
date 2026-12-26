@@ -17,38 +17,50 @@ const styles = tv({
     // Until it's measured, as on a server-rendered page, and in print, the
     // buttons wrap.
     'flex flex-wrap gap-3 *:max-w-full *:whitespace-normal not-print:data-layout:grid',
-    // The row can be squeezed, so it never widens what's around it.
-    'not-print:data-[layout=row]:w-fit not-print:data-[layout=row]:shrink-0 not-print:data-[layout=row]:auto-cols-fr not-print:data-[layout=row]:grid-flow-col',
   ],
-  defaultVariants: { align: 'start' },
+  defaultVariants: { align: 'start', fullWidth: false },
   variants: {
     align: {
       center: 'mx-auto not-data-layout:justify-center print:justify-center',
       end: 'ms-auto not-data-layout:justify-end print:justify-end',
       start: '',
     },
+    fullWidth: {
+      // The row can be squeezed, so it never widens what's around it.
+      false:
+        'not-print:data-[layout=row]:w-fit not-print:data-[layout=row]:shrink-0 not-print:data-[layout=row]:auto-cols-fr not-print:data-[layout=row]:grid-flow-col',
+      // Pairs, with an odd first button above them. A FileTrigger renders a
+      // hidden input beside its button, which doesn't count.
+      true: 'w-full not-data-layout:*:grow not-print:data-[layout=row]:grid-cols-2 not-print:data-[layout=row]:*:first:nth-last-[odd_of_:not(input)]:col-span-2 print:*:grow',
+    },
   },
 });
 
 export type ActionGroupProps = {
+  // Where a row sits in its space, which `fullWidth` fills.
   align?: VariantProps<typeof styles>['align'];
+  // Fills the space with pairs of equal buttons. With an odd number, the first
+  // takes a line of its own.
+  fullWidth?: boolean | undefined;
   ref?: Ref<HTMLDivElement> | undefined;
   // The Buttons inside take this unless they set their own.
   size?: Exclude<ButtonStyleProps['size'], 'icon-lg' | 'icon-sm' | 'icon'>;
 } & Omit<AriaGroupProps, 'role'>;
 
-// Equal-width buttons in one row, or all stacked when the row doesn't fit. A
+// Equal-width buttons in one row, or in pairs that fill the width, or all
+// stacked when those don't fit. A
 // named group is announced as one; an unnamed one only lays its children out.
 export function ActionGroup({
   align,
   className,
+  fullWidth,
   ref,
   size,
   ...props
 }: ActionGroupProps) {
   const outer = use(ButtonStyleContext);
   const groupRef = useObjectRef(ref);
-  useFittedLayout(groupRef);
+  useFittedLayout(groupRef, fullWidth);
   const isNamed =
     (props['aria-label'] ?? '').trim() !== '' ||
     (props['aria-labelledby'] ?? '').trim() !== '';
@@ -57,7 +69,7 @@ export function ActionGroup({
       <AriaGroup
         data-slot="action-group"
         {...props}
-        className={cx(styles({ align }), className)}
+        className={cx(styles({ align, fullWidth }), className)}
         ref={groupRef}
         role={isNamed ? 'group' : 'presentation'}
       />
@@ -73,10 +85,14 @@ function fitLayout(group: HTMLElement, parent: HTMLElement) {
   group.dataset.layout = 'row';
   const isSqueezed = overflowOf(parent) > stackOverflow + 0.5;
   const { width } = group.getBoundingClientRect();
-  const { maxWidth, width: ownWidth } = group.style;
-  Object.assign(group.style, { maxWidth: 'none', width: 'max-content' });
+  const { flexShrink, maxWidth, width: ownWidth } = group.style;
+  Object.assign(group.style, {
+    flexShrink: '0',
+    maxWidth: 'none',
+    width: 'max-content',
+  });
   const rowWidth = group.getBoundingClientRect().width;
-  Object.assign(group.style, { maxWidth, width: ownWidth });
+  Object.assign(group.style, { flexShrink, maxWidth, width: ownWidth });
   const isClipped = rowWidth - width > 0.5;
   if (isSqueezed || isClipped) group.dataset.layout = 'stack';
 }
@@ -159,10 +175,14 @@ function observeGroups() {
 }
 
 // Sets the attribute itself rather than through state, so a resize never
-// paints the old layout.
-function useFittedLayout(ref: RefObject<HTMLElement | null>) {
+// paints the old layout. Changing `fullWidth` resizes nothing in a stack, so
+// it measures again.
+function useFittedLayout(
+  ref: RefObject<HTMLElement | null>,
+  fullWidth: boolean | undefined,
+) {
   useLayoutEffect(() => {
     const parent = ref.current?.parentElement;
     return parent && ref.current ? keepFitted(ref.current, parent) : undefined;
-  }, [ref]);
+  }, [ref, fullWidth]);
 }
