@@ -1,5 +1,4 @@
-import { createShikiHighlighter } from 'fumadocs-core/highlight/shiki';
-import { defaultShikiFactory } from 'fumadocs-core/highlight/shiki/full';
+import { createHighlights } from 'fumadocs-core/highlight/highlights';
 import {
   createFileSystemGeneratorCache,
   createGenerator,
@@ -42,12 +41,7 @@ export const typeTableOptions: RemarkAutoTypeTableOptions = {
       });
     },
   },
-  highlighter: createShikiHighlighter(() => defaultShikiFactory.getOrInit(), {
-    defaultColor: false,
-    fallbackLanguage: 'plaintext',
-    themes: codeThemes,
-    transformers: [],
-  }),
+  highlighter: createHighlights({ themes: codeThemes }),
   options: {
     transform(entry, _type, prop) {
       if (isInheritedDeclaration(prop.declarations[0]?.path)) {

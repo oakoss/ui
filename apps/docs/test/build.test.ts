@@ -169,9 +169,9 @@ describe('prerendered site files', () => {
     expect(visibleText('404.html')).toContain('Not Found');
   });
 
-  it('bakes the page loader into static files for client navigation', () => {
+  it('bakes each page and the sidebar into static files for client navigation', () => {
     const cache = path.join(client, '__tsr/staticServerFnCache');
-    expect(readdirSync(cache)).toHaveLength(pages.length);
+    expect(readdirSync(cache)).toHaveLength(pages.length + 1);
   });
 });
 

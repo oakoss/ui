@@ -9,11 +9,9 @@ import { agentInstructions, pagePreamble } from '#/lib/llms';
 import { pageIcon } from '#/lib/page-icons';
 import { docsRoute, markdownUrl, siteUrl } from '#/lib/site';
 
-export const docs = defineDocs({
+const docs = defineDocs({
   dir: 'content/docs',
   docs: {
-    async: true,
-    postprocess: { includeProcessedMarkdown: true },
     // A component page names its registry item and React Aria docs page for
     // the links under its title.
     schema: pageSchema.extend({
@@ -22,6 +20,9 @@ export const docs = defineDocs({
     }),
   },
 });
+
+// The pages' content for the browser, where `source` is empty.
+export const docsClient = docs.client();
 
 export const source = loader({
   baseUrl: docsRoute,

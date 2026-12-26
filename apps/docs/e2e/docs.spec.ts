@@ -98,6 +98,13 @@ test('calendar demos render only on the client', async ({ page }) => {
   expect(messages.filter(({ type }) => type === 'error')).toEqual([]);
 });
 
+test('no single key switches the theme', async ({ page }) => {
+  await gotoHydrated(page, '/docs/components/button');
+  const before = await page.locator('html').getAttribute('class');
+  await page.keyboard.press('d');
+  await expect(page.locator('html')).toHaveAttribute('class', before ?? '');
+});
+
 test('sidebar links navigate without a full page load', async ({ page }) => {
   await gotoHydrated(page, '/docs/components/button');
   // Survives client-side navigation and is lost on a full reload.

@@ -41,7 +41,11 @@ function RootComponent() {
         <HeadContent />
       </head>
       <body className="flex min-h-screen flex-col">
-        <RootProvider search={{ SearchDialog: StaticSearchDialog }}>
+        {/* A single-key shortcut nobody can turn off fails WCAG 2.1.4. */}
+        <RootProvider
+          search={{ SearchDialog: StaticSearchDialog }}
+          theme={{ hotKey: false }}
+        >
           <IconProvider>
             <Outlet />
             <Toaster />
