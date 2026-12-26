@@ -168,12 +168,14 @@ export const FooterOnPhone: Story = {
     await expect(save?.right).toBeCloseTo(right, 0);
     await expect(save?.top).toBe(cancel?.top);
     screen.getByText('Cancel').textContent = 'Discard everything';
-    screen.getByText('Save').textContent = 'Save changes and close';
+    screen.getByText('Save').textContent =
+      'Save these changes and close the editor';
     const [first, second] = boxes();
     await expect(second?.top).toBeGreaterThan(first?.bottom ?? 0);
     await expect(first?.width).toBeCloseTo(right - left, 0);
     const label = screen.getByText('Discard everything');
-    label.textContent = 'Discard everything since this page was last saved';
+    label.textContent =
+      'Discard everything that changed since this page was last saved by you';
     const [longest] = boxes();
     await expect(longest?.left).toBeCloseTo(left, 0);
     await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
