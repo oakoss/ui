@@ -99,6 +99,16 @@ function buildRegistry(dir: string): string[] {
   return itemNames(registryJson);
 }
 
+// npm and ui.oakoss.dev can fail for a moment, which says nothing about this
+// tree, so a step that only downloads from them gets one retry.
+async function downloadStep(app: string, name: string, command: string[]) {
+  try {
+    await step(app, name, command);
+  } catch {
+    await step(app, `${name}, again`, command);
+  }
+}
+
 async function finish(app: string, origin: string) {
   const name = path.basename(app);
   writeSmoke(app, docs);
@@ -140,19 +150,10 @@ async function installFixture(name: string): Promise<string> {
   });
   const install = ['pnpm', 'install', '--ignore-workspace'];
   if (!isLatest) install.push('--frozen-lockfile');
-  // npm can fail for a moment; one retry, on the install alone.
-  try {
-    await step(app, 'install the fixture', install);
-  } catch {
-    await step(app, 'install the fixture, again', install);
-  }
+  await downloadStep(app, 'install the fixture', install);
   if (react !== undefined) {
     const pin = ['pnpm', 'add', '--ignore-workspace', ...reactPins(react)];
-    try {
-      await step(app, `pin React ${react}`, pin);
-    } catch {
-      await step(app, `pin React ${react}, again`, pin);
-    }
+    await downloadStep(app, `pin React ${react}`, pin);
   }
   return app;
 }
@@ -239,25 +240,27 @@ async function upgrade(
   const tag = latestTag();
   const app = await installFixture('upgrade');
   const release = `${siteUrl}/${tag}/r`;
-  await shadcnStep(app, `shadcn init (${tag})`, [
-    'init',
-    `${release}/base.json`,
-  ]);
+  const released = (name: string, ...args: string[]) =>
+    downloadStep(app, `${name} (${tag})`, [...shadcn, ...args, '--yes']);
+  await released('shadcn init', 'init', `${release}/base.json`);
   const releasedRegistry = run(
     'git',
     ['show', `${tag}:packages/ui/registry.json`],
     root,
   );
-  await addItems(app, itemNames(releasedRegistry));
+  const releasedItems = itemNames(releasedRegistry).map(
+    (name) => `@oakoss/${name}`,
+  );
+  await released('shadcn add', 'add', ...releasedItems);
   const field = path.join(app, 'src/components/ui/inputs/field.tsx');
-  const released = readFileSync(field, 'utf-8');
+  const releasedField = readFileSync(field, 'utf-8');
   pointRegistry(app, `${origin}/r`);
   await addItems(app, items, ['--overwrite']);
   // An app can keep its edited copy only while ours hasn't changed; once it
   // has, the app must take the new one, so the run says so instead of failing.
-  const isKept = readFileSync(field, 'utf-8') === released;
+  const isKept = readFileSync(field, 'utf-8') === releasedField;
   if (isKept) {
-    writeFileSync(field, `// Edited by the app.\n${released}`);
+    writeFileSync(field, `// Edited by the app.\n${releasedField}`);
   } else {
     process.stdout.write(
       `::notice title=Upgrade::field.tsx changed since ${tag}: apps that edited it must merge the new copy\n`,
