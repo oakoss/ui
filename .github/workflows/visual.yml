@@ -83,7 +83,8 @@ jobs:
           include-hidden-files: true
           # A re-run replaces its shard's images.
           overwrite: true
-          # As long as someone may re-run one failed job, which needs the others'.
+          # Re-running one failed job needs the others' images; after a week,
+          # re-run them all.
           retention-days: 7
 
   compare:
