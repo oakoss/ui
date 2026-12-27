@@ -426,7 +426,12 @@ jobs:
   # uploads, so a slow older run can't replace a newer preview.
   preview-docs:
     needs: ci-summary
-    if: github.ref == 'refs/heads/main'
+    # Without a status check, GitHub also skips this when any earlier job was
+    # skipped, as Install is for a docs-only merge.
+    if: >-
+      !cancelled() &&
+      needs.ci-summary.result == 'success' &&
+      github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # The default queue keeps one pending run, so a stale run could replace
