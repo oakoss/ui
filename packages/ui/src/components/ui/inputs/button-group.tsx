@@ -8,6 +8,7 @@ import {
 import {
   ButtonStyleContext,
   type ButtonStyleProps,
+  ToolbarContext,
 } from '#/components/ui/inputs/button';
 import {
   Separator,
@@ -29,18 +30,24 @@ export type ButtonGroupProps = {
 // size and variant it doesn't set.
 export function ButtonGroup({
   className,
-  orientation = 'horizontal',
+  orientation: ownOrientation,
   size,
   variant,
   ...props
 }: ButtonGroupProps) {
   const outer = use(ButtonStyleContext);
+  const toolbar = use(ToolbarContext);
+  const orientation = ownOrientation ?? toolbar ?? 'horizontal';
   const isNamed =
     (props['aria-label'] ?? '').trim() !== '' ||
     (props['aria-labelledby'] ?? '').trim() !== '';
   return (
     <ButtonStyleContext
-      value={{ size: size ?? outer.size, variant: variant ?? outer.variant }}
+      value={{
+        ...outer,
+        size: size ?? outer.size,
+        variant: variant ?? outer.variant,
+      }}
     >
       <SeparatorContext
         value={{

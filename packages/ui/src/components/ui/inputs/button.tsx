@@ -1,4 +1,11 @@
-import { createContext, type ReactNode, type Ref, use } from 'react';
+import {
+  createContext,
+  type MouseEvent,
+  type ReactNode,
+  type Ref,
+  use,
+} from 'react';
+import { mergeProps, useFocusable, useObjectRef } from 'react-aria';
 import {
   Button as AriaButton,
   type ButtonProps as AriaButtonProps,
@@ -107,8 +114,14 @@ type IconSize = 'icon-lg' | 'icon-sm' | 'icon';
 
 // A group sets these for the Buttons inside it; a Button's own props win.
 export const ButtonStyleContext = createContext<
-  Pick<ButtonStyleProps, 'size' | 'targetSize' | 'variant'>
+  Pick<ButtonStyleProps, 'intent' | 'size' | 'targetSize' | 'variant'>
 >({});
+
+// The orientation of the Toolbar around a control, or null outside one. Apart
+// from the styles, which a group inside the Toolbar can replace.
+export const ToolbarContext = createContext<'horizontal' | 'vertical' | null>(
+  null,
+);
 
 // Form sets whether its submit runs, from its isPending or its action; inside a
 // Form it decides over React's status, which an outer form's action reaches.
@@ -122,27 +135,22 @@ export function Button({
   intent,
   isPending,
   pendingLabel,
-  size: ownSize,
-  targetSize: ownTargetSize,
-  variant: ownVariant,
+  size,
+  targetSize,
+  variant,
   ...props
 }: ButtonProps) {
   const isSubmitting = useIsSubmitting(props);
-  const group = use(ButtonStyleContext);
-  const size = ownSize ?? group.size;
-  const targetSize = ownTargetSize ?? group.targetSize;
-  const variant = ownVariant ?? group.variant;
+  const look = useLookInGroup({ intent, size, targetSize, variant });
+  const Root = use(ToolbarContext) ? FocusableWhenDisabled : AriaButton;
   return (
-    <AriaButton
+    <Root
       data-slot="button"
       {...props}
-      className={cx(
-        styles({ fullWidth, intent, size, targetSize, variant }),
-        className,
-      )}
-      data-intent={intent ?? defaults.intent}
-      data-size={size ?? defaults.size}
-      data-variant={variant ?? defaults.variant}
+      className={cx(styles({ fullWidth, ...look }), className)}
+      data-intent={look.intent ?? defaults.intent}
+      data-size={look.size ?? defaults.size}
+      data-variant={look.variant ?? defaults.variant}
       // Unset, not false, while idle, so ButtonContext's isPending applies.
       {...defined({ isPending: isPending ?? (isSubmitting || undefined) })}
     >
@@ -159,7 +167,7 @@ export function Button({
           {isPending ? <PendingLoader label={pendingLabel} /> : null}
         </>
       ))}
-    </AriaButton>
+    </Root>
   );
 }
 
@@ -170,13 +178,75 @@ export function buttonStyles({
   return cn(styles(props), className);
 }
 
-// Overlay content resets what a ButtonGroup or Form around its trigger sets,
+// Overlay content resets what a group, Toolbar or Form around its trigger sets,
 // since context crosses the overlay's portal.
 export function OverlayButtons({ children }: { children: ReactNode }) {
   return (
     <ButtonStyleContext value={{}}>
-      <FormPendingContext value={false}>{children}</FormPendingContext>
+      <ToolbarContext value={null}>
+        <FormPendingContext value={false}>{children}</FormPendingContext>
+      </ToolbarContext>
     </ButtonStyleContext>
+  );
+}
+
+// `size="icon"` in a Toolbar means the icon size that matches the group's, so
+// one size set on the bar reaches its icon Buttons too.
+export function useSizeInGroup(
+  own: ButtonStyleProps['size'],
+  groupSize?: ButtonStyleProps['size'],
+): ButtonStyleProps['size'] {
+  const style = use(ButtonStyleContext);
+  const isInToolbar = use(ToolbarContext) !== null;
+  const size = groupSize ?? style.size;
+  if (own !== 'icon' || !isInToolbar) return own ?? size;
+  if (size === 'sm' || size === 'icon-sm') return 'icon-sm';
+  if (size === 'lg' || size === 'icon-lg') return 'icon-lg';
+  return own;
+}
+
+// Runs before any handler a `render` adds, and cancels what the browser does
+// on a click, such as submitting a form.
+function cancelClick(event: MouseEvent) {
+  event.preventDefault();
+  event.stopPropagation();
+}
+
+// A disabled Button without the `disabled` attribute, which would drop focus.
+// React Aria drops a disabled Button's tooltip handlers too, so they're read
+// again here: the tooltip then closes when focus moves on.
+function FocusableWhenDisabled({
+  ref,
+  render,
+  ...props
+}: { ref?: Ref<HTMLButtonElement> } & AriaButtonProps) {
+  const buttonRef = useObjectRef(ref);
+  const { focusableProps } = useFocusable({}, buttonRef);
+  const renderFocusable: AriaButtonProps['render'] = (own, state) => {
+    const next = {
+      ...mergeProps(own, focusableProps),
+      'aria-disabled': true,
+      disabled: false,
+      onClickCapture: cancelClick,
+      // A menu's trigger opens it from here, even while disabled.
+      onKeyDown: undefined,
+    };
+    return render ? (
+      render(next, state)
+    ) : (
+      // Still a submit button, or Enter in a field would submit the form
+      // without one.
+      <button {...next} type={own.type === 'submit' ? 'submit' : 'button'} />
+    );
+  };
+  return (
+    <AriaButton
+      {...props}
+      {...defined({
+        render: props.isDisabled === true ? renderFocusable : render,
+      })}
+      ref={buttonRef}
+    />
   );
 }
 
@@ -205,4 +275,14 @@ function useIsSubmitting({ form, type }: Pick<ButtonProps, 'form' | 'type'>) {
   return (
     type === 'submit' && form === undefined && (isFormPending ?? status.pending)
   );
+}
+
+function useLookInGroup(own: Omit<ButtonStyleProps, 'fullWidth'>) {
+  const group = use(ButtonStyleContext);
+  return {
+    intent: own.intent ?? group.intent,
+    size: useSizeInGroup(own.size),
+    targetSize: own.targetSize ?? group.targetSize,
+    variant: own.variant ?? group.variant,
+  };
 }

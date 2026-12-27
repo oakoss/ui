@@ -1,3 +1,4 @@
+import { use } from 'react';
 import {
   ToggleButton as AriaToggleButton,
   type ToggleButtonProps as AriaToggleButtonProps,
@@ -5,8 +6,10 @@ import {
 
 import {
   type ButtonSizeProps,
+  ButtonStyleContext,
   type ButtonStyleProps,
   buttonStyles,
+  useSizeInGroup,
 } from '#/components/ui/inputs/button';
 import { cn, cx } from '#/lib/cx';
 
@@ -38,11 +41,14 @@ const selected =
 
 export function Toggle({
   className,
-  size = 'md',
-  targetSize = true,
+  size: ownSize,
+  targetSize: ownTargetSize,
   variant = 'ghost',
   ...props
 }: ToggleProps) {
+  const group = use(ButtonStyleContext);
+  const size = useSizeInGroup(ownSize) ?? 'md';
+  const targetSize = ownTargetSize ?? group.targetSize ?? true;
   return (
     <AriaToggleButton
       data-slot="toggle"

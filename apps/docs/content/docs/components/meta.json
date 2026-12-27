@@ -8,6 +8,7 @@
     "copy-button",
     "toggle",
     "toggle-group",
+    "toolbar",
     "---Inputs---",
     "text-field",
     "textarea",

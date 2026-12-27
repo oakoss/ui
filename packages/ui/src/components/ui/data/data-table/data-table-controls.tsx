@@ -6,15 +6,15 @@ import {
   useLayoutEffect,
   useRef,
 } from 'react';
-import {
-  Select as AriaSelect,
-  Toolbar,
-  type ToolbarProps,
-} from 'react-aria-components';
+import { Select as AriaSelect } from 'react-aria-components';
 
 import * as Icon from '#/components/icons';
 import { useStrings } from '#/components/strings-provider';
-import { Button, type ButtonProps } from '#/components/ui/inputs/button';
+import {
+  Button,
+  type ButtonProps,
+  ButtonStyleContext,
+} from '#/components/ui/inputs/button';
 import { FieldLabel } from '#/components/ui/inputs/field';
 import {
   SelectContent,
@@ -22,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '#/components/ui/inputs/select';
+import { Toolbar } from '#/components/ui/inputs/toolbar';
 import { cn } from '#/lib/cx';
 
 import type {
@@ -78,7 +79,10 @@ export type DataTableActionBarProps = {
   label?: string;
   selectAllLabel?: (count: number) => string;
   selectedLabel?: (count: number) => string;
-} & Omit<ToolbarProps, 'children' | 'className'>;
+} & Omit<
+  ComponentProps<'div'>,
+  'aria-orientation' | 'children' | 'className' | 'role'
+>;
 
 export type DataTableActionSelection = {
   selection: DataTableSelection;
@@ -271,6 +275,9 @@ export function DataTableActionBar({
   return <ActionBar labels={labels} {...props} />;
 }
 
+// The app's actions keep Button's own look rather than a toolbar's quiet one.
+const actionStyle = {};
+
 function ActionBar({
   children,
   className,
@@ -284,39 +291,39 @@ function ActionBar({
   return (
     <div className="sticky bottom-4 z-(--z-sticky)" ref={ref}>
       <Toolbar
-        aria-label={labels.label}
-        className={cn(
-          'flex flex-wrap items-center gap-2 rounded-panel border bg-popover p-2 text-sm text-popover-foreground shadow-md',
-          className,
-        )}
         data-slot="data-table-action-bar"
         {...props}
+        aria-label={props['aria-label'] ?? labels.label}
+        className={cn('w-full p-2 text-sm', className)}
+        variant="floating"
       >
-        <SelectionStatus
-          labels={labels}
-          onSelectAll={() => {
-            selectAllMatching();
-            // The button goes once everything is selected, so focus moves on.
-            requestAnimationFrame(() =>
-              ref.current?.querySelector<HTMLElement>(clearSelector)?.focus(),
-            );
-          }}
-          summary={summary}
-        />
-        <div className="ms-auto flex flex-wrap items-center gap-2">
-          {typeof children === 'function'
-            ? children({ ...summary, selection })
-            : children}
-          <Button
-            data-slot="data-table-action-bar-clear"
-            intent="neutral"
-            onPress={clear}
-            size="sm"
-            variant="outline"
-          >
-            {labels.clearLabel}
-          </Button>
-        </div>
+        <ButtonStyleContext value={actionStyle}>
+          <SelectionStatus
+            labels={labels}
+            onSelectAll={() => {
+              selectAllMatching();
+              // The button goes once everything is selected, so focus moves on.
+              requestAnimationFrame(() =>
+                ref.current?.querySelector<HTMLElement>(clearSelector)?.focus(),
+              );
+            }}
+            summary={summary}
+          />
+          <div className="ms-auto flex flex-wrap items-center gap-2">
+            {typeof children === 'function'
+              ? children({ ...summary, selection })
+              : children}
+            <Button
+              data-slot="data-table-action-bar-clear"
+              intent="neutral"
+              onPress={clear}
+              size="sm"
+              variant="outline"
+            >
+              {labels.clearLabel}
+            </Button>
+          </div>
+        </ButtonStyleContext>
       </Toolbar>
     </div>
   );
@@ -367,7 +374,7 @@ function SelectionStatus({
   );
 }
 
-// React Aria's Toolbar takes no key handlers. Focus left in the bar, or in a
+// Focus left in the bar, or in a
 // dialog whose trigger went with it, would drop to the page.
 function useBarFocus(ref: RefObject<HTMLDivElement | null>, clear: () => void) {
   const onEscape = useEffectEvent(clear);

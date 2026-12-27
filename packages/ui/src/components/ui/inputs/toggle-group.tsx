@@ -8,8 +8,11 @@ import {
 } from 'react-aria-components';
 import { tv } from 'tailwind-variants/lite';
 
-import type { ButtonStyleProps } from '#/components/ui/inputs/button';
-
+import {
+  type ButtonStyleProps,
+  ToolbarContext,
+  useSizeInGroup,
+} from '#/components/ui/inputs/button';
 import {
   toggleStyles,
   type ToggleVariant,
@@ -65,10 +68,13 @@ export function ToggleGroup({
   children,
   className,
   joined = false,
-  size = 'md',
+  orientation,
+  size: ownSize,
   variant = 'ghost',
   ...props
 }: ToggleGroupProps) {
+  const toolbar = use(ToolbarContext);
+  const size = useSizeInGroup(ownSize) ?? 'md';
   return (
     <AriaToggleButtonGroup
       data-slot="toggle-group"
@@ -77,6 +83,7 @@ export function ToggleGroup({
       data-joined={joined || undefined}
       data-size={size}
       data-variant={variant}
+      orientation={orientation ?? toolbar ?? 'horizontal'}
     >
       <ToggleGroupContext value={{ joined, size, variant }}>
         {children}
@@ -95,7 +102,7 @@ export function ToggleGroupItem({
 }: ToggleGroupItemProps) {
   const group = use(ToggleGroupContext);
   const style = {
-    size: size ?? group.size,
+    size: useSizeInGroup(size, group.size),
     targetSize: false,
     variant: variant ?? group.variant,
   };

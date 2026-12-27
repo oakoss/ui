@@ -31,8 +31,9 @@ import { ButtonGroup } from '#/components/ui/inputs/button-group';
 
 `size` and `variant` on the group reach every `Button` inside, a nested group
 included, and a `Button`'s own props win. They stop at a popover or dialog
-opened from the group, whose Buttons keep their own defaults. A `Toggle` or a
-link styled with `buttonStyles` doesn't read them, so pass its props directly.
+opened from the group, whose Buttons keep their own defaults. A `Toggle` takes
+the size but not the variant, and a link styled with `buttonStyles` reads
+neither, so pass its props directly.
 An icon size goes on each icon `Button`, whose type then requires a name.
 
 ## Examples
@@ -87,7 +88,8 @@ This component adds:
 - **Role:** a group with `aria-label` or `aria-labelledby` has the `group`
   role, so screen readers announce its name. An unnamed group only lays its
   children out, with the `presentation` role. It's never a `toolbar`, which
-  would take arrow keys from an input inside it.
+  would take arrow keys from an input inside it; for that, use
+  [Toolbar](/docs/components/toolbar).
 - **Joining:** only direct children join, so a `Kbd` or icon inside a button
   keeps its own corners, and the corners follow the reading direction.
 - **Focus:** the focused child rises over its neighbors, so its whole outline

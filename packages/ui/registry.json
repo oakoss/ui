@@ -2751,6 +2751,7 @@
         "oakoss/ui/strings-provider"
       ],
       "dependencies": [
+        "react-aria",
         "react-aria-components",
         "react-dom",
         "tailwind-variants"
@@ -4006,6 +4007,26 @@
       ]
     },
     {
+      "name": "toolbar",
+      "type": "registry:ui",
+      "title": "Toolbar",
+      "description": "Related controls in a bar with one tab stop, where arrow keys move between them and a control that turns itself off keeps focus; plain or floating, horizontal or vertical, with one size for everything inside.",
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/button",
+        "oakoss/ui/separator"
+      ],
+      "dependencies": ["react-aria", "tailwind-variants"],
+      "files": [
+        {
+          "path": "src/components/ui/inputs/toolbar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/inputs/toolbar.tsx"
+        }
+      ]
+    },
+    {
       "name": "toggle-group",
       "type": "registry:ui",
       "title": "Toggle Group",
@@ -4572,6 +4593,7 @@
         "oakoss/ui/select",
         "oakoss/ui/skeleton",
         "oakoss/ui/table",
+        "oakoss/ui/toolbar",
         "oakoss/ui/strings-provider"
       ],
       "dependencies": ["@tanstack/react-table@^9", "react-aria-components"],
