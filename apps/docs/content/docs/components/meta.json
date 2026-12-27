@@ -51,6 +51,7 @@
     "breadcrumb",
     "pagination",
     "tabs",
+    "stepper",
     "sidebar",
     "---Layout---",
     "accordion",

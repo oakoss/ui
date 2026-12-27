@@ -168,6 +168,16 @@ export const stringNotes: Notes = {
     toggleLabel: both('The toggle button, its tooltip, and the rail.'),
   },
   spinner: { label: reader('A spinner’s name.') },
+  stepper: {
+    complete: reader('Before a finished step.'),
+    current: reader('Before the step the reader is on.'),
+    error: reader('Before a step that failed or needs a fix.'),
+    optional: both('Under a step that can be skipped.'),
+    position: both('In place of the list, where the steps don’t fit.'),
+    summary: both('The same, while no step is current.'),
+    upcoming: reader('Before a step not started yet.'),
+    working: reader('Before a step the app is working on.'),
+  },
   tagGroup: { emptyLabel: screen('In a group with no tags.') },
   toast: {
     close: reader('The close button. React Aria’s “Close” by default.'),

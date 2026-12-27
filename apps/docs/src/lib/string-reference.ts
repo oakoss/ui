@@ -21,6 +21,7 @@ const components = path.join(
 // What each parameter holds when a function string's English is shown.
 const samples: Record<string, unknown> = {
   column: 'Date',
+  completed: 3,
   count: 12,
   direction: 'ascending',
   index: 2,
@@ -29,6 +30,7 @@ const samples: Record<string, unknown> = {
   page: 2,
   pageCount: 5,
   slides: [4, 5, 6],
+  step: 2,
 };
 
 export type StringRow = {

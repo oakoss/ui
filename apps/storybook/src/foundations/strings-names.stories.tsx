@@ -32,6 +32,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from '@oakoss/ui/components/ui/navigation/pagination';
+import { Stepper } from '@oakoss/ui/components/ui/navigation/stepper';
 import {
   Command,
   CommandDialog,
@@ -116,6 +117,38 @@ export const Inline: Story = {
       'pagination.pageLabel 2',
       'pagination.ellipsisLabel',
       'pagination.nextText',
+    ]),
+};
+
+const statuses = ['complete', 'error', 'upcoming', 'working'] as const;
+
+export const Steps: Story = {
+  args: {
+    children: (['complete', null] as const).map((step) => (
+      <Stepper
+        aria-label="Import"
+        className="w-60"
+        currentStep={step}
+        key={step}
+        steps={statuses.map((status) => ({
+          id: status,
+          isOptional: true,
+          label: 'Step',
+          status,
+        }))}
+      />
+    )),
+  },
+  play: () =>
+    shows([
+      'stepper.current',
+      'stepper.complete',
+      'stepper.optional',
+      'stepper.error',
+      'stepper.upcoming',
+      'stepper.working',
+      'stepper.position 1 4',
+      'stepper.summary 1 4',
     ]),
 };
 

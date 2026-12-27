@@ -134,6 +134,17 @@ export const names = {
     toggleLabel: 'sidebar.toggleLabel',
   },
   spinner: { label: 'spinner.label' },
+  stepper: {
+    complete: 'stepper.complete',
+    current: 'stepper.current',
+    error: 'stepper.error',
+    optional: 'stepper.optional',
+    position: (step, count) => `stepper.position ${[step, count].join(' ')}`,
+    summary: (completed, count) =>
+      `stepper.summary ${[completed, count].join(' ')}`,
+    upcoming: 'stepper.upcoming',
+    working: 'stepper.working',
+  },
   tagGroup: { emptyLabel: 'tagGroup.emptyLabel' },
   toast: {
     close: 'toast.close',

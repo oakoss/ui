@@ -4090,6 +4090,27 @@
       ]
     },
     {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "Ordered list of a task's steps that says in words which are completed, current, in progress or need attention, with links back to finished ones, and shrinks to \"Step 2 of 5\" where the steps don't fit.",
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/empty-node",
+        "oakoss/ui/icons",
+        "oakoss/ui/strings-provider"
+      ],
+      "dependencies": ["react-aria-components", "tailwind-variants"],
+      "files": [
+        {
+          "path": "src/components/ui/navigation/stepper.tsx",
+          "type": "registry:ui",
+          "target": "@ui/navigation/stepper.tsx"
+        }
+      ]
+    },
+    {
       "name": "breadcrumb",
       "type": "registry:ui",
       "title": "Breadcrumb",
