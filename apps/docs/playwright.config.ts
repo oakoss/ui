@@ -24,8 +24,9 @@ export default defineConfig({
   testDir: 'e2e',
   use: { baseURL: `http://localhost:${port}` },
   webServer: {
-    command: 'node e2e/serve.ts',
-    env: { PORT: String(port) },
+    // Cloudflare's own server, for its redirects, headers and 404s.
+    command: `wrangler dev --port ${port} --show-interactive-dev-session=false`,
+    env: { WRANGLER_SEND_METRICS: 'false' },
     reuseExistingServer: !isCi,
     url: `http://localhost:${port}`,
   },

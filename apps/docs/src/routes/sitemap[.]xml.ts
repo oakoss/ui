@@ -16,9 +16,8 @@ export const Route = createFileRoute('/sitemap.xml')({
   },
 });
 
-// The host redirects a page's address to the one with a trailing slash.
 function sitemap() {
-  const paths = ['/', ...source.getPages().map((page) => `${page.url}/`)];
+  const paths = ['/', ...source.getPages().map((page) => page.url)];
   const urls = paths.map((path) => `<url><loc>${siteUrl}${path}</loc></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
