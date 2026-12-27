@@ -90,6 +90,7 @@ const recipes = {
       'packages/ui/src/components/ui/inputs/radio-group.tsx': 1,
       'packages/ui/src/components/ui/inputs/select.tsx': 1,
       'packages/ui/src/components/ui/inputs/switch.tsx': 1,
+      'packages/ui/src/components/ui/navigation/stepper.tsx': 1,
       'packages/ui/src/components/ui/overlays/drawer.tsx': 1,
     },
   },

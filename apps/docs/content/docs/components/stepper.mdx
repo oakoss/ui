@@ -1,0 +1,153 @@
+---
+title: Stepper
+description: Shows the steps of a task, and which are finished, current or need attention.
+item: stepper
+---
+
+import { StepperDemo } from '#/components/demos/stepper-demo';
+import { StepperImport } from '#/components/demos/stepper-import';
+import { StepperVertical } from '#/components/demos/stepper-vertical';
+
+<ComponentPreview name="stepper-demo">
+  <StepperDemo />
+</ComponentPreview>
+
+## Installation
+
+<ComponentInstall item="stepper" />
+
+## Usage
+
+```tsx
+import { Stepper } from '#/components/ui/navigation/stepper';
+
+<Stepper
+  aria-label="Import"
+  currentStep="review"
+  steps={[
+    { href: '/import/7/preview', id: 'preview', label: 'Preview' },
+    { description: '3 need review', id: 'review', label: 'Review' },
+    { id: 'import', label: 'Import' },
+  ]}
+/>;
+```
+
+Your app keeps the current step and moves between them. The steps before the
+current one count as finished and the rest as not started, unless a step has a
+`status` of its own. Pass `currentStep={null}` once there's no current step, and
+give each finished step the `complete` status.
+
+A misspelled `currentStep` is a type error when `steps` is written inline or
+declared with `as const`. Otherwise an id that matches no step leaves none
+current.
+
+`href` makes a step a link, and `onPress` alone makes it a button. The current
+step is neither. Give them only to steps the reader can go to, usually the
+finished ones. For client-side navigation with `href`, set up React Aria's
+[`RouterProvider`](https://react-aria.adobe.com/frameworks).
+
+**The stepper only shows progress.** Someone can type a later step's address, so
+check on the server that they can open it.
+
+### When to use one
+
+Use it for a task of three to seven steps in a fixed order, such as an import.
+Try the task without one first: a clear heading on each step is often enough.
+
+- **Fewer than three steps, or steps that change with each answer:** say "Step 2
+  of 3" in the heading, or nothing.
+- **Steps in any order:** list them as links.
+- **Things that already happened:** use [Timeline](/docs/components/timeline).
+- **How much of one job is done:** use [Progress](/docs/components/progress).
+- **Switching between views:** use [Tabs](/docs/components/tabs).
+
+## Examples
+
+### Moving through a task
+
+Move focus to the new step's heading, or people using a keyboard or a screen
+reader stay on a button from the step they left. When each step has its own
+address, put its name in the page title too, such as "Review, step 2 of 3".
+
+<ComponentPreview name="stepper-import">
+  <StepperImport />
+</ComponentPreview>
+
+### Vertical, with statuses
+
+`status` says that a step is `complete`, `working`, has an `error` or is
+`upcoming`. `description` adds a line under its name, and `isOptional` says that
+it can be skipped. The app can finish or fail a step while nobody is on it, so
+say so with [`announce`](/docs/guides/announcements) when the reader needs to
+know.
+
+<ComponentPreview name="stepper-vertical">
+  <StepperVertical />
+</ComponentPreview>
+
+### In a small space
+
+A horizontal stepper fills its container, or takes up to 20rem in one that shrinks to
+fit its content, and where its steps don't fit it shows
+only the current one, as "Step 2 of 5". The space it needs grows with the number
+of steps. The links back aren't there then, so give each step's page a Back
+button. A vertical one always lists its steps.
+
+## Accessibility
+
+There's no WAI-ARIA pattern for a stepper. This one follows the W3C's
+[multi-page forms](https://www.w3.org/WAI/tutorials/forms/multi-page/) tutorial.
+
+This component adds:
+
+- **A named group:** the type requires `aria-label` or `aria-labelledby`.
+- **An ordered list:** with the `list` role, which Safari otherwise drops from a
+  list without visible numbers.
+- **The current step:** marked with `aria-current="step"`.
+- **Status in words:** each step's status is read before its name, such as
+  "Completed: Preview", since its icon and color are hidden from screen readers.
+- **Descriptions:** a link or button is described by its step's `description` and
+  "Optional".
+- **Windows High Contrast:** markers and lines are borders, and the current step
+  has a ring, so both stay visible.
+
+Change the words with `messages`, or for the whole app with
+[StringsProvider](/docs/guides/localization#strings).
+
+| Key     | Action                                         |
+| ------- | ---------------------------------------------- |
+| `Tab`   | Moves to the next step that's a link or button |
+| `Enter` | Follows the link, or presses the button        |
+| `Space` | Presses the button                             |
+
+## API
+
+### Stepper
+
+A `div`, and accepts all its props except `children` and `role`.
+
+#### Props
+
+<auto-type-table
+  path="../../../../../packages/ui/src/components/ui/navigation/stepper.tsx"
+  name="StepperProps"
+/>
+
+#### Steps
+
+Each entry in `steps`:
+
+<auto-type-table
+  path="../../../../../packages/ui/src/components/ui/navigation/stepper.tsx"
+  name="StepperStep"
+/>
+
+#### Data attributes
+
+| Part                       | Attribute          | Present when                                         |
+| -------------------------- | ------------------ | ---------------------------------------------------- |
+| Stepper                    | `data-orientation` | Always; `horizontal` or `vertical`                   |
+| `data-slot="stepper-step"` | `data-status`      | The step has a status; the current one may have none |
+
+The other parts have `data-slot` values of `stepper-list`, `stepper-marker`,
+`stepper-target` for a link or button, and `stepper-compact` for the short form.

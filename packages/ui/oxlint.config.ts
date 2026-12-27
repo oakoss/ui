@@ -139,7 +139,6 @@ const arbitraryValues: Record<string, string[]> = {
     'forced-colors:disabled:selected:text-[GrayText]',
     ...selectionStates,
   ],
-  // Columns shared by every item, and a line whose style the next item needs.
   'src/components/ui/data/timeline.tsx': [
     'grid-cols-[fit-content(33%)_auto_minmax(0,1fr)]',
     // Half the dot, in rem. The background fills what rounding or a larger dot
@@ -272,6 +271,13 @@ const arbitraryValues: Record<string, string[]> = {
     'group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]',
     'group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]',
   ],
+  // Columns shared by every item, and a line whose style the next item needs.
+  // On paper, a finished step's light tick vanishes without its fill.
+  'src/components/ui/navigation/stepper.tsx': [
+    '[contain-intrinsic-inline-size:20rem]',
+    'grid-cols-[minmax(0,auto)]',
+    '[print-color-adjust:exact]',
+  ],
   // The line slides by its size and offset, which no transition utility
   // covers together.
   'src/components/ui/navigation/tabs.tsx': [
@@ -325,7 +331,10 @@ const componentVariables = defineConfig({
     },
     {
       // Safari drops the role from a list whose markers are hidden.
-      files: ['src/components/ui/data/timeline.tsx'],
+      files: [
+        'src/components/ui/data/timeline.tsx',
+        'src/components/ui/navigation/stepper.tsx',
+      ],
       rules: { 'jsx-a11y/no-redundant-roles': ['error', { ol: ['list'] }] },
     },
     {
