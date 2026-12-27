@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.16.0 (2026-12-27)
+
+### Added
+
+Stepper shows the steps of a task your app moves through, such as an import. Each step says in words whether it is completed, current, in progress, not started or needs attention, and finished ones can link back. Where the steps do not fit, it shows "Step 2 of 5" and the current one.
+
+Toolbar puts related controls in a bar with one Tab stop: arrow keys, Home and End move between them, and Tab comes back to the one last used. A Button inside that disables itself, such as Zoom out at its limit, keeps focus. One `size` sets the Buttons, Toggles and Toggle Groups inside, and `variant="floating"` raises the bar over content such as an image.
+
+### Fixed
+
+Data Table's bar for selected rows uses the new Toolbar, so pressing Tab to leave it no longer opens the last button's tooltip for a moment. Its Buttons keep focus when they disable themselves. It takes `div` props now, so `orientation`, `render`, a function `style` and `slot={null}` are gone.
+
+Toggle and Toggle Group take the `size` of an Action Group, Button Group or Input Group addon around them, as Button does, unless they set their own.
+
 ## 0.15.0 (2026-12-26)
 
 ### Added
