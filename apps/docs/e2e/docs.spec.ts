@@ -211,3 +211,33 @@ test('a code block that fits is neither a tab stop nor a region', async ({
   await expect(viewport).not.toHaveAttribute('tabindex');
   await expect(viewport).not.toHaveAttribute('role');
 });
+
+// With a redirect on the way, the router rebuilt the page after the browser
+// had scrolled, and left the reader at the top.
+test('a link to a section opens there', async ({ page }) => {
+  await gotoHydrated(page, '/docs/components/button#accessibility');
+  // The rebuild came a moment after hydration.
+  await page.waitForLoadState('networkidle');
+  await expect(
+    page.getByRole('heading', { name: 'Accessibility' }),
+  ).toBeInViewport();
+});
+
+test('the sitemap lists addresses the host serves without a redirect', async ({
+  request,
+}) => {
+  const sitemap = await request.get('/sitemap.xml');
+  const listed = await sitemap.text();
+  const paths = listed
+    .matchAll(/<loc>(.*?)<\/loc>/gu)
+    .map(([, url = '']) => new URL(url).pathname)
+    .toArray();
+  expect(paths).toContain('/docs/components/button');
+  const statuses = await Promise.all(
+    paths.map(async (path) => {
+      const response = await request.get(path, { maxRedirects: 0 });
+      return `${path} ${String(response.status())}`;
+    }),
+  );
+  expect(statuses).toEqual(paths.map((path) => `${path} 200`));
+});

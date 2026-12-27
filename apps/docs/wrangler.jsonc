@@ -4,7 +4,10 @@
   "compatibility_date": "2026-10-01",
   "assets": {
     "directory": "./dist/client",
-    "html_handling": "auto-trailing-slash",
+    // Pages answer at the address links use. A redirect to one ending in a
+    // slash has the router correct it, which rebuilds the page under the
+    // visitor and loses their place.
+    "html_handling": "drop-trailing-slash",
     "not_found_handling": "404-page",
   },
   "routes": [{ "pattern": "ui.oakoss.dev", "custom_domain": true }],

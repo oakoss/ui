@@ -38,16 +38,18 @@ describe('prerendered site files', () => {
     expect(titles(read('404.html'))).toEqual(['Page not found | oakoss/ui']);
   });
 
-  it('lists every page in the sitemap by the address the host serves', () => {
+  it('lists every page in the sitemap', () => {
     expect(read('robots.txt')).toContain(`Sitemap: ${siteUrl}/sitemap.xml`);
     const listed = read('sitemap.xml')
       .matchAll(/<loc>(.*?)<\/loc>/gu)
       .map(([, url = '']) => url)
       .toArray();
-    const served = ['index.html', ...pages.map(({ html }) => html)].map(
-      (file) => `${siteUrl}/${file.replace(/index\.html$/u, '')}`,
+    const built = pages.map(
+      ({ html }) => `${siteUrl}/${html.replace(/\/index\.html$/u, '')}`,
     );
-    expect(listed.toSorted(byPath)).toEqual(served.toSorted(byPath));
+    expect(listed.toSorted(byPath)).toEqual(
+      [`${siteUrl}/`, ...built].toSorted(byPath),
+    );
   });
 
   it('bakes each page and the sidebar into static files for client navigation', () => {

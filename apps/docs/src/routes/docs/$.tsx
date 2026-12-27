@@ -70,13 +70,12 @@ const serverLoader = createServerFn({ method: 'GET' })
 
 type PageData = Awaited<ReturnType<typeof serverLoader>>;
 
-// The browser has each page's content by file path, and no list of pages. An
-// index page's address leaves "index" out.
+// The browser has each page's content by file path, and no list of pages.
 function clientPage(slugs: string[]) {
-  return slugs.at(-1) === 'index'
-    ? undefined
-    : (docsClient.getPage(`${slugs.join('/')}.mdx`) ??
-        docsClient.getPage([...slugs, 'index.mdx'].join('/')));
+  return (
+    docsClient.getPage(`${slugs.join('/')}.mdx`) ??
+    docsClient.getPage([...slugs, 'index.mdx'].join('/'))
+  );
 }
 
 function Content({

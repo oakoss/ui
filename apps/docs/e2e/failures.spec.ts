@@ -77,15 +77,12 @@ test('a Code tab whose source fails to load keeps the page', async ({
   ).toBeVisible();
 });
 
-// The introduction is /docs, so /docs/index is as unknown as any other.
-for (const url of ['/docs/does-not-exist', '/docs/index']) {
-  test(`${url} shows the 404 page`, async ({ page }) => {
-    const response = await page.goto(url);
-    expect(response?.status()).toBe(404);
-    // The 404 page hydrates and runs the docs loader, which must keep it.
-    await page.waitForLoadState('networkidle');
-    await expect(page.getByText('Not Found')).toBeVisible();
-    await expect(page).toHaveTitle('Page not found | oakoss/ui');
-    await expect(page.getByText('Something went wrong')).toHaveCount(0);
-  });
-}
+test('an unknown docs address shows the 404 page', async ({ page }) => {
+  const response = await page.goto('/docs/does-not-exist');
+  expect(response?.status()).toBe(404);
+  // The 404 page hydrates and runs the docs loader, which must keep it.
+  await page.waitForLoadState('networkidle');
+  await expect(page.getByText('Not Found')).toBeVisible();
+  await expect(page).toHaveTitle('Page not found | oakoss/ui');
+  await expect(page.getByText('Something went wrong')).toHaveCount(0);
+});

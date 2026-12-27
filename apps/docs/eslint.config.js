@@ -9,7 +9,7 @@ import path from 'node:path';
 import oxlintConfig from './oxlint.config.ts';
 
 export default defineConfig(
-  globalIgnores(['.source', 'src/routeTree.gen.ts']),
+  globalIgnores(['.source', '.wrangler', 'src/routeTree.gen.ts']),
   base({ tsconfigRootDir: import.meta.dirname }),
   react,
   vitest,
