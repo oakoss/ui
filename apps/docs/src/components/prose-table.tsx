@@ -11,7 +11,7 @@ export function ProseTable(props: ComponentProps<'table'>) {
     <div
       {...region.props}
       className={cn(
-        'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+        'outline-none focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
         'prose-no-margin relative my-6 overflow-auto focus-visible:-outline-offset-3',
       )}
     >

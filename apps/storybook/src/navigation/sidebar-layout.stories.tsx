@@ -12,6 +12,7 @@ import { SidebarProvider } from '@oakoss/ui/components/ui/navigation/sidebar-pro
 import { expect, screen, userEvent } from 'storybook/test';
 
 import { computedColor } from '#/helpers/color';
+import { setState } from '#/helpers/state';
 
 import {
   settle,
@@ -136,7 +137,8 @@ export const InsetCollapsed: Story = {
   },
 };
 
-// Forced colors repaint the current item's fill, so it takes Highlight.
+// Forced colors repaint the current item's fill, so it takes Highlight, and
+// sets its own focus color.
 export const ForcedColors: Story = {
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
@@ -152,6 +154,10 @@ export const ForcedColors: Story = {
       computedColor('HighlightText'),
     );
     await expect(getComputedStyle(inbox).backgroundColor).not.toBe(
+      computedColor('Highlight'),
+    );
+    await setState(home, 'focus-visible');
+    await expect(getComputedStyle(home).outlineColor).toBe(
       computedColor('Highlight'),
     );
   },

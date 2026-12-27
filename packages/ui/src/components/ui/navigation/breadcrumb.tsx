@@ -20,10 +20,10 @@ export type BreadcrumbItemProps = {
 // The list's id names the nav, so it isn't the consumer's to set.
 export type BreadcrumbListProps<T> = Omit<AriaBreadcrumbsProps<T>, 'id'>;
 
-// Links show the outline only on keyboard focus: an outline at rest, which
-// forced colors paint, would box every crumb.
-const linkStyles =
-  'rounded-xs outline-none transition-colors focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid';
+const linkStyles = cn(
+  'outline-none focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+  'rounded-xs transition-colors',
+);
 
 // The nav takes the name React Aria gives the list, translated, unless the
 // consumer names it.

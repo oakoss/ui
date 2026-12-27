@@ -51,7 +51,7 @@ const styles = tv({
   defaultVariants: { side: 'end', size: 'md' },
   slots: {
     content:
-      'relative flex flex-col overflow-y-auto border border-transparent bg-popover p-panel text-sm text-popover-foreground shadow-lg outline-hidden transition duration-200 ease-out',
+      'relative flex flex-col overflow-y-auto border border-transparent bg-popover p-panel text-sm text-popover-foreground shadow-lg transition duration-200 ease-out outline-none',
     overlay: 'p-0',
   },
   variants: {

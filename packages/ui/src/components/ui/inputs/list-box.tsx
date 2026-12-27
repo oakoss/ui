@@ -67,7 +67,7 @@ export function ListBox<T extends object>({
   const context = useSlottedContext(ListBoxContext);
   return (
     <AriaListBox<T>
-      className="max-h-[inherit] overflow-y-auto overscroll-contain outline-hidden"
+      className="max-h-[inherit] overflow-y-auto overscroll-contain outline-none"
       data-slot={`${kind}-list`}
       {...defined({ renderEmptyState: emptyState(emptyLabel, 'px-2 py-1.5') })}
     >
@@ -122,7 +122,7 @@ export function ListBoxItem<T extends object>({
           // Forced colors' backplate would cover the focused option's text.
           // A description stays muted until its own option has focus, not
           // the list.
-          'relative flex w-full cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground disabled:opacity-50 forced-colors:focus:bg-[Highlight] forced-colors:focus:text-[HighlightText] forced-colors:focus:forced-color-adjust-none forced-colors:disabled:text-[GrayText] forced-colors:disabled:opacity-100 [&_[slot=description]]:text-xs [&_[slot=description]]:text-muted-foreground focus:[&_[slot=description]]:text-inherit',
+          'relative flex w-full cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none focus:bg-accent focus:text-accent-foreground disabled:opacity-50 forced-colors:focus:bg-[Highlight] forced-colors:focus:text-[HighlightText] forced-colors:focus:forced-color-adjust-none forced-colors:disabled:text-[GrayText] forced-colors:disabled:opacity-100 [&_[slot=description]]:text-xs [&_[slot=description]]:text-muted-foreground focus:[&_[slot=description]]:text-inherit',
           'pe-8',
         ],
         className,

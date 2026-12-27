@@ -15,7 +15,7 @@ export function CardClickable() {
       <CardHeader>
         <CardTitle>
           <Link
-            className="outline-hidden after:absolute after:inset-0"
+            className="outline-none after:absolute after:inset-0"
             href="#release-notes"
           >
             Release notes

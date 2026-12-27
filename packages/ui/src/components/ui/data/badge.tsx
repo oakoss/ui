@@ -48,7 +48,7 @@ const styles = tv({
     interactive: {
       false: '',
       true: [
-        'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+        'outline-none focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
         'cursor-pointer transition-colors disabled:pointer-events-none disabled:opacity-50 forced-colors:disabled:text-[GrayText] forced-colors:disabled:opacity-100',
       ],
     },

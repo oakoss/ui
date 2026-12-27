@@ -19,7 +19,7 @@ const recipes = {
   },
   focusRing: {
     classes:
-      'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+      'outline-none focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
     copies: {
       'apps/docs/src/components/code-pre.tsx': 1,
       'apps/docs/src/components/prose-table.tsx': 1,
@@ -36,17 +36,19 @@ const recipes = {
       'packages/ui/src/components/ui/layout/collapsible.tsx': 1,
       'packages/ui/src/components/ui/layout/resizable.tsx': 1,
       'packages/ui/src/components/ui/layout/scroll-area.tsx': 1,
+      'packages/ui/src/components/ui/navigation/breadcrumb.tsx': 1,
       'packages/ui/src/components/ui/navigation/sidebar-group.tsx': 1,
       'packages/ui/src/components/ui/navigation/sidebar-layout.tsx': 1,
       'packages/ui/src/components/ui/navigation/sidebar-menu.tsx': 1,
-      'packages/ui/src/components/ui/navigation/tabs.tsx': 1,
+      'packages/ui/src/components/ui/navigation/stepper.tsx': 1,
+      'packages/ui/src/components/ui/navigation/tabs.tsx': 2,
       'packages/ui/src/components/ui/overlays/dialog.tsx': 1,
-      'packages/ui/src/components/ui/overlays/drawer.tsx': 1,
+      'packages/ui/src/components/ui/overlays/drawer.tsx': 2,
     },
   },
   inputFocusRing: {
     classes:
-      'outline-hidden focus:outline-(length:--ring-width) focus:outline-offset-2 focus:outline-ring focus:outline-solid',
+      'outline-none focus:outline-(length:--ring-width) focus:outline-offset-2 focus:outline-ring focus:outline-solid',
     copies: {
       'packages/ui/src/components/ui/inputs/input.tsx': 1,
       'packages/ui/src/components/ui/inputs/native-select.tsx': 1,
@@ -63,7 +65,7 @@ const recipes = {
   },
   listItem: {
     classes:
-      'relative flex w-full cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground disabled:opacity-50 forced-colors:focus:bg-[Highlight] forced-colors:focus:text-[HighlightText] forced-colors:focus:forced-color-adjust-none forced-colors:disabled:text-[GrayText] forced-colors:disabled:opacity-100 [&_[slot=description]]:text-xs [&_[slot=description]]:text-muted-foreground focus:[&_[slot=description]]:text-inherit',
+      'relative flex w-full cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none focus:bg-accent focus:text-accent-foreground disabled:opacity-50 forced-colors:focus:bg-[Highlight] forced-colors:focus:text-[HighlightText] forced-colors:focus:forced-color-adjust-none forced-colors:disabled:text-[GrayText] forced-colors:disabled:opacity-100 [&_[slot=description]]:text-xs [&_[slot=description]]:text-muted-foreground focus:[&_[slot=description]]:text-inherit',
     copies: {
       'packages/ui/src/components/ui/inputs/list-box.tsx': 1,
       'packages/ui/src/components/ui/overlays/menu-item.tsx': 1,
@@ -96,12 +98,6 @@ const recipes = {
   },
 };
 
-// Class strings close to a recipe on purpose: text links draw no outline at
-// rest (components.md).
-const variants = new Set([
-  'rounded-xs outline-none transition-colors focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
-]);
-
 const root = new URL('../../../', import.meta.url);
 const sources = globSync(
   ['packages/ui/src/**/*.{ts,tsx}', 'apps/docs/src/**/*.{ts,tsx}'],
@@ -130,7 +126,6 @@ function driftsFrom(classes: string) {
   const wanted = new Set(classes.split(' '));
   const isDrift = (literal: string) =>
     literal !== classes &&
-    !variants.has(literal) &&
     literal.split(' ').filter((name) => wanted.has(name)).length >=
       wanted.size * 0.75;
   return sources.flatMap(({ file, literals }) =>
@@ -148,4 +143,13 @@ describe.each(Object.entries(recipes))('%s', (_, { classes, copies }) => {
   test('no string drifts from it', () => {
     expect(driftsFrom(classes)).toEqual([]);
   });
+});
+
+// Tailwind paints that class in forced colors at all times, so every control
+// would look focused.
+test('no class hides an outline that forced colors then paint', () => {
+  const found = sources.filter(({ literals }) =>
+    literals.some((literal) => literal.split(' ').includes('outline-hidden')),
+  );
+  expect(found.map(({ file }) => file)).toEqual([]);
 });

@@ -232,6 +232,28 @@ export const DisabledLink: Story = {
   ),
 };
 
+// In forced colors only the focused button has an outline: one on every
+// button would leave its color as the only sign of focus.
+export const ForcedColorsFocus: Story = {
+  play: async ({ canvas }) => {
+    await expect(matchMedia('(forced-colors: active)').matches).toBe(true);
+    const save = canvas.getByRole('button', { name: 'Save' });
+    const next = canvas.getByRole('button', { name: 'Next' });
+    await userEvent.tab();
+    await expect(save).toHaveFocus();
+    await expect(getComputedStyle(save).outlineStyle).toBe('solid');
+    await expect(getComputedStyle(next).outlineStyle).toBe('none');
+    await expect(getComputedStyle(next).borderTopStyle).toBe('solid');
+  },
+  render: () => (
+    <div className="flex gap-3">
+      <Button variant="outline">Save</Button>
+      <Button variant="ghost">Next</Button>
+    </div>
+  ),
+  tags: ['forced-colors'],
+};
+
 // In forced colors a disabled button, or a link styled as one, paints like a
 // native disabled button: the system's disabled color, unfaded.
 export const ForcedColorsDisabled: Story = {

@@ -381,15 +381,10 @@ function StepNotes({
   );
 }
 
-// The outline shows only on keyboard focus: one at rest, which forced colors
-// paint, would box every finished step.
-const linkStyles =
-  'rounded-xs outline-none transition-colors focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid';
-
 const targetStyles = cn(
-  linkStyles,
+  'outline-none focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
   'relative after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-1/2',
-  'inline-block max-w-full cursor-pointer text-start underline-offset-4 hover:underline',
+  'inline-block max-w-full cursor-pointer rounded-xs text-start underline-offset-4 transition-colors hover:underline',
 );
 
 // The current step is where the reader already is, so it goes nowhere.

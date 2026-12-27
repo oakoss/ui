@@ -35,7 +35,7 @@ export type PopoverProps = Omit<
   Pick<AriaDialogProps, 'aria-describedby' | 'aria-label' | 'aria-labelledby'>;
 
 const panel = cn(
-  'z-(--z-popover) flex w-72 origin-(--trigger-anchor-point) flex-col rounded-panel border border-transparent bg-popover p-popover text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden transition duration-150 ease-out',
+  'z-(--z-popover) flex w-72 origin-(--trigger-anchor-point) flex-col rounded-panel border border-transparent bg-popover p-popover text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 transition duration-150 ease-out outline-none',
   'entering:scale-95 entering:opacity-0 exiting:scale-95 exiting:opacity-0',
   'placement-left:entering:translate-x-1 placement-right:entering:-translate-x-1 placement-top:entering:translate-y-1 placement-bottom:entering:-translate-y-1',
   'placement-left:exiting:translate-x-1 placement-right:exiting:-translate-x-1 placement-top:exiting:translate-y-1 placement-bottom:exiting:-translate-y-1',
@@ -56,7 +56,7 @@ export function Popover({
           'aria-label': ariaLabel,
           'aria-labelledby': ariaLabelledby,
         })}
-        className="-mx-popover -my-1.5 flex flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-popover py-1.5 outline-hidden"
+        className="-mx-popover -my-1.5 flex flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-popover py-1.5 outline-none"
         data-slot="popover"
       >
         {children}

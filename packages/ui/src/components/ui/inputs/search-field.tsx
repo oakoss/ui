@@ -107,7 +107,7 @@ export function SearchFieldClear() {
       <AriaButton
         className={cn(
           'bg-linear-to-b from-transparent to-transparent hover:from-current/8 hover:to-current/8 not-data-rac:active:from-current/12 not-data-rac:active:to-current/12 pressed:from-current/12 pressed:to-current/12',
-          'order-last flex aspect-square shrink-0 items-center justify-center self-stretch text-muted-foreground outline-hidden transition-colors select-none group-data-empty/search-field:invisible group-data-readonly/search-field:invisible hover:text-foreground max-sm:min-w-11 [&>svg]:size-4',
+          'order-last flex aspect-square shrink-0 items-center justify-center self-stretch text-muted-foreground transition-colors outline-none select-none group-data-empty/search-field:invisible group-data-readonly/search-field:invisible hover:text-foreground max-sm:min-w-11 [&>svg]:size-4',
         )}
         data-slot="search-field-clear"
       >

@@ -101,7 +101,7 @@ const styles = tv({
   defaultVariants: { size: 'md' },
   slots: {
     content: [
-      'relative flex max-h-full w-full flex-col overflow-y-auto border border-transparent bg-popover p-panel text-sm text-popover-foreground shadow-lg ring-1 ring-foreground/10 outline-hidden transition duration-100',
+      'relative flex max-h-full w-full flex-col overflow-y-auto border border-transparent bg-popover p-panel text-sm text-popover-foreground shadow-lg ring-1 ring-foreground/10 transition duration-100 outline-none',
       'entering:opacity-0 exiting:opacity-0',
     ],
     overlay: '',
@@ -163,7 +163,7 @@ export function DialogBody({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       className={cn(
-        'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+        'outline-none focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
         '-mx-panel -my-2 min-h-0 flex-1 overflow-y-auto px-panel py-2 focus-visible:-outline-offset-3 [@container(max-height:31.25rem)]:flex-none [@container(max-height:31.25rem)]:overflow-visible',
         className,
       )}
@@ -212,7 +212,7 @@ export function DialogContent({
           'aria-labelledby': ariaLabelledby,
           role,
         })}
-        className="flex flex-1 flex-col gap-6 outline-hidden has-data-[slot=dialog-body]:min-h-0 [@container(max-height:31.25rem)]:has-data-[slot=dialog-body]:min-h-auto"
+        className="flex flex-1 flex-col gap-6 outline-none has-data-[slot=dialog-body]:min-h-0 [@container(max-height:31.25rem)]:has-data-[slot=dialog-body]:min-h-auto"
         data-slot={slot}
       >
         <OverlayButtons>{children}</OverlayButtons>

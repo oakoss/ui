@@ -82,7 +82,7 @@ export function AccordionTrigger({
         {...props}
         className={cx(
           [
-            'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+            'outline-none focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
             'group/accordion-trigger flex min-h-11 flex-1 items-center justify-between gap-4 rounded-control py-2.5 text-start text-sm font-medium hover:underline disabled:cursor-not-allowed disabled:opacity-50',
           ],
           className,

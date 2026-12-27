@@ -22,7 +22,7 @@ import {
 import { cn, cx, defined } from '#/lib/cx';
 
 const focusRing = cn(
-  'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+  'outline-none focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
 );
 
 export type SidebarMenuActionProps = ((
@@ -55,9 +55,9 @@ type LinkOrButton = { className?: string; isCurrent?: boolean } & (
 );
 
 // Forced colors repaint the current item's fill as the page color, so it
-// takes Highlight.
+// takes Highlight, and opting out to do so leaves its outline to set too.
 const current =
-  'current:bg-sidebar-accent current:text-sidebar-accent-foreground forced-colors:current:bg-[Highlight] forced-colors:current:text-[HighlightText] forced-colors:current:forced-color-adjust-none';
+  'current:bg-sidebar-accent current:text-sidebar-accent-foreground forced-colors:current:bg-[Highlight] forced-colors:current:text-[HighlightText] forced-colors:current:focus-visible:outline-[Highlight] forced-colors:current:forced-color-adjust-none';
 
 const buttonStyles = tv({
   base: [

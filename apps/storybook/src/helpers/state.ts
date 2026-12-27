@@ -1,9 +1,10 @@
-// Sets React Aria's state attributes, which hover: and pressed: match, and
-// waits for the transition.
+// Sets React Aria's state attributes, which hover:, pressed: and
+// focus-visible: match, and waits for the transition.
 export async function setState(
   element: HTMLElement,
-  state: 'hovered' | 'pressed' | 'resting',
+  state: 'focus-visible' | 'hovered' | 'pressed' | 'resting',
 ) {
+  delete element.dataset.focusVisible;
   delete element.dataset.hovered;
   delete element.dataset.pressed;
   if (state !== 'resting') element.toggleAttribute(`data-${state}`, true);

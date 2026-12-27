@@ -316,10 +316,10 @@ const faceStyles = tv({
       band: 'text-primary-text',
       bandInvalid: 'text-destructive-text',
       invalid:
-        'bg-destructive text-destructive-foreground forced-colors:bg-[Mark] forced-colors:bg-none forced-colors:text-[MarkText] forced-colors:outline-[Highlight] forced-colors:forced-color-adjust-none',
+        'bg-destructive text-destructive-foreground forced-colors:bg-[Mark] forced-colors:bg-none forced-colors:text-[MarkText] forced-colors:forced-color-adjust-none forced-colors:group-data-focus-visible/cell:outline-[Highlight]',
       none: '',
       selected:
-        'bg-primary text-primary-foreground forced-colors:bg-[Highlight] forced-colors:bg-none forced-colors:text-[HighlightText] forced-colors:outline-[Highlight] forced-colors:forced-color-adjust-none',
+        'bg-primary text-primary-foreground forced-colors:bg-[Highlight] forced-colors:bg-none forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none forced-colors:group-data-focus-visible/cell:outline-[Highlight]',
     },
     inactive: {
       false: '',
@@ -350,7 +350,7 @@ export function CalendarCell({
     <AriaCalendarCell
       {...props}
       className={cx(
-        'group/cell relative flex size-9 cursor-default items-center justify-center text-sm outline-hidden select-none any-pointer-coarse:size-11',
+        'group/cell relative flex size-9 cursor-default items-center justify-center text-sm outline-none select-none any-pointer-coarse:size-11',
         className,
       )}
       data-slot="calendar-cell"

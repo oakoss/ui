@@ -43,7 +43,7 @@ const listStyles = tv({
 // keep. A disabled tab stays gray, selected or not.
 const tabStyles = tv({
   base: [
-    'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+    'outline-none focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
     'relative inline-flex flex-1 cursor-default items-center justify-center gap-1.5 rounded-md px-1.5 py-0.5 text-sm font-medium whitespace-nowrap text-foreground/60 transition-colors hover:text-foreground disabled:opacity-50 dark:text-muted-foreground forced-colors:disabled:text-[GrayText] selected:not-disabled:text-foreground',
     'group-orientation-vertical/tabs-list:w-full group-orientation-vertical/tabs-list:justify-start',
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -79,9 +79,7 @@ export function Tabs({ className, variant = 'default', ...props }: TabsProps) {
 }
 
 // A panel with nothing focusable inside is a tab stop, so it shows the focus
-// outline, drawn inside its edge where a clipping parent can't hide it. It
-// isn't a control, so unlike the focus ring recipe it draws no outline at rest, which
-// forced colors would paint as a box.
+// outline, drawn inside its edge where a clipping parent can't hide it.
 // An inactive panel that stays mounted selects its tab on `beforematch`, which
 // Form sends to show an invalid field inside, as an accordion's panel opens.
 export function TabsContent({
@@ -110,7 +108,10 @@ export function TabsContent({
       data-slot="tabs-content"
       {...props}
       className={cx(
-        'flex-1 rounded-control text-sm outline-none focus-visible:outline-(length:--ring-width) focus-visible:-outline-offset-3 focus-visible:outline-ring focus-visible:outline-solid',
+        [
+          'outline-none focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+          'flex-1 rounded-control text-sm focus-visible:-outline-offset-3',
+        ],
         className,
       )}
       ref={panelRef}
