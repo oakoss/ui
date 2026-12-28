@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Key } from 'react-aria-components';
 
 import {
   Combobox,
@@ -16,7 +17,8 @@ import {
   InputGroup,
   InputGroupAddon,
 } from '@oakoss/ui/components/ui/inputs/input-group';
-import { expect, screen, userEvent, within } from 'storybook/test';
+import { useState } from 'react';
+import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 
 import { openedList, OpenList } from './combobox-test';
 
@@ -183,4 +185,88 @@ export const CustomLayoutSelect: Story = {
     await expect(input).toHaveValue('Canada');
   },
   render: () => <CountryCombobox />,
+};
+
+const onChange = fn<(key: Key | null) => void>();
+const onSave = fn<() => void>();
+
+function AddLabel() {
+  const [labels, setLabels] = useState(['Letter', 'Photo']);
+  const [chosen, setChosen] = useState<Key | null>(null);
+  const [text, setText] = useState('');
+  return (
+    <FruitCombobox
+      inputValue={text}
+      label="Label"
+      onChange={(key) => {
+        onChange(key);
+        setChosen(key);
+        setText(String(key ?? ''));
+      }}
+      onInputChange={setText}
+      value={chosen}
+    >
+      {labels.map((label) => (
+        <ComboboxItem id={label} key={label}>
+          {label}
+        </ComboboxItem>
+      ))}
+      <ComboboxItem id="save" onAction={onSave} textValue={`Save ${text}`}>
+        Save for later
+      </ComboboxItem>
+      {text === '' || labels.includes(text) ? null : (
+        <ComboboxItem
+          id="add"
+          onAction={() => {
+            setLabels([...labels, text]);
+            setChosen(text);
+          }}
+          textValue={`Add ${text}`}
+        >
+          {`Add ${text}`}
+        </ComboboxItem>
+      )}
+    </FruitCombobox>
+  );
+}
+
+// An option's action keeps the typed text and the option it chooses, by Enter
+// and by a press; one that chooses nothing leaves the list open. Tab leaves
+// without running it.
+export const ActionOption: Story = {
+  beforeEach: () => {
+    onChange.mockClear();
+    onSave.mockClear();
+  },
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('combobox');
+    await userEvent.type(input, 'Map');
+    await screen.findByRole('option', { name: 'Add Map' });
+    await userEvent.keyboard('{ArrowUp}{Enter}');
+    await waitFor(async () => {
+      await expect(screen.queryByRole('listbox')).toBeNull();
+    });
+    await expect(input).toHaveValue('Map');
+    await userEvent.clear(input);
+    await userEvent.type(input, 'Diary');
+    await userEvent.click(
+      await screen.findByRole('option', { name: 'Add Diary' }),
+    );
+    await waitFor(async () => {
+      await expect(screen.queryByRole('listbox')).toBeNull();
+    });
+    await expect(input).toHaveValue('Diary');
+    await expect(onChange).not.toHaveBeenCalledWith(null);
+    await userEvent.type(input, 's');
+    await userEvent.click(
+      await screen.findByRole('option', { name: 'Save for later' }),
+    );
+    await expect(onSave).toHaveBeenCalledOnce();
+    await expect(screen.getByRole('listbox')).toBeVisible();
+    await expect(input).toHaveValue('Diarys');
+    await userEvent.keyboard('{ArrowDown}{ArrowUp}{Tab}');
+    await expect(onSave).toHaveBeenCalledOnce();
+    await expect(input).toHaveValue('Diary');
+  },
+  render: () => <AddLabel />,
 };

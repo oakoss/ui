@@ -210,7 +210,7 @@ export function ComboboxList<T extends object>({
   const failed = useFailedLoad(loadingState);
   const chosen = use(ChosenContext);
   useAnnounceFailure(loadingState === 'error', strings.errorLabel);
-  useRetryRow();
+  useActionOptions();
   return (
     <ListBox<T>
       {...props}
@@ -470,6 +470,46 @@ function splitParts<P extends Parts>({
   ] as const;
 }
 
+// React Aria closes the list once an option's action runs, which puts back the
+// chosen option's text, or none, over what was typed and over an option the
+// action chose. This runs the action with the list open; choosing an option or
+// leaving the field closes it. Tab only leaves the field. A link option still
+// follows its link and closes the list.
+function useActionOptions() {
+  const state = use(ComboBoxStateContext);
+  const press = useEffectEvent((event: KeyboardEvent) => {
+    const [target] = event.composedPath();
+    const isInField =
+      target instanceof HTMLInputElement && target.role === 'combobox';
+    if (!state || !isInField) return;
+    const { collection, selectionManager: manager } = state;
+    const key = manager.focusedKey;
+    if (key === null || manager.isLink(key)) return;
+    const option = collection.getItem(key);
+    if (typeof option?.props.onAction !== 'function') return;
+    if (event.key === 'Tab') manager.setFocusedKey(null);
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (!event.repeat) option.props.onAction();
+  });
+  const isOpen = state?.isOpen ?? false;
+  useEffect(() => {
+    const controller = new AbortController();
+    if (isOpen) {
+      const options = { capture: true, signal: controller.signal };
+      const listen = (event: KeyboardEvent) => {
+        press(event);
+      };
+      document.addEventListener('keydown', listen, options);
+      document.addEventListener(actionEvent, keepOpen, options);
+    }
+    return () => {
+      controller.abort();
+    };
+  }, [isOpen]);
+}
+
 // Waits for a pause, or a dead connection would be announced at every letter.
 // React Aria renders the list a second time to collect its options, where there
 // is no state and nothing to announce.
@@ -526,44 +566,16 @@ function useFailedLoad(
   return failed;
 }
 
-// React Aria closes the list once an option's action runs, which clears what
-// was typed. This keeps it open while the retry row acts, on Enter and on a
-// press. Tab only leaves the field.
-function useRetryRow() {
-  const state = use(ComboBoxStateContext);
-  const row =
-    state?.isOpen === true ? state.collection.getItem(retryKey) : null;
-  const press = useEffectEvent((event: KeyboardEvent) => {
-    if (state?.selectionManager.focusedKey !== retryKey) return;
-    if (event.key === 'Tab') state.selectionManager.setFocusedKey(null);
-    if (event.key !== 'Enter' || event.isComposing) return;
-    event.preventDefault();
-    event.stopPropagation();
-    if (!event.repeat) row?.props.onAction?.();
-  });
-  const isShown = row !== null;
-  useEffect(() => {
-    const controller = new AbortController();
-    if (isShown) {
-      const options = { capture: true, signal: controller.signal };
-      const listen = (event: KeyboardEvent) => {
-        press(event);
-      };
-      document.addEventListener('keydown', listen, options);
-      document.addEventListener(actionEvent, keepOpen, options);
-    }
-    return () => {
-      controller.abort();
-    };
-  }, [isShown]);
-}
-
 // What a React Aria option sends once its action ran.
 const actionEvent = 'react-aria-item-action';
 
 function keepOpen(event: Event) {
   const [option] = event.composedPath();
-  if (option instanceof HTMLElement && option.dataset.key === retryKey) {
+  if (
+    option instanceof HTMLElement &&
+    !(option instanceof HTMLAnchorElement) &&
+    option.closest('[data-slot=combobox-list]')
+  ) {
     event.stopPropagation();
   }
 }
