@@ -2,7 +2,12 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 
-import { emptyState, itemTextValue, tidySpaces } from '#/lib/collection';
+import {
+  emptyState,
+  hasEveryWord,
+  itemTextValue,
+  tidySpaces,
+} from '#/lib/collection';
 
 test('a missing or blank empty label renders nothing', () => {
   expect(emptyState(undefined)).toBeUndefined();
@@ -46,4 +51,17 @@ test('an empty or blank label has no text value', () => {
 
 test('extra spaces are dropped', () => {
   expect(tidySpaces('  mary   s ')).toBe('mary s');
+});
+
+function isIn(text: string, word: string) {
+  return text.toLowerCase().includes(word);
+}
+
+test.each([
+  ['mary mit', true],
+  [' smith  mary ', true],
+  ['', true],
+  ['mary jones', false],
+])('"%s" against Mary Smith: %s', (input, isMatch) => {
+  expect(hasEveryWord('Mary Smith', input, isIn)).toBe(isMatch);
 });

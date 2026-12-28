@@ -50,11 +50,12 @@ export const DefaultItems: Story = {
   },
 };
 
-// Extra spaces, as phone keyboards add after a word, still match.
-export const ExtraSpaces: Story = {
+// Every typed word has to match, in any order and with the extra spaces phone
+// keyboards add.
+export const WordsInAnyOrder: Story = {
   args: { defaultItems: [...fruits, { id: 'red', name: 'Red pear' }] },
   play: async ({ canvas }) => {
-    await userEvent.type(canvas.getByRole('combobox'), ' red  p ');
+    await userEvent.type(canvas.getByRole('combobox'), ' ear  red ');
     await screen.findByRole('option', { name: 'Red pear' });
     await expect(screen.queryByRole('option', { name: 'Pear' })).toBeNull();
   },

@@ -29,7 +29,7 @@ import {
   SearchField,
   type SearchFieldProps,
 } from '#/components/ui/inputs/search-field';
-import { tidySpaces } from '#/lib/collection';
+import { hasEveryWord, tidySpaces } from '#/lib/collection';
 import { cn, cx, defined } from '#/lib/cx';
 
 import {
@@ -342,7 +342,7 @@ function OptionList({
   if (!showsSearch) return list;
   return (
     <AriaAutocomplete
-      filter={(text, input) => contains(tidySpaces(text), tidySpaces(input))}
+      filter={(text, input) => hasEveryWord(text, input, contains)}
     >
       <div className="p-1" ref={searchRef}>
         <SearchField aria-label={searchLabel} />
