@@ -40,7 +40,7 @@ jobs:
         with:
           # CI's Docs job saves this cache with its test results; a save here
           # would claim the key first and drop them.
-          turbo-cache: docs
+          turbo-cache: docs-1
           turbo-cache-save: 'false'
 
       # A PR that can't change the site gets no preview, since it would match

@@ -100,13 +100,18 @@ jobs:
       - if: needs.changes.outputs.release-only != 'true'
         run: pnpm turbo run build-storybook
 
-  # The docs site's build, and its Playwright suite against the built site.
+  # The docs site's build, and its Playwright suite against the built site,
+  # split across shards that each build it.
   docs:
-    name: Docs
+    name: Docs (${{ matrix.shard }}/${{ strategy.job-total }})
     needs: changes
     if: needs.changes.outputs.release-only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -117,12 +122,12 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           playwright: '@oakoss/docs'
-          turbo-cache: docs
+          turbo-cache: docs-${{ matrix.shard }}
 
-      - run: pnpm turbo run test --filter=@oakoss/docs
+      - run: pnpm turbo run test --filter=@oakoss/docs -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
-      # The site these tests passed on, for preview-docs.
-      - if: github.ref == 'refs/heads/main'
+      # The site for preview-docs, which waits for every shard to pass.
+      - if: github.ref == 'refs/heads/main' && matrix.shard == 1
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: docs-site
