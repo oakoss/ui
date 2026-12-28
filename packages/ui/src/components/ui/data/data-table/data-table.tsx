@@ -266,9 +266,9 @@ function useLinkedRow(linkedRowId: string | undefined, isLoading: boolean) {
     if (!row) return;
     shownRef.current = linkedRowId;
     row.scrollIntoView({ block: 'center' });
-    row
-      .querySelector<HTMLElement>(':scope > th[scope="row"]')
-      ?.focus({ preventScroll: true });
+    // Apart from the call, since TypeScript 5's types lack focusVisible.
+    const options = { focusVisible: true, preventScroll: true };
+    row.querySelector<HTMLElement>(':scope > th[scope="row"]')?.focus(options);
   }, [index, isShown, linkedRowId, page, pageIndex]);
 
   return tableRef;

@@ -4,7 +4,9 @@ import { Select, SelectItem } from '@oakoss/ui/components/ui/inputs/select';
 import { setInteractionModality } from 'react-aria-components';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 
+import { wait } from '#/helpers/announcer';
 import { computedColor, tokenColor } from '#/helpers/color';
+import { atViewportSize } from '#/helpers/viewport';
 
 const SingleSelect = Select<object>;
 
@@ -152,6 +154,27 @@ export const LongList: Story = {
     const list = await screen.findByRole('listbox');
     await expect(getComputedStyle(list).overflowY).toBe('auto');
     await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+    // Placing the list again, as a resize does, keeps it scrolled to its end.
+    list.scrollTop = list.scrollHeight;
+    const { scrollTop } = list;
+    await wait(100);
+    dispatchEvent(new Event('resize'));
+    await wait(100);
+    await expect(scrollTop).toBeGreaterThan(0);
+    await expect(list.scrollTop).toBe(scrollTop);
+    // Around a focused option, React Aria's own restore stands.
+    await userEvent.keyboard('{End}{ArrowUp}{ArrowUp}{ArrowUp}');
+    list.scrollTop -= 40;
+    await wait(100);
+    const focusedAt = list.scrollTop;
+    const { innerHeight, innerWidth } = globalThis;
+    for (const height of [innerHeight + 100, innerHeight - 100]) {
+      await atViewportSize(innerWidth, height, async () => {
+        await wait(100);
+      });
+      await wait(100);
+    }
+    await expect(Math.abs(list.scrollTop - focusedAt)).toBeLessThan(2);
   },
 };
 

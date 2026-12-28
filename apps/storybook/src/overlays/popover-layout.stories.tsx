@@ -169,6 +169,12 @@ export const TallWithoutBody: Story = {
     await expect(apply.getBoundingClientRect().bottom).toBeLessThanOrEqual(
       dialog.getBoundingClientRect().bottom,
     );
+    // Placing it again, as a phone's keyboard makes it do, keeps the scroll.
+    const { scrollTop } = dialog;
+    await wait(100);
+    dispatchEvent(new Event('resize'));
+    await wait(100);
+    await expect(dialog.scrollTop).toBe(scrollTop);
   },
 };
 
