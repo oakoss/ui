@@ -8,6 +8,7 @@ reactAria: https://react-aria.adobe.com/ComboBox
 import { ComboboxAsync } from '#/components/demos/combobox-async';
 import { ComboboxCustomLayout } from '#/components/demos/combobox-custom-layout';
 import { ComboboxDemo } from '#/components/demos/combobox-demo';
+import { ComboboxMedia } from '#/components/demos/combobox-media';
 import { ComboboxRetry } from '#/components/demos/combobox-retry';
 import { ComboboxSections } from '#/components/demos/combobox-sections';
 
@@ -57,6 +58,17 @@ supported` when a list with sections is opened by its button and then filtered
 by typing, and the field stops responding. Production builds aren't affected.
 The bug is React Aria's
 ([adobe/react-spectrum#9405](https://github.com/adobe/react-spectrum/issues/9405)).
+
+### Avatars and icons
+
+`media` on `ComboboxItem` puts an avatar or icon before the name and
+description. Screen readers skip it, so the name and description have to tell
+the options apart. Give every option one, initials included, and the names line
+up.
+
+<ComponentPreview name="combobox-media">
+  <ComboboxMedia />
+</ComponentPreview>
 
 ### Loading from a server
 

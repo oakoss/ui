@@ -263,7 +263,11 @@ export const MultipleSelected: Story = {
     await expect(
       within(list).getByRole('option', { name: 'Banana' }),
     ).toHaveAttribute('aria-selected', 'false');
-    await expect(trigger(canvas)).toHaveTextContent('Apple and Pear');
+    const button = trigger(canvas);
+    await expect(button).toHaveTextContent('Apple and Pear');
+    // On one line, inside the button.
+    const value = button.querySelector('[data-slot=select-value]');
+    await expect(value?.scrollHeight).toBeLessThan(button.clientHeight);
   },
   render: () => (
     <MultipleSelect

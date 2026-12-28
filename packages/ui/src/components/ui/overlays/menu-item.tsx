@@ -18,6 +18,7 @@ import { tv } from 'tailwind-variants/lite';
 import * as Icon from '#/components/icons';
 import { itemTextValue } from '#/lib/collection';
 import { cn, cx, defined } from '#/lib/cx';
+import { isEmptyNode } from '#/lib/empty-node';
 
 // An item's props without its label. Omit flattens MenuItemLabel's union, so
 // a wrapper omits from this and adds MenuItemLabel back.
@@ -26,6 +27,8 @@ export type MenuItemBaseProps<T extends object = object> = {
   // Lines the label up with items that show an icon or selection mark.
   inset?: boolean;
   intent?: 'destructive' | 'neutral';
+  // An avatar or icon before the text, hidden from screen readers.
+  media?: ReactNode;
   shortcut?: ReactNode;
 } & Omit<AriaMenuItemProps<T>, 'children' | 'textValue'>;
 
@@ -86,6 +89,7 @@ export function MenuItem<T extends object>({
   inset = false,
   intent = 'neutral',
   kind,
+  media,
   shortcut,
   textValue,
   ...props
@@ -109,7 +113,9 @@ export function MenuItem<T extends object>({
               {isSelected ? <SelectionMark mode={selectionMode} /> : null}
             </span>
           )}
-          <ItemContent description={description}>{children}</ItemContent>
+          <ItemContent description={description} kind={kind} media={media}>
+            {children}
+          </ItemContent>
           {shortcut === undefined || shortcut === null ? null : (
             <MenuShortcut kind={kind}>{shortcut}</MenuShortcut>
           )}
@@ -175,19 +181,34 @@ const chevron = (
 function ItemContent({
   children,
   description,
+  kind,
+  media,
 }: {
   children: ReactNode;
   description: ReactNode;
+  kind: MenuKind;
+  media: ReactNode;
 }) {
   return (
-    <span className="flex min-w-0 flex-1 flex-col">
-      <AriaText className="flex items-center gap-2" slot="label">
-        {children}
-      </AriaText>
-      {description === undefined || description === null ? null : (
-        <AriaText slot="description">{description}</AriaText>
+    <>
+      {isEmptyNode(media) ? null : (
+        <span
+          aria-hidden
+          className="flex shrink-0"
+          data-slot={`${kind}-item-media`}
+        >
+          {media}
+        </span>
       )}
-    </span>
+      <span className="flex min-w-0 flex-1 flex-col wrap-anywhere">
+        <AriaText className="flex items-center gap-2" slot="label">
+          {children}
+        </AriaText>
+        {description === undefined || description === null ? null : (
+          <AriaText slot="description">{description}</AriaText>
+        )}
+      </span>
+    </>
   );
 }
 
