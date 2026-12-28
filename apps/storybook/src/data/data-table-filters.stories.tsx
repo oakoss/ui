@@ -44,12 +44,14 @@ function wait(ms: number) {
 }
 
 // The table filters once typing pauses, so each keystroke doesn't refilter
-// or announce a result count.
+// or announce a result count. A space after the text, as a phone's keyboard
+// adds, stays in the field but not in the search.
 export const SearchWaitsForTyping: Story = {
   play: async ({ canvas }) => {
-    await userEvent.type(searchBox(canvas), 'customer2');
+    await userEvent.type(searchBox(canvas), 'customer2 ');
     await expect(bodyRows(canvas)).toHaveLength(10);
     await waitFor(() => expect(bodyRows(canvas)).toHaveLength(6));
+    await expect(searchBox(canvas)).toHaveValue('customer2 ');
     await waitFor(() =>
       expect(canvas.getByRole('status')).toHaveTextContent('6 results'),
     );
@@ -219,6 +221,26 @@ export const AppSearchSyncs: Story = {
     await expect(rowHeaders(canvas)[0]).toBe('PAY-010');
     await expect(
       canvas.getByText('Page 1 of 1', { selector: 'p' }),
+    ).toBeVisible();
+  },
+};
+
+// A search the app starts with, as from a saved link, stays as given: writing
+// it back without its space would go to the first page.
+export const AppSearchUntouched: Story = {
+  args: {
+    appSearch: 'customer ',
+    data: payments.map((payment) => ({
+      ...payment,
+      email: payment.email.replace('customer', 'customer '),
+    })),
+    defaultState: { pagination: { pageIndex: 1, pageSize: 10 } },
+  },
+  play: async ({ canvas }) => {
+    await wait(300);
+    await expect(searchBox(canvas)).toHaveValue('customer ');
+    await expect(
+      canvas.getByText(/^Page 2 of/u, { selector: 'p' }),
     ).toBeVisible();
   },
 };
@@ -462,7 +484,8 @@ export const TwoValues: Story = {
   },
 };
 
-// Past seven options a search field leads the list and takes focus.
+// Past seven options a search field leads the list and takes focus. It ignores
+// a space after the text.
 export const FacetSearch: Story = {
   play: async () => {
     const list = await openFacet('Customer');
@@ -470,8 +493,9 @@ export const FacetSearch: Story = {
       name: 'Search options',
     });
     await waitFor(() => expect(search).toHaveFocus());
-    await userEvent.keyboard('21');
+    await userEvent.keyboard('21 ');
     await waitFor(() => expect(list.getAllByRole('option')).toHaveLength(1));
+    await expect(list.getByRole('option')).toHaveTextContent('21');
   },
 };
 

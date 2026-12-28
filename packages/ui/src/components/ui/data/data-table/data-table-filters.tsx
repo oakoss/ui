@@ -192,7 +192,8 @@ export function DataTableFilterChips({
 }
 
 // The field shows what's typed at once, and the table filters once typing
-// pauses, so each keystroke doesn't refilter, refetch or announce results. A
+// pauses, so each keystroke doesn't refilter, refetch or announce results. The
+// table gets it without the spaces around it, as a phone's keyboard adds. A
 // change from outside, such as the app's URL, or clearing the filters
 // replaces what's typed; the field's own writes arriving late don't.
 export function DataTableSearch({
@@ -217,9 +218,10 @@ export function DataTableSearch({
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (text === applied) return;
-      noteWrite(text);
-      setFilter(text);
+      const value = text.trim();
+      if (text === applied || value === applied) return;
+      noteWrite(value);
+      setFilter(value);
     }, delay);
     return () => clearTimeout(timer);
     // A new column restarts the wait; the text then applies to that column.
@@ -338,7 +340,7 @@ function OptionList({
   );
   if (!showsSearch) return list;
   return (
-    <AriaAutocomplete filter={contains}>
+    <AriaAutocomplete filter={(text, input) => contains(text, input.trim())}>
       <div className="p-1" ref={searchRef}>
         <SearchField aria-label={searchLabel} />
       </div>

@@ -406,7 +406,10 @@ function Frame<T extends object, M extends Mode = 'single'>({
   const [chosen, setChosen] = useState(() => startingKeys(props));
   const { contains } = useFilter({ sensitivity: 'base' });
   const context = useSlottedContext(ComboBoxContext, props.slot);
-  const isMatch = defaultFilter ?? context?.defaultFilter ?? contains;
+  // A phone's keyboard adds a space after a word it suggests.
+  const isContained = (text: string, input: string) =>
+    contains(text, input.trim());
+  const isMatch = defaultFilter ?? context?.defaultFilter ?? isContained;
   return (
     <ChosenContext value={chosen}>
       <AriaComboBox<T, M>

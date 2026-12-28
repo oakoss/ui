@@ -63,15 +63,18 @@ export type CommandProps = { children: ReactNode; className?: string } & Omit<
   'children'
 >;
 
-// Filters the list by what's typed in the input, ignoring case and accents.
+// Filters the list by what's typed in the input, ignoring case, accents and
+// the spaces around it, since a phone's keyboard adds one after a word.
 export function Command({ className, filter, ...props }: CommandProps) {
   const { contains } = useFilter({ sensitivity: 'base' });
+  const isContained = (text: string, input: string) =>
+    contains(text, input.trim());
   return (
     <div
       className={cn('flex size-full flex-col overflow-hidden', className)}
       data-slot="command"
     >
-      <AriaAutocomplete filter={filter ?? contains} {...props} />
+      <AriaAutocomplete filter={filter ?? isContained} {...props} />
     </div>
   );
 }

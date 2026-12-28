@@ -110,9 +110,9 @@ export const Keywords: Story = {
   },
 };
 
-// A search shows only the commands it matches.
+// A search shows only the commands it matches, ignoring a space after it.
 export const Filtered: Story = {
-  args: { defaultInputValue: 'file' },
+  args: { defaultInputValue: 'file ' },
   play: async ({ canvas }) => {
     await expect(
       within(canvas.getByRole('menu')).getAllByRole('menuitem'),

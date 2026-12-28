@@ -50,6 +50,17 @@ export const DefaultItems: Story = {
   },
 };
 
+// Spaces around the text, as phone keyboards add after a word, still match.
+export const SpacesAround: Story = {
+  play: async ({ canvas }) => {
+    await userEvent.type(canvas.getByRole('combobox'), ' pear ');
+    await expect(
+      await screen.findByRole('option', { name: 'Pear' }),
+    ).toBeInTheDocument();
+    await expect(screen.queryByRole('option', { name: 'Apple' })).toBeNull();
+  },
+};
+
 // A disabled or read-only field shows no clear button, so its value stays.
 export const Disabled: Story = {
   args: { defaultValue: 'pear', isDisabled: true },
