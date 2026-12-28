@@ -220,7 +220,11 @@ export function ComboboxList<T extends object>({
         failed === null ? null : (
           <FailureItem
             errorLabel={strings.errorLabel}
-            isRetrying={loadingState !== 'error'}
+            isRetrying={
+              failed === 'more'
+                ? loadingState === 'loadingMore'
+                : loadingState !== 'error'
+            }
             onRetry={failed === 'more' ? props.onLoadMore : onRetry}
             retryLabel={strings.retryLabel}
           />
@@ -326,6 +330,12 @@ function Field({
   Parts,
   'clearLabel' | 'loadingLabel' | 'loadingState' | 'placeholder' | 'size'
 >) {
+  const state = use(ComboBoxStateContext);
+  const failed = useFailedLoad(loadingState);
+  // An open list with no results, or a failed search, shows its own spinner.
+  const isShownInList =
+    state?.isOpen === true &&
+    (state.collection.size === 0 || failed === 'search');
   const inputRef = useRef<HTMLInputElement>(null);
   return (
     <DecoratedInputGroup
@@ -333,7 +343,7 @@ function Field({
       end={
         <>
           <ButtonContext value={null}>{decorations.end}</ButtonContext>
-          {useDelayed(isSearching(loadingState)) ? (
+          {useDelayed(isSearching(loadingState) && !isShownInList) ? (
             <Spinner data-slot="combobox-spinner" label={loadingLabel} />
           ) : null}
           <ClearButton inputRef={inputRef} label={clearLabel} />
@@ -389,7 +399,10 @@ function FailureItem({
         </>
       )}
       {isRetrying ? (
-        <span aria-hidden className="absolute end-2 flex">
+        <span
+          aria-hidden
+          className="absolute inset-y-0 end-2 flex items-center"
+        >
           <Spinner />
         </span>
       ) : null}
@@ -518,16 +531,9 @@ function useActionOptions() {
 // is no state and nothing to announce.
 function useAnnounceFailure(isFailed: boolean, message: string) {
   const isOpen = use(ComboBoxStateContext)?.isOpen ?? false;
-  const shouldAnnounce = isFailed && isOpen;
+  const shouldAnnounce = useDelayed(isFailed && isOpen);
   useEffect(() => {
-    const timer = shouldAnnounce
-      ? setTimeout(() => {
-          announce(message);
-        }, 500)
-      : undefined;
-    return () => {
-      clearTimeout(timer);
-    };
+    if (shouldAnnounce) announce(message);
   }, [message, shouldAnnounce]);
 }
 

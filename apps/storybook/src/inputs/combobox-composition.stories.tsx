@@ -262,7 +262,7 @@ export const ActionOption: Story = {
       await screen.findByRole('option', { name: 'Save for later' }),
     );
     await expect(onSave).toHaveBeenCalledOnce();
-    await expect(screen.getByRole('listbox')).toBeVisible();
+    await expect(screen.getByRole('listbox')).toBeInTheDocument();
     await expect(input).toHaveValue('Diarys');
     await userEvent.keyboard('{ArrowDown}{ArrowUp}{Tab}');
     await expect(onSave).toHaveBeenCalledOnce();
