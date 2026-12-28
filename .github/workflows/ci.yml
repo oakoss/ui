@@ -100,41 +100,10 @@ jobs:
       - if: needs.changes.outputs.release-only != 'true'
         run: pnpm turbo run build-storybook
 
-  # The docs site's build, and its Playwright suite against the built site.
+  # The docs site's build, and its Playwright suite against the built site,
+  # split across shards that each build it.
   docs:
-    name: Docs
-    needs: changes
-    if: needs.changes.outputs.release-only != 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          # The hosted registry builds a directory per release tag.
-          fetch-tags: true
-          persist-credentials: false
-
-      - uses: ./.github/actions/setup
-        with:
-          playwright: '@oakoss/docs'
-          turbo-cache: docs
-
-      - run: pnpm turbo run test --filter=@oakoss/docs
-
-      # The site these tests passed on, for preview-docs.
-      - if: github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: docs-site
-          path: apps/docs/dist/client
-          if-no-files-found: error
-          retention-days: 7
-
-  # Storybook's suite is CI's longest task, so it runs split across shards,
-  # each on its own runner. The shard flag is part of turbo's task hash, so
-  # each shard keeps its own cache.
-  storybook:
-    name: Storybook (${{ matrix.shard }}/2)
+    name: Docs (${{ matrix.shard }}/${{ strategy.job-total }})
     needs: changes
     if: needs.changes.outputs.release-only != 'true'
     runs-on: ubuntu-latest
@@ -146,6 +115,42 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The hosted registry builds a directory per release tag.
+          fetch-tags: true
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+        with:
+          playwright: '@oakoss/docs'
+          turbo-cache: docs-${{ matrix.shard }}
+
+      - run: pnpm turbo run test --filter=@oakoss/docs -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+
+      # The site for preview-docs, which waits for every shard to pass.
+      - if: github.ref == 'refs/heads/main' && matrix.shard == 1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-site
+          path: apps/docs/dist/client
+          if-no-files-found: error
+          retention-days: 7
+
+  # Storybook's suite is CI's longest task, so it runs split across shards,
+  # each on its own runner. The shard flag is part of turbo's task hash, so
+  # each shard keeps its own cache.
+  storybook:
+    name: Storybook (${{ matrix.shard }}/${{ strategy.job-total }})
+    needs: changes
+    if: needs.changes.outputs.release-only != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
           persist-credentials: false
 
       - uses: ./.github/actions/setup
@@ -153,7 +158,7 @@ jobs:
           playwright: '@oakoss/storybook'
           turbo-cache: storybook-${{ matrix.shard }}
 
-      - run: pnpm turbo run test --filter=@oakoss/storybook -- --shard=${{ matrix.shard }}/2
+      - run: pnpm turbo run test --filter=@oakoss/storybook -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
   install:
     name: Install${{ matrix.react && format(' (React {0})', matrix.react) || '' }}

@@ -5,6 +5,8 @@ const isCi = process.env.CI !== undefined && process.env.CI !== '';
 
 export default defineConfig({
   forbidOnly: isCi,
+  // CI's shards split by test only then; the accessibility file holds most.
+  fullyParallel: true,
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     // The docs shell changes below md and xl, so every page is checked at a
