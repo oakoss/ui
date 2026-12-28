@@ -183,7 +183,7 @@ test('the person picker recovers from a failed search and adds someone', async (
 }) => {
   await gotoHydrated(page, '/docs/guides/long-lists');
   const field = page.getByRole('combobox', { name: 'Person' });
-  await field.fill('john  s');
+  await field.fill('smith  jo ');
   await page
     .getByRole('option', { name: 'John Smith' })
     .filter({ hasText: 'Leeds' })

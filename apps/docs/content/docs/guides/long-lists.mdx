@@ -24,7 +24,7 @@ The switch is only there to make things fail. Leave it out of your app.
 
 - **[Combobox](/docs/components/combobox)** with React Aria's
   [`useAsyncList`](https://react-aria.adobe.com/useAsyncList) for the search. The
-  server does the matching, so it can find "Smith John" as well.
+  server does the matching, so it decides who a search finds.
 - **`description` and `media`** on each option, since names repeat. Screen
   readers skip the avatar, so put what tells people apart in the description.
 - **The field's own `description`** for the chosen person, because the field shows
@@ -53,7 +53,9 @@ The switch is only there to make things fail. Leave it out of your app.
   what was typed.
 - **Drop the answers to older searches.** `useAsyncList` does; pass its `signal`
   to `fetch` to cancel the requests too.
-- **Ignore extra spaces on the server.** Phone keyboards add one after each word
-  they suggest, so "mary s" should find Mary Smith.
+- **Match each word on the server,** in any order, so "smith john" and "mary s"
+  find people. Phone keyboards add a space after each word they suggest. Names
+  spelled several ways, such as Smith and Smyth, need a search that matches similar
+  spellings.
 - **Send results in pages** once there are more than about 50. Return a `cursor`
   and pass `loadMore` as `onLoadMore`.

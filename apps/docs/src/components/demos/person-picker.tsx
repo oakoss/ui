@@ -213,9 +213,10 @@ async function search(text: string, isOffline: boolean, signal: AbortSignal) {
   await respond();
   signal.throwIfAborted();
   if (isOffline) throw new Error('Offline');
-  // A phone's keyboard adds spaces after the words it suggests.
-  const query = text.trim().replaceAll(/\s+/gu, ' ').toLowerCase();
-  return people.filter(({ name }) => name.toLowerCase().includes(query));
+  const words = text.trim().toLowerCase().split(/\s+/u);
+  return people.filter(({ name }) =>
+    words.every((word) => name.toLowerCase().includes(word)),
+  );
 }
 
 function usePeople() {
