@@ -254,8 +254,11 @@ export const ForcedColors: Story = {
     await expect(end.forcedColorAdjust).toBe('none');
     await expect(end.color).toBe(computedColor('MarkText'));
     await expect(contrast(end.color, end.backgroundColor)).toBeGreaterThan(4.5);
-    await expect(end.outlineColor).toBe(computedColor('Highlight'));
     await expect(end.backgroundImage).toBe('none');
+    await setState(start, 'focus-visible');
+    await expect(styles(start).day.outlineColor).toBe(
+      computedColor('Highlight'),
+    );
   },
   tags: ['forced-colors'],
 };

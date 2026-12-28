@@ -189,6 +189,8 @@ export const ForcedColors: Story = {
     await expect(style.backgroundImage).toBe('none');
     // Opted out of forced colors, the selected day sets its own focus color.
     await expect(style.forcedColorAdjust).toBe('none');
+    await setState(day, 'focus-visible');
+    await expect(style.outlineStyle).toBe('solid');
     await expect(style.outlineColor).toBe(computedColor('Highlight'));
     // Disabled days, such as those outside the month, take GrayText, as
     // native disabled text does.

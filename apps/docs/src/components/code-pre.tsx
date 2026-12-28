@@ -19,7 +19,7 @@ import {
 } from 'react';
 
 const focusRing = cn(
-  'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+  'outline-none focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
 );
 
 const CodeTabsContext = createContext(false);

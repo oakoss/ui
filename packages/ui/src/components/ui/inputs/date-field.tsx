@@ -53,7 +53,7 @@ export type GranularityOf<T extends DateValue> = T extends { hour: number }
 // Text on a Highlight fill opts out of forced colors, or the backplate covers
 // it. Segments are spans, so a disabled one paints GrayText itself.
 const segmentClass =
-  'rounded-xs px-0.5 whitespace-nowrap tabular-nums caret-transparent outline-hidden type-literal:px-0 data-placeholder:text-muted-foreground focus:bg-accent focus:text-accent-foreground focus:data-invalid:bg-destructive focus:data-invalid:text-destructive-foreground forced-colors:focus:bg-[Highlight] forced-colors:focus:text-[HighlightText] forced-colors:focus:forced-color-adjust-none forced-colors:data-disabled:text-[GrayText]';
+  'rounded-xs px-0.5 whitespace-nowrap tabular-nums caret-transparent outline-none type-literal:px-0 data-placeholder:text-muted-foreground focus:bg-accent focus:text-accent-foreground focus:data-invalid:bg-destructive focus:data-invalid:text-destructive-foreground forced-colors:focus:bg-[Highlight] forced-colors:focus:text-[HighlightText] forced-colors:focus:forced-color-adjust-none forced-colors:data-disabled:text-[GrayText]';
 
 export function DateField<T extends DateValue = DateValue>({
   children,

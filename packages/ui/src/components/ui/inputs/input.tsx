@@ -12,7 +12,7 @@ import { cx } from '#/lib/cx';
 // that needs a clear button renders its own.
 const styles = tv({
   base: [
-    'outline-hidden focus:outline-(length:--ring-width) focus:outline-offset-2 focus:outline-ring focus:outline-solid',
+    'outline-none focus:outline-(length:--ring-width) focus:outline-offset-2 focus:outline-ring focus:outline-solid',
     'w-full min-w-0 rounded-control border border-input bg-field px-control-x text-ui text-foreground transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 data-invalid:border-destructive-text forced-colors:disabled:opacity-100 pointer-coarse:text-base',
     'py-1 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden',
   ],

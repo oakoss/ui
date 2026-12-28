@@ -214,7 +214,7 @@ function Thumb({
     <AriaSliderThumb
       {...defined({ 'aria-label': label })}
       className={cn(
-        'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+        'outline-none focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
         'size-4 rounded-full border-2 border-primary bg-background forced-colors:border-[ButtonText]',
         isDisabled && 'forced-colors:border-[GrayText]',
         // React Aria places a thumb along the rail and pulls it back by half

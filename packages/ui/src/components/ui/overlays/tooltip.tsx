@@ -26,7 +26,7 @@ export type TooltipProps = { children: ReactNode; className?: string } & Omit<
 >;
 
 const panel = cn(
-  'z-(--z-tooltip) w-fit max-w-xs origin-(--trigger-anchor-point) rounded-control border border-transparent bg-foreground px-3 py-1.5 text-xs text-background outline-hidden transition duration-150 ease-out',
+  'z-(--z-tooltip) w-fit max-w-xs origin-(--trigger-anchor-point) rounded-control border border-transparent bg-foreground px-3 py-1.5 text-xs text-background transition duration-150 ease-out outline-none',
   'entering:scale-95 entering:opacity-0 exiting:scale-95 exiting:opacity-0',
   'placement-left:entering:translate-x-1 placement-right:entering:-translate-x-1 placement-top:entering:translate-y-1 placement-bottom:entering:-translate-y-1',
   'placement-left:exiting:translate-x-1 placement-right:exiting:-translate-x-1 placement-top:exiting:translate-y-1 placement-bottom:exiting:-translate-y-1',

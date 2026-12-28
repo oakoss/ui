@@ -198,7 +198,8 @@ function Contents({ children }: { children: ReactNode }) {
     <div
       className={cn(
         'flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-panel pb-[calc(max(var(--spacing-panel),env(safe-area-inset-bottom))+var(--sheet-scroll-padding-y,0px))]',
-        'outline-none focus-visible:outline-(length:--ring-width) focus-visible:-outline-offset-3 focus-visible:outline-ring focus-visible:outline-solid',
+        'outline-none focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+        'focus-visible:-outline-offset-3',
       )}
       {...container}
     >
@@ -225,7 +226,7 @@ function Handle({
       aria-label={label ?? strings.handleLabel}
       className={cn(
         'relative after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-1/2',
-        'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+        'outline-none focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
         'rounded-control focus-visible:-outline-offset-3',
         className,
       )}

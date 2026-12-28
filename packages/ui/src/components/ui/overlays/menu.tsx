@@ -55,7 +55,7 @@ export function MenuContent<T extends object>({
       data-slot={`${kind}-${part}`}
     >
       <AriaMenu<T>
-        className="max-h-[inherit] overflow-y-auto overscroll-contain outline-hidden"
+        className="max-h-[inherit] overflow-y-auto overscroll-contain outline-none"
         data-slot={`${kind}-list`}
         {...defined({
           renderEmptyState: emptyState(emptyLabel, 'px-2 py-1.5'),

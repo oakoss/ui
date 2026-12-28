@@ -120,7 +120,7 @@ export const StretchedLink: Story = {
       <CardHeader>
         <CardTitle>
           <Link
-            className="outline-hidden after:absolute after:inset-0"
+            className="outline-none after:absolute after:inset-0"
             href="#team"
           >
             Team plan

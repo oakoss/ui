@@ -38,7 +38,7 @@ const defaults = {
 
 const styles = tv({
   base: [
-    'outline-hidden focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+    'outline-none focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
     // Each size's h-fit keeps a taller neighbor in a row from stretching it.
     'relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-control border border-transparent text-center text-ui font-medium whitespace-nowrap transition select-none',
     // React Aria keeps an open overlay's trigger pressed and places a popup from
