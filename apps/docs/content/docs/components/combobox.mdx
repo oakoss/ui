@@ -8,6 +8,7 @@ reactAria: https://react-aria.adobe.com/ComboBox
 import { ComboboxAsync } from '#/components/demos/combobox-async';
 import { ComboboxCustomLayout } from '#/components/demos/combobox-custom-layout';
 import { ComboboxDemo } from '#/components/demos/combobox-demo';
+import { ComboboxRetry } from '#/components/demos/combobox-retry';
 import { ComboboxSections } from '#/components/demos/combobox-sections';
 
 <ComponentPreview name="combobox-demo">
@@ -73,6 +74,20 @@ the list fetches the next page as it scrolls into view, with a spinner while
   <ComboboxAsync />
 </ComponentPreview>
 
+### A failed search
+
+When `loadingState` is `error`, the list says it couldn't load the results. It
+drops the last search's options, except one that's already chosen. Pass
+`onRetry`, such as `useAsyncList`'s `reload`, to add **Try again**, which keeps
+the text and the list open. When `error` follows `loadingMore`, the options
+stay and **Try again** calls `onLoadMore`. The message stays until a load
+succeeds, which is when `loadingState` returns to `idle`. Searches here fail
+until you try again.
+
+<ComponentPreview name="combobox-retry">
+  <ComboboxRetry />
+</ComponentPreview>
+
 ### Custom layout
 
 For a layout of your own, use `ComboboxRoot` with the parts:
@@ -100,6 +115,8 @@ popover, and links it to its parts:
   list is open, screen readers see only the input and the list.
 - **Options:** an option's `description` describes it in the list.
 - **Loading:** each spinner is a `progressbar` named by `loadingLabel`.
+- **Failure:** a failed load is announced once typing pauses. **Try again**
+  is an option, so the arrow keys and `Enter` reach it from the input.
 - **Required:** `isRequired` with nothing chosen shows "Select an option."
   (`requiredLabel`) when the form is submitted; with `allowsCustomValue`,
   typed text counts as a value. Under

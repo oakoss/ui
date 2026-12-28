@@ -1,9 +1,11 @@
 import {
+  createContext,
   type ReactNode,
   type Ref,
   type RefObject,
   use,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
 } from 'react';
@@ -15,8 +17,11 @@ import {
   type ListBoxSectionProps as AriaListBoxSectionProps,
   type AsyncListData,
   ButtonContext,
+  ComboBoxContext,
   ComboBoxStateContext,
   composeRenderProps,
+  type Key,
+  useFilter,
   useSlottedContext,
 } from 'react-aria-components';
 
@@ -47,15 +52,23 @@ import {
   missingFields,
   useValueMissing,
 } from '#/components/ui/inputs/report-value-missing';
+import { announce } from '#/lib/announce';
 import { cn, cx, defined } from '#/lib/cx';
 
-const defaultStrings = { clearLabel: 'Clear', emptyLabel: 'No results' };
+const defaultStrings = {
+  clearLabel: 'Clear',
+  emptyLabel: 'No results',
+  errorLabel: 'Couldn’t load results.',
+  retryLabel: 'Try again',
+};
 
 declare global {
   interface OakossUiStrings {
     combobox: typeof defaultStrings;
   }
 }
+
+const ChosenContext = createContext<ReadonlySet<Key>>(new Set());
 
 const fieldButton = buttonStyles({
   size: 'icon-sm',
@@ -69,7 +82,16 @@ export type ComboboxItemProps<T extends object = object> = ListBoxItemProps<T>;
 export type ComboboxListProps<T extends object> = {
   children?: ((item: T) => ReactNode) | ReactNode;
   dependencies?: readonly unknown[] | undefined;
-} & Pick<Parts, 'emptyLabel' | 'loadingLabel' | 'loadingState' | 'onLoadMore'>;
+} & Pick<
+  Parts,
+  | 'emptyLabel'
+  | 'errorLabel'
+  | 'loadingLabel'
+  | 'loadingState'
+  | 'onLoadMore'
+  | 'onRetry'
+  | 'retryLabel'
+>;
 
 // The children are the options, filtered by what's typed unless items is
 // given.
@@ -103,12 +125,17 @@ type Options<T extends object> =
 type Parts = {
   clearLabel?: string | undefined;
   emptyLabel?: string | undefined;
+  errorLabel?: string | undefined;
   loadingLabel?: string | undefined;
   // useAsyncList's: 'loading' and 'filtering' show a spinner in the field,
-  // 'loadingMore' one at the end of the list.
+  // 'loadingMore' one at the end of the list, and 'error' says so there.
   loadingState?: AsyncListData<object>['loadingState'] | undefined;
   onLoadMore?: (() => void) | undefined;
+  // Adds a Try again row after a failed search, such as useAsyncList's reload.
+  // When 'error' follows 'loadingMore', that row calls onLoadMore.
+  onRetry?: (() => void) | undefined;
   placeholder?: string | undefined;
+  retryLabel?: string | undefined;
   size?: InputSize | undefined;
 };
 
@@ -131,7 +158,7 @@ export function Combobox<T extends object>({
     props,
   );
   return (
-    <AriaComboBox<T>
+    <Frame<T>
       {...fieldProps}
       allowsEmptyCollection={allowsEmptyCollection}
       className={cx('flex flex-col gap-2', className)}
@@ -150,7 +177,7 @@ export function Combobox<T extends object>({
           </ComboboxContent>
         </>,
       )}
-    </AriaComboBox>
+    </Frame>
   );
 }
 
@@ -168,18 +195,41 @@ export function ComboboxItem<T extends object>(props: ComboboxItemProps<T>) {
 
 export function ComboboxList<T extends object>({
   emptyLabel,
+  errorLabel,
   loadingLabel,
   loadingState,
+  onRetry,
+  retryLabel,
   ...props
 }: ComboboxListProps<T>) {
-  const strings = useStrings('combobox', defaultStrings);
+  const strings = useStrings('combobox', defaultStrings, {
+    emptyLabel,
+    errorLabel,
+    retryLabel,
+  });
+  const failed = useFailedLoad(loadingState);
+  const chosen = use(ChosenContext);
+  useAnnounceFailure(loadingState === 'error', strings.errorLabel);
+  useRetryRow();
   return (
     <ListBox<T>
       {...props}
-      emptyLabel={emptyLabel ?? strings.emptyLabel}
+      emptyLabel={strings.emptyLabel}
+      failure={
+        failed === null ? null : (
+          <FailureItem
+            errorLabel={strings.errorLabel}
+            isRetrying={loadingState !== 'error'}
+            onRetry={failed === 'more' ? props.onLoadMore : onRetry}
+            retryLabel={strings.retryLabel}
+          />
+        )
+      }
+      isLoading={isSearching(loadingState)}
       isLoadingMore={loadingState === 'loadingMore'}
       kind="combobox"
       loadMore={<Spinner label={loadingLabel} />}
+      onlyKeys={failed === 'search' ? chosen : undefined}
     />
   );
 }
@@ -192,9 +242,9 @@ export function ComboboxRoot<T extends object, M extends Mode = 'single'>({
 }: ComboboxRootProps<T, M>) {
   const { props, ...missing } = useValueMissing(missingFields.comboBox, rest);
   return (
-    <AriaComboBox<T, M> data-slot="combobox" {...props} ref={missing.fieldRef}>
+    <Frame<T, M> data-slot="combobox" {...props} ref={missing.fieldRef}>
       {composeRenderProps(children, missing.layout)}
-    </AriaComboBox>
+    </Frame>
   );
 }
 
@@ -271,11 +321,10 @@ function Field({
   loadingState,
   placeholder,
   size,
-}: { decorations: InputGroupSlots } & Omit<
+}: { decorations: InputGroupSlots } & Pick<
   Parts,
-  'emptyLabel' | 'onLoadMore'
+  'clearLabel' | 'loadingLabel' | 'loadingState' | 'placeholder' | 'size'
 >) {
-  const isLoading = loadingState === 'loading' || loadingState === 'filtering';
   const inputRef = useRef<HTMLInputElement>(null);
   return (
     <DecoratedInputGroup
@@ -283,7 +332,7 @@ function Field({
       end={
         <>
           <ButtonContext value={null}>{decorations.end}</ButtonContext>
-          {useDelayed(isLoading) ? (
+          {useDelayed(isSearching(loadingState)) ? (
             <Spinner data-slot="combobox-spinner" label={loadingLabel} />
           ) : null}
           <ClearButton inputRef={inputRef} label={clearLabel} />
@@ -302,13 +351,105 @@ function Field({
   );
 }
 
+function isSearching(loadingState: Parts['loadingState']) {
+  return loadingState === 'loading' || loadingState === 'filtering';
+}
+
+// The retry row's id, and the text the filter sees.
+const retryKey = 'oakoss-ui-combobox-retry';
+
+// An option, since a button in a list box can't be reached from the input.
+// Without onRetry it only says what went wrong.
+function FailureItem({
+  errorLabel,
+  isRetrying,
+  onRetry,
+  retryLabel,
+}: {
+  errorLabel: string;
+  isRetrying: boolean;
+  onRetry: (() => void) | undefined;
+  retryLabel: string;
+}) {
+  return (
+    <ComboboxItem
+      className="disabled:opacity-100"
+      data-slot="combobox-failure"
+      id={retryKey}
+      isDisabled={onRetry === undefined}
+      textValue={retryKey}
+      {...defined({ onAction: onRetry })}
+    >
+      {errorLabel}
+      {onRetry === undefined ? null : (
+        <>
+          {' '}
+          <span className="font-medium underline">{retryLabel}</span>
+        </>
+      )}
+      {isRetrying ? (
+        <span aria-hidden className="absolute end-2 flex">
+          <Spinner />
+        </span>
+      ) : null}
+    </ComboboxItem>
+  );
+}
+
+// What a failed search needs of the field around its list: which options are
+// chosen, and a filter that keeps the retry row whatever is typed.
+function Frame<T extends object, M extends Mode = 'single'>({
+  children,
+  defaultFilter,
+  ...props
+}: { ref?: Ref<HTMLDivElement> | undefined } & AriaComboBoxProps<T, M>) {
+  const [chosen, setChosen] = useState(() => startingKeys(props));
+  const { contains } = useFilter({ sensitivity: 'base' });
+  const context = useSlottedContext(ComboBoxContext, props.slot);
+  const isMatch = defaultFilter ?? context?.defaultFilter ?? contains;
+  return (
+    <ChosenContext value={chosen}>
+      <AriaComboBox<T, M>
+        {...props}
+        defaultFilter={(text, input) =>
+          text === retryKey || isMatch(text, input)
+        }
+      >
+        {composeRenderProps(children, (content) => (
+          <>
+            {content}
+            <ReportChosen onChange={setChosen} />
+          </>
+        ))}
+      </AriaComboBox>
+    </ChosenContext>
+  );
+}
+
+// Reports up, since the list's options are collected outside the ComboBox's
+// state.
+function ReportChosen({
+  onChange,
+}: {
+  onChange: (keys: ReadonlySet<Key>) => void;
+}) {
+  const keys = use(ComboBoxStateContext)?.selectionManager.selectedKeys;
+  useEffect(() => {
+    if (keys) onChange(keys);
+  }, [keys, onChange]);
+  return null;
+}
+
 function splitParts<P extends Parts>({
   clearLabel,
   emptyLabel,
+  errorLabel,
   loadingLabel,
   loadingState,
   onLoadMore,
+  onRetry,
   placeholder,
+  retryLabel,
   size,
   ...rest
 }: P) {
@@ -316,14 +457,35 @@ function splitParts<P extends Parts>({
     {
       clearLabel,
       emptyLabel,
+      errorLabel,
       loadingLabel,
       loadingState,
       onLoadMore,
+      onRetry,
       placeholder,
+      retryLabel,
       size,
     },
     rest,
   ] as const;
+}
+
+// Waits for a pause, or a dead connection would be announced at every letter.
+// React Aria renders the list a second time to collect its options, where there
+// is no state and nothing to announce.
+function useAnnounceFailure(isFailed: boolean, message: string) {
+  const isOpen = use(ComboBoxStateContext)?.isOpen ?? false;
+  const shouldAnnounce = isFailed && isOpen;
+  useEffect(() => {
+    const timer = shouldAnnounce
+      ? setTimeout(() => {
+          announce(message);
+        }, 500)
+      : undefined;
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [message, shouldAnnounce]);
 }
 
 // Turns true after 500ms, so a fast response doesn't flash a spinner.
@@ -341,4 +503,77 @@ function useDelayed(isActive: boolean) {
     };
   }, [isActive]);
   return isActive && hasWaited;
+}
+
+// What failed: a search, whose options are the last one's, or the next page,
+// whose options still stand. It holds until a load succeeds, so the retry row
+// stays, with focus, while it's tried again.
+function useFailedLoad(
+  loadingState: Parts['loadingState'],
+): 'more' | 'search' | null {
+  const [last, setLast] = useState(loadingState);
+  const [failed, setFailed] = useState<'more' | 'search' | null>(
+    loadingState === 'error' ? 'search' : null,
+  );
+  if (loadingState !== last) {
+    setLast(loadingState);
+    if (loadingState === 'error') {
+      setFailed(last === 'loadingMore' ? 'more' : 'search');
+    } else if (loadingState === 'idle' || loadingState === undefined) {
+      setFailed(null);
+    }
+  }
+  return failed;
+}
+
+// React Aria closes the list once an option's action runs, which clears what
+// was typed. This keeps it open while the retry row acts, on Enter and on a
+// press. Tab only leaves the field.
+function useRetryRow() {
+  const state = use(ComboBoxStateContext);
+  const row =
+    state?.isOpen === true ? state.collection.getItem(retryKey) : null;
+  const press = useEffectEvent((event: KeyboardEvent) => {
+    if (state?.selectionManager.focusedKey !== retryKey) return;
+    if (event.key === 'Tab') state.selectionManager.setFocusedKey(null);
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (!event.repeat) row?.props.onAction?.();
+  });
+  const isShown = row !== null;
+  useEffect(() => {
+    const controller = new AbortController();
+    if (isShown) {
+      const options = { capture: true, signal: controller.signal };
+      const listen = (event: KeyboardEvent) => {
+        press(event);
+      };
+      document.addEventListener('keydown', listen, options);
+      document.addEventListener(actionEvent, keepOpen, options);
+    }
+    return () => {
+      controller.abort();
+    };
+  }, [isShown]);
+}
+
+// What a React Aria option sends once its action ran.
+const actionEvent = 'react-aria-item-action';
+
+function keepOpen(event: Event) {
+  const [option] = event.composedPath();
+  if (option instanceof HTMLElement && option.dataset.key === retryKey) {
+    event.stopPropagation();
+  }
+}
+
+function startingKeys({
+  defaultValue,
+  value,
+}: Pick<
+  AriaComboBoxProps<object, Mode>,
+  'defaultValue' | 'value'
+>): ReadonlySet<Key> {
+  return new Set([value ?? defaultValue ?? []].flat());
 }

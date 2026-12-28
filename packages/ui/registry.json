@@ -3787,6 +3787,7 @@
       },
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/announce",
         "oakoss/ui/cx",
         "oakoss/ui/icons",
         "oakoss/ui/button",

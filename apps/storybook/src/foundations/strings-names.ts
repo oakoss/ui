@@ -27,6 +27,8 @@ export const names = {
   combobox: {
     clearLabel: 'combobox.clearLabel',
     emptyLabel: 'combobox.emptyLabel',
+    errorLabel: 'combobox.errorLabel',
+    retryLabel: 'combobox.retryLabel',
   },
   command: {
     emptyLabel: 'command.emptyLabel',
