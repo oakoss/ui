@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.17.0 (2026-12-28)
+
+### Added
+
+A Combobox option with `onAction` keeps the typed text and an option the action chooses. They used to be cleared as the list closed, so an "Add" option left the field empty. The list now stays open until an option is chosen, `Escape` is pressed or focus leaves the field, and Tab no longer runs the action.
+
+Combobox says when a search fails. It used to keep showing the previous search's results, or "No results". Pass `onRetry` for a Try again row that keeps what was typed; a failed next page gets one too. While the first results load, the list shows a spinner instead of "No results".
+
+New Item List: Items as a list or as cards that open as real links, or are chosen with a checkbox each while your app asks for a choice. `maxSelected` limits how many, and the list says so on screen and to screen readers. When a row is deleted, focus moves to the nearest one left.
+
+Combobox, Select and menu options take `media`, an avatar or icon before the name and description. A long word in an option now breaks instead of running off the side, and a menu with a long item stays on a phone's screen. A Select with several choices lists them on one line instead of stacking them past its button.
+
+Searching matches each typed word, in any order: "mary mit" and "smith mary" find Mary Smith. It works in Combobox, Command, and the data table's search and filter options, and in table columns that use the `includesString` filter. A filter function of your own is unchanged.
+
+### Fixed
+
+The docs' instructions for agents say to build from existing components first, and to name the missing ability rather than ask for a new component.
+
+New guides in the docs: Choosing a component, by what someone is trying to do, and Picking from a long list, with a search that fails and recovers and a way to add someone who isn't there.
+
+Scrolling the page no longer closes a Combobox's list and clears what was typed. The list stays with its field.
+
+Combobox, Command and the data table's search and filter options ignore extra spaces in the typed text. Phone keyboards add one after a word they suggest, which left the list saying "No results".
+
+In Windows High Contrast, only the focused control has an outline. Every button, field, tab, day and menu item used to have one all the time, which doubled its border and made focus hard to find.
+
 ## 0.16.0 (2026-12-27)
 
 ### Added
