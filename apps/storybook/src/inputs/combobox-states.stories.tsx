@@ -50,14 +50,13 @@ export const DefaultItems: Story = {
   },
 };
 
-// Spaces around the text, as phone keyboards add after a word, still match.
-export const SpacesAround: Story = {
+// Extra spaces, as phone keyboards add after a word, still match.
+export const ExtraSpaces: Story = {
+  args: { defaultItems: [...fruits, { id: 'red', name: 'Red pear' }] },
   play: async ({ canvas }) => {
-    await userEvent.type(canvas.getByRole('combobox'), ' pear ');
-    await expect(
-      await screen.findByRole('option', { name: 'Pear' }),
-    ).toBeInTheDocument();
-    await expect(screen.queryByRole('option', { name: 'Apple' })).toBeNull();
+    await userEvent.type(canvas.getByRole('combobox'), ' red  p ');
+    await screen.findByRole('option', { name: 'Red pear' });
+    await expect(screen.queryByRole('option', { name: 'Pear' })).toBeNull();
   },
 };
 

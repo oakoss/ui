@@ -28,6 +28,12 @@ export function itemTextValue(
   return (text ?? '').trim() === '' ? undefined : text;
 }
 
+// Text to search by, with single spaces and none at the ends: a phone's
+// keyboard adds a space after a word it suggests, so typing on makes two.
+export function tidySpaces(text: string): string {
+  return text.trim().replaceAll(/\s+/gu, ' ');
+}
+
 // JSX like `Delete {count} files` passes its text as an array.
 function plainText(children: ReactNode): string | undefined {
   if (typeof children === 'string' || typeof children === 'number') {

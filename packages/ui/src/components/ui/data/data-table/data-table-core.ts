@@ -8,6 +8,8 @@ import type {
 } from '@tanstack/react-table';
 import type { ReactNode } from 'react';
 
+import { tidySpaces } from '#/lib/collection';
+
 // `page` is 1-based and `sort` reads `amount,-createdAt` (minus for
 // descending). Unset values are left out, so the query reads cleanly in a
 // URL or a cache key.
@@ -45,6 +47,7 @@ export function dataTableMatch(
   state: Pick<DataTableState, 'columnFilters' | 'globalFilter'>,
 ): DataTableMatch {
   const { columnFilters, globalFilter } = state;
+  const search = tidySpaces(globalFilter);
   return {
     ...(columnFilters.length > 0 && {
       filters: Object.fromEntries(
@@ -53,7 +56,7 @@ export function dataTableMatch(
           .toSorted(([a], [b]) => a.localeCompare(b)),
       ),
     }),
-    ...(globalFilter.trim() !== '' && { search: globalFilter.trim() }),
+    ...(search !== '' && { search }),
   };
 }
 

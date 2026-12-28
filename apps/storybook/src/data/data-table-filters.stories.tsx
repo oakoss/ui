@@ -44,14 +44,20 @@ function wait(ms: number) {
 }
 
 // The table filters once typing pauses, so each keystroke doesn't refilter
-// or announce a result count. A space after the text, as a phone's keyboard
-// adds, stays in the field but not in the search.
+// or announce a result count. Extra spaces, as a phone's keyboard adds, stay in
+// the field but not in the search, and those in the data don't matter either.
 export const SearchWaitsForTyping: Story = {
+  args: {
+    data: payments.map((payment) => ({
+      ...payment,
+      email: payment.email.replace('customer', 'the   customer'),
+    })),
+  },
   play: async ({ canvas }) => {
-    await userEvent.type(searchBox(canvas), 'customer2 ');
+    await userEvent.type(searchBox(canvas), 'the  customer2 ');
     await expect(bodyRows(canvas)).toHaveLength(10);
     await waitFor(() => expect(bodyRows(canvas)).toHaveLength(6));
-    await expect(searchBox(canvas)).toHaveValue('customer2 ');
+    await expect(searchBox(canvas)).toHaveValue('the  customer2 ');
     await waitFor(() =>
       expect(canvas.getByRole('status')).toHaveTextContent('6 results'),
     );

@@ -29,7 +29,7 @@ import {
   type MenuLabelProps,
   MenuSeparator,
 } from '#/components/ui/overlays/menu-item';
-import { emptyState, itemTextValue } from '#/lib/collection';
+import { emptyState, itemTextValue, tidySpaces } from '#/lib/collection';
 import { cn, cx, defined } from '#/lib/cx';
 
 // title names the dialog, which shows no heading.
@@ -64,11 +64,11 @@ export type CommandProps = { children: ReactNode; className?: string } & Omit<
 >;
 
 // Filters the list by what's typed in the input, ignoring case, accents and
-// the spaces around it, since a phone's keyboard adds one after a word.
+// extra spaces.
 export function Command({ className, filter, ...props }: CommandProps) {
   const { contains } = useFilter({ sensitivity: 'base' });
   const isContained = (text: string, input: string) =>
-    contains(text, input.trim());
+    contains(tidySpaces(text), tidySpaces(input));
   return (
     <div
       className={cn('flex size-full flex-col overflow-hidden', className)}

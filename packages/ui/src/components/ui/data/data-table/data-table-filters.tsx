@@ -29,6 +29,7 @@ import {
   SearchField,
   type SearchFieldProps,
 } from '#/components/ui/inputs/search-field';
+import { tidySpaces } from '#/lib/collection';
 import { cn, cx, defined } from '#/lib/cx';
 
 import {
@@ -193,7 +194,7 @@ export function DataTableFilterChips({
 
 // The field shows what's typed at once, and the table filters once typing
 // pauses, so each keystroke doesn't refilter, refetch or announce results. The
-// table gets it without the spaces around it, as a phone's keyboard adds. A
+// table gets it without extra spaces, which stay in the field. A
 // change from outside, such as the app's URL, or clearing the filters
 // replaces what's typed; the field's own writes arriving late don't.
 export function DataTableSearch({
@@ -218,7 +219,7 @@ export function DataTableSearch({
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      const value = text.trim();
+      const value = tidySpaces(text);
       if (text === applied || value === applied) return;
       noteWrite(value);
       setFilter(value);
@@ -340,7 +341,9 @@ function OptionList({
   );
   if (!showsSearch) return list;
   return (
-    <AriaAutocomplete filter={(text, input) => contains(text, input.trim())}>
+    <AriaAutocomplete
+      filter={(text, input) => contains(tidySpaces(text), tidySpaces(input))}
+    >
       <div className="p-1" ref={searchRef}>
         <SearchField aria-label={searchLabel} />
       </div>
