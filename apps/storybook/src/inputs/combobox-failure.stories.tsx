@@ -198,7 +198,7 @@ export const Retrying: Story = {
     await userEvent.keyboard('{ArrowDown}');
     const row = await screen.findByRole('option', { name: retryName });
     await userEvent.click(row);
-    const spinner = part('combobox-retrying').querySelector('svg');
+    const spinner = part('combobox-failure').querySelector('svg');
     if (!spinner) throw new Error('No spinner');
     const { bottom, top } = spinner.getBoundingClientRect();
     await expect(top).toBeGreaterThan(row.getBoundingClientRect().top);
@@ -320,9 +320,10 @@ export const NextPage: Story = {
     });
     await expect(onLoadMore).not.toHaveBeenCalled();
     await expect(onRetry).not.toHaveBeenCalled();
-    // A new search over the options it has shows the field's spinner.
+    // A new search over the options it has shows the field's spinner alone.
     await userEvent.type(screen.getByRole('combobox'), 'x');
     await waitFor(() => expect(part('combobox-spinner')).toBeVisible());
+    await expect(part('combobox-failure').querySelector('svg')).toBeNull();
   },
   render: () => <FailingPages />,
 };

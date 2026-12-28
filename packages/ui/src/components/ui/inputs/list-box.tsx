@@ -1,4 +1,12 @@
-import { createContext, type ReactNode, use } from 'react';
+import {
+  createContext,
+  type ReactNode,
+  use,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   Header as AriaHeader,
   type HeaderProps as AriaHeaderProps,
@@ -13,6 +21,8 @@ import {
   composeRenderProps,
   type Key,
   ListBoxContext,
+  OverlayTriggerStateContext,
+  PopoverContext,
   useSlottedContext,
 } from 'react-aria-components';
 
@@ -185,17 +195,21 @@ export function ListBoxPopover({
   placement = 'bottom start',
   ...props
 }: { kind: ListKind } & PopoverContentProps) {
+  const { isHidden, state } = useStayThroughScroll(kind === 'combobox');
   return (
-    <PopoverContent
-      className={cn(
-        'w-auto max-w-[calc(100%-24px)] min-w-[min(var(--trigger-width),calc(100%-24px))] p-1',
-        className,
-      )}
-      data-slot={`${kind}-content`}
-      offset={offset}
-      placement={placement}
-      {...props}
-    />
+    <OverlayTriggerStateContext value={state}>
+      <PopoverContent
+        className={cn(
+          isHidden && 'invisible',
+          'w-auto max-w-[calc(100%-24px)] min-w-[min(var(--trigger-width),calc(100%-24px))] p-1',
+          className,
+        )}
+        data-slot={`${kind}-content`}
+        offset={offset}
+        placement={placement}
+        {...props}
+      />
+    </OverlayTriggerStateContext>
   );
 }
 
@@ -258,4 +272,52 @@ function ItemContent({
 function useIsLeftOut(id: Key | undefined) {
   const onlyKeys = use(OnlyKeysContext);
   return onlyKeys !== undefined && (id === undefined || !onlyKeys.has(id));
+}
+
+// Whether the trigger is scrolled out of view, by the page or by a container
+// that clips it. It holds as the list closes, or a hidden one would flash.
+function useIsOutOfView(isActive: boolean) {
+  const triggerRef = useSlottedContext(PopoverContext)?.triggerRef;
+  const [isOutOfView, setIsOutOfView] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      setIsOutOfView(entries.at(-1)?.isIntersecting === false);
+    });
+    if (isActive && triggerRef?.current) observer.observe(triggerRef.current);
+    return () => {
+      observer.disconnect();
+    };
+  }, [isActive, triggerRef]);
+  return isOutOfView;
+}
+
+// React Aria closes a Combobox's list when the page scrolls, and closing clears
+// typed text that chose nothing. The list stays with its field instead, hidden
+// while the field is out of view. A Select's list covers the page, so scrolling
+// never closes it.
+function useStayThroughScroll(isCombobox: boolean) {
+  const state = use(OverlayTriggerStateContext);
+  const isHidden = useIsOutOfView(isCombobox && state?.isOpen === true);
+  const isScrollingRef = useRef(false);
+  // Before React Aria's own listener, which it adds in an effect.
+  useLayoutEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const note = () => {
+      isScrollingRef.current = true;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        isScrollingRef.current = false;
+      }, 0);
+    };
+    addEventListener('scroll', note, true);
+    return () => {
+      clearTimeout(timer);
+      removeEventListener('scroll', note, true);
+    };
+  }, []);
+  if (!isCombobox || !state) return { isHidden, state };
+  const close = () => {
+    if (!isScrollingRef.current) state.close();
+  };
+  return { isHidden, state: { ...state, close } };
 }

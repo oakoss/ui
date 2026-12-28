@@ -220,7 +220,11 @@ export function ComboboxList<T extends object>({
         failed === null ? null : (
           <FailureItem
             errorLabel={strings.errorLabel}
-            isRetrying={loadingState !== 'error'}
+            isRetrying={
+              failed === 'more'
+                ? loadingState === 'loadingMore'
+                : loadingState !== 'error'
+            }
             onRetry={failed === 'more' ? props.onLoadMore : onRetry}
             retryLabel={strings.retryLabel}
           />
@@ -398,7 +402,6 @@ function FailureItem({
         <span
           aria-hidden
           className="absolute inset-y-0 end-2 flex items-center"
-          data-slot="combobox-retrying"
         >
           <Spinner />
         </span>

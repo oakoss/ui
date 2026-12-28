@@ -9,6 +9,8 @@ import { useState } from 'react';
 import { ComboBoxContext, type Key } from 'react-aria-components';
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 
+import { wait } from '#/helpers/announcer';
+
 import { openedList, OpenList } from './combobox-test';
 
 const FruitCombobox = Combobox<Fruit>;
@@ -58,6 +60,69 @@ export const WordsInAnyOrder: Story = {
     await userEvent.type(canvas.getByRole('combobox'), ' ear  red ');
     await screen.findByRole('option', { name: 'Red pear' });
     await expect(screen.queryByRole('option', { name: 'Pear' })).toBeNull();
+  },
+};
+
+// Scrolling the page, as on a phone to see more of it, keeps the typed text and
+// the list, which follows its field. A press elsewhere still closes it.
+export const ScrolledPage: Story = {
+  decorators: [
+    (Field) => (
+      <div className="pt-40">
+        <Field />
+        <div className="h-screen" />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('combobox');
+    await userEvent.type(input, 'pe');
+    const { list } = await openedList();
+    const gap = () =>
+      list.getBoundingClientRect().top - input.getBoundingClientRect().bottom;
+    const before = gap();
+    scrollTo(0, 100);
+    await waitFor(async () => {
+      await expect(scrollY).toBe(100);
+    });
+    await wait(100);
+    await expect(input).toHaveValue('pe');
+    await expect(list).toBeInTheDocument();
+    await expect(Math.abs(gap() - before)).toBeLessThan(2);
+    await userEvent.click(document.body);
+    await waitFor(async () => {
+      await expect(screen.queryByRole('listbox')).toBeNull();
+    });
+  },
+};
+
+// In a box that scrolls, the list hides while its field is out of view, and
+// the text is still there when it's back.
+export const ScrolledBox: Story = {
+  decorators: [
+    (Field) => (
+      <div className="h-40 overflow-y-auto" data-testid="box">
+        <Field />
+        <div className="h-screen" />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('combobox');
+    await userEvent.type(input, 'pe');
+    const { popover } = await openedList();
+    const box = canvas.getByTestId('box');
+    box.scrollTo(0, 120);
+    await waitFor(() => expect(popover).not.toBeVisible());
+    box.scrollTo(0, 0);
+    await waitFor(() => expect(popover).toBeVisible());
+    await expect(input).toHaveValue('pe');
+    // Closing while hidden, it doesn't flash into view.
+    box.scrollTo(0, 120);
+    await waitFor(() => expect(popover).not.toBeVisible());
+    input.blur();
+    await waitFor(() => expect(popover).toHaveAttribute('data-exiting'));
+    await expect(getComputedStyle(popover).visibility).toBe('hidden');
   },
 };
 
