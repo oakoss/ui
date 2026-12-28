@@ -206,9 +206,16 @@ test('the person picker recovers from a failed search and adds someone', async (
   await add.press('Enter');
   const name = page.getByRole('textbox', { name: 'Name' });
   await name.fill('Bo Brandt');
-  const lived = page.getByRole('textbox', { name: 'Dates and place' });
-  await lived.fill('1880–1951 · Bremen');
-  await lived.press('Enter');
+  const born = page.getByRole('textbox', { name: 'Born' });
+  const died = page.getByRole('textbox', { name: 'Died' });
+  const place = page.getByRole('textbox', { name: 'Place' });
+  await born.fill('1880');
+  await died.fill('1851');
+  await place.fill('Bremen');
+  await place.press('Enter');
+  await expect(died).toHaveAccessibleDescription(/before Born/u);
+  await died.fill('1951');
+  await place.press('Enter');
   await expect(page.getByRole('alert')).toContainText('Couldn’t save.');
   await expect(name).toHaveValue('Bo Brandt');
   await page.keyboard.press('Escape');
@@ -218,12 +225,21 @@ test('the person picker recovers from a failed search and adds someone', async (
   await page.keyboard.press('Space');
   await add.press('Enter');
   await name.fill('Bo Brandt');
-  await lived.fill('1880–1951 · Bremen');
-  await lived.press('Enter');
+  await born.fill('1880');
+  await place.fill('Bremen');
+  await place.press('Enter');
   // Escape doesn't close the dialog on a save that's still running.
   await page.keyboard.press('Escape');
   await expect(name).toBeVisible();
   await expect(field).toHaveValue('Bo Brandt');
-  await expect(field).toHaveAccessibleDescription(/Bremen/u);
+  await expect(field).toHaveAccessibleDescription(/Born 1880 · Bremen/u);
   await expect(add).toBeFocused();
+
+  await add.press('Enter');
+  await name.fill('Bo Brandt');
+  await born.fill('1902');
+  await died.fill('1976');
+  await place.fill('Boston');
+  await place.press('Enter');
+  await expect(field).toHaveAccessibleDescription(/1902–1976 · Boston/u);
 });

@@ -29,6 +29,8 @@ const people: Person[] = [
 
 type SavePerson = (name: string, lived: string) => Promise<void>;
 
+type Years = { born: string; died: string };
+
 export function PersonPicker() {
   const { choose, isOfflineRef, list, person } = usePeople();
   return (
@@ -48,6 +50,10 @@ export function PersonPicker() {
       </Switch>
     </div>
   );
+}
+
+function formatYears({ born, died }: Years) {
+  return died === '' ? `Born ${born}` : `${born}–${died}`;
 }
 
 function Initials({ name }: { name: string }) {
@@ -103,12 +109,13 @@ function NewPersonForm({
   onSave: SavePerson;
 }) {
   const [name, setName] = useState('');
-  const [lived, setLived] = useState('');
+  const [place, setPlace] = useState('');
+  const [years, setYears] = useState<Years>({ born: '', died: '' });
   const [hasFailed, setHasFailed] = useState(false);
   const submit = async () => {
     setHasFailed(false);
     try {
-      await onSave(name.trim(), lived.trim());
+      await onSave(name.trim(), `${formatYears(years)} · ${place.trim()}`);
     } catch {
       setHasFailed(true);
     }
@@ -128,14 +135,13 @@ function NewPersonForm({
         validate={(text) => (text.trim() === '' ? 'Enter a name.' : null)}
         value={name}
       />
+      <YearFields onChange={setYears} years={years} />
       <TextField
         isRequired
-        label="Dates and place"
-        onChange={setLived}
-        validate={(text) =>
-          text.trim() === '' ? 'Enter dates and a place.' : null
-        }
-        value={lived}
+        label="Place"
+        onChange={setPlace}
+        validate={(text) => (text.trim() === '' ? 'Enter a place.' : null)}
+        value={place}
       />
       {hasFailed ? <SaveError /> : null}
       <DialogFooter>
@@ -232,4 +238,48 @@ function usePeople() {
     list.setFilterText(next?.name ?? '');
   };
   return { choose, isOfflineRef, list, person };
+}
+
+function validateYear(year: string) {
+  const isPast =
+    /^[1-9]\d{3}$/u.test(year) && Number(year) <= new Date().getFullYear();
+  return isPast ? null : 'Enter a year, like 1902.';
+}
+
+function YearFields({
+  onChange,
+  years,
+}: {
+  onChange: (years: Years) => void;
+  years: Years;
+}) {
+  return (
+    <div className="grid grid-cols-2 items-start gap-4">
+      <TextField
+        inputMode="numeric"
+        isRequired
+        label="Born"
+        onChange={(born) => {
+          onChange({ ...years, born: born.trim() });
+        }}
+        validate={validateYear}
+        value={years.born}
+      />
+      <TextField
+        description="Empty if living."
+        inputMode="numeric"
+        label="Died"
+        onChange={(died) => {
+          onChange({ ...years, died: died.trim() });
+        }}
+        validate={(year) => {
+          if (year === '') return null;
+          return Number(year) < Number(years.born)
+            ? 'Died can’t be before Born.'
+            : validateYear(year);
+        }}
+        value={years.died}
+      />
+    </div>
+  );
 }
