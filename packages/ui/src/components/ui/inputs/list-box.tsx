@@ -1,5 +1,4 @@
-import type { ReactNode } from 'react';
-
+import { createContext, type ReactNode, use } from 'react';
 import {
   Header as AriaHeader,
   type HeaderProps as AriaHeaderProps,
@@ -12,6 +11,7 @@ import {
   Text as AriaText,
   Collection,
   composeRenderProps,
+  type Key,
   ListBoxContext,
   useSlottedContext,
 } from 'react-aria-components';
@@ -40,43 +40,62 @@ export type ListBoxOptions<T extends object> = (
 export type ListKind = 'combobox' | 'select';
 
 // With onLoadMore, a row after the options shows loadMore and fetches the next
-// page as it scrolls into view.
+// page as it scrolls into view. A failure row takes its place.
 type ListBoxProps<T extends object> = {
   children?: ((item: T) => ReactNode) | ReactNode;
   dependencies?: readonly unknown[] | undefined;
   emptyLabel?: string;
+  failure?: ReactNode;
+  // Shows loadMore in an empty list, which has no results to report yet.
+  isLoading?: boolean;
   isLoadingMore?: boolean;
   items?: Iterable<T> | undefined;
   kind: ListKind;
   loadMore?: ReactNode;
   onLoadMore?: (() => void) | undefined;
+  // Leaves out every other option, as those of an earlier search. A field
+  // reads its chosen option's text from the list, so that one has to stay.
+  onlyKeys?: ReadonlySet<Key> | undefined;
 };
+
+const OnlyKeysContext = createContext<ReadonlySet<Key> | undefined>(undefined);
 
 export function ListBox<T extends object>({
   children,
   dependencies,
   emptyLabel,
+  failure,
+  isLoading = false,
   isLoadingMore,
   items,
   kind,
   loadMore,
   onLoadMore,
+  onlyKeys,
 }: ListBoxProps<T>) {
   // A ComboBox or Select passes its items through context, which the
   // collection doesn't read.
   const context = useSlottedContext(ListBoxContext);
+  const hasFailure = failure !== null && failure !== undefined;
   return (
     <AriaListBox<T>
       className="max-h-[inherit] overflow-y-auto overscroll-contain outline-none"
       data-slot={`${kind}-list`}
-      {...defined({ renderEmptyState: emptyState(emptyLabel, 'px-2 py-1.5') })}
+      {...defined({
+        renderEmptyState: isLoading
+          ? () => <div className="flex justify-center py-1.5">{loadMore}</div>
+          : emptyState(emptyLabel, 'px-2 py-1.5'),
+      })}
     >
-      <Collection
-        {...defined({ dependencies, items: items ?? context?.items })}
-      >
-        {children}
-      </Collection>
-      {onLoadMore === undefined ? null : (
+      <OnlyKeysContext value={onlyKeys}>
+        <Collection
+          {...defined({ dependencies, items: items ?? context?.items })}
+        >
+          {children}
+        </Collection>
+      </OnlyKeysContext>
+      {failure}
+      {hasFailure || onLoadMore === undefined ? null : (
         <AriaListBoxLoadMoreItem
           className="flex justify-center py-1.5"
           {...defined({ isLoading: isLoadingMore })}
@@ -94,6 +113,7 @@ export function ListBoxHeader({
   kind,
   ...props
 }: { kind: ListKind } & AriaHeaderProps) {
+  if (use(OnlyKeysContext)) return null;
   return (
     <AriaHeader
       className={cn(
@@ -115,6 +135,7 @@ export function ListBoxItem<T extends object>({
   textValue,
   ...props
 }: { kind: ListKind } & ListBoxItemProps<T>) {
+  if (useIsLeftOut(props.id)) return null;
   return (
     <AriaListBoxItem
       className={cx(
@@ -183,6 +204,12 @@ export function ListBoxSection<T extends object>({
   kind,
   ...props
 }: { kind: ListKind } & AriaListBoxSectionProps<T>) {
+  if (use(OnlyKeysContext)) {
+    const { children, dependencies, items } = props;
+    return (
+      <Collection {...defined({ dependencies, items })}>{children}</Collection>
+    );
+  }
   return (
     <AriaListBoxSection
       className={cn(
@@ -193,4 +220,9 @@ export function ListBoxSection<T extends object>({
       {...props}
     />
   );
+}
+
+function useIsLeftOut(id: Key | undefined) {
+  const onlyKeys = use(OnlyKeysContext);
+  return onlyKeys !== undefined && (id === undefined || !onlyKeys.has(id));
 }

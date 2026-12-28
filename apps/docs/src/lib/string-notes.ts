@@ -54,6 +54,8 @@ export const stringNotes: Notes = {
   combobox: {
     clearLabel: reader('The clear button.'),
     emptyLabel: screen('In the list when nothing matches.'),
+    errorLabel: both('In the list when a search fails, and announced.'),
+    retryLabel: screen('Under the error, when it can be tried again.'),
   },
   command: {
     emptyLabel: screen('In the list when nothing matches.'),

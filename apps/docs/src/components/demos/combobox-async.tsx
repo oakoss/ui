@@ -32,6 +32,9 @@ export function ComboboxAsync() {
         onInputChange={(text) => {
           list.setFilterText(text);
         }}
+        onRetry={() => {
+          list.reload();
+        }}
       >
         {(country) => <ComboboxItem>{country.name}</ComboboxItem>}
       </Combobox>
