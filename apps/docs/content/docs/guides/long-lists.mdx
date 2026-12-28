@@ -1,0 +1,64 @@
+---
+title: Picking from a long list
+description: Search for one of thousands, tell similar results apart, and recover when a search fails.
+---
+
+import { PersonPicker } from '#/components/demos/person-picker';
+
+<ComponentPreview name="person-picker">
+  <PersonPicker />
+</ComponentPreview>
+
+Search for "smith" to see two people with the same name. Turn on **Go offline**
+to make searches and saving fail, then turn it off and try again.
+
+## Installation
+
+```bash
+pnpm dlx shadcn@latest add @oakoss/combobox @oakoss/avatar @oakoss/dialog @oakoss/form @oakoss/text-field @oakoss/switch
+```
+
+The switch is only there to make things fail. Leave it out of your app.
+
+## What it combines
+
+- **[Combobox](/docs/components/combobox)** with React Aria's
+  [`useAsyncList`](https://react-aria.adobe.com/useAsyncList) for the search. The
+  server does the matching, so it decides who a search finds.
+- **`description` and `media`** on each option, since names repeat. Screen
+  readers skip the avatar, so put what tells people apart in the description.
+- **The field's own `description`** for the chosen person, because the field shows
+  only a name.
+- **A button beside the field** for someone who isn't there yet. It opens a
+  [Dialog](/docs/components/dialog), because a person needs more than a name. When
+  a name is enough, [add it from the list](/docs/components/combobox#options-that-act).
+
+## What the components handle
+
+- A spinner in the field once a search takes half a second.
+- Saying that a search failed, on screen and to screen readers, and **Try again**,
+  which keeps the text.
+- Focus: it stays in the field while choosing, and returns to the button when the
+  dialog closes.
+
+## What your app handles
+
+- **Keep the chosen person yourself,** not only their id. A later search can leave
+  them out of the list, and the field needs their name.
+- **Control `value` and `inputValue` together,** and clear the value when the text
+  is emptied.
+- **Save a new person before choosing them,** and use the id your server returns.
+  Keep the dialog open until the save ends: closed, it would still go through
+  after Cancel, or fail with nobody told. After a failure, show it there and keep
+  what was typed.
+- **Drop the answers to older searches.** `useAsyncList` does; pass its `signal`
+  to `fetch` to cancel the requests too.
+- **Ask for each part in its own field** when you add someone, and put the line
+  together yourself. One box for dates and place lets everyone write them their
+  own way, and the list stops lining up.
+- **Match each word on the server,** in any order, so "smith john" and "mary s"
+  find people. Phone keyboards add a space after each word they suggest. Names
+  spelled several ways, such as Smith and Smyth, need a search that matches similar
+  spellings.
+- **Send results in pages** once there are more than about 50. Return a `cursor`
+  and pass `loadMore` as `onLoadMore`.

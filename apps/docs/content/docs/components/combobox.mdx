@@ -41,8 +41,13 @@ field around the input, as on [Text Field](/docs/components/text-field), and
 there's text, and a list with nothing matching says so; `clearLabel` and
 `emptyLabel` set their text.
 
-Combobox chooses one option. For several, use
-[Select](/docs/components/select) with `selectionMode="multiple"`.
+Combobox chooses one option. For several from a short list, use
+[Select](/docs/components/select) with `selectionMode="multiple"`; from a long
+one, a [custom layout](#custom-layout).
+
+For a few options, use [Select](/docs/components/select) or a
+[Radio Group](/docs/components/radio-group). [Choosing a
+component](/docs/guides/choosing#choosing-from-options) compares them.
 
 ## Examples
 
@@ -135,7 +140,9 @@ For a layout of your own, use `ComboboxRoot` with the parts:
 `ComboboxSection` and `ComboboxHeader`, `Input` from
 [Text Field](/docs/components/text-field) in an
 [Input Group](/docs/components/input-group), and the
-[Field](/docs/components/field) parts.
+[Field](/docs/components/field) parts. `ComboboxRoot` also takes
+`selectionMode="multiple"`; the field empties after each choice, so show what's
+chosen yourself.
 
 <ComponentPreview name="combobox-custom-layout">
   <ComboboxCustomLayout />

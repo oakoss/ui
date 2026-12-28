@@ -177,3 +177,69 @@ test('the dates guide demo prints each conversion of the value', async ({
     '2026-03-14T14:30:00.000Z',
   ]);
 });
+
+test('the person picker recovers from a failed search and adds someone', async ({
+  page,
+}) => {
+  await gotoHydrated(page, '/docs/guides/long-lists');
+  const field = page.getByRole('combobox', { name: 'Person' });
+  await field.fill('smith  jo ');
+  await page
+    .getByRole('option', { name: 'John Smith' })
+    .filter({ hasText: 'Leeds' })
+    .click();
+  await expect(field).toHaveValue('John Smith');
+  await expect(field).toHaveAccessibleDescription(/1871–1938 · Leeds/u);
+
+  // A failed search, then leaving the field, keeps the chosen person.
+  const offline = page.getByRole('switch', { name: 'Go offline' });
+  await offline.focus();
+  await page.keyboard.press('Space');
+  await field.fill('mary');
+  const retry = page.getByRole('option', { name: /Try again/u });
+  await expect(retry).toBeVisible();
+  await field.press('Escape');
+  await expect(field).toHaveValue('John Smith');
+
+  // A failed save keeps the dialog and what was typed.
+  const add = page.getByRole('button', { name: 'Add someone new' });
+  await add.press('Enter');
+  const name = page.getByRole('textbox', { name: 'Name' });
+  await name.fill('Bo Brandt');
+  const born = page.getByRole('textbox', { name: 'Born' });
+  const died = page.getByRole('textbox', { name: 'Died' });
+  const place = page.getByRole('textbox', { name: 'Place' });
+  await born.fill('1880');
+  await died.fill('1851');
+  await place.fill('Bremen');
+  await place.press('Enter');
+  await expect(died).toHaveAccessibleDescription(/before Born/u);
+  await died.fill('1951');
+  await place.press('Enter');
+  await expect(page.getByRole('alert')).toContainText('Couldn’t save.');
+  await expect(name).toHaveValue('Bo Brandt');
+  await page.keyboard.press('Escape');
+  await expect(add).toBeFocused();
+
+  await offline.focus();
+  await page.keyboard.press('Space');
+  await add.press('Enter');
+  await name.fill('Bo Brandt');
+  await born.fill('1880');
+  await place.fill('Bremen');
+  await place.press('Enter');
+  // Escape doesn't close the dialog on a save that's still running.
+  await page.keyboard.press('Escape');
+  await expect(name).toBeVisible();
+  await expect(field).toHaveValue('Bo Brandt');
+  await expect(field).toHaveAccessibleDescription(/Born 1880 · Bremen/u);
+  await expect(add).toBeFocused();
+
+  await add.press('Enter');
+  await name.fill('Bo Brandt');
+  await born.fill('1902');
+  await died.fill('1976');
+  await place.fill('Boston');
+  await place.press('Enter');
+  await expect(field).toHaveAccessibleDescription(/1902–1976 · Boston/u);
+});
