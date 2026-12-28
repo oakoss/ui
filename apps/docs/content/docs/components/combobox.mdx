@@ -5,6 +5,7 @@ item: combobox
 reactAria: https://react-aria.adobe.com/ComboBox
 ---
 
+import { ComboboxAdd } from '#/components/demos/combobox-add';
 import { ComboboxAsync } from '#/components/demos/combobox-async';
 import { ComboboxCustomLayout } from '#/components/demos/combobox-custom-layout';
 import { ComboboxDemo } from '#/components/demos/combobox-demo';
@@ -84,6 +85,19 @@ the list fetches the next page as it scrolls into view, with a spinner while
 
 <ComponentPreview name="combobox-async">
   <ComboboxAsync />
+</ComponentPreview>
+
+### Options that act
+
+`onAction` on a `ComboboxItem` runs instead of choosing it, by a press or by
+`Enter`. The list and the typed text stay until your app chooses an option, or
+focus leaves the field or `Escape` closes the list. This one adds a label that
+isn't in the list, then chooses it. Control `value` and `inputValue` together, as
+here, so the field shows the new option's name straight away, and clear the value
+yourself when the text is emptied.
+
+<ComponentPreview name="combobox-add">
+  <ComboboxAdd />
 </ComponentPreview>
 
 ### A failed search
