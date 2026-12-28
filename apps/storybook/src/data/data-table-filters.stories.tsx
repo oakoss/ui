@@ -54,10 +54,10 @@ export const SearchWaitsForTyping: Story = {
     })),
   },
   play: async ({ canvas }) => {
-    await userEvent.type(searchBox(canvas), 'the  customer2 ');
+    await userEvent.type(searchBox(canvas), 'customer2  the ');
     await expect(bodyRows(canvas)).toHaveLength(10);
     await waitFor(() => expect(bodyRows(canvas)).toHaveLength(6));
-    await expect(searchBox(canvas)).toHaveValue('the  customer2 ');
+    await expect(searchBox(canvas)).toHaveValue('customer2  the ');
     await waitFor(() =>
       expect(canvas.getByRole('status')).toHaveTextContent('6 results'),
     );
@@ -490,8 +490,8 @@ export const TwoValues: Story = {
   },
 };
 
-// Past seven options a search field leads the list and takes focus. It ignores
-// a space after the text.
+// Past seven options a search field leads the list and takes focus. Its
+// words match in any order.
 export const FacetSearch: Story = {
   play: async () => {
     const list = await openFacet('Customer');
@@ -499,7 +499,7 @@ export const FacetSearch: Story = {
       name: 'Search options',
     });
     await waitFor(() => expect(search).toHaveFocus());
-    await userEvent.keyboard('21 ');
+    await userEvent.keyboard('example  21 ');
     await waitFor(() => expect(list.getAllByRole('option')).toHaveLength(1));
     await expect(list.getByRole('option')).toHaveTextContent('21');
   },

@@ -16,6 +16,19 @@ export function emptyState(
         );
 }
 
+// Whether every typed word is somewhere in the text, in any order, so "mary
+// mit" finds Mary Smith. `isIn` compares one word, as useFilter's `contains`
+// does.
+export function hasEveryWord(
+  text: string,
+  input: string,
+  isIn: (text: string, word: string) => boolean,
+): boolean {
+  return tidySpaces(input)
+    .split(' ')
+    .every((word) => isIn(text, word));
+}
+
 // A collection item's text for typeahead and filtering: its textValue, or its
 // label when that's plain text. A blank one counts as none, since React Aria
 // skips an item whose text is empty.

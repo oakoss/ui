@@ -41,8 +41,9 @@ import {
 </Command>;
 ```
 
-What's typed filters the list, ignoring case and accents, and matches an
-item's label and its `keywords`. Items take Dropdown Menu's item props:
+What's typed filters the list: every word has to be in an item's label or its
+`keywords`, in any order, whatever their case and accents. Pass `filter` to match
+another way. Items take Dropdown Menu's item props:
 `shortcut`, `description`, `media`, `intent` and `href`. `CommandGroup` sections the
 list under a `CommandHeader`, each section after the first drawing a line
 above it.

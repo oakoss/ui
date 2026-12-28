@@ -29,7 +29,7 @@ import {
   type MenuLabelProps,
   MenuSeparator,
 } from '#/components/ui/overlays/menu-item';
-import { emptyState, itemTextValue, tidySpaces } from '#/lib/collection';
+import { emptyState, hasEveryWord, itemTextValue } from '#/lib/collection';
 import { cn, cx, defined } from '#/lib/cx';
 
 // title names the dialog, which shows no heading.
@@ -63,18 +63,18 @@ export type CommandProps = { children: ReactNode; className?: string } & Omit<
   'children'
 >;
 
-// Filters the list by what's typed in the input, ignoring case, accents and
-// extra spaces.
+// Filters the list by the words typed in the input, in any order, ignoring case
+// and accents.
 export function Command({ className, filter, ...props }: CommandProps) {
   const { contains } = useFilter({ sensitivity: 'base' });
-  const isContained = (text: string, input: string) =>
-    contains(tidySpaces(text), tidySpaces(input));
+  const hasWords = (text: string, input: string) =>
+    hasEveryWord(text, input, contains);
   return (
     <div
       className={cn('flex size-full flex-col overflow-hidden', className)}
       data-slot="command"
     >
-      <AriaAutocomplete filter={filter ?? isContained} {...props} />
+      <AriaAutocomplete filter={filter ?? hasWords} {...props} />
     </div>
   );
 }

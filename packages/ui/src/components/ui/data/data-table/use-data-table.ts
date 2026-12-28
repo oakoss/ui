@@ -51,7 +51,7 @@ import {
   useState,
 } from 'react';
 
-import { tidySpaces } from '#/lib/collection';
+import { hasEveryWord } from '#/lib/collection';
 import { defined } from '#/lib/cx';
 
 import {
@@ -111,12 +111,12 @@ const filterFn_inOptions = constructFilterFn({
   resolveFilterValue: optionValues,
 });
 
-// The search drops extra spaces, so the text it's compared with does too.
-const filterFn_includesTidy = constructFilterFn({
+// Matches a value that holds every word of the search.
+const filterFn_includesWords = constructFilterFn({
   ...filterFn_includesString,
-  resolveDataValue: (value: unknown) =>
-    value === undefined || value === null ? undefined : tidyText(value),
-  resolveFilterValue: tidyText,
+  filter: (text: string | undefined, search: string) =>
+    text !== undefined &&
+    hasEveryWord(text, search, (value, word) => value.includes(word)),
 });
 
 export const dataTableFeatures = tableFeatures({
@@ -132,7 +132,7 @@ export const dataTableFeatures = tableFeatures({
   filterFns: {
     arrIncludes: filterFn_arrIncludes,
     equals: filterFn_equals,
-    includesString: filterFn_includesTidy,
+    includesString: filterFn_includesWords,
     inDateRange: filterFn_inDateRange,
     inNumberRange: filterFn_inNumberRange,
     inOptions: filterFn_inOptions,
@@ -416,10 +416,6 @@ function selectionOf<TData extends RowData>(
   table: DataTableInstance<TData>,
 ): DataTableSelection {
   return metaOf(table).selection;
-}
-
-function tidyText(value: unknown) {
-  return tidySpaces(String(value)).toLowerCase();
 }
 
 // Each slice is the consumer's when they pass it in `state`, and the hook's
