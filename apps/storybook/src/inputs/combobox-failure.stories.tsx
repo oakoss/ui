@@ -18,6 +18,8 @@ import {
 } from 'storybook/test';
 
 import { announced, clearAnnouncer, wait } from '#/helpers/announcer';
+import { part } from '#/helpers/parts';
+import { phoneViewport } from '#/helpers/viewport';
 
 import { names } from '../foundations/strings-names';
 import { openedList, OpenList } from './combobox-test';
@@ -169,6 +171,46 @@ export const RetryWithPointer: Story = {
   render: () => <AsyncPeople />,
 };
 
+function SlowRetry() {
+  const [loadingState, setLoadingState] = useState<'error' | 'loading'>(
+    'error',
+  );
+  return (
+    <PersonCombobox
+      items={[]}
+      label="Person"
+      loadingState={loadingState}
+      onRetry={() => {
+        setLoadingState('loading');
+      }}
+    >
+      {(person) => <ComboboxItem>{person.name}</ComboboxItem>}
+    </PersonCombobox>
+  );
+}
+
+// The spinner sits inside its row, or the list would cut it off, and it's the
+// only one.
+export const Retrying: Story = {
+  globals: phoneViewport,
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('combobox'));
+    await userEvent.keyboard('{ArrowDown}');
+    const row = await screen.findByRole('option', { name: retryName });
+    await userEvent.click(row);
+    const spinner = part('combobox-retrying').querySelector('svg');
+    if (!spinner) throw new Error('No spinner');
+    const { bottom, top } = spinner.getBoundingClientRect();
+    await expect(top).toBeGreaterThan(row.getBoundingClientRect().top);
+    await expect(bottom).toBeLessThan(row.getBoundingClientRect().bottom);
+    await wait(600);
+    await expect(
+      document.querySelectorAll('[data-slot$=spinner]'),
+    ).toHaveLength(1);
+  },
+  render: () => <SlowRetry />,
+};
+
 // Leaving the field from the row doesn't try again.
 export const TabAway: Story = {
   args: {
@@ -213,7 +255,7 @@ export const NoRetry: Story = {
 // The list asks for its next page as it opens, and never gets it.
 function FailingPages() {
   const [loadingState, setLoadingState] = useState<
-    'error' | 'idle' | 'loadingMore'
+    'error' | 'filtering' | 'idle' | 'loadingMore'
   >('idle');
   return (
     <PersonCombobox
@@ -221,6 +263,9 @@ function FailingPages() {
       items={people}
       label="Person"
       loadingState={loadingState}
+      onInputChange={() => {
+        setLoadingState('filtering');
+      }}
       onLoadMore={() => {
         onLoadMore();
         setLoadingState('loadingMore');
@@ -275,6 +320,9 @@ export const NextPage: Story = {
     });
     await expect(onLoadMore).not.toHaveBeenCalled();
     await expect(onRetry).not.toHaveBeenCalled();
+    // A new search over the options it has shows the field's spinner.
+    await userEvent.type(screen.getByRole('combobox'), 'x');
+    await waitFor(() => expect(part('combobox-spinner')).toBeVisible());
   },
   render: () => <FailingPages />,
 };
