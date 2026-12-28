@@ -2,7 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 
-import { emptyState, itemTextValue } from '#/lib/collection';
+import { emptyState, itemTextValue, tidySpaces } from '#/lib/collection';
 
 test('a missing or blank empty label renders nothing', () => {
   expect(emptyState(undefined)).toBeUndefined();
@@ -42,4 +42,8 @@ test('an empty or blank label has no text value', () => {
   expect(itemTextValue(undefined, [])).toBeUndefined();
   expect(itemTextValue(undefined, '')).toBeUndefined();
   expect(itemTextValue('', ' '.repeat(3))).toBeUndefined();
+});
+
+test('extra spaces are dropped', () => {
+  expect(tidySpaces('  mary   s ')).toBe('mary s');
 });

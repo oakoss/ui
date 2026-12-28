@@ -51,6 +51,7 @@ import {
   useState,
 } from 'react';
 
+import { tidySpaces } from '#/lib/collection';
 import { defined } from '#/lib/cx';
 
 import {
@@ -110,6 +111,14 @@ const filterFn_inOptions = constructFilterFn({
   resolveFilterValue: optionValues,
 });
 
+// The search drops extra spaces, so the text it's compared with does too.
+const filterFn_includesTidy = constructFilterFn({
+  ...filterFn_includesString,
+  resolveDataValue: (value: unknown) =>
+    value === undefined || value === null ? undefined : tidyText(value),
+  resolveFilterValue: tidyText,
+});
+
 export const dataTableFeatures = tableFeatures({
   columnFacetingFeature,
   columnFilteringFeature,
@@ -123,7 +132,7 @@ export const dataTableFeatures = tableFeatures({
   filterFns: {
     arrIncludes: filterFn_arrIncludes,
     equals: filterFn_equals,
-    includesString: filterFn_includesString,
+    includesString: filterFn_includesTidy,
     inDateRange: filterFn_inDateRange,
     inNumberRange: filterFn_inNumberRange,
     inOptions: filterFn_inOptions,
@@ -308,6 +317,7 @@ export function useDataTable<TData extends RowData>(
     data,
     enableRowSelection: options.enableRowSelection ?? false,
     features: dataTableFeatures,
+    globalFilterFn: 'includesString',
     ...defined({
       getRowId,
       rowCount: options.mode === 'server' ? options.rowCount : undefined,
@@ -406,6 +416,10 @@ function selectionOf<TData extends RowData>(
   table: DataTableInstance<TData>,
 ): DataTableSelection {
   return metaOf(table).selection;
+}
+
+function tidyText(value: unknown) {
+  return tidySpaces(String(value)).toLowerCase();
 }
 
 // Each slice is the consumer's when they pass it in `state`, and the hook's

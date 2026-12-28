@@ -138,7 +138,9 @@ active filters:
 
 `DataTableSearch` filters the whole table, or one column with `column`, once
 typing pauses (150ms, or 300ms when the server filters), and shows a change
-the app makes to the search, such as from the URL. It matches the raw values,
+the app makes to the search, such as from the URL. Extra spaces don't matter, in
+the search or the data; a server gets the search with single spaces, so it should
+compare the same way. It matches the raw values,
 not their formatting, so "$100" doesn't find an amount of 100.
 `DataTableFacetedFilter` picks values from a column's `meta.options`, which it
 requires; build them from the data when the values aren't known ahead. An

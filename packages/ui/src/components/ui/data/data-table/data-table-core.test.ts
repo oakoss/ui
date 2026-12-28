@@ -167,9 +167,9 @@ describe('dataTableQuery', () => {
     );
   });
 
-  test('search is trimmed, and blank search is left out', () => {
-    expect(dataTableQuery({ ...base, globalFilter: '  ada ' }).search).toBe(
-      'ada',
+  test('search drops extra spaces, and blank search is left out', () => {
+    expect(dataTableQuery({ ...base, globalFilter: '  ada  l ' }).search).toBe(
+      'ada l',
     );
     expect(
       dataTableQuery({ ...base, globalFilter: ' '.repeat(3) }),

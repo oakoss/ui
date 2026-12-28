@@ -3792,6 +3792,7 @@
         "oakoss/ui/announce",
         "oakoss/ui/cx",
         "oakoss/ui/icons",
+        "oakoss/ui/collection",
         "oakoss/ui/button",
         "oakoss/ui/field",
         "oakoss/ui/field-validation",
@@ -4636,6 +4637,7 @@
         "oakoss/ui/theme",
         "oakoss/ui/cx",
         "oakoss/ui/icons",
+        "oakoss/ui/collection",
         "oakoss/ui/button",
         "oakoss/ui/checkbox",
         "oakoss/ui/dropdown-menu",
@@ -4682,6 +4684,7 @@
       "description": "Filters for the Data Table: a debounced search, faceted value filters with counts, and active filter chips with Reset.",
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/collection",
         "oakoss/ui/cx",
         "oakoss/ui/icons",
         "oakoss/ui/badge",
