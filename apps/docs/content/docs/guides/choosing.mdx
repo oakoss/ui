@@ -1,0 +1,83 @@
+---
+title: Choosing a component
+description: Which component suits a task, by what the person is doing.
+---
+
+Start from what someone is trying to do, and take the first row that fits.
+
+## Choosing from options
+
+| Task                                             | Use                                                                                                                                                                                                              |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One of 2 to 5, worth comparing                   | [Radio Group](/docs/components/radio-group), with cards when each option needs an explanation                                                                                                                    |
+| One of about 5 to 15 short, familiar options     | [Select](/docs/components/select)                                                                                                                                                                                |
+| One of more than that, or from a server          | [Combobox](/docs/components/combobox); see [Picking from a long list](/docs/guides/long-lists)                                                                                                                   |
+| Any number of a few                              | [Checkbox Group](/docs/components/checkbox-group)                                                                                                                                                                |
+| Several from a list short enough to scan         | [Select](/docs/components/select#multiple-selection) with `selectionMode="multiple"`                                                                                                                             |
+| Several from a long list                         | Nothing ready-made. Combobox's [custom layout](/docs/components/combobox#custom-layout) takes `selectionMode="multiple"`, and your app shows what's chosen, such as in a [Tag Group](/docs/components/tag-group) |
+| A view or format, straight away                  | [Toggle Group](/docs/components/toggle-group)                                                                                                                                                                    |
+| What to work in, such as an account or a project | [Dropdown Menu](/docs/components/dropdown-menu) with `selectionMode="single"`, or links if each has a URL                                                                                                        |
+
+A field in a form keeps its value until it's submitted. A menu and a toggle act as
+soon as they're pressed.
+
+## Filling in a form
+
+| Task                                     | Use                                                                                                              |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| A line of text                           | [Text Field](/docs/components/text-field)                                                                        |
+| Several lines                            | [Textarea](/docs/components/textarea)                                                                            |
+| Text, with suggestions                   | [Combobox](/docs/components/combobox) with `allowsCustomValue`                                                   |
+| A number                                 | [Number Field](/docs/components/number-field), or a [Slider](/docs/components/slider) when a rough value will do |
+| A date someone knows, such as a birthday | [Date Field](/docs/components/date-field)                                                                        |
+| A date to look up, or a range            | [Date Picker](/docs/components/date-picker) or [Date Range Picker](/docs/components/date-range-picker)           |
+| A file                                   | [File Field](/docs/components/file-field)                                                                        |
+| Yes or no, sent with the form            | [Checkbox](/docs/components/checkbox)                                                                            |
+| On or off, straight away                 | [Switch](/docs/components/switch)                                                                                |
+
+## Showing a list
+
+| Task                                                    | Use                                                                |
+| ------------------------------------------------------- | ------------------------------------------------------------------ |
+| Rows that open something, or that people pick to act on | [Item List](/docs/components/item-list), whose rows are real links |
+| Rows that only show something                           | [Item](/docs/components/item#group), in an `ItemGroup`             |
+| Columns to sort, filter or select from                  | [Data Table](/docs/components/data-table)                          |
+| Columns to read or compare                              | [Table](/docs/components/table)                                    |
+| One thing's details, as names and values                | [Description List](/docs/components/description-list)              |
+| What happened, in order                                 | [Timeline](/docs/components/timeline)                              |
+
+## Acting
+
+| Task                                      | Use                                                                                                     |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| One action                                | [Button](/docs/components/button)                                                                       |
+| Submitting or leaving a form              | [Form](/docs/components/form)'s `FormActions`, or `DialogFooter` in a [Dialog](/docs/components/dialog) |
+| A few related actions, the main one first | [Action Group](/docs/components/action-group)                                                           |
+| More actions than fit                     | [Dropdown Menu](/docs/components/dropdown-menu)                                                         |
+| Any command in the app, by typing         | [Command](/docs/components/command)                                                                     |
+
+## Opening something over the page
+
+| Task                                   | Use                                                                                                 |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Confirm something that can't be undone | [Alert Dialog](/docs/components/alert-dialog)                                                       |
+| A short task that needs full attention | [Dialog](/docs/components/dialog)                                                                   |
+| Details or a form beside the page      | [Sheet](/docs/components/sheet), or a [Drawer](/docs/components/drawer) that swipes away on a phone |
+| A few controls beside their button     | [Popover](/docs/components/popover)                                                                 |
+| Help that has to work on touch         | [Contextual Help](/docs/components/contextual-help)                                                 |
+| A control's name                       | [Tooltip](/docs/components/tooltip)                                                                 |
+
+## Saying what happened
+
+| Task                                          | Use                                          |
+| --------------------------------------------- | -------------------------------------------- |
+| Something finished, and the page has moved on | [Toast](/docs/components/toast)              |
+| Something people have to read before going on | [Alert](/docs/components/alert), in the page |
+| A field is wrong                              | The field's own error message                |
+
+## When nothing fits
+
+Try to build it from these components first. If something can't be done, name the
+missing ability, such as "rows can't be reordered by dragging", in a
+[GitHub issue](https://github.com/oakoss/ui/issues). An ability added to a
+component you already use helps more screens than a new component does.
