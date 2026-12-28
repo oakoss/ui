@@ -2,9 +2,20 @@
 
 How to write a component in `packages/ui`. Each entry is a rule and its reason; the decision records in `docs/research/` hold the history. Keep rationale here rather than in component comments, since components ship into users' projects. Stories and type tests follow [testing](testing.md), and registry items follow [registry](registry.md).
 
+## Before building
+
+A request for a component goes through these in order, and stops at the first that answers it:
+
+1. **Can our components already make it?** Build it from them to find out. If it works, and most apps would get its keyboard, focus and screen reader behavior right on their own, it's a recipe in the docs, and the library stays as it is. If they wouldn't, go to 3.
+2. **What ability is missing?** Name it, and add it to the part it belongs to, in general terms: no app's wording or rules. A listbox with avatars for picking people became `media` on Combobox's options.
+3. **Does it need a new part?** Only when the ability belongs to nothing we have, or when 1 sent it here. Build the smallest part that combines with the others, not one component with many options. ItemList is Item and Checkbox, but its limit and its focus after a delete are easy to miss.
+
+- **Leave it out when unsure.** An app that uses a prop breaks when it goes, so a prop waits for someone who needs it.
+- **A recipe becomes a component when people keep getting the same part of it wrong.** One that several apps reuse as it is becomes a block ([registry](registry.md)).
+
 ## Porting
 
-- **Survey before porting.** Before writing a component, compare how 3–5 React Aria libraries (React Aria's starter kit, Intent UI, Jolly UI, HeroUI, Untitled UI) and the WAI-ARIA pattern handle it, and pick the features worth adding beyond upstream. Upstream is a starting point, not the spec: Dialog's port found an unnamed dialog, a description outside React Aria's description slot and unscrollable tall content.
+- **Survey before porting.** Before writing a new part, or an ability too big to settle by reading React Aria's docs, compare how 3–5 React Aria libraries (React Aria's starter kit, Intent UI, Jolly UI, HeroUI, Untitled UI) and the WAI-ARIA pattern handle it, and pick the features worth adding beyond upstream. Upstream is a starting point, not the spec: Dialog's port found an unnamed dialog, a description outside React Aria's description slot and unscrollable tall content.
 
 ## React Aria
 
