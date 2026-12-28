@@ -134,6 +134,10 @@ export const stringNotes: Notes = {
     tooManyLabel: both('Under the button, for files past the limit.'),
     wrongTypeLabel: both('Under the button, for a file of another type.'),
   },
+  itemList: {
+    countLabel: both('Above the list, and announced after each choice.'),
+    limitLabel: both('After the count, once the limit is reached.'),
+  },
   pagination: {
     ellipsisLabel: reader('The gap between page links.'),
     label: reader('The navigation’s name.'),

@@ -115,6 +115,11 @@ const arbitraryValues: Record<string, string[]> = {
   'src/components/ui/data/description-list.tsx': [
     'sm:grid-cols-[fit-content(40%)_minmax(0,1fr)]',
   ],
+  // As many cards as fit, one a line on a phone.
+  'src/components/ui/data/item-list.tsx': [
+    'grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))]',
+    'forced-colors:data-selected:border-[Highlight]',
+  ],
   // Forced colors repaint a transparent border, so the default look takes
   // the page color to stay borderless.
   'src/components/ui/data/item.tsx': ['forced-colors:border-[Canvas]'],

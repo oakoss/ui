@@ -1,0 +1,142 @@
+---
+title: Item List
+description: A list or grid of Items that open, or that people choose from.
+item: item-list
+reactAria: https://react-aria.adobe.com/Checkbox
+---
+
+import { ItemListDemo } from '#/components/demos/item-list-demo';
+import { ItemListGrid } from '#/components/demos/item-list-grid';
+
+<ComponentPreview name="item-list-demo">
+  <ItemListDemo />
+</ComponentPreview>
+
+## Installation
+
+<ComponentInstall item="item-list" />
+
+## Usage
+
+```tsx
+import { ItemContent, ItemTitle } from '#/components/ui/data/item';
+import { ItemList, ItemListItem } from '#/components/ui/data/item-list';
+
+<ItemList aria-label="Sources">
+  <ItemListItem href="/sources/7" id="7">
+    <ItemContent>
+      <ItemTitle>City directory, 1904</ItemTitle>
+    </ItemContent>
+  </ItemListItem>
+</ItemList>;
+```
+
+An `ItemListItem` is an [Item](/docs/components/item) with an `id`, and takes
+the same parts. Each one needs an `ItemTitle`, which names its link and its
+checkbox.
+
+### Selection
+
+By default rows open. Set `selectionMode="multiple"` while people choose: each
+row gets a checkbox, pressing anywhere on the row ticks it, and its link turns
+off so nobody opens one by accident. Buttons and menus in `ItemActions` work in
+both modes, and the rows stay in place when you switch.
+
+`maxSelected` limits how many can be chosen. The list shows the count, and says
+what to do once it's full. A choice past the limit is turned down; it never
+replaces an earlier one.
+
+Your app holds the selection, in `selectedKeys` and `onSelectionChange`. Keep
+the ids of rows that aren't shown, so a choice lasts across pages and searches.
+When you delete a row, take its id out too, or it still counts toward the
+limit.
+
+### When to use something else
+
+- **Columns to compare, sort or filter:** use
+  [Data Table](/docs/components/data-table).
+- **A few choices in a form:** use
+  [Checkbox Group](/docs/components/checkbox-group).
+- **Rows that only show something:** use `ItemGroup` from
+  [Item](/docs/components/item).
+
+Show long lists in pages, since every row is rendered.
+
+## Examples
+
+### Cards
+
+`layout="grid"` sets the same rows out as cards, with an image across the top,
+and one to a line on a phone.
+
+<ComponentPreview name="item-list-grid">
+  <ItemListGrid />
+</ComponentPreview>
+
+## Accessibility
+
+Each checkbox is a React Aria
+[Checkbox](https://react-aria.adobe.com/Checkbox).
+
+This component adds:
+
+- **Roles:** it's a `list` in both modes and both layouts, so screen readers
+  read each row in full.
+- **Names:** a row's title names its checkbox.
+- **Limit:** each checkbox is described by the count, and a screen reader hears
+  the count after each choice and the reason when one is turned down.
+- **Focus after a delete:** when the row with focus is removed, focus moves to
+  the next row, or the one before it, or the list once it's empty. A menu or
+  dialog opened from a row counts as part of it when it's rendered inside the
+  row.
+- **Windows High Contrast:** a selected row's border takes the system's
+  selection color.
+
+| Key     | Action                                                         |
+| ------- | -------------------------------------------------------------- |
+| `Tab`   | Moves to each row's link or checkbox, then each of its actions |
+| `Enter` | Follows the focused link                                       |
+| `Space` | Ticks or clears the focused checkbox                           |
+
+## API
+
+### ItemList
+
+A `div` around the count and the list, and accepts all its props. It needs an
+`aria-label` or `aria-labelledby`, which names the list.
+
+#### Props
+
+<auto-type-table
+  path="../../../../../packages/ui/src/components/ui/data/item-list.tsx"
+  name="ItemListProps"
+/>
+
+The default text is on the [Strings](/docs/guides/strings#item-list) page.
+
+#### Data attributes
+
+| Attribute     | Present when             |
+| ------------- | ------------------------ |
+| `data-slot`   | Always `item-list`       |
+| `data-layout` | Always; `list` or `grid` |
+
+### ItemListItem
+
+An [Item](/docs/components/item#item) with the `listitem` role, and accepts all
+its props but `role`.
+
+#### Props
+
+<auto-type-table
+  path="../../../../../packages/ui/src/components/ui/data/item-list.tsx"
+  name="ItemListItemProps"
+/>
+
+#### Data attributes
+
+| Attribute       | Present when              |
+| --------------- | ------------------------- |
+| `data-slot`     | Always `item`             |
+| `data-key`      | Always; the row's `id`    |
+| `data-selected` | While the row is selected |
