@@ -23,10 +23,13 @@ import {
 } from '#/components/ui/overlays/popover';
 import { emptyState, itemTextValue } from '#/lib/collection';
 import { cn, cx, defined } from '#/lib/cx';
+import { isEmptyNode } from '#/lib/empty-node';
 
 export type ListBoxItemProps<T extends object = object> = {
   children?: ReactNode;
   description?: ReactNode;
+  // An avatar or icon before the text, hidden from screen readers.
+  media?: ReactNode;
 } & Omit<AriaListBoxItemProps<T>, 'children'>;
 
 // A function child renders each of items; dependencies re-render them when
@@ -132,6 +135,7 @@ export function ListBoxItem<T extends object>({
   className,
   description,
   kind,
+  media,
   textValue,
   ...props
 }: { kind: ListKind } & ListBoxItemProps<T>) {
@@ -153,12 +157,9 @@ export function ListBoxItem<T extends object>({
       {...props}
     >
       {composeRenderProps(
-        <span className="flex flex-col">
-          <AriaText slot="label">{children}</AriaText>
-          {description === undefined ? null : (
-            <AriaText slot="description">{description}</AriaText>
-          )}
-        </span>,
+        <ItemContent description={description} kind={kind} media={media}>
+          {children}
+        </ItemContent>,
         (content, { isSelected }) => (
           <>
             {content}
@@ -219,6 +220,38 @@ export function ListBoxSection<T extends object>({
       data-slot={`${kind}-group`}
       {...props}
     />
+  );
+}
+
+function ItemContent({
+  children,
+  description,
+  kind,
+  media,
+}: {
+  children: ReactNode;
+  description: ReactNode;
+  kind: ListKind;
+  media: ReactNode;
+}) {
+  return (
+    <>
+      {isEmptyNode(media) ? null : (
+        <span
+          aria-hidden
+          className="flex shrink-0 [&_svg:not([class*='size-'])]:size-4"
+          data-slot={`${kind}-item-media`}
+        >
+          {media}
+        </span>
+      )}
+      <span className="flex min-w-0 flex-1 flex-col wrap-break-word">
+        <AriaText slot="label">{children}</AriaText>
+        {description === undefined ? null : (
+          <AriaText slot="description">{description}</AriaText>
+        )}
+      </span>
+    </>
   );
 }
 

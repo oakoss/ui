@@ -2905,6 +2905,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/empty-node",
         "oakoss/ui/icons",
         "oakoss/ui/collection",
         "oakoss/ui/popover"
@@ -2926,6 +2927,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/empty-node",
         "oakoss/ui/icons",
         "oakoss/ui/collection"
       ],

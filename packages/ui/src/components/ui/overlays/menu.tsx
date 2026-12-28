@@ -44,7 +44,7 @@ export function MenuContent<T extends object>({
   Pick<PopoverContentProps, 'getTargetRect'>) {
   return (
     <PopoverContent
-      className={cn('w-auto min-w-32 p-1', className)}
+      className={cn('w-auto max-w-[calc(100%-24px)] min-w-32 p-1', className)}
       {...defined({
         crossOffset,
         getTargetRect,
@@ -100,7 +100,7 @@ export function MenuSubContent<T extends object>({
       {...(isMoved
         ? { placement: 'bottom start' }
         : { crossOffset, placement })}
-      className={cn(isMoved && 'w-max max-w-[calc(100%-24px)]', className)}
+      className={cn(isMoved && 'w-max', className)}
       getTargetRect={measureRoom}
       menuRef={menuRef}
       offset={offset}

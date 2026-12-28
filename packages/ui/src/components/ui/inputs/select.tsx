@@ -141,7 +141,7 @@ export function SelectHeader(props: AriaHeaderProps) {
   return <ListBoxHeader kind="select" {...props} />;
 }
 
-// The trigger shows an option's label without its description.
+// The trigger shows an option's label without its description or media.
 export function SelectItem<T extends object>(props: SelectItemProps<T>) {
   return <ListBoxItem<T> kind="select" {...props} />;
 }
@@ -196,7 +196,7 @@ export function SelectValue<T extends object>({
   return (
     <AriaSelectValue
       className={cx(
-        'min-w-0 truncate placeholder-shown:text-muted-foreground [&_[slot=description]]:hidden',
+        'min-w-0 truncate placeholder-shown:text-muted-foreground [&_[data-slot=select-item-media]]:hidden [&_[slot=description]]:hidden [&_span:has(>[slot=label])]:inline',
         className,
       )}
       data-slot="select-value"
