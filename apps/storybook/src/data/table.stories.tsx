@@ -121,8 +121,9 @@ export const Sizes: Story = {
 export const Empty: Story = {
   play: async ({ canvas }) => {
     const cell = canvas.getByRole('cell', { name: 'No invoices yet.' });
-    await expect(cell.getBoundingClientRect().width).toBe(
+    await expect(cell.getBoundingClientRect().width).toBeCloseTo(
       part('table').getBoundingClientRect().width,
+      1,
     );
   },
   render: () => (

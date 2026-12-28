@@ -69,7 +69,8 @@ const main = [
 ];
 
 export async function settle() {
-  await Promise.all(
+  // A canceled animation rejects.
+  await Promise.allSettled(
     document.getAnimations().map((animation) => animation.finished),
   );
 }

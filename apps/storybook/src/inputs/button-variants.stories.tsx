@@ -83,11 +83,9 @@ function settled(element: HTMLElement) {
     background: style.backgroundColor,
     color: style.color,
     decoration: style.textDecorationLine,
-    // The layer's strength, from `color-mix(currentcolor 8%, …)`.
-    layer: Number(
-      /currentcolor ([\d.]+)%/u.exec(
-        style.getPropertyValue('--tw-gradient-from'),
-      )?.[1] ?? 0,
+    // The layer's strength, the alpha of `linear-gradient(oklab(… / 0.08) …)`.
+    layer: Math.round(
+      Number(/\/ ([\d.]+)\)/u.exec(style.backgroundImage)?.[1] ?? 0) * 100,
     ),
   };
 }

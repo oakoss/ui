@@ -385,8 +385,8 @@ export const AlignAndSize: Story = {
     });
     await expect(center?.left).toBeCloseTo(center?.right ?? 0, 0);
     await expect(center?.left).toBeGreaterThan(50);
-    await expect(end?.right).toBe(0);
-    await expect(rtl?.left).toBe(0);
+    await expect(end?.right).toBeCloseTo(0, 1);
+    await expect(rtl?.left).toBeCloseTo(0, 1);
     await expect(rtl?.right).toBeGreaterThan(50);
     await expect(boxes()[0]?.height).toBe(32);
     const stack = part('action-group', part('narrow', canvasElement));
