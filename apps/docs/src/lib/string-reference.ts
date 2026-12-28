@@ -26,6 +26,7 @@ const samples: Record<string, unknown> = {
   direction: 'ascending',
   index: 2,
   limit: '10 MB',
+  max: 20,
   name: 'census.pdf',
   page: 2,
   pageCount: 5,

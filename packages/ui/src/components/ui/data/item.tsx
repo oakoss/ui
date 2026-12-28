@@ -1,4 +1,4 @@
-import { type ComponentProps, createContext, use } from 'react';
+import { type ComponentProps, createContext, use, useId } from 'react';
 import {
   Link as AriaLink,
   type LinkProps as AriaLinkProps,
@@ -28,6 +28,8 @@ export type ItemTitleProps = {
 // An ItemGroup's direct Items are its list items.
 const ItemGroupContext = createContext(false);
 const ItemLinkContext = createContext<ItemLinkProps | null>(null);
+// The id of the Item's title text, so a control in the row can take its name.
+export const ItemTitleIdContext = createContext<string | undefined>(undefined);
 
 // A linked Item's title link covers the row, so the row's hover and focus
 // follow the link's. In forced colors only the default look drops its box,
@@ -81,6 +83,7 @@ export function Item({
   ...props
 }: ItemProps) {
   const isInGroup = use(ItemGroupContext);
+  const titleId = useId();
   // An undefined href links nowhere, so it makes no link.
   const link =
     typeof href === 'string'
@@ -96,7 +99,9 @@ export function Item({
         data-variant={variant}
         role={props.role ?? (isInGroup ? 'listitem' : undefined)}
       >
-        <ItemGroupContext value={false}>{children}</ItemGroupContext>
+        <ItemTitleIdContext value={titleId}>
+          <ItemGroupContext value={false}>{children}</ItemGroupContext>
+        </ItemTitleIdContext>
       </div>
     </ItemLinkContext>
   );
@@ -197,11 +202,19 @@ export function ItemSeparator({ className, ...props }: ComponentProps<'hr'>) {
 export function ItemTitle({
   children,
   className,
+  id,
   level,
   ...props
 }: ItemTitleProps) {
   const link = use(ItemLinkContext);
+  const textId = use(ItemTitleIdContext);
   const styles = 'line-clamp-1 text-sm leading-snug font-medium';
+  const own = {
+    'data-slot': link ? undefined : 'item-title',
+    ...props,
+    className: cn(styles, className),
+    id: link ? id : (id ?? textId),
+  };
   const content = link ? (
     <AriaLink
       {...link}
@@ -209,31 +222,15 @@ export function ItemTitle({
         'outline-none after:absolute after:inset-0 after:rounded-control',
       )}
       data-slot="item-title"
+      {...defined({ id: textId })}
     >
       {children}
     </AriaLink>
-  ) : (
+  ) : id === undefined ? (
     children
+  ) : (
+    <span id={textId}>{children}</span>
   );
-  if (level !== undefined) {
-    const Heading = `h${level}` as const;
-    return (
-      <Heading
-        data-slot={link ? undefined : 'item-title'}
-        {...props}
-        className={cn(styles, className)}
-      >
-        {content}
-      </Heading>
-    );
-  }
-  return (
-    <div
-      data-slot={link ? undefined : 'item-title'}
-      {...props}
-      className={cn(styles, className)}
-    >
-      {content}
-    </div>
-  );
+  const Title = level === undefined ? 'div' : (`h${level}` as const);
+  return <Title {...own}>{content}</Title>;
 }

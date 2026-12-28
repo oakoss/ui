@@ -104,6 +104,10 @@ export const names = {
     tooManyLabel: (count) => `fileField.tooManyLabel ${String(count)}`,
     wrongTypeLabel: (name) => `fileField.wrongTypeLabel ${name}`,
   },
+  itemList: {
+    countLabel: (count, max) => `itemList.countLabel ${[count, max].join(' ')}`,
+    limitLabel: (max) => `itemList.limitLabel ${String(max)}`,
+  },
   pagination: {
     ellipsisLabel: 'pagination.ellipsisLabel',
     label: 'pagination.label',
