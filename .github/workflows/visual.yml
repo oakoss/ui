@@ -37,16 +37,16 @@ env:
   TURBO_TELEMETRY_DISABLED: '1'
 
 jobs:
-  # Three jobs take a share of the story files each, and compare puts their
-  # images back together, so there's one comparison and one comment.
+  # Each job takes a share of the story files, and compare puts their images
+  # back together, so there's one comparison and one comment.
   capture:
-    name: capture (${{ matrix.shard }}/3)
+    name: capture (${{ matrix.shard }}/${{ strategy.job-total }})
     if: github.event_name == 'push' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     # Matches Storybook's pinned Playwright; bump the two together.
     container: &playwright
       image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
@@ -72,8 +72,9 @@ jobs:
         env:
           CI: 'true'
           SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ strategy.job-total }}
           VITE_VISUAL: 'true'
-        run: pnpm exec vitest run --project '!scripts' --shard="$SHARD/3" --update=all --reporter=default --reporter=github-actions --reporter=json --outputFile.json=".visual/shard-$SHARD.json"
+        run: pnpm exec vitest run --project '!scripts' --shard="$SHARD/$SHARDS" --update=all --reporter=default --reporter=github-actions --reporter=json --outputFile.json=".visual/shard-$SHARD-of-$SHARDS.json"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -130,9 +131,18 @@ jobs:
         run: |
           const fs = require('node:fs');
           const path = require('node:path');
-          const tests = [1, 2, 3].flatMap((shard) => {
-            const file = `.visual/shard-${shard}.json`;
-            const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+          const shards = fs.readdirSync('.visual').flatMap((file) => {
+            const [, total] = /^shard-\d+-of-(\d+)\.json$/u.exec(file) ?? [];
+            return total === undefined ? [] : [{ file, total: Number(total) }];
+          });
+          // A shard whose artifact expired takes its images along, so the
+          // counts below would still agree.
+          if (shards.length === 0 || shards.some(({ total }) => total !== shards.length)) {
+            console.log(`::error title=Visual capture::${shards.length} shard reports, expected ${shards[0]?.total ?? 'some'}`);
+            process.exit(1);
+          }
+          const tests = shards.flatMap(({ file }) => {
+            const report = JSON.parse(fs.readFileSync(path.join('.visual', file), 'utf8'));
             return report.testResults.flatMap((result) => result.assertionResults);
           });
           const passed = tests.filter((test) => test.status === 'passed');
@@ -141,7 +151,7 @@ jobs:
           const written = fs
             .readdirSync('.visual', { recursive: true })
             .filter((file) => file.endsWith('.png')).length;
-          console.log(`${passed.length} passed, ${interacting} sent input, ${written} images`);
+          console.log(`${shards.length} shards, ${passed.length} passed, ${interacting} sent input, ${written} images`);
           if (expected === 0 || written !== expected) {
             console.log(`::error title=Visual capture::${written} images for ${expected} passed static stories`);
             process.exit(1);

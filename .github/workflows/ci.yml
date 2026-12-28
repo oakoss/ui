@@ -134,7 +134,7 @@ jobs:
   # each on its own runner. The shard flag is part of turbo's task hash, so
   # each shard keeps its own cache.
   storybook:
-    name: Storybook (${{ matrix.shard }}/2)
+    name: Storybook (${{ matrix.shard }}/${{ strategy.job-total }})
     needs: changes
     if: needs.changes.outputs.release-only != 'true'
     runs-on: ubuntu-latest
@@ -142,7 +142,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -153,7 +153,7 @@ jobs:
           playwright: '@oakoss/storybook'
           turbo-cache: storybook-${{ matrix.shard }}
 
-      - run: pnpm turbo run test --filter=@oakoss/storybook -- --shard=${{ matrix.shard }}/2
+      - run: pnpm turbo run test --filter=@oakoss/storybook -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
   install:
     name: Install${{ matrix.react && format(' (React {0})', matrix.react) || '' }}
