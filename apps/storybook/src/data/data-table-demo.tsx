@@ -104,14 +104,15 @@ export type PaymentsTableProps = {
 
 export function PaymentsTable({
   canSelect,
-  columns = paymentColumns,
+  columns,
   data = payments,
   defaultState,
   showSelected = false,
   ...props
 }: PaymentsTableProps) {
   const table = useDataTable({
-    columns,
+    // Not a parameter default: Storybook's docs can't print one holding JSX.
+    columns: columns ?? paymentColumns,
     data,
     defaultState,
     enableRowSelection: canSelect ? (row) => canSelect(row.original) : true,

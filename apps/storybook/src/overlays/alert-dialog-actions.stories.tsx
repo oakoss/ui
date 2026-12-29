@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { useState } from 'react';
-import { expect, fn, screen, userEvent, waitFor } from 'storybook/test';
+import { expect, fn, screen, spyOn, userEvent, waitFor } from 'storybook/test';
 
 import {
   AlertDemo,
@@ -49,6 +49,8 @@ export const DefaultReportsError: Story = {
       reported.push(event.error);
     };
     addEventListener('error', listener);
+    // Vitest logs the event too.
+    const log = spyOn(console, 'error').mockReturnValue();
     try {
       await openAlert();
       await pressDelete();
@@ -58,6 +60,7 @@ export const DefaultReportsError: Story = {
       await expect(reported[0]).toHaveProperty('message', 'Unreported failure');
     } finally {
       removeEventListener('error', listener);
+      log.mockRestore();
     }
     await stillOpen();
   },
