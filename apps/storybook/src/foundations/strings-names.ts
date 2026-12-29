@@ -117,6 +117,24 @@ export const names = {
     pageLabel: (page) => `pagination.pageLabel ${page}`,
     previousText: 'pagination.previousText',
   },
+  partialDateField: {
+    calendarLabel: (date) => `partialDateField.calendarLabel ${date ?? ''}`,
+    changeLabel: 'partialDateField.changeLabel',
+    choiceLabel: 'partialDateField.choiceLabel',
+    choiceMessage: 'partialDateField.choiceMessage',
+    exampleLabel: (whole, part) =>
+      `partialDateField.exampleLabel ${[whole, part].join(' ')}`,
+    maxMessage: (date) => `partialDateField.maxMessage ${date}`,
+    minMessage: (date) => `partialDateField.minMessage ${date}`,
+    noSuchDayMessage: 'partialDateField.noSuchDayMessage',
+    onlyLabel: (date) => `partialDateField.onlyLabel ${date}`,
+    precisionMessage: (precision) =>
+      `partialDateField.precisionMessage ${precision}`,
+    unreadLabel: 'partialDateField.unreadLabel',
+    unreadMessage: (example) => `partialDateField.unreadMessage ${example}`,
+    weekdayLabel: 'partialDateField.weekdayLabel',
+    weekdayMessage: 'partialDateField.weekdayMessage',
+  },
   // Covered by RequiredOwnString in strings-provider.stories.tsx.
   required: {
     checkbox: '',

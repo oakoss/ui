@@ -31,6 +31,7 @@
     "---Date and time---",
     "calendar",
     "date-field",
+    "partial-date-field",
     "date-picker",
     "date-range-picker",
     "time-field",

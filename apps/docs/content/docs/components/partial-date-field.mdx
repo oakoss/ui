@@ -1,0 +1,197 @@
+---
+title: Partial Date Field
+description: A text field that reads a date typed any usual way, whole or in part, and shows what it understood.
+item: partial-date-field
+reactAria: https://react-aria.adobe.com/TextField
+---
+
+import { PartialDateFieldDemo } from '#/components/demos/partial-date-field-demo';
+import { PartialDateFieldForm } from '#/components/demos/partial-date-field-form';
+import { PartialDateFieldLimits } from '#/components/demos/partial-date-field-limits';
+import { PartialDateFieldReader } from '#/components/demos/partial-date-field-reader';
+import { PartialDateFieldSaved } from '#/components/demos/partial-date-field-saved';
+
+<ComponentPreview name="partial-date-field-demo">
+  <PartialDateFieldDemo />
+</ComponentPreview>
+
+## Installation
+
+<ComponentInstall item="partial-date-field" />
+
+## Usage
+
+```tsx
+import { PartialDateField } from '#/components/ui/inputs/partial-date-field/partial-date-field';
+
+<PartialDateField label="Date of birth" />;
+```
+
+Use it when people may know only part of a date, or copy it from a record: a year
+(`1902`), a month and a year (`March 1902`), or a month and a day (`January 5`).
+When you need a whole date, use [Date Field](/docs/components/date-field) or
+[Date Picker](/docs/components/date-picker).
+
+It reads the user's language and English, and never picks between two dates that
+fit:
+
+| Typed                    | The field                                                    |
+| ------------------------ | ------------------------------------------------------------ |
+| `14 Mar 1902`            | Shows March 14, 1902                                         |
+| `3/4/1902`               | Asks whether it's March 4 or April 3                         |
+| `3/4/87`                 | Asks which day, and 1987 or 1887                             |
+| `Thursday 3/4/1902`      | Shows April 3, 1902, the only one that was a Thursday        |
+| `Monday, March 14, 1902` | Says that date was another weekday                           |
+| `31 April`               | Says the month doesn't have that day                         |
+| `about 1902`             | Says it can't read it; see [Your own words](#your-own-words) |
+
+## Examples
+
+### The value
+
+The value holds the text and the date it means, which is `null` until the text is
+understood and a choice is made. Save both: `3/4/1902` is a different day in the
+United States and the United Kingdom, and with the saved date the question isn't
+asked again.
+
+<ComponentPreview name="partial-date-field-saved">
+  <PartialDateFieldSaved />
+</ComponentPreview>
+
+If you only have a date, give it with an empty text, and the field writes one:
+`{ date: { year: 1902 }, text: '' }`. If you only have a text, from an import say,
+read it first with [`readDate`](#without-the-field). The field shows and submits
+what it reads, but your `value` stays `null` until someone changes it.
+
+### Limits
+
+`minPrecision` is the least that has to be known: `year`, `month` (a month and a
+year) or `day` (the whole date). Without it, any part will do. `minValue` and
+`maxValue` take a year, with its month and day if they matter. They refuse only a
+date that's certainly outside: `1902` is fine with a `maxValue` of March 1902.
+
+<ComponentPreview name="partial-date-field-limits">
+  <PartialDateFieldLimits />
+</ComponentPreview>
+
+### In a form
+
+`name` submits the text and `dateName` the date, in the Library of Congress's
+[EDTF](https://www.loc.gov/standards/datetime/): `1902`, `1902-03`, `1902-03-14`,
+or `XXXX-03-14` with no year. It's empty when there's no date.
+
+Text that isn't a date, or a question nobody answered, is an error.
+`allowsUnreadText` keeps it instead, with no date.
+
+A server reads the same two values. An empty date with text means it was never
+settled, and `fromEDTF` returns `undefined` for a date it can't read:
+
+```ts
+import { fromEDTF } from '#/lib/partial-date';
+
+function savedDate(form: FormData) {
+  const text = String(form.get('dateText') ?? '');
+  const date = fromEDTF(String(form.get('date') ?? '')) ?? null;
+  if (text !== '' && date === null) throw new Error('Not a date');
+  return { date, text };
+}
+```
+
+<ComponentPreview name="partial-date-field-form">
+  <PartialDateFieldForm />
+</ComponentPreview>
+
+### With a form library
+
+A form library that passes `isInvalid` takes over the field's errors, so its schema
+has to ask for a date, or text nobody could read is saved without a word. Put the
+rule on the whole value, so its error reaches the field:
+
+```ts
+z.custom<PartialDateValue>().refine(
+  ({ date, text }) => text === '' || date !== null,
+  'Enter a date, or choose which one you mean.',
+);
+```
+
+See the [TanStack Form guide](/docs/guides/tanstack-form#date-fields).
+
+### Your own words
+
+`read` replaces the reader, so an app can take out words of its own and hand the
+rest to `readDate`. `label` puts them back wherever the field writes the date.
+Read the text again with the same function to find out whether it said `about`.
+
+<ComponentPreview name="partial-date-field-reader">
+  <PartialDateFieldReader />
+</ComponentPreview>
+
+### Without the field
+
+The reader is an item of its own, for an import or a server:
+
+<ComponentInstall item="read-date" />
+
+```ts
+import { fromEDTF, toEDTF } from '#/lib/partial-date';
+import { readDate } from '#/lib/read-date';
+
+const reading = readDate('14 Mar 1902', { locale: 'en-US' });
+if (reading.status === 'read') toEDTF(reading.date); // '1902-03-14'
+fromEDTF('1902-03'); // { month: 3, year: 1902 }
+```
+
+Give a server the user's locale, or it reads with its own. The other statuses are
+`choice` and `other-weekday`, with the `dates` it could be, `no-such-day`,
+`unreadable` and `empty`. As text, EDTF dates sort in order, a year before its
+months and dates with no year last.
+
+## Accessibility
+
+React Aria links the label, the description and the error to the input.
+
+This component adds:
+
+- **Announcements:** once typing stops, screen readers hear the date understood,
+  or the question and its dates, through
+  [`announce`](/docs/guides/announcements).
+- **The question:** the dates are buttons in a group named by the question.
+  Choosing one moves focus to **Change**, which asks again.
+- **Calendar button:** named with the date understood and the field's label, as in
+  "Choose a date, March 1902 Date of birth". Its calendar opens on the date typed.
+- **Errors:** under `validationBehavior="aria"` they wait until the user leaves the
+  field, and stay away while they're choosing a date.
+
+| Key               | Action                                          |
+| ----------------- | ----------------------------------------------- |
+| `Tab`             | Moves to the calendar button, then to the dates |
+| `Space` / `Enter` | Opens the calendar, or chooses a date           |
+| `Escape`          | Closes the calendar                             |
+
+Dates are on the Gregorian calendar. A year of another calendar, such as a Thai
+2510, isn't read.
+
+## API
+
+### PartialDateField
+
+Extends React Aria's [`TextField`](https://react-aria.adobe.com/TextField#api).
+
+#### Props
+
+<auto-type-table
+  path="../../../../../packages/ui/src/components/ui/inputs/partial-date-field/use-partial-date-field.ts"
+  name="PartialDateFieldProps"
+/>
+
+#### Data attributes
+
+| Attribute       | Present when                 |
+| --------------- | ---------------------------- |
+| `data-slot`     | Always: `partial-date-field` |
+| `data-disabled` | The field is disabled        |
+| `data-invalid`  | The field is invalid         |
+| `data-readonly` | The field is read-only       |
+| `data-required` | The field is required        |
+
+The line under the field is `data-slot="partial-date-line"`.

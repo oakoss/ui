@@ -45,13 +45,23 @@ export function dateOf({
 // Writes a date in the locale's own way, on the Gregorian calendar.
 export function formatPartialDate(
   date: PartialDate,
-  { locale }: { locale?: string | undefined } = {},
+  {
+    hasWeekday = false,
+    locale,
+  }: {
+    // Of a whole date.
+    hasWeekday?: boolean | undefined;
+    locale?: string | undefined;
+  } = {},
 ): string {
   const { day, month, year } = known(date);
   return dateFormat(locale, {
     ...(day !== undefined && { day: 'numeric' }),
     ...(month !== undefined && { month: 'long' }),
     ...(year !== undefined && { year: 'numeric' }),
+    ...(hasWeekday &&
+      day !== undefined &&
+      year !== undefined && { weekday: 'long' }),
   }).format(utc(year ?? 2000, month ?? 1, day ?? 1));
 }
 
@@ -65,6 +75,17 @@ export function fromEDTF(text: string): PartialDate | undefined {
     month: month === undefined ? undefined : Number(month),
     year: year === 'XXXX' ? undefined : Number(year),
   });
+}
+
+// Whether a date is later than another whatever their missing parts are: 1903 is
+// later than March 1902, and 1902 may not be.
+export function isLater(date: PartialDate, than: PartialDate): boolean {
+  for (const part of ['year', 'month', 'day'] as const) {
+    const [one, other] = [date[part], than[part]];
+    if (one === undefined || other === undefined) return false;
+    if (one !== other) return one > other;
+  }
+  return false;
 }
 
 export function isWithin(value: number, most: number): boolean {

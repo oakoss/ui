@@ -2854,6 +2854,29 @@
       ]
     },
     {
+      "name": "read-date",
+      "type": "registry:item",
+      "title": "Read Date",
+      "description": "readDate(): read a date typed or imported in any usual way, whole or in part, in the user's language or English, returning every date the text can mean; with formatPartialDate, toEDTF and fromEDTF to show and store it.",
+      "files": [
+        {
+          "path": "src/lib/read-date.ts",
+          "type": "registry:lib",
+          "target": "@lib/read-date.ts"
+        },
+        {
+          "path": "src/lib/date-words.ts",
+          "type": "registry:lib",
+          "target": "@lib/date-words.ts"
+        },
+        {
+          "path": "src/lib/partial-date.ts",
+          "type": "registry:lib",
+          "target": "@lib/partial-date.ts"
+        }
+      ]
+    },
+    {
       "name": "scroll-region",
       "type": "registry:item",
       "title": "Scroll Region",
@@ -4511,6 +4534,57 @@
           "path": "src/components/ui/inputs/time-field.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/time-field.tsx"
+        }
+      ]
+    },
+    {
+      "name": "partial-date-field",
+      "type": "registry:ui",
+      "title": "Partial Date Field",
+      "description": "A text field for a date someone may know only in part: it reads a year, a month and year, a month and day or a whole date typed any usual way, shows what it understood, asks when two dates fit, and has a calendar. For a date that must be whole, use Date Field.",
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/announce",
+        "oakoss/ui/button",
+        "oakoss/ui/calendar",
+        "oakoss/ui/calendar-month-year-select",
+        "oakoss/ui/empty-node",
+        "oakoss/ui/field",
+        "oakoss/ui/field-validation",
+        "oakoss/ui/icons",
+        "oakoss/ui/input",
+        "oakoss/ui/input-group",
+        "oakoss/ui/popover",
+        "oakoss/ui/read-date",
+        "oakoss/ui/strings-provider"
+      ],
+      "dependencies": ["@internationalized/date", "react-aria-components"],
+      "files": [
+        {
+          "path": "src/components/ui/inputs/partial-date-field/partial-date-field.tsx",
+          "type": "registry:ui",
+          "target": "@ui/inputs/partial-date-field/partial-date-field.tsx"
+        },
+        {
+          "path": "src/components/ui/inputs/partial-date-field/partial-date-calendar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/inputs/partial-date-field/partial-date-calendar.tsx"
+        },
+        {
+          "path": "src/components/ui/inputs/partial-date-field/partial-date-line.tsx",
+          "type": "registry:ui",
+          "target": "@ui/inputs/partial-date-field/partial-date-line.tsx"
+        },
+        {
+          "path": "src/components/ui/inputs/partial-date-field/partial-date-messages.tsx",
+          "type": "registry:ui",
+          "target": "@ui/inputs/partial-date-field/partial-date-messages.tsx"
+        },
+        {
+          "path": "src/components/ui/inputs/partial-date-field/use-partial-date-field.ts",
+          "type": "registry:hook",
+          "target": "@ui/inputs/partial-date-field/use-partial-date-field.ts"
         }
       ]
     },
