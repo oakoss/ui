@@ -195,6 +195,28 @@ function storyProject(
   };
 }
 
+// Month names come from each engine's own data, so the reader's tests, which
+// packages/ui runs in Node, run in the browsers too.
+const readerProject: TestProjectInlineConfiguration = {
+  test: {
+    browser: {
+      enabled: true,
+      headless: true,
+      instances: [
+        { browser: 'chromium', name: 'reader' },
+        ...(hasWebKit
+          ? [{ browser: 'webkit', name: 'reader-webkit' } as const]
+          : []),
+      ],
+      provider: playwright(),
+      screenshotFailures: false,
+    },
+    dir: path.join(import.meta.dirname, '../../packages/ui/src/lib'),
+    include: ['read-date.test.ts'],
+    name: 'reader',
+  },
+};
+
 export default defineConfig({
   test: {
     // CI runs story files one at a time, one project after another: on a
@@ -210,6 +232,7 @@ export default defineConfig({
     }),
     projects: [
       { test: { include: ['scripts/**/*.test.ts'], name: 'scripts' } },
+      ...(isPanel || isVisual ? [] : [readerProject]),
       ...projects.map((project, index) => storyProject(project, index)),
     ],
     // Only CI shards, and a sequencer turns off `--sequence.shuffle.files`.
