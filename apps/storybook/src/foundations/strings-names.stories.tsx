@@ -73,6 +73,7 @@ import {
 import { Demo, demoStore, resetDemoStore } from '../feedback/toast-demo';
 import { CarouselDemo } from '../layout/carousel-demo';
 import { SidebarDemo } from '../navigation/sidebar-demo';
+import { visible } from '../overlays/dialog-demo';
 import { names, shows } from './strings-names';
 
 const meta = {
@@ -483,9 +484,7 @@ export const TableFilters: Story = {
       name: 'dataTableFilters.searchLabel',
     });
     await userEvent.type(search, 'zzz');
-    await expect(
-      await screen.findByText('dataTableFilters.emptyLabel'),
-    ).toBeVisible();
+    await visible(await screen.findByText('dataTableFilters.emptyLabel'));
   },
 };
 

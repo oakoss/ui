@@ -9,10 +9,10 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@oakoss/ui/components/ui/overlays/alert-dialog';
-import { act, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 
-import { closed, dialogParts } from './dialog-demo';
+import { closed, dialogParts, stayedOpen } from './dialog-demo';
 
 // Lets a play function close the dialog from outside, as an app's own state
 // would, and settle the action's promise.
@@ -54,31 +54,21 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-async function setOpen(isOpen: boolean) {
-  await act(async () => {
-    app.setOpen?.(isOpen);
-    await Promise.resolve();
-  });
-}
-
 // Closed from outside while pending, then reopened after the work settles: the
 // reopened dialog isn't stuck pending.
 export const ExternalCloseWhilePending: Story = {
   play: async () => {
     app.work = Promise.withResolvers<null>();
-    await setOpen(true);
+    app.setOpen?.(true);
     await userEvent.click(
       await screen.findByRole('button', { name: 'Delete' }),
     );
-    await setOpen(false);
+    app.setOpen?.(false);
     await closed('alertdialog');
-    await act(async () => {
-      app.work.resolve(null);
-      await app.work.promise;
-    });
-    await setOpen(true);
+    app.work.resolve(null);
+    app.setOpen?.(true);
     const action = await screen.findByRole('button', { name: 'Delete' });
-    await expect(action).not.toHaveAttribute('data-pending');
+    await waitFor(() => expect(action).not.toHaveAttribute('data-pending'));
     await expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled();
   },
 };
@@ -88,32 +78,24 @@ export const StalePromiseAfterReopen: Story = {
   play: async () => {
     const stale = Promise.withResolvers<null>();
     app.work = stale;
-    await setOpen(true);
+    app.setOpen?.(true);
     await userEvent.click(
       await screen.findByRole('button', { name: 'Delete' }),
     );
-    await setOpen(false);
+    app.setOpen?.(false);
     await closed('alertdialog');
     app.work = Promise.withResolvers<null>();
-    await setOpen(true);
+    app.setOpen?.(true);
     const dialog = await screen.findByRole('alertdialog');
-    await act(async () => {
-      stale.resolve(null);
-      await stale.promise;
-    });
-    const { content } = dialogParts(dialog, 'alert-dialog');
-    await waitFor(async () => {
-      await expect(content).not.toHaveAttribute('data-entering');
-    });
-    await expect(content).not.toHaveAttribute('data-exiting');
-    await expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+    stale.resolve(null);
+    await stayedOpen(dialogParts(dialog, 'alert-dialog').content);
   },
 };
 
 // A caller's intent wins over the action's primary default.
 export const IntentOverride: Story = {
   play: async () => {
-    await setOpen(true);
+    app.setOpen?.(true);
     await expect(
       await screen.findByRole('button', { name: 'Delete' }),
     ).toHaveAttribute('data-intent', 'destructive');

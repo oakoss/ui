@@ -286,7 +286,12 @@ export const ClickBelowMounted: Story = {
     await userEvent.type(canvas.getByRole('textbox', { name: 'Name' }), 'a');
     await clickReal(canvas.getByRole('button', { name: 'Cancel' }));
     await expect(canvas.getByRole('status')).toHaveTextContent('Cancelled');
-    await expect(await canvas.findByText('Too short.')).toBeVisible();
+    // The form's announcer can hold the same text.
+    await waitFor(async () => {
+      const error = part('field-error');
+      await expect(error).toHaveTextContent('Too short.');
+      await expect(error).toBeVisible();
+    });
   },
   render: function Render() {
     const [error, setError] = useState<null | string>(null);

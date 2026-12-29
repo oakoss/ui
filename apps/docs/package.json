@@ -12,10 +12,10 @@
     "build": "vite build",
     "build-registry": "node src/build-registry.ts",
     "dev": "vite dev",
-    "pretest": "playwright install chromium",
+    "pretest": "playwright install chromium $([ \"$CI\" = true ] && echo --only-shell)",
     "preview": "vite preview",
     "test": "vitest run && playwright test",
-    "test:install": "playwright install chromium && node src/test-install.ts",
+    "test:install": "playwright install chromium $([ \"$CI\" = true ] && echo --only-shell) && node src/test-install.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

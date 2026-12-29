@@ -22,9 +22,11 @@ async function finishAnimations(page: Page) {
   );
 }
 
-// Only docs pages mark <html> once they hydrate.
+// The 404 page doesn't mark <html> once it hydrates.
 async function open(page: Page, url: string) {
-  await (url.startsWith('/docs/') ? gotoHydrated(page, url) : page.goto(url));
+  await (url === '/' || url.startsWith('/docs/')
+    ? gotoHydrated(page, url)
+    : page.goto(url));
   await finishAnimations(page);
 }
 

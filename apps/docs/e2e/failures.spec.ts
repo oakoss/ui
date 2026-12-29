@@ -48,9 +48,8 @@ test('a page whose data fails to load offers no reload', async ({ page }) => {
 });
 
 test('docs opened without the sidebar data say so', async ({ page }) => {
-  await page.goto('/');
   // A click before hydration would load the docs page from the server.
-  await page.waitForLoadState('networkidle');
+  await gotoHydrated(page, '/');
   await page.route('**/__tsr/staticServerFnCache/**', (route) => route.abort());
   await page.getByRole('link', { name: 'Get started' }).click();
   await expect(

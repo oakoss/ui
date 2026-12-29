@@ -27,6 +27,7 @@ import {
 import { themes } from 'storybook/theming';
 
 import { keepScrollInFrame, withDocsFrame } from '#/components/docs-frame';
+import { checkConsole, recordConsole, watchConsole } from '#/helpers/console';
 import { checkDarkContrast } from '#/helpers/dark-contrast';
 import { checkLabelInName } from '#/helpers/label-in-name';
 import { resetRealInput } from '#/helpers/pointer';
@@ -216,16 +217,23 @@ const preview: Preview = {
     await checkLabelInName(context.parameters);
     await captureStory(context);
     await checkDarkContrast(context);
+    await checkConsole();
   },
-  beforeAll: keepScrollInFrame,
-  beforeEach: async () => {
-    await resetRealInput();
-    // React Aria keeps the last input type page-wide, and it decides whether
-    // focus moved by a component draws a ring; keyboard draws one, as a fresh
-    // page's unset type does.
-    setInteractionModality('keyboard');
-    return watchInput();
+  beforeAll: () => {
+    keepScrollInFrame();
+    return recordConsole();
   },
+  beforeEach: [
+    watchConsole,
+    async () => {
+      await resetRealInput();
+      // React Aria keeps the last input type page-wide, and it decides whether
+      // focus moved by a component draws a ring; keyboard draws one, as a fresh
+      // page's unset type does.
+      setInteractionModality('keyboard');
+      return watchInput();
+    },
+  ],
   decorators: [
     withDocsFrame,
     withTheme,
