@@ -66,10 +66,16 @@ export function DateRangeInput({ className }: { className?: string }) {
       data-slot="date-range-input"
     >
       <DateInput className="flex-none overflow-visible px-0" slot="start" />
-      <span aria-hidden className="px-1 text-muted-foreground">
+      <span
+        aria-hidden
+        className="content-center self-stretch px-1 text-muted-foreground"
+      >
         –
       </span>
-      <DateInput className="flex-none overflow-visible px-0" slot="end" />
+      <DateInput
+        className="flex-none overflow-visible px-0 *:after:hidden"
+        slot="end"
+      />
     </div>
   );
 }

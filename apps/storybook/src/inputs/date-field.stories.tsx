@@ -1,4 +1,9 @@
-import { type CalendarDate, parseDate } from '@internationalized/date';
+import {
+  type CalendarDate,
+  parseDate,
+  parseDateTime,
+  parseTime,
+} from '@internationalized/date';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
   DateField,
@@ -6,6 +11,8 @@ import {
   DateInput,
 } from '@oakoss/ui/components/ui/inputs/date-field';
 import { FieldLabel } from '@oakoss/ui/components/ui/inputs/field';
+import { TimeField } from '@oakoss/ui/components/ui/inputs/time-field';
+import { I18nProvider } from 'react-aria-components';
 import { expect, userEvent } from 'storybook/test';
 
 import { computedColor, tokenColor } from '#/helpers/color';
@@ -180,6 +187,49 @@ export const CssCheck = meta.story({
   },
 });
 
+// React Aria gives a press that misses every segment to one of its choosing, so
+// they fill the field's height, and the first editable one its start padding,
+// past the invisible mark a time starts with. A separator that's only a space,
+// as before AM, keeps its width.
+export const SegmentTargets = meta.story({
+  play: async () => {
+    const inputs = document.querySelectorAll('[data-slot=date-input]');
+    await expect(inputs).toHaveLength(3);
+    for (const input of inputs) {
+      const field = input.getBoundingClientRect();
+      const segments = [...input.children].filter(
+        ({ textContent }) => !/^[\u{2066}-\u{2069}]$/u.test(textContent),
+      );
+      const isRTL = getComputedStyle(input).direction === 'rtl';
+      const start = isRTL ? field.right - 2 : field.left + 2;
+      for (const y of [field.top + 1, field.bottom - 1]) {
+        const atStart = document.elementFromPoint(start, y);
+        await expect(atStart).toBe(input.querySelector('[role=spinbutton]'));
+        for (const segment of segments) {
+          const { left, width } = segment.getBoundingClientRect();
+          await expect(width).toBeGreaterThan(0);
+          const hit = document.elementFromPoint(left + width / 2, y);
+          await expect(hit?.closest('[data-slot=date-segment]')).toBe(segment);
+        }
+      }
+    }
+  },
+  render: () => (
+    <div className="flex w-72 flex-col gap-4">
+      <DateField
+        defaultValue={parseDateTime('2026-03-14T09:05')}
+        label="Starts"
+      />
+      <TimeField defaultValue={parseTime('09:05')} label="Opens" />
+      <div dir="rtl">
+        <I18nProvider locale="ar-EG">
+          <DateField defaultValue={parseDate('2026-03-14')} label="Due" />
+        </I18nProvider>
+      </div>
+    </div>
+  ),
+});
+
 // Focus inside the segments outlines the whole field, as a focused Input's
 // group does, and fills the focused segment. An invalid field's focused
 // segment fills red instead.
@@ -196,7 +246,7 @@ export const Focus = meta.story({
     await expect(getComputedStyle(border).outlineColor).toBe(
       tokenColor('--ring', border),
     );
-    await expect(getComputedStyle(day).backgroundColor).toBe(
+    await expect(getComputedStyle(day, '::before').backgroundColor).toBe(
       tokenColor('--color-accent'),
     );
     await expect(getComputedStyle(day).color).toBe(
@@ -205,7 +255,7 @@ export const Focus = meta.story({
     await expect(getComputedStyle(day).outlineStyle).toBe('none');
     const bad = canvas.getByRole('spinbutton', { name: /^day, Start/u });
     await userEvent.click(bad);
-    await expect(getComputedStyle(bad).backgroundColor).toBe(
+    await expect(getComputedStyle(bad, '::before').backgroundColor).toBe(
       tokenColor('--color-destructive'),
     );
     await expect(getComputedStyle(bad).color).toBe(
@@ -299,8 +349,10 @@ export const ForcedColors = meta.story({
     await expect(matchMedia('(forced-colors: active)').matches).toBe(true);
     const day = canvas.getByRole('spinbutton', { name: /^day, Due date/u });
     await userEvent.click(day);
+    await expect(getComputedStyle(day, '::before').backgroundColor).toBe(
+      computedColor('Highlight'),
+    );
     const style = getComputedStyle(day);
-    await expect(style.backgroundColor).toBe(computedColor('Highlight'));
     await expect(style.color).toBe(computedColor('HighlightText'));
     await expect(style.forcedColorAdjust).toBe('none');
     const off = canvas.getByRole('spinbutton', { name: /^day, Closed/u });

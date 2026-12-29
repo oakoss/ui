@@ -50,10 +50,17 @@ export type GranularityOf<T extends DateValue> = T extends { hour: number }
   ? NonNullable<AriaDateFieldProps<T>['granularity']>
   : 'day';
 
-// Text on a Highlight fill opts out of forced colors, or the backplate covers
-// it. Segments are spans, so a disabled one paints GrayText itself.
+// React Aria gives a press that misses every segment to one of its choosing, so
+// each is as tall as the field; ::before paints the focus fill at the text's
+// height. Text on a Highlight fill opts out of forced colors, or the backplate
+// covers it. Segments are spans, so a disabled one paints GrayText itself.
 const segmentClass =
-  'rounded-xs px-0.5 whitespace-nowrap tabular-nums caret-transparent outline-none type-literal:px-0 data-placeholder:text-muted-foreground focus:bg-accent focus:text-accent-foreground focus:data-invalid:bg-destructive focus:data-invalid:text-destructive-foreground forced-colors:focus:bg-[Highlight] forced-colors:focus:text-[HighlightText] forced-colors:focus:forced-color-adjust-none forced-colors:data-disabled:text-[GrayText]';
+  'relative isolate flex items-center self-stretch px-0.5 whitespace-pre tabular-nums caret-transparent outline-none before:absolute before:inset-0 before:-z-1 before:my-auto before:h-lh before:rounded-xs type-literal:px-0 data-placeholder:text-muted-foreground focus:text-accent-foreground focus:before:bg-accent focus:data-invalid:text-destructive-foreground focus:data-invalid:before:bg-destructive forced-colors:focus:text-[HighlightText] forced-colors:focus:forced-color-adjust-none forced-colors:focus:before:bg-[Highlight] forced-colors:data-disabled:text-[GrayText]';
+
+// The first segment that isn't a literal covers the field's start padding too.
+// Physical sides, since React Aria lays segments out left to right.
+const startClass =
+  'nth-[1_of_:not([data-type=literal])]:after:absolute nth-[1_of_:not([data-type=literal])]:after:inset-y-0 nth-[1_of_:not([data-type=literal])]:after:-left-control-x nth-[1_of_:not([data-type=literal])]:after:w-control-x rtl:nth-[1_of_:not([data-type=literal])]:after:-right-control-x rtl:nth-[1_of_:not([data-type=literal])]:after:left-auto';
 
 export function DateField<T extends DateValue = DateValue>({
   children,
@@ -138,12 +145,20 @@ export function dateScrollStyles({ className }: { className?: string } = {}) {
   );
 }
 
-export function DateSegment({ className, ...props }: AriaDateSegmentProps) {
+export function DateSegment({
+  children,
+  className,
+  ...props
+}: AriaDateSegmentProps) {
   return (
     <AriaDateSegment
       {...props}
-      className={cx(segmentClass, className)}
+      className={cx([segmentClass, startClass], className)}
       data-slot="date-segment"
-    />
+    >
+      {/* A flex item keeps a separator that's only a space. */}
+      {children ??
+        (({ text, type }) => (type === 'literal' ? <span>{text}</span> : text))}
+    </AriaDateSegment>
   );
 }

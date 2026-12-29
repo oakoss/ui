@@ -1,5 +1,3 @@
-import type { Parameters } from '@storybook/react-vite';
-
 import { expect } from 'storybook/test';
 
 // The Label in Name exemption in apps/docs/e2e/a11y.spec.ts, for stories; keep
@@ -8,28 +6,14 @@ const extraText = '[data-slot$="-shortcut"], [slot="description"]';
 const exemptItems = `[data-slot$="-item"]:has(${extraText}):not(:has(a, button, input, select, textarea, [tabindex]))`;
 const exemptAttribute = 'data-label-in-name-exempt';
 
-const labelInNameRule = {
+export const labelInNameRule = {
   id: 'label-content-name-mismatch',
   selector: `*:not([${exemptAttribute}])`,
 };
 
-type A11yParameters = {
-  a11y?: { config?: { rules?: { id: string }[] } };
-} & Parameters;
-
 // Marks the exempt items for axe, which runs after this, and checks each
-// one's name contains its label instead. A story's own rules replace the
-// preview's, so the rule joins the story's list unless it sets one itself.
-export async function checkLabelInName(parameters: A11yParameters) {
-  const a11y = parameters.a11y ?? {};
-  const config = a11y.config ?? {};
-  const rules = config.rules ?? [];
-  if (rules.every(({ id }) => id !== labelInNameRule.id)) {
-    parameters.a11y = {
-      ...a11y,
-      config: { ...config, rules: [...rules, labelInNameRule] },
-    };
-  }
+// one's name contains its label instead.
+export async function checkLabelInName() {
   const mismatched = [];
   for (const item of document.querySelectorAll<HTMLElement>(exemptItems)) {
     item.setAttribute(exemptAttribute, '');

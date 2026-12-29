@@ -245,14 +245,14 @@ const named: Record<string, ReactNode> = {
   Text: (
     <TextField
       label="Text"
-      start={<select aria-label="Currency" />}
+      start={<select aria-label="Currency" className="size-6" />}
       {...validation}
     />
   ),
   'Text, aria': (
     <TextField
       aria-label="Text, aria"
-      start={<select aria-label="Currency" />}
+      start={<select aria-label="Currency" className="size-6" />}
       {...validation}
     />
   ),

@@ -28,6 +28,7 @@ import {
 import { themes } from 'storybook/theming';
 
 import { keepScrollInFrame, withDocsFrame } from '#/components/docs-frame';
+import { addAxeRules } from '#/helpers/axe-rules';
 import { checkConsole, recordConsole, watchConsole } from '#/helpers/console';
 import { checkDarkContrast } from '#/helpers/dark-contrast';
 import { checkLabelInName } from '#/helpers/label-in-name';
@@ -216,7 +217,8 @@ const withLocale: Decorator = (Story, context) => {
 export default definePreview({
   addons: [addonA11y(), addonDocs()],
   afterEach: async (context) => {
-    await checkLabelInName(context.parameters);
+    addAxeRules(context.parameters);
+    await checkLabelInName();
     await captureStory(context);
     await checkDarkContrast(context);
     await checkConsole();
