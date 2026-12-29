@@ -7,11 +7,8 @@ import { gotoHydrated } from './hydrated';
 
 const client = path.join(import.meta.dirname, '../dist/client');
 
-// Only docs pages mark <html> once they hydrate. Axe reads colors mid-fade,
-// such as the table of contents button's heading, so finite animations
-// finish first.
-async function open(page: Page, url: string) {
-  await (url.startsWith('/docs/') ? gotoHydrated(page, url) : page.goto(url));
+// Axe reads colors mid-fade, such as the table of contents button's heading.
+async function finishAnimations(page: Page) {
   await page.evaluate(() =>
     Promise.allSettled(
       document
@@ -23,6 +20,12 @@ async function open(page: Page, url: string) {
         .map((animation) => animation.finished),
     ),
   );
+}
+
+// Only docs pages mark <html> once they hydrate.
+async function open(page: Page, url: string) {
+  await (url.startsWith('/docs/') ? gotoHydrated(page, url) : page.goto(url));
+  await finishAnimations(page);
 }
 
 // Every prerendered page, as the URL the static host serves it at.
@@ -98,52 +101,63 @@ function report(violations: { id: string; nodes: { target: unknown[] }[] }[]) {
   );
 }
 
-// The theme follows the system setting, so each run checks it took.
-const themeClass = { dark: /\bdark\b/u, light: /^(?!.*\bdark\b)/u };
+// Skips finding a selector for every node that passed. New each time, since
+// AxeBuilder writes its other settings into it.
+const failuresOnly = () => ({ resultTypes: ['violations' as const] });
 
-for (const colorScheme of ['light', 'dark'] as const) {
-  test.describe(`${colorScheme} theme`, () => {
-    test.use({ colorScheme });
+// The theme follows the system setting. Colors are all that change with it, so
+// a page checked in light needs only its contrast checked again.
+async function lowContrastInDark(page: Page) {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.locator('html')).toHaveClass(/\bdark\b/u);
+  await finishAnimations(page);
+  const { violations } = await new AxeBuilder({ page })
+    .options({ ...failuresOnly(), runOnly: ['color-contrast'] })
+    .analyze();
+  return report(violations).map((line) => `in dark, ${line}`);
+}
 
-    // The Manual and Code tabs' sources load on open, so the page sweep never
-    // sees them.
-    test('passes color contrast on open source tabs', async ({ page }) => {
-      await gotoHydrated(page, '/docs/components/button');
-      await expect(page.locator('html')).toHaveClass(themeClass[colorScheme]);
-      await page.getByRole('tab', { name: 'Manual' }).click();
-      await expect(
-        page.getByRole('figure').filter({ hasText: 'createCn' }),
-      ).toBeVisible();
-      await page.getByRole('tab', { name: 'Code' }).first().click();
-      await expect(
-        page
-          .getByRole('tabpanel', { name: 'Code' })
-          .first()
-          .getByRole('figure'),
-      ).toBeVisible();
-      const { violations } = await new AxeBuilder({ page })
-        .withRules(['color-contrast'])
-        .analyze();
-      expect(report(violations)).toEqual([]);
-    });
+// The Manual and Code tabs' sources load on open, so the page sweep never
+// sees them.
+test('passes color contrast on open source tabs', async ({ page }) => {
+  await gotoHydrated(page, '/docs/components/button');
+  await page.getByRole('tab', { name: 'Manual' }).click();
+  await expect(
+    page.getByRole('figure').filter({ hasText: 'createCn' }),
+  ).toBeVisible();
+  await page.getByRole('tab', { name: 'Code' }).first().click();
+  await expect(
+    page.getByRole('tabpanel', { name: 'Code' }).first().getByRole('figure'),
+  ).toBeVisible();
+  await expect(page.locator('html')).not.toHaveClass(/\bdark\b/u);
+  const { violations } = await new AxeBuilder({ page })
+    .withRules(['color-contrast'])
+    .analyze();
+  const inDark = await lowContrastInDark(page);
+  expect([...report(violations), ...inDark]).toEqual([]);
+});
 
-    for (const url of pageUrls()) {
-      test(`passes axe on ${url}`, async ({ page }) => {
-        await open(page, url);
-        await expect(page.locator('html')).toHaveClass(themeClass[colorScheme]);
-        const { violations } = await new AxeBuilder({ page })
-          .disableRules([labelInName])
-          .analyze();
-        const mismatched = await markLabelInNameExempt(page);
-        const labels = await new AxeBuilder({ page })
-          .withRules([labelInName])
-          .exclude('[data-label-in-name-exempt]')
-          .analyze();
-        expect([
-          ...report([...violations, ...labels.violations]),
-          ...mismatched,
-        ]).toEqual([]);
-      });
-    }
+for (const url of pageUrls()) {
+  test(`passes axe on ${url}`, async ({ page }, { project }) => {
+    await open(page, url);
+    await expect(page.locator('html')).not.toHaveClass(/\bdark\b/u);
+    const { violations } = await new AxeBuilder({ page })
+      .options(failuresOnly())
+      .disableRules([labelInName])
+      .analyze();
+    const mismatched = await markLabelInNameExempt(page);
+    const labels = await new AxeBuilder({ page })
+      .options(failuresOnly())
+      .withRules([labelInName])
+      .exclude('[data-label-in-name-exempt]')
+      .analyze();
+    // Colors don't change with width.
+    const inDark =
+      project.name === 'phone' ? [] : await lowContrastInDark(page);
+    expect([
+      ...report([...violations, ...labels.violations]),
+      ...mismatched,
+      ...inDark,
+    ]).toEqual([]);
   });
 }

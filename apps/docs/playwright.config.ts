@@ -10,9 +10,9 @@ export default defineConfig({
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     // The docs shell changes below md and xl, so every page is checked at a
-    // phone's width too. Colors don't change with width: light only.
+    // phone's width too.
     {
-      grep: /light theme passes axe on/u,
+      grep: /passes axe on/u,
       name: 'phone',
       testMatch: 'a11y.spec.ts',
       use: {
