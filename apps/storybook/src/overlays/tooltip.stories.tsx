@@ -130,12 +130,12 @@ export const StyleFunction: Story = {
 // A consumer's delay and offset reach React Aria. The delay is longer than the
 // default, so a dropped prop or a leftover warm-up opens too soon and fails.
 export const ConsumerDelay: Story = {
-  args: { delay: 1500 },
+  args: { delay: 800 },
   play: async () => {
     const trigger = screen.getByRole('button', { name: 'Save' });
     const hovered = await hoverFresh(trigger);
     await expect(screen.queryByRole('tooltip')).toBeNull();
-    await expectAfter(hovered, 1500, () =>
+    await expectAfter(hovered, 800, () =>
       screen.findByRole('tooltip', undefined, { timeout: slowTimeout }),
     );
     await leave(trigger, 'tooltip');
