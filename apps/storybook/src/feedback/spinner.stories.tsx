@@ -35,7 +35,8 @@ export const Default: Story = {
     await expect(element).not.toHaveAttribute('aria-valuenow');
     await expect(element).toHaveAttribute('data-size', 'md');
     await expect(getComputedStyle(icon()).animationName).toBe('spin');
-    await expect(icon().getBoundingClientRect().width).toBe(16);
+    // Its box grows as it turns.
+    await expect(getComputedStyle(icon()).width).toBe('16px');
   },
 };
 

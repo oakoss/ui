@@ -102,12 +102,13 @@ export const LineLook: Story = {
 export const FollowsSelection: Story = {
   play: async () => {
     await userEvent.click(tab('Billing and invoices'));
-    await settle();
-    const line = indicator();
-    await expect(tab('Billing and invoices')).toContainElement(line);
-    await expect(line.getBoundingClientRect().width).toBe(
-      tab('Billing and invoices').getBoundingClientRect().width,
-    );
+    const selected = tab('Billing and invoices');
+    await waitFor(async () => {
+      await expect(selected).toContainElement(indicator());
+      await expect(indicator().getBoundingClientRect().width).toBe(
+        selected.getBoundingClientRect().width,
+      );
+    });
   },
 };
 

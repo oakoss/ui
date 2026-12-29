@@ -101,7 +101,8 @@ export const FocusedSlideStays: Story = {
 async function dragAcross(target: HTMLElement) {
   const box = target.getBoundingClientRect();
   const y = box.top + box.height / 2;
-  await userEvent.pointer([
+  // Embla goes by the drag's speed, which a drag that takes no time lacks.
+  await userEvent.setup({ delay: 20 }).pointer([
     {
       coords: { clientX: box.right - 20, clientY: y },
       keys: '[MouseLeft>]',
