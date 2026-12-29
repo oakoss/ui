@@ -367,6 +367,14 @@ export const TurnedDown: Story = {
 
 // A keyboard drag visits each target it could drop on, and carries no files.
 export const KeyboardDrag: Story = {
+  // A drag left going swallows the next story's clicks. It takes keys from
+  // the frame after it starts.
+  beforeEach: () => async () => {
+    await new Promise((resolve) => {
+      requestAnimationFrame(resolve);
+    });
+    await userEvent.keyboard('{Escape}');
+  },
   play: async ({ canvas }) => {
     canvas.getByRole('button', { name: 'Drag me' }).focus();
     await userEvent.keyboard('{Enter}');
@@ -376,7 +384,6 @@ export const KeyboardDrag: Story = {
     await expect(part('file-field-drop-zone')).not.toHaveAttribute(
       'data-drop-target',
     );
-    await userEvent.keyboard('{Escape}');
   },
   render: (args) => (
     <>

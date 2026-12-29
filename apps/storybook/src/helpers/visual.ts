@@ -1,3 +1,5 @@
+import { userEvent } from 'storybook/test';
+
 declare module 'vitest' {
   // oxlint-disable-next-line typescript/consistent-type-definitions -- module augmentation merges only with an interface
   interface TaskMeta {
@@ -26,8 +28,10 @@ const inputTypes = [
   'wheel',
 ];
 
-// Undefined until watchInput runs for the story, and again after its capture.
+// Undefined until watchInput runs for the story, and again once it ends.
 const story: { didSendInput?: boolean } = {};
+
+const patched = new WeakSet();
 
 // Screenshots the page after a story that sent no input, when VITE_VISUAL is
 // set, named by story id; a story that did is marked `didSendInput` in its
@@ -60,11 +64,29 @@ export async function captureStory({ id }: { id: string }) {
   await vitest.expect.soft(browser.page).toMatchScreenshot(id);
 }
 
-// Records whether the story sends input, for captureStory; returns the
-// cleanup that stops recording.
-export function watchInput(): (() => void) | undefined {
+// Records whether the story sends input, for captureStory, and ends it once a
+// user event has; returns the cleanup that stops recording.
+export async function watchInput(): Promise<(() => void) | undefined> {
   if (import.meta.env.VITE_VISUAL !== 'true') return undefined;
+  const [vitest, browser] = await Promise.all([
+    import('vitest'),
+    import('vitest/browser'),
+  ]);
+  const end = () => {
+    const test = vitest.TestRunner.getCurrentTest();
+    if (test === undefined || story.didSendInput !== true) return;
+    test.meta.didSendInput = true;
+    // So the story's `finally` blocks can still send input.
+    story.didSendInput = undefined;
+    test.context.skip('sends input, so has no screenshot');
+  };
+  endAfterInput(userEvent, end);
+  endAfterInput(browser.userEvent, end);
   story.didSendInput = false;
+  // A failed attempt's cleanup runs in its retry, which its input would skip.
+  vitest.onTestFinished(() => {
+    story.didSendInput = undefined;
+  });
   for (const type of inputTypes) {
     document.addEventListener(type, recordInput, { capture: true });
   }
@@ -83,6 +105,30 @@ function carouselTransforms(): string | undefined {
   return [...moving].map((element) => element.style.transform).join('|');
 }
 
+async function endAfter(action: unknown, end: () => void) {
+  await action;
+  end();
+}
+
+// Runs end after each of the user's actions. Thrown from the play function's
+// own call, a skip runs its `finally` blocks and leaves nothing awaiting.
+function endAfterInput(user: object, end: () => void) {
+  if (patched.has(user)) return;
+  patched.add(user);
+  for (const name of Object.keys(user)) {
+    const action: unknown = Reflect.get(user, name);
+    if (typeof action !== 'function') continue;
+    Reflect.set(user, name, (...args: unknown[]) => {
+      const result: unknown = Reflect.apply(action, user, args);
+      if (name !== 'setup') return endAfter(result, end);
+      if (typeof result === 'object' && result !== null) {
+        endAfterInput(result, end);
+      }
+      return result;
+    });
+  }
+}
+
 function nextFrame(timeout: number): Promise<void> {
   return new Promise((resolve) => {
     requestAnimationFrame(() => {
@@ -93,8 +139,10 @@ function nextFrame(timeout: number): Promise<void> {
 }
 
 // A plain Event is a library's own signal, not input: input-otp dispatches
-// `input` after mounting.
+// `input` after mounting. Input a story's cleanup sends comes with the flag
+// unset, and isn't the next story's.
 function recordInput(event: Event) {
+  if (story.didSendInput === undefined) return;
   if (event instanceof UIEvent || event instanceof ClipboardEvent) {
     story.didSendInput = true;
   }

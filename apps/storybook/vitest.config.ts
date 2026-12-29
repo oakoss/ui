@@ -197,11 +197,12 @@ function storyProject(
 export default defineConfig({
   test: {
     // CI runs story files one at a time, one project after another: on a
-    // shared runner, parallel browser files starve each other's timers.
-    fileParallelism: !isCI,
+    // shared runner, parallel browser files starve each other's timers. Visual
+    // runs end most stories that wait on one, so they take two at a time.
+    fileParallelism: !isCI || isVisual,
     // Locally, half the cores leave room for the docs build and browser
     // tests, which `turbo run test` runs at the same time.
-    maxWorkers: '50%',
+    maxWorkers: isVisual ? 2 : '50%',
     projects: [
       { test: { include: ['scripts/**/*.test.ts'], name: 'scripts' } },
       ...projects.map((project, index) => storyProject(project, index)),
