@@ -7,6 +7,10 @@ import { gotoHydrated } from './hydrated';
 
 const client = path.join(import.meta.dirname, '../dist/client');
 
+// A failure lists its elements, and these are most of the suite's tests, which
+// tracing slows in CI.
+test.use({ trace: 'off' });
+
 // Axe reads colors mid-fade, such as the table of contents button's heading.
 async function finishAnimations(page: Page) {
   await page.evaluate(() =>
@@ -22,9 +26,11 @@ async function finishAnimations(page: Page) {
   );
 }
 
-// Only docs pages mark <html> once they hydrate.
+// The 404 page doesn't mark <html> once it hydrates.
 async function open(page: Page, url: string) {
-  await (url.startsWith('/docs/') ? gotoHydrated(page, url) : page.goto(url));
+  await (url === '/' || url.startsWith('/docs/')
+    ? gotoHydrated(page, url)
+    : page.goto(url));
   await finishAnimations(page);
 }
 
