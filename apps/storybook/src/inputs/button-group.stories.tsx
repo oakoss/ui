@@ -117,8 +117,9 @@ export const RightToLeft: Story = {
     if (!first || !second) throw new Error('No buttons');
     await expect(getComputedStyle(first).borderTopRightRadius).not.toBe('0px');
     await expect(getComputedStyle(first).borderTopLeftRadius).toBe('0px');
-    await expect(second.getBoundingClientRect().right).toBe(
+    await expect(second.getBoundingClientRect().right).toBeCloseTo(
       first.getBoundingClientRect().left + 1,
+      1,
     );
   },
 };

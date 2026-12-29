@@ -112,13 +112,12 @@ export const Several: Story = {
     dropFiles([photo]);
     await waitFor(() => expect(rows(canvas)).toHaveLength(2));
     canvas.getByRole('button', { name: 'Photos Choose files' }).focus();
-    document.activeElement?.dispatchEvent(
-      new ClipboardEvent('paste', {
-        bubbles: true,
-        cancelable: true,
-        clipboardData: transferOf([broken]),
-      }),
-    );
+    const paste = new Event('paste', { bubbles: true, cancelable: true });
+    // Firefox drops files from a ClipboardEvent a script makes.
+    Object.defineProperty(paste, 'clipboardData', {
+      value: transferOf([broken]),
+    });
+    document.activeElement?.dispatchEvent(paste);
     const names = ['bell-family.ged', 'thomas-bell.png', 'courthouse.heic'];
     await waitFor(() => expect(rows(canvas)).toEqual(names));
     await expect(sent()).toEqual(names);

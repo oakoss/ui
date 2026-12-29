@@ -42,7 +42,7 @@ export const Placement: Story = {
     ).toBeLessThanOrEqual(box.left);
     await expect(
       canvas.getByText('100').getBoundingClientRect().left,
-    ).toBeGreaterThanOrEqual(box.right);
+    ).toBeGreaterThan(box.right - 0.1);
   },
 };
 

@@ -186,9 +186,8 @@ export const Range: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
     for (const root of fieldsIn(canvasElement)) {
       await expect(root).toHaveAttribute('data-invalid', 'true');
-      await expect(errorOf(root)).toBe(
-        'Value must be less than or equal to 10.',
-      );
+      // Each browser words its own message.
+      await expect(errorOf(root)).toMatch(/ 10\.?$/u);
     }
   },
   render: () => (
@@ -345,8 +344,8 @@ export const FormOwner: Story = {
     form.requestSubmit();
     await waitFor(async () => {
       await expect(input).toHaveFocus();
+      await expect(rootOf(canvasElement)).toHaveAttribute('data-invalid');
     });
-    await expect(rootOf(canvasElement)).toHaveAttribute('data-invalid');
     await expect(onSubmit).not.toHaveBeenCalled();
     await userEvent.type(input, '3{Enter}');
     await waitFor(async () => {

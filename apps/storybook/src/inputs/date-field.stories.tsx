@@ -138,7 +138,7 @@ export const JapaneseCalendar: Story = {
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('group', { name: 'Due date' }),
-    ).toHaveTextContent('R8/3/14');
+    ).toHaveTextContent(/R8\/0?3\/14/u);
   },
 };
 

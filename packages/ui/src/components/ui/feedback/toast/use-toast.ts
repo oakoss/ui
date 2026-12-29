@@ -87,7 +87,9 @@ function useStackOpen(ref: RefObject<HTMLElement | null>, store: ToastStore) {
   useTapPause(view.pausesTimers, store);
   const props = {
     onFocus: (event: FocusEvent) => {
-      if (event.target !== event.currentTarget) send('focusToast');
+      if (event.target === event.currentTarget) return;
+      send('focusToast');
+      revealFocus(event.target);
     },
     onKeyDown: (event: KeyboardEvent) => {
       if (event.key === 'Escape' && event.target === event.currentTarget) {
@@ -312,6 +314,13 @@ function placeInViewport(element: HTMLElement, viewport: VisualViewport) {
   element.style.setProperty('--toaster-viewport', `${String(height)}px`);
   element.style.setProperty('--toaster-top', `${String(offsetTop)}px`);
   element.style.setProperty('--toaster-bottom', `${String(below)}px`);
+}
+
+// Firefox leaves a toast that's nearly all in view where it is.
+function revealFocus(element: Element) {
+  if (element.matches(':focus-visible')) {
+    element.scrollIntoView({ block: 'nearest' });
+  }
 }
 
 // Follows one pointer until it lifts, and returns a cancel. The offset is set

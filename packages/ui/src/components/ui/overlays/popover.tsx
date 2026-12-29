@@ -1,4 +1,10 @@
-import { type ComponentProps, type ReactNode, use, useCallback } from 'react';
+import {
+  type ComponentProps,
+  type ReactNode,
+  use,
+  useCallback,
+  useRef,
+} from 'react';
 import {
   Dialog as AriaDialog,
   type DialogProps as AriaDialogProps,
@@ -90,7 +96,9 @@ export function PopoverContent({
   ...props
 }: PopoverContentProps) {
   const context = useSlottedContext(PopoverContext, props.slot);
-  const followRef = useFollowTrigger(props.triggerRef ?? context?.triggerRef);
+  const { keepScroll, popupRef } = usePopup(
+    props.triggerRef ?? context?.triggerRef,
+  );
   const state = use(OverlayTriggerStateContext);
   // A popover that controls its own open state doesn't open at a context menu's
   // point.
@@ -102,9 +110,10 @@ export function PopoverContent({
         ? getTargetRect(target)
         : point && new DOMRect(point.x, point.y);
       correctOffsetTop();
+      keepScroll();
       return rect;
     },
-    [getTargetRect, point],
+    [getTargetRect, keepScroll, point],
   );
   return (
     <AriaPopover
@@ -113,7 +122,7 @@ export function PopoverContent({
       getTargetRect={measureTarget}
       offset={offset ?? (showArrow ? 12 : 8)}
       placement={placement}
-      ref={followRef}
+      ref={popupRef}
       // Clears React Aria's inline z-index of 100000, so z-(--z-popover) applies.
       style={composeRenderProps(style, (value) => ({
         zIndex: undefined,
@@ -196,4 +205,53 @@ function PopoverArrow() {
       </svg>
     </AriaOverlayArrow>
   );
+}
+
+// React Aria makes a popup as tall as the screen while it measures it, which
+// moves what's scrolled to its end back up, and it restores only the scroll
+// around the focused element. It measures the target during that time, so
+// `keepScroll` finds what moved then and puts it back once it's done.
+function useKeepScroll() {
+  const topsRef = useRef(new Map<Element, number>());
+  const watchScroll = useCallback((popup: HTMLElement) => {
+    const tops = topsRef.current;
+    const note = ({ target }: Event) => {
+      if (target instanceof Element) tops.set(target, target.scrollTop);
+    };
+    popup.addEventListener('scroll', note, { capture: true });
+    return () => {
+      popup.removeEventListener('scroll', note, true);
+      tops.clear();
+    };
+  }, []);
+  const keepScroll = useCallback(() => {
+    const moved = [...topsRef.current]
+      .map(([element, top]) => ({ element, scrollTop: element.scrollTop, top }))
+      .filter(({ element, scrollTop, top }) => {
+        const end = element.scrollHeight - element.clientHeight;
+        return top > end && scrollTop >= end - 1;
+      });
+    queueMicrotask(() => {
+      for (const { element, scrollTop, top } of moved) {
+        // Any other scroll is React Aria's own restore.
+        if (element.scrollTop === scrollTop) element.scrollTop = top;
+      }
+    });
+  }, []);
+  return { keepScroll, watchScroll };
+}
+
+function usePopup(triggerRef: Parameters<typeof useFollowTrigger>[0]) {
+  const followRef = useFollowTrigger(triggerRef);
+  const { keepScroll, watchScroll } = useKeepScroll();
+  const popupRef = useCallback(
+    (popup: HTMLElement | null) => {
+      const stops = popup ? [followRef(popup), watchScroll(popup)] : [];
+      return () => {
+        for (const stop of stops) stop?.();
+      };
+    },
+    [followRef, watchScroll],
+  );
+  return { keepScroll, popupRef };
 }

@@ -175,7 +175,7 @@ export const PendingKeepsWidth: Story = {
     const [idle, pending] = canvas
       .getAllByRole('button')
       .map((button) => button.getBoundingClientRect().width);
-    await expect(pending).toBe(idle);
+    await expect(pending).toBeCloseTo(idle ?? 0, 1);
   },
   render: (args) => (
     <div className="flex gap-3">

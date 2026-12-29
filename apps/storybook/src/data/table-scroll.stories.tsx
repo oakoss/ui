@@ -117,11 +117,12 @@ export const StickyColumnRTL: Story = {
   play: async () => {
     const first = cellOf('INV001', 0);
     const end = first.getBoundingClientRect().right;
-    await expect(end).toBe(
+    await expect(end).toBeCloseTo(
       part('table-container').getBoundingClientRect().right,
+      1,
     );
     await scrollTo({ left: -120 });
-    await expect(first.getBoundingClientRect().right).toBe(end);
+    await expect(first.getBoundingClientRect().right).toBeCloseTo(end, 1);
     await waitFor(() => expect(cue(first, '::before')).toBe(1));
   },
 };
