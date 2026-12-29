@@ -214,7 +214,7 @@ const arbitraryValues: Record<string, string[]> = {
   // locale scroll without a scrollbar.
   'src/components/ui/inputs/date-field.tsx': [
     'forced-colors:data-disabled:text-[GrayText]',
-    'forced-colors:focus:bg-[Highlight]',
+    'forced-colors:focus:before:bg-[Highlight]',
     'forced-colors:focus:text-[HighlightText]',
     '[scrollbar-width:none]',
   ],

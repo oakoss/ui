@@ -69,7 +69,9 @@ export const NestedCollapsible = meta.story({
         <AccordionTrigger>Shipping</AccordionTrigger>
         <AccordionContent>
           <Collapsible>
-            <CollapsibleTrigger>More detail</CollapsibleTrigger>
+            <CollapsibleTrigger className="min-h-6">
+              More detail
+            </CollapsibleTrigger>
             <CollapsibleContent>Carriers and tracking.</CollapsibleContent>
           </Collapsible>
         </AccordionContent>
