@@ -122,9 +122,10 @@ jobs:
           pattern: visual-shard-*
 
       # A screenshot path without the project, or a capture that wrote nothing,
-      # would otherwise pass. captureStory marks a story that sent input
-      # (meta.didSendInput) instead of screenshotting it. Two shards writing the
-      # same path leave one image, which also fails the count.
+      # would otherwise pass. watchInput skips a story at its first input, and
+      # captureStory marks one it couldn't stop (meta.didSendInput) instead of
+      # screenshotting it. Two shards writing the same path leave one image,
+      # which also fails the count.
       - name: Check each passed static story wrote one image
         working-directory: apps/storybook
         shell: node {0}
@@ -146,12 +147,12 @@ jobs:
             return report.testResults.flatMap((result) => result.assertionResults);
           });
           const passed = tests.filter((test) => test.status === 'passed');
-          const interacting = passed.filter((test) => test.meta?.didSendInput === true).length;
-          const expected = passed.length - interacting;
+          const interacting = tests.filter((test) => test.meta?.didSendInput === true);
+          const expected = passed.filter((test) => !interacting.includes(test)).length;
           const written = fs
             .readdirSync('.visual', { recursive: true })
             .filter((file) => file.endsWith('.png')).length;
-          console.log(`${shards.length} shards, ${passed.length} passed, ${interacting} sent input, ${written} images`);
+          console.log(`${shards.length} shards, ${passed.length} passed, ${interacting.length} sent input, ${written} images`);
           if (expected === 0 || written !== expected) {
             console.log(`::error title=Visual capture::${written} images for ${expected} passed static stories`);
             process.exit(1);
