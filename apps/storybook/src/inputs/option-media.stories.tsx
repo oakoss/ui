@@ -15,6 +15,7 @@ import { expect, screen, within } from 'storybook/test';
 import { phoneViewport } from '#/helpers/viewport';
 
 import preview from '../../.storybook/preview';
+import { settled } from '../overlays/overlay-test';
 import { openedList, OpenList } from './combobox-test';
 
 const longWord =
@@ -38,6 +39,9 @@ const meta = preview.meta({ title: 'Inputs/Option media' });
 // The media sits before the name and description, hidden from screen readers,
 // and a long word breaks, so the panel stays inside the page.
 async function checkRows(rows: HTMLElement[], list: HTMLElement) {
+  const panel = list.closest<HTMLElement>('[data-slot$=-content]');
+  if (!panel) throw new Error('No panel');
+  await settled(panel);
   await expect(rows).toHaveLength(2);
   for (const row of rows) {
     const media = row.querySelector('[data-slot$=item-media]');
@@ -52,8 +56,6 @@ async function checkRows(rows: HTMLElement[], list: HTMLElement) {
     );
   }
   await expect(list.scrollWidth).toBe(list.clientWidth);
-  const panel = list.closest('[data-slot$=-content]');
-  if (!panel) throw new Error('No panel');
   // It opens scaled down.
   for (const animation of panel.getAnimations()) animation.finish();
   const { right } = panel.getBoundingClientRect();
