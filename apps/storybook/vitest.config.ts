@@ -60,6 +60,9 @@ const screenshotPath = ({
 const isPanel = process.env.VITEST_STORYBOOK === 'true';
 const isCI = process.env.CI === 'true';
 
+// `test:webkit` runs the light stories in Safari's engine.
+const browser = process.env.STORY_BROWSER === 'webkit' ? 'webkit' : 'chromium';
+
 type Project = {
   forcedColors?: boolean;
   name: string;
@@ -111,7 +114,7 @@ export default defineConfig({
                 toMatchScreenshot: { resolveScreenshotPath: screenshotPath },
               },
               headless: true,
-              instances: [{ browser: 'chromium' }],
+              instances: [{ browser }],
               // Chromium picks the forced palette from the color scheme.
               provider: playwright(
                 forcedColors

@@ -9,6 +9,7 @@
       "outputs": ["storybook-static/**"]
     },
     "test": { "dependsOn": ["^typecheck"], "env": ["CI"] },
+    "test:webkit": { "dependsOn": ["^typecheck"], "env": ["CI"] },
     "typecheck": { "dependsOn": ["^typecheck"] }
   }
 }

@@ -160,6 +160,31 @@ jobs:
 
       - run: pnpm turbo run test --filter=@oakoss/storybook -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
+  # The light stories in WebKit, Safari's engine. No Playwright cache: the
+  # shared one holds Chromium alone.
+  storybook-webkit:
+    name: Storybook in WebKit (${{ matrix.shard }}/${{ strategy.job-total }})
+    needs: changes
+    if: needs.changes.outputs.release-only != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+        with:
+          turbo-cache: storybook-webkit-${{ matrix.shard }}
+
+      - run: pnpm --filter @oakoss/storybook exec playwright install --with-deps webkit
+
+      - run: pnpm turbo run test:webkit --filter=@oakoss/storybook -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+
   install:
     name: Install${{ matrix.react && format(' (React {0})', matrix.react) || '' }}
     needs: changes
@@ -354,7 +379,15 @@ jobs:
     timeout-minutes: 5
     if: always()
     needs:
-      [changes, check, commitlint, docs, install, oakum, storybook, workflows]
+      - changes
+      - check
+      - commitlint
+      - docs
+      - install
+      - oakum
+      - storybook
+      - storybook-webkit
+      - workflows
     steps:
       # Gates every job in `needs`; a job left out of `needs` is not gated.
       - name: Gate on all required jobs
