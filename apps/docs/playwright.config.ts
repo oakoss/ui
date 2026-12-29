@@ -28,7 +28,8 @@ export default defineConfig({
   testDir: 'e2e',
   use: {
     baseURL: `http://localhost:${port}`,
-    trace: isCi ? 'retain-on-first-failure' : 'off',
+    // Not a trace, which would record every passing test too.
+    screenshot: 'only-on-failure',
   },
   webServer: {
     // Cloudflare's own server, for its redirects, headers and 404s.

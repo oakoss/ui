@@ -126,11 +126,11 @@ jobs:
 
       - run: pnpm turbo run test --filter=@oakoss/docs -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
-      # A trace of each failed first attempt, a flaky test's included.
+      # The page and error of each failed attempt, a flaky test's included.
       - if: success() || failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: docs-traces-${{ matrix.shard }}
+          name: docs-failures-${{ matrix.shard }}
           path: apps/docs/test-results
           if-no-files-found: ignore
           overwrite: true

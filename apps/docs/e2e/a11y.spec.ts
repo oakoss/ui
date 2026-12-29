@@ -7,10 +7,6 @@ import { gotoHydrated } from './hydrated';
 
 const client = path.join(import.meta.dirname, '../dist/client');
 
-// A failure lists its elements, and these are most of the suite's tests, which
-// tracing slows in CI.
-test.use({ trace: 'off' });
-
 // Axe reads colors mid-fade, such as the table of contents button's heading.
 async function finishAnimations(page: Page) {
   await page.evaluate(() =>
