@@ -1,7 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { expect, fn, screen, userEvent, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   HoverCardDemo,
   type HoverCardDemoProps,
@@ -16,14 +15,12 @@ import {
   wait,
 } from './overlay-test';
 
-const meta = {
-  render: (args) => <HoverCardDemo {...args} />,
-  title: 'Overlays/HoverCard/Props',
-} satisfies Meta<HoverCardDemoProps>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview
+  .type<{ args: HoverCardDemoProps }>()
+  .meta({
+    render: (args) => <HoverCardDemo {...args} />,
+    title: 'Overlays/HoverCard/Props',
+  });
 
 function link() {
   return screen.getByRole('link', { name: '@ada' });
@@ -35,7 +32,7 @@ function pointerOn() {
 
 // A consumer's delays reach PreviewTrigger. Each is longer than the default,
 // so a dropped prop or a leftover warm-up acts too soon and fails.
-export const LongOpenDelay: Story = {
+export const LongOpenDelay = meta.story({
   args: { trigger: { delay: 900 } },
   play: async () => {
     const hovered = await pointerOn();
@@ -45,9 +42,9 @@ export const LongOpenDelay: Story = {
     );
     await leave(link(), 'dialog');
   },
-};
+});
 
-export const LongCloseDelay: Story = {
+export const LongCloseDelay = meta.story({
   args: { trigger: { closeDelay: 500 } },
   play: async () => {
     await pointerOn();
@@ -60,10 +57,10 @@ export const LongCloseDelay: Story = {
     await expectAfter(left, 500, () => exitStarted(card));
     await leave(link(), 'dialog');
   },
-};
+});
 
 // Neither hover nor keyboard focus opens a disabled trigger's card.
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     trigger: {
       delay: 100,
@@ -84,10 +81,10 @@ export const Disabled: Story = {
     await userEvent.tab();
     await leave(link(), 'dialog');
   },
-};
+});
 
 // Open state lives on the trigger, so the trigger and card agree.
-export const Controlled: Story = {
+export const Controlled = meta.story({
   args: {
     trigger: { isOpen: true, onOpenChange: fn<(isOpen: boolean) => void>() },
   },
@@ -101,29 +98,29 @@ export const Controlled: Story = {
       await expect(args.trigger?.onOpenChange).toHaveBeenCalledWith(false);
     });
   },
-};
+});
 
-export const Offset: Story = {
+export const Offset = meta.story({
   args: { defaultOpen: true, offset: 20, showArrow: true },
   play: async () => {
     const { box, triggerBox } = await settledCard();
     await expect(Math.abs(box.top - triggerBox.bottom - 20)).toBeLessThan(1);
   },
-};
+});
 
 // A consumer's className and inline z-index win over the defaults.
-export const ClassNameWidth: Story = {
+export const ClassNameWidth = meta.story({
   args: { className: 'w-80', defaultOpen: true },
   play: async () => {
     const { box } = await settledCard();
     await expect(box.width).toBe(320);
   },
-};
+});
 
-export const StyleZIndex: Story = {
+export const StyleZIndex = meta.story({
   args: { defaultOpen: true, style: { zIndex: 1350 } },
   play: async () => {
     const { card } = await settledCard();
     await expect(getComputedStyle(card).zIndex).toBe('1350');
   },
-};
+});

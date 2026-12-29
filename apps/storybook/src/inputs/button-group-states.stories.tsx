@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button, buttonStyles } from '@oakoss/ui/components/ui/inputs/button';
 import {
   ButtonGroup,
@@ -22,7 +20,9 @@ import { expect, screen, userEvent, within } from 'storybook/test';
 
 import { whilePressed } from '#/helpers/press';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   args: { variant: 'outline' },
   component: ButtonGroup,
   render: (args) => (
@@ -33,15 +33,11 @@ const meta = {
     </ButtonGroup>
   ),
   title: 'Inputs/ButtonGroup/States',
-} satisfies Meta<typeof ButtonGroup>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // In a vertical group the separator turns horizontal, a visible line across
 // the group between stacked Buttons.
-export const VerticalSeparator: Story = {
+export const VerticalSeparator = meta.story({
   args: { orientation: 'vertical' },
   play: async ({ canvas }) => {
     const separator = canvas.getByRole('separator');
@@ -61,14 +57,14 @@ export const VerticalSeparator: Story = {
       <Button>Publish</Button>
     </ButtonGroup>
   ),
-};
+});
 
 // A long label wraps in a vertical group rather than run past its container,
 // and a short one keeps its line beside text that wants the room. A full-width
 // group, or one with `min-w-0`, leaves room for its neighbor. In a horizontal
 // group a label wraps when the app says so, and `h-auto` has the others match
 // its height.
-export const LongLabels: Story = {
+export const LongLabels = meta.story({
   play: async ({ canvas }) => {
     for (const name of ['Vertical', 'Horizontal']) {
       const group = canvas.getByRole('group', { name });
@@ -139,11 +135,11 @@ export const LongLabels: Story = {
       </div>
     </div>
   ),
-};
+});
 
 // A pressed Button keeps its size, so it doesn't pull away from its
 // neighbors.
-export const Press: Story = {
+export const Press = meta.story({
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button', { name: 'Report' });
     const rest = button.getBoundingClientRect().width;
@@ -151,11 +147,11 @@ export const Press: Story = {
     await Promise.all(button.getAnimations().map((a) => a.finished));
     await expect(button.getBoundingClientRect().width).toBe(rest);
   },
-};
+});
 
 // A plain link styled as a button keeps its size under a real press too,
 // where Button's own :active scale would pull it from its neighbors.
-export const PressLink: Story = {
+export const PressLink = meta.story({
   play: async ({ canvas }) => {
     const link = canvas.getByText('Docs');
     const rest = link.getBoundingClientRect().width;
@@ -180,10 +176,10 @@ export const PressLink: Story = {
       </a>
     </ButtonGroup>
   ),
-};
+});
 
 // The focused child rises over its neighbors, so its whole outline shows.
-export const FocusRaise: Story = {
+export const FocusRaise = meta.story({
   play: async ({ canvas }) => {
     await userEvent.tab();
     await userEvent.tab();
@@ -191,11 +187,11 @@ export const FocusRaise: Story = {
     await expect(report).toHaveFocus();
     await expect(getComputedStyle(report).zIndex).toBe('10');
   },
-};
+});
 
 // A popover open from the group keeps Button's own defaults: the group
 // styles its Buttons, not an overlay's.
-export const OverlayInside: Story = {
+export const OverlayInside = meta.story({
   parameters: { docsFrame: true },
   play: async () => {
     const inside = await screen.findByRole('button', { name: 'Delete' });
@@ -213,9 +209,9 @@ export const OverlayInside: Story = {
       </PopoverTrigger>
     </ButtonGroup>
   ),
-};
+});
 
-export const DialogInside: Story = {
+export const DialogInside = meta.story({
   parameters: { docsFrame: true },
   play: async () => {
     const inside = await screen.findByRole('button', { name: 'Copy link' });
@@ -236,9 +232,9 @@ export const DialogInside: Story = {
       </DialogTrigger>
     </ButtonGroup>
   ),
-};
+});
 
-export const DrawerInside: Story = {
+export const DrawerInside = meta.story({
   parameters: { docsFrame: true },
   play: async () => {
     const inside = await screen.findByRole('button', { name: 'Copy link' });
@@ -256,10 +252,10 @@ export const DrawerInside: Story = {
       </DrawerTrigger>
     </ButtonGroup>
   ),
-};
+});
 
 // A child that isn't a Button, such as a Toggle, has no 44px hit area either.
-export const ToggleInside: Story = {
+export const ToggleInside = meta.story({
   play: async ({ canvas }) => {
     const toggle = canvas.getByRole('button', { name: 'Bold' });
     const area = getComputedStyle(toggle, '::after');
@@ -272,4 +268,4 @@ export const ToggleInside: Story = {
       <Toggle variant="outline">Bold</Toggle>
     </ButtonGroup>
   ),
-};
+});

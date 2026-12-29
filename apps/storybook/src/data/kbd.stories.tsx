@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Kbd, KbdGroup } from '@oakoss/ui/components/ui/data/kbd';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
@@ -11,29 +9,27 @@ import { expect, waitFor } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   args: { children: 'K' },
   component: Kbd,
   title: 'Data/Kbd',
-} satisfies Meta<typeof Kbd>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // A <kbd>, left to right even on a right-to-left page, as keys read.
-export const Default: Story = {
+export const Default = meta.story({
   globals: { locale: 'ar-EG' },
   play: async () => {
     await expect(part('kbd').tagName).toBe('KBD');
     await expect(part('kbd')).toHaveAttribute('dir', 'ltr');
     await expect(part('kbd').getBoundingClientRect().height).toBe(20);
   },
-};
+});
 
 // A glyph key reads as its label, so a button says "Command" rather than
 // whatever a screen reader makes of ⌘.
-export const Label: Story = {
+export const Label = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button')).toHaveAccessibleName(
       'Search Command K',
@@ -48,10 +44,10 @@ export const Label: Story = {
       </KbdGroup>
     </Button>
   ),
-};
+});
 
 // A blank label is no label: the glyph stays readable.
-export const EmptyLabel: Story = {
+export const EmptyLabel = meta.story({
   play: async ({ canvas }) => {
     for (const button of canvas.getAllByRole('button')) {
       await expect(button).toHaveAccessibleName('Close ⌘');
@@ -67,11 +63,11 @@ export const EmptyLabel: Story = {
       </Button>
     </div>
   ),
-};
+});
 
 // A menu item describes itself with its shortcut. The group takes the id the
 // item hands out, so the whole shortcut is read and no id repeats.
-export const InMenu: Story = {
+export const InMenu = meta.story({
   // A bare React Aria item escapes helpers/label-in-name; play checks the name.
   parameters: {
     a11y: {
@@ -107,10 +103,10 @@ export const InMenu: Story = {
       </MenuItem>
     </Menu>
   ),
-};
+});
 
 // Inside a tooltip, a key takes the tooltip's own text color.
-export const InTooltip: Story = {
+export const InTooltip = meta.story({
   parameters: { docsFrame: true },
   play: async () => {
     const tooltip = await waitFor(() => part('tooltip-content'));
@@ -126,10 +122,10 @@ export const InTooltip: Story = {
       </Tooltip>
     </TooltipTrigger>
   ),
-};
+});
 
 // Forced colors repaint the fill as the page color; the border keeps the key.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   play: async () => {
     await expect(matchMedia('(forced-colors: active)').matches).toBe(true);
     const style = getComputedStyle(part('kbd'));
@@ -137,4 +133,4 @@ export const ForcedColors: Story = {
     await expect(style.borderTopColor).not.toBe('rgba(0, 0, 0, 0)');
   },
   tags: ['forced-colors'],
-};
+});

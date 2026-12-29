@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   Card,
   CardContent,
@@ -11,21 +9,20 @@ import { expect } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
 
+import preview from '../../.storybook/preview';
 import { CardDemo, type CardDemoProps } from './card-demo';
 
-const meta = {
-  args: { className: 'w-80' },
-  render: (args) => <CardDemo {...args} />,
-  title: 'Surfaces/Card/Layout',
-} satisfies Meta<CardDemoProps>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview
+  .type<{ args: CardDemoProps }>()
+  .meta({
+    args: { className: 'w-80' },
+    render: (args) => <CardDemo {...args} />,
+    title: 'Surfaces/Card/Layout',
+  });
 
 // The action sits at the header's end, beside both the title and the
 // description, and the title takes the rest of the row.
-export const Action: Story = {
+export const Action = meta.story({
   play: async () => {
     const header = part('card-header').getBoundingClientRect();
     const action = part('card-action').getBoundingClientRect();
@@ -39,7 +36,7 @@ export const Action: Story = {
     await expect(title.right).toBeLessThanOrEqual(action.left);
     await expect(title.width).toBeGreaterThan(150);
   },
-};
+});
 
 function cardImage() {
   const image = document.querySelector('[data-slot=card] > img');
@@ -56,7 +53,7 @@ const lake = (
 );
 
 // An image as the first child sits flush with the card's top edge.
-export const Image: Story = {
+export const Image = meta.story({
   play: async () => {
     await expect(getComputedStyle(part('card')).paddingTop).toBe('0px');
     await expect(cardImage().getBoundingClientRect().top).toBe(
@@ -71,11 +68,11 @@ export const Image: Story = {
       </CardHeader>
     </Card>
   ),
-};
+});
 
 // An image as the last child, above the card's bottom padding, keeps rounded
 // bottom corners that the card's own clipping doesn't reach.
-export const ImageLast: Story = {
+export const ImageLast = meta.story({
   play: async () => {
     await expect(getComputedStyle(cardImage()).borderBottomLeftRadius).toBe(
       getComputedStyle(part('card')).borderBottomLeftRadius,
@@ -89,10 +86,10 @@ export const ImageLast: Story = {
       {lake}
     </Card>
   ),
-};
+});
 
 // A border below the header or above the footer gets the card's spacing.
-export const Borders: Story = {
+export const Borders = meta.story({
   play: async () => {
     await expect(getComputedStyle(part('card-header')).paddingBottom).toBe(
       '24px',
@@ -108,10 +105,10 @@ export const Borders: Story = {
       <CardFooter className="border-t">Footer</CardFooter>
     </Card>
   ),
-};
+});
 
-export const BordersSmall: Story = {
-  ...Borders,
+export const BordersSmall = meta.story({
+  ...Borders.input,
   args: { size: 'sm' },
   play: async () => {
     await expect(getComputedStyle(part('card-header')).paddingBottom).toBe(
@@ -119,11 +116,11 @@ export const BordersSmall: Story = {
     );
     await expect(getComputedStyle(part('card-footer')).paddingTop).toBe('16px');
   },
-};
+});
 
 // A part's className wins over the spacing and title size it reads, in
 // either size, so content can run edge to edge.
-export const PartClassName: Story = {
+export const PartClassName = meta.story({
   args: { size: 'sm' },
   play: async () => {
     await expect(getComputedStyle(part('card-content')).paddingLeft).toBe(
@@ -139,10 +136,10 @@ export const PartClassName: Story = {
       <CardContent className="px-0">Full width</CardContent>
     </Card>
   ),
-};
+});
 
 // A card inside a card of another size keeps its own spacing and title size.
-export const Nested: Story = {
+export const Nested = meta.story({
   args: { className: 'w-96', size: 'sm' },
   play: async () => {
     const [, inner] = document.querySelectorAll('[data-slot=card-content]');
@@ -167,4 +164,4 @@ export const Nested: Story = {
       </CardContent>
     </Card>
   ),
-};
+});

@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   Progress,
   ProgressLabel,
@@ -11,15 +9,13 @@ import { expect } from 'storybook/test';
 import { contrast, tokenColor } from '#/helpers/color';
 import { fillRatio, part } from '#/helpers/parts';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   args: { className: 'w-80', label: 'Uploading', value: 40 },
   component: Progress,
   title: 'Feedback/Progress',
-} satisfies Meta<typeof Progress>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 const intents = [
   'primary',
@@ -31,7 +27,7 @@ const intents = [
 
 // The label prop renders the default layout: a bar named by its label, the
 // value formatted for the locale beside it, and a fill as wide as the value.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const bar = canvas.getByRole('progressbar', { name: 'Uploading' });
     await expect(bar).toHaveAttribute('aria-valuenow', '40');
@@ -45,11 +41,11 @@ export const Default: Story = {
     await expect(track.height).toBe('6px');
     await expect(track.overflow).toBe('hidden');
   },
-};
+});
 
 // The label and value share a row above the track; the value sits at the
 // end, muted, in tabular digits.
-export const Layout: Story = {
+export const Layout = meta.story({
   play: async () => {
     const label = part('progress-label').getBoundingClientRect();
     const value = part('progress-value').getBoundingClientRect();
@@ -64,19 +60,19 @@ export const Layout: Story = {
     await expect(style.fontVariantNumeric).toBe('tabular-nums');
     await expect(style.color).toBe(tokenColor('--color-muted-foreground'));
   },
-};
+});
 
 // The fill and the value follow the range, not the raw value.
-export const Range: Story = {
+export const Range = meta.story({
   args: { maxValue: 200, minValue: 0, value: 50 },
   play: async () => {
     await expect(fillRatio('progress')).toBe(0.25);
     await expect(part('progress-value')).toHaveTextContent('25%');
   },
-};
+});
 
 // Without a label nothing mounts above the track; aria-label names the bar.
-export const WithoutLabel: Story = {
+export const WithoutLabel = meta.story({
   args: { 'aria-label': 'Uploading', label: undefined },
   play: async ({ canvas }) => {
     await expect(
@@ -90,11 +86,11 @@ export const WithoutLabel: Story = {
     ).toBeNull();
     await expect(part('progress-track')).toBeVisible();
   },
-};
+});
 
 // Children replace the layout: here the track comes first, and the value
 // adds words around the formatted number.
-export const CustomLayout: Story = {
+export const CustomLayout = meta.story({
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('progressbar', { name: 'Uploading' }),
@@ -114,10 +110,10 @@ export const CustomLayout: Story = {
       <ProgressValue>{(text) => `${text} done`}</ProgressValue>
     </Progress>
   ),
-};
+});
 
 // A function child gets React Aria's render props.
-export const RenderProps: Story = {
+export const RenderProps = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByText('40 of 100 sent')).toBeVisible();
     await expect(fillRatio('progress')).toBe(0.4);
@@ -132,11 +128,11 @@ export const RenderProps: Story = {
       )}
     </Progress>
   ),
-};
+});
 
 // Each intent colors the fill with its text role, which stands 3:1 against
 // the track (WCAG 1.4.11) in light and dark.
-export const Intents: Story = {
+export const Intents = meta.story({
   play: async () => {
     const bars = document.querySelectorAll<HTMLElement>('[data-slot=progress]');
     await expect(bars).toHaveLength(intents.length);
@@ -161,21 +157,21 @@ export const Intents: Story = {
     </div>
   ),
   tags: ['dark'],
-};
+});
 
 // The fill transitions only its width, so a new value slides rather than
 // jumps.
-export const ValueChange: Story = {
+export const ValueChange = meta.story({
   play: async () => {
     const style = getComputedStyle(part('progress-indicator'));
     await expect(style.transitionProperty).toBe('width');
     await expect(style.transitionDuration).toBe('0.3s');
   },
-};
+});
 
 // Forced colors repaint the track's fill as the page color, so the track
 // keeps a border, and the fill takes the system's highlight color.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
   },
@@ -190,4 +186,4 @@ export const ForcedColors: Story = {
     );
   },
   tags: ['forced-colors'],
-};
+});

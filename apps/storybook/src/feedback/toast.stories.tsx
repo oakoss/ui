@@ -1,10 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
 import { finished, settled } from '#/overlays/overlay-test';
 
+import preview from '../../.storybook/preview';
 import {
   Demo,
   demoStore,
@@ -15,21 +14,17 @@ import {
   resetDemoStore,
 } from './toast-demo';
 
-const meta = {
+const meta = preview.meta({
   beforeEach: resetDemoStore,
   component: Demo,
   title: 'Feedback/Toast',
-} satisfies Meta<typeof Demo>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 const forever = { duration: Infinity } as const;
 
 // A non-modal alertdialog in a landmark named for its count, announced once
 // through the polite live region rather than as an alert.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(screen.queryByRole('region')).toBeNull();
     // The live regions wait, empty, before the first toast.
@@ -56,21 +51,21 @@ export const Default: Story = {
     await expect(liveRegion('polite')).toBe(polite);
     await expect(messages('assertive')).toEqual([]);
   },
-};
+});
 
 // With no description, nothing points at one.
-export const TitleOnly: Story = {
+export const TitleOnly = meta.story({
   play: async () => {
     demoStore.show('Draft kept', forever);
     const toast = await findToast('Draft kept');
     await expect(toast).not.toHaveAttribute('aria-describedby');
     await expect(toast).toHaveAccessibleDescription('');
   },
-};
+});
 
 // Updating by id with the same text only restarts its timer, so it isn't
 // announced again.
-export const SameTextNotReannounced: Story = {
+export const SameTextNotReannounced = meta.story({
   play: async () => {
     demoStore.show('Saved', { ...forever, id: 'save' });
     await findToast('Saved');
@@ -83,11 +78,11 @@ export const SameTextNotReannounced: Story = {
     });
     await expect(messages('polite')).toEqual(['Saved.']);
   },
-};
+});
 
 // Each intent shows its icon, hidden from screen readers; only destructive
 // interrupts, through the assertive region.
-export const Intents: Story = {
+export const Intents = meta.story({
   play: async () => {
     demoStore.show('Draft kept', forever, 'neutral');
     demoStore.show('Sync scheduled', forever, 'info');
@@ -108,10 +103,10 @@ export const Intents: Story = {
     });
     await expect(messages('polite')).not.toContain('Upload failed.');
   },
-};
+});
 
 // The close button closes it, the exit plays, and it leaves the page.
-export const CloseButton: Story = {
+export const CloseButton = meta.story({
   play: async () => {
     const onClose = (reason: string) => {
       reasons.push(reason);
@@ -124,10 +119,10 @@ export const CloseButton: Story = {
     await expect(reasons).toEqual(['user']);
     await expect(screen.queryByRole('region')).toBeNull();
   },
-};
+});
 
 // Escape closes the focused toast; focus moves to the one beside it.
-export const EscapeCloses: Story = {
+export const EscapeCloses = meta.story({
   play: async () => {
     demoStore.show('First', forever);
     demoStore.show('Second', forever);
@@ -139,10 +134,10 @@ export const EscapeCloses: Story = {
       await expect(await findToast('First')).toHaveFocus();
     });
   },
-};
+});
 
 // Updating by id announces the new content again.
-export const UpdateAnnounces: Story = {
+export const UpdateAnnounces = meta.story({
   play: async () => {
     demoStore.show('Saving', { id: 'save' }, 'loading');
     await findToast('Saving');
@@ -153,10 +148,10 @@ export const UpdateAnnounces: Story = {
     });
     await expect(screen.getAllByRole('alertdialog')).toHaveLength(1);
   },
-};
+});
 
 // Past the limit the oldest closes.
-export const Limit: Story = {
+export const Limit = meta.story({
   args: { limit: 1 },
   play: async () => {
     demoStore.show('One', forever);
@@ -165,10 +160,10 @@ export const Limit: Story = {
     await gone('One');
     await expect(screen.getAllByRole('alertdialog')).toHaveLength(1);
   },
-};
+});
 
 // A custom toast draws itself and is named and announced by its title.
-export const Custom: Story = {
+export const Custom = meta.story({
   play: async () => {
     demoStore.show('Invite sent', {
       ...forever,
@@ -181,11 +176,11 @@ export const Custom: Story = {
       await expect(messages('polite')).toEqual(['Invite sent.']);
     });
   },
-};
+});
 
 // A custom toast without a string title, or with a blank one, is named and
 // announced by its own text.
-export const CustomWithoutTitle: Story = {
+export const CustomWithoutTitle = meta.story({
   play: async () => {
     demoStore.show(null, {
       ...forever,
@@ -205,11 +200,11 @@ export const CustomWithoutTitle: Story = {
       expect.arrayContaining(['Ana joined the file.', 'Ben left the file.']),
     );
   },
-};
+});
 
 // messages replaces React Aria's labels for the close button, the pending
 // action and the region.
-export const Messages: Story = {
+export const Messages = meta.story({
   args: {
     messages: {
       close: 'Dismiss',
@@ -233,11 +228,11 @@ export const Messages: Story = {
       ).toBeInTheDocument();
     });
   },
-};
+});
 
 // icons replaces an intent's default icon, null hides it, and a toast's own
 // icon still wins.
-export const Icons: Story = {
+export const Icons = meta.story({
   args: {
     icons: { success: <span data-testid="custom-success" />, warning: null },
   },
@@ -256,10 +251,10 @@ export const Icons: Story = {
     await expect(within(sent).queryByTestId('custom-success')).toBeNull();
     await expect(warning.querySelector('[data-slot=toast-icon]')).toBeNull();
   },
-};
+});
 
 // A blank close message keeps React Aria's label, so the button stays named.
-export const BlankCloseMessage: Story = {
+export const BlankCloseMessage = meta.story({
   args: { messages: { close: ' ' } },
   play: async () => {
     demoStore.show('Saved', forever);
@@ -268,20 +263,20 @@ export const BlankCloseMessage: Story = {
       within(toast).getByRole('button', { name: 'Close' }),
     ).toBeInTheDocument();
   },
-};
+});
 
 // duration sets the default for toasts that don't set their own.
-export const Duration: Story = {
+export const Duration = meta.story({
   args: { duration: 8000 },
   play: async () => {
     demoStore.show('Saved');
     await findToast('Saved');
     await expect(demoStore.visibleToasts[0]?.content.duration).toBe(8000);
   },
-};
+});
 
 // bottom center sits centred on the bottom edge, newest nearest it.
-export const BottomCenter: Story = {
+export const BottomCenter = meta.story({
   args: { placement: 'bottom center' },
   play: async () => {
     demoStore.show('Older', forever);
@@ -298,10 +293,10 @@ export const BottomCenter: Story = {
       older.getBoundingClientRect().top,
     );
   },
-};
+});
 
 // top end stacks newest first from the top edge.
-export const TopEnd: Story = {
+export const TopEnd = meta.story({
   args: { placement: 'top end' },
   play: async () => {
     demoStore.show('Older', forever);
@@ -316,7 +311,7 @@ export const TopEnd: Story = {
       older.getBoundingClientRect().top,
     );
   },
-};
+});
 
 // The text sits as far from the toast's top as from its bottom, and the
 // icon and close button center on the title's line.
@@ -346,21 +341,21 @@ async function settledToast(name: string) {
 
 // A one-line toast keeps even padding: its close button doesn't make it
 // taller than its text.
-export const OneLine: Story = {
+export const OneLine = meta.story({
   play: async () => {
     demoStore.show('Invite sent', { duration: Infinity }, 'success');
     await centersOnTitle('Invite sent', ['toast-icon', 'toast-close']);
   },
-};
+});
 
-export const OneLineWithAction: Story = {
+export const OneLineWithAction = meta.story({
   play: async () => {
     demoStore.show('Thread archived', {
       action: { label: 'Undo', onPress: () => undefined },
     });
     await centersOnTitle('Thread archived', ['toast-action', 'toast-close']);
   },
-};
+});
 
 // The close button's X sits as far from the end edge as the icon does from
 // the start, in either reading direction.
@@ -381,15 +376,15 @@ async function evenEdges() {
   await expect(xGap).toBeCloseTo(iconGap, 0);
 }
 
-export const EvenEdges: Story = { play: evenEdges };
+export const EvenEdges = meta.story({ play: evenEdges });
 
-export const EvenEdgesRightToLeft: Story = {
+export const EvenEdgesRightToLeft = meta.story({
   globals: { locale: 'ar-EG' },
   play: evenEdges,
-};
+});
 
 // With a description, the icon and close button stay on the title's line.
-export const WithDescription: Story = {
+export const WithDescription = meta.story({
   play: async () => {
     demoStore.show(
       'Upload failed',
@@ -404,4 +399,4 @@ export const WithDescription: Story = {
     await expect(middle(part('toast-icon'))).toBeCloseTo(title, 0);
     await expect(middle(part('toast-close'))).toBeCloseTo(title, 0);
   },
-};
+});

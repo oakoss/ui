@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   Field,
   FieldContent,
@@ -14,13 +12,9 @@ import { expect } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
 
-const meta = { component: Field, title: 'Inputs/Field/Layout' } satisfies Meta<
-  typeof Field
->;
+import preview from '../../.storybook/preview';
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview.meta({ component: Field, title: 'Inputs/Field/Layout' });
 
 function box(slot: string) {
   return part(slot).getBoundingClientRect();
@@ -29,7 +23,7 @@ function box(slot: string) {
 // Inside a React Aria field, Field only lays out: no role, so it adds no
 // unnamed group, and the field still wires its label and description. Its
 // children stack full width.
-export const Vertical: Story = {
+export const Vertical = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const field = part('field');
     await expect(field).not.toHaveAttribute('role');
@@ -50,11 +44,11 @@ export const Vertical: Story = {
       </Field>
     </TextField>
   ),
-};
+});
 
 // Side by side, the content takes the free space and the control keeps its
 // own width; a FieldContent column lines the row up at its top.
-export const Horizontal: Story = {
+export const Horizontal = meta.story({
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('textbox', { name: 'Seats' }),
@@ -76,7 +70,7 @@ export const Horizontal: Story = {
       </Field>
     </TextField>
   ),
-};
+});
 
 function nameField() {
   return (
@@ -95,7 +89,7 @@ function responsive(width: string) {
 
 // A responsive field sits in a row once its FieldGroup is at least 28rem
 // wide, and stacks below that; outside a FieldGroup it always stacks.
-export const ResponsiveWide: Story = {
+export const ResponsiveWide = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('textbox', { name: 'Name' })).toBeVisible();
     await expect(Math.round(box('input').top)).toBeLessThan(
@@ -103,29 +97,29 @@ export const ResponsiveWide: Story = {
     );
   },
   render: () => responsive('w-120'),
-};
+});
 
-export const ResponsiveNarrow: Story = {
+export const ResponsiveNarrow = meta.story({
   play: async () => {
     await expect(box('input').top).toBeGreaterThanOrEqual(
       box('field-label').bottom,
     );
   },
   render: () => responsive('w-80'),
-};
+});
 
-export const ResponsiveAlone: Story = {
+export const ResponsiveAlone = meta.story({
   play: async () => {
     await expect(box('input').top).toBeGreaterThanOrEqual(
       box('field-label').bottom,
     );
   },
   render: () => <div className="w-120">{nameField()}</div>,
-};
+});
 
 // The text sits centered between two lines, and screen readers meet one
 // separator.
-export const SeparatorText: Story = {
+export const SeparatorText = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getAllByRole('separator')).toHaveLength(1);
     const lines = part('field-separator').querySelectorAll(
@@ -151,9 +145,9 @@ export const SeparatorText: Story = {
       <FieldSeparator>Or continue with</FieldSeparator>
     </FieldGroup>
   ),
-};
+});
 
-export const SeparatorLine: Story = {
+export const SeparatorLine = meta.story({
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('separator').getBoundingClientRect().width,
@@ -168,10 +162,10 @@ export const SeparatorLine: Story = {
       <FieldSeparator />
     </FieldGroup>
   ),
-};
+});
 
 // Children that render nothing (`show && 'Or'`) leave a single line.
-export const SeparatorEmptyChildren: Story = {
+export const SeparatorEmptyChildren = meta.story({
   play: async () => {
     for (const separator of document.querySelectorAll(
       '[data-slot=field-separator]',
@@ -192,4 +186,4 @@ export const SeparatorEmptyChildren: Story = {
       </FieldSeparator>
     </FieldGroup>
   ),
-};
+});

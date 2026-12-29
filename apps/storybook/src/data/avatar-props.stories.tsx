@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   Avatar,
   AvatarFallback,
@@ -9,17 +7,16 @@ import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { createRef, useState } from 'react';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { AvatarDemo, type AvatarDemoProps, broken, photo } from './avatar-demo';
 
-const meta = {
-  args: { src: photo },
-  render: (args) => <AvatarDemo {...args} />,
-  title: 'Data/Avatar/Props',
-} satisfies Meta<AvatarDemoProps>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview
+  .type<{ args: AvatarDemoProps }>()
+  .meta({
+    args: { src: photo },
+    render: (args) => <AvatarDemo {...args} />,
+    title: 'Data/Avatar/Props',
+  });
 
 // The consumer's handlers and ref still reach the image, and srcSet alone is
 // an image source.
@@ -27,7 +24,7 @@ const onLoad = fn<() => void>();
 const onError = fn<() => void>();
 const ref = createRef<HTMLImageElement>();
 
-export const Passthrough: Story = {
+export const Passthrough = meta.story({
   beforeEach: () => {
     onLoad.mockClear();
     onError.mockClear();
@@ -61,14 +58,14 @@ export const Passthrough: Story = {
       </Avatar>
     </div>
   ),
-};
+});
 
 // A callback ref sees the image once per mount, through status changes, and
 // its cleanup runs when the image goes.
 const attached = fn<(node: HTMLImageElement | null) => void>();
 const detached = fn<() => void>();
 
-export const CallbackRef: Story = {
+export const CallbackRef = meta.story({
   beforeEach: () => {
     attached.mockClear();
     detached.mockClear();
@@ -106,4 +103,4 @@ export const CallbackRef: Story = {
       </div>
     );
   },
-};
+});

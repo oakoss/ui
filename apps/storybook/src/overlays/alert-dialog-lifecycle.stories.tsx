@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
   AlertDialog,
@@ -12,6 +10,7 @@ import {
 import { useEffect, useState } from 'react';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { closed, dialogParts, stayedOpen } from './dialog-demo';
 
 // Lets a play function close the dialog from outside, as an app's own state
@@ -45,18 +44,14 @@ function ControlledAlert({ intent }: { intent?: 'destructive' }) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   render: () => <ControlledAlert />,
   title: 'Overlays/Alert Dialog/Lifecycle',
-} satisfies Meta;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // Closed from outside while pending, then reopened after the work settles: the
 // reopened dialog isn't stuck pending.
-export const ExternalCloseWhilePending: Story = {
+export const ExternalCloseWhilePending = meta.story({
   play: async () => {
     app.work = Promise.withResolvers<null>();
     app.setOpen?.(true);
@@ -71,10 +66,10 @@ export const ExternalCloseWhilePending: Story = {
     await waitFor(() => expect(action).not.toHaveAttribute('data-pending'));
     await expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled();
   },
-};
+});
 
 // A promise from before a reopen doesn't close the reopened dialog.
-export const StalePromiseAfterReopen: Story = {
+export const StalePromiseAfterReopen = meta.story({
   play: async () => {
     const stale = Promise.withResolvers<null>();
     app.work = stale;
@@ -90,10 +85,10 @@ export const StalePromiseAfterReopen: Story = {
     stale.resolve(null);
     await stayedOpen(dialogParts(dialog, 'alert-dialog').content);
   },
-};
+});
 
 // A caller's intent wins over the action's primary default.
-export const IntentOverride: Story = {
+export const IntentOverride = meta.story({
   play: async () => {
     app.setOpen?.(true);
     await expect(
@@ -101,4 +96,4 @@ export const IntentOverride: Story = {
     ).toHaveAttribute('data-intent', 'destructive');
   },
   render: () => <ControlledAlert intent="destructive" />,
-};
+});

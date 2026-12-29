@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
   Combobox,
@@ -41,11 +39,9 @@ import { TimeField } from '@oakoss/ui/components/ui/inputs/time-field';
 import { Form } from 'react-aria-components';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 
-const meta = { title: 'Inputs/Value missing/Layouts' } satisfies Meta;
+import preview from '../../.storybook/preview';
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview.meta({ title: 'Inputs/Value missing/Layouts' });
 
 const preventSubmit = (event: { preventDefault: () => void }) => {
   event.preventDefault();
@@ -58,7 +54,7 @@ function rootOf(canvasElement: HTMLElement, slot: string) {
 }
 
 // A field laid out by its children still reports, with its own requiredLabel.
-export const CustomChildren: Story = {
+export const CustomChildren = meta.story({
   play: async ({ canvas, canvasElement }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
     for (const slot of ['date-field', 'time-field', 'date-picker']) {
@@ -95,7 +91,7 @@ export const CustomChildren: Story = {
       <Button type="submit">Save</Button>
     </Form>
   ),
-};
+});
 
 function TypedFields() {
   return (
@@ -132,7 +128,7 @@ function TypedFields() {
 // Under the browser's own validation a custom layout words the error as the
 // default one does: requiredLabel, or a date field's own message, or else the
 // browser's.
-export const CustomChildrenNative: Story = {
+export const CustomChildrenNative = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
     for (const message of [
@@ -182,11 +178,11 @@ export const CustomChildrenNative: Story = {
       <Button type="submit">Save</Button>
     </Form>
   ),
-};
+});
 
 // The roots report as Select and Combobox do: only after an attempt, in the
 // app's words or ours, until the field is filled.
-export const CustomRoots: Story = {
+export const CustomRoots = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const roots = [
       rootOf(canvasElement, 'select'),
@@ -255,11 +251,11 @@ export const CustomRoots: Story = {
       <Button type="submit">Save</Button>
     </Form>
   ),
-};
+});
 
 // Under the browser's own validation the roots word it too, and ComboboxRoot
 // takes several options.
-export const CustomRootsNative: Story = {
+export const CustomRootsNative = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
     await expect(await canvas.findByText('Pick a fruit.')).toBeVisible();
@@ -290,12 +286,12 @@ export const CustomRootsNative: Story = {
       <Button type="submit">Save</Button>
     </Form>
   ),
-};
+});
 
 // A Select joined to a form by id finds it through its hidden select; a date
 // with one segment typed is still empty; and a Combobox's typed text that
 // matches nothing submits empty unless custom values are allowed.
-export const FormOwner: Story = {
+export const FormOwner = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const [month] = rootOf(canvasElement, 'date-field').querySelectorAll(
       '[role="spinbutton"]',
@@ -343,4 +339,4 @@ export const FormOwner: Story = {
       </Select>
     </div>
   ),
-};
+});

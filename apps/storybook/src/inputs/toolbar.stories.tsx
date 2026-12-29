@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ComponentProps } from 'react';
 
 import * as Icon from '@oakoss/ui/components/icons';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
@@ -17,11 +17,11 @@ import { expect, userEvent } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
 
-const meta = {
-  args: { 'aria-label': 'Image' },
-  component: Toolbar,
-  render: (args) => (
-    <Toolbar {...args}>
+import preview from '../../.storybook/preview';
+
+function ImageToolbar(props: ComponentProps<typeof Toolbar>) {
+  return (
+    <Toolbar {...props}>
       <ToolbarGroup aria-label="Zoom">
         <Button aria-label="Zoom out" size="icon">
           <Icon.Minus aria-hidden />
@@ -42,13 +42,15 @@ const meta = {
         <Button isDisabled>Print</Button>
       </ButtonGroup>
     </Toolbar>
-  ),
+  );
+}
+
+const meta = preview.meta({
+  args: { 'aria-label': 'Image' },
+  component: Toolbar,
+  render: (args) => <ImageToolbar {...args} />,
   title: 'Inputs/Toolbar',
-} satisfies Meta<typeof Toolbar>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function sizes() {
   return [...part('toolbar').querySelectorAll('button')].map(
@@ -58,7 +60,7 @@ function sizes() {
 
 // The Buttons take the quiet look a bar of controls needs, and their 44px hit
 // areas, which would overlap, are off.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const toolbar = canvas.getByRole('toolbar', { name: 'Image' });
     await expect(toolbar).toHaveAttribute('aria-orientation', 'horizontal');
@@ -73,10 +75,10 @@ export const Default: Story = {
       await expect(getComputedStyle(control, '::after').content).toBe('none');
     }
   },
-};
+});
 
 // One size reaches every control, the icon ones included.
-export const Small: Story = {
+export const Small = meta.story({
   args: { size: 'sm' },
   play: async () => {
     await expect(sizes()).toEqual([
@@ -89,10 +91,10 @@ export const Small: Story = {
       'sm',
     ]);
   },
-};
+});
 
 // A group's own size wins for its items, and an icon size still scales.
-export const SizedToggleGroup: Story = {
+export const SizedToggleGroup = meta.story({
   args: { size: 'lg' },
   play: async () => {
     await expect(sizes()).toEqual(['sm', 'icon-lg']);
@@ -109,9 +111,9 @@ export const SizedToggleGroup: Story = {
       </ToggleGroup>
     </Toolbar>
   ),
-};
+});
 
-export const Large: Story = {
+export const Large = meta.story({
   args: { size: 'lg' },
   play: async () => {
     await expect(sizes()).toEqual([
@@ -124,10 +126,10 @@ export const Large: Story = {
       'lg',
     ]);
   },
-};
+});
 
 // Over an image, where only its border sets it apart in forced colors.
-export const Floating: Story = {
+export const Floating = meta.story({
   args: { variant: 'floating' },
   play: async () => {
     const style = getComputedStyle(part('toolbar'));
@@ -136,14 +138,14 @@ export const Floating: Story = {
   },
   render: (args) => (
     <div className="bg-linear-to-br from-primary to-info p-8">
-      {meta.render(args)}
+      <ImageToolbar {...args} />
     </div>
   ),
   tags: ['forced-colors'],
-};
+});
 
 // The groups and separators inside turn with the toolbar, and so do the keys.
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: { orientation: 'vertical' },
   play: async ({ canvas }) => {
     const [separator] = canvas.getAllByRole('separator');
@@ -169,9 +171,9 @@ export const Vertical: Story = {
       canvas.getByRole('button', { name: 'Zoom out' }),
     ).toHaveFocus();
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   globals: { locale: 'ar-EG' },
   play: async ({ canvas }) => {
     await userEvent.tab();
@@ -182,13 +184,17 @@ export const RightToLeft: Story = {
       canvas.getByRole('button', { name: 'Zoom out' }),
     ).toHaveFocus();
   },
-};
+});
 
 // Controls wrap onto another line rather than widen a phone's page.
-export const Narrow: Story = {
+export const Narrow = meta.story({
   play: async () => {
     const toolbar = part('toolbar');
     await expect(toolbar.scrollWidth).toBeLessThanOrEqual(toolbar.clientWidth);
   },
-  render: (args) => <div className="w-56">{meta.render(args)}</div>,
-};
+  render: (args) => (
+    <div className="w-56">
+      <ImageToolbar {...args} />
+    </div>
+  ),
+});

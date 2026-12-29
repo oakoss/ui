@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Tag, TagGroup } from '@oakoss/ui/components/ui/data/tag-group';
 import { useState } from 'react';
 import { expect, userEvent } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
+
+import preview from '../../.storybook/preview';
 
 type Item = { id: string; name: string };
 
@@ -28,19 +28,15 @@ function Removable() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   component: Removable,
   title: 'Data/TagGroup/Remove',
-} satisfies Meta<typeof Removable>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // onRemove adds a remove button to each tag, named by React Aria with the
 // tag's text, and Delete removes the focused tag. Once the last is gone,
 // focus lands on the list, which shows the outline and the empty label.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Remove News' }));
     await expect(canvas.queryByRole('row', { name: 'News' })).toBeNull();
@@ -53,11 +49,11 @@ export const Default: Story = {
     await expect(getComputedStyle(list).outlineStyle).toBe('solid');
     await expect(list).toHaveTextContent('No tags');
   },
-};
+});
 
 // The remove button fills the tag's height at its end: a 24px target that
 // meets WCAG 2.2 AA without overlapping the next tag.
-export const Target: Story = {
+export const Target = meta.story({
   play: async ({ canvas }) => {
     const tag = canvas.getByRole('row', { name: 'News' });
     const button = canvas
@@ -67,10 +63,10 @@ export const Target: Story = {
     await expect(button.height).toBe(24);
     await expect(button.right).toBe(innerEdges(tag).right);
   },
-};
+});
 
 // In a right-to-left locale the remove button sits at the tag's left end.
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   globals: { locale: 'ar-EG' },
   play: async ({ canvas }) => {
     const tag = canvas.getByRole('row', { name: 'News' });
@@ -79,10 +75,10 @@ export const RightToLeft: Story = {
       innerEdges(tag).left,
     );
   },
-};
+});
 
 // Keyboard focus draws the outline on a tag and on its remove button.
-export const Focus: Story = {
+export const Focus = meta.story({
   play: async ({ canvas }) => {
     await userEvent.tab();
     const tag = canvas.getByRole('row', { name: 'News' });
@@ -93,10 +89,10 @@ export const Focus: Story = {
     await expect(remove).toHaveFocus();
     await expect(getComputedStyle(remove).outlineStyle).toBe('solid');
   },
-};
+});
 
 // The remove button tints on hover and more on press.
-export const Tint: Story = {
+export const Tint = meta.story({
   play: async ({ canvas }) => {
     const remove = canvas.getByRole('button', { name: 'Remove News' });
     delete remove.dataset.hovered;
@@ -112,7 +108,7 @@ export const Tint: Story = {
     await expect(pressed).not.toBe(rest);
     await expect(pressed).not.toBe(hovered);
   },
-};
+});
 
 // An element's box inside its border.
 function innerEdges(element: HTMLElement) {

@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { parseTime, type Time } from '@internationalized/date';
 import {
   DateFieldGroup,
@@ -9,21 +7,19 @@ import { FieldLabel } from '@oakoss/ui/components/ui/inputs/field';
 import { TimeField } from '@oakoss/ui/components/ui/inputs/time-field';
 import { expect, userEvent } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
+
 const SingleTimeField = TimeField<Time>;
 
-const meta = {
+const meta = preview.meta({
   args: { className: 'w-60', label: 'Start time' },
   component: SingleTimeField,
   title: 'Inputs/Time Field',
-} satisfies Meta<typeof SingleTimeField>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The same segmented input as Date Field, one named group with hour, minute
 // and, in a 12-hour locale, the day period.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const group = canvas.getByRole('group', { name: 'Start time' });
     await expect(group).toHaveAttribute('data-slot', 'date-input');
@@ -40,11 +36,11 @@ export const Default: Story = {
       canvas.getByRole('spinbutton', { name: /^AM\/PM/u }),
     ).toHaveTextContent('PM');
   },
-};
+});
 
 // A time starts with an invisible bidi mark, so clicking an addon skips it
 // and focuses the hour.
-export const Decorations: Story = {
+export const Decorations = meta.story({
   args: { end: 'local', start: 'At' },
   play: async ({ canvas }) => {
     const hour = canvas.getByRole('spinbutton', { name: /^hour/u });
@@ -52,9 +48,9 @@ export const Decorations: Story = {
     await userEvent.click(canvas.getByText('At'));
     await expect(hour).toHaveFocus();
   },
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   play: async ({ canvas }) => {
     const heights = ['Small', 'Large'].map(
       (name) =>
@@ -71,10 +67,10 @@ export const Sizes: Story = {
       <SingleTimeField label="Large" size="lg" />
     </div>
   ),
-};
+});
 
 // Children replace the layout, built from Date Field's parts.
-export const Composition: Story = {
+export const Composition = meta.story({
   args: { children: undefined, label: undefined },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('group', { name: 'Start' })).toBeVisible();
@@ -88,10 +84,10 @@ export const Composition: Story = {
       </DateFieldGroup>
     </SingleTimeField>
   ),
-};
+});
 
 // A 24-hour locale drops the day period; hourCycle forces either cycle.
-export const HourCycle: Story = {
+export const HourCycle = meta.story({
   args: { defaultValue: parseTime('21:30') },
   globals: { locale: 'en-GB' },
   play: async ({ canvas }) => {
@@ -116,20 +112,20 @@ export const HourCycle: Story = {
       />
     </div>
   ),
-};
+});
 
 // granularity adds seconds.
-export const Seconds: Story = {
+export const Seconds = meta.story({
   args: { defaultValue: parseTime('09:30:15'), granularity: 'second' },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('spinbutton', { name: /^second/u }),
     ).toHaveTextContent('15');
   },
-};
+});
 
 // The form gets the ISO time from a hidden input named by `name`.
-export const FormValue: Story = {
+export const FormValue = meta.story({
   args: { defaultValue: parseTime('09:30'), name: 'start' },
   play: async ({ canvasElement }) => {
     const form = canvasElement.querySelector('form');
@@ -141,13 +137,13 @@ export const FormValue: Story = {
       <SingleTimeField {...args} />
     </form>
   ),
-};
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: { errorMessage: 'Pick a time in opening hours.', isInvalid: true },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('spinbutton', { name: /^hour/u }),
     ).toHaveAccessibleDescription('Pick a time in opening hours.');
   },
-};
+});

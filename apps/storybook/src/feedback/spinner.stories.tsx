@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   type IconResolver,
   IconResolverContext,
@@ -8,13 +6,9 @@ import { Spinner } from '@oakoss/ui/components/ui/feedback/spinner';
 import { Button } from 'react-aria-components';
 import { expect } from 'storybook/test';
 
-const meta = { component: Spinner, title: 'Feedback/Spinner' } satisfies Meta<
-  typeof Spinner
->;
+import preview from '../../.storybook/preview';
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview.meta({ component: Spinner, title: 'Feedback/Spinner' });
 
 function icon() {
   const element = document.querySelector('[data-slot=spinner] svg');
@@ -29,7 +23,7 @@ function spinner() {
 }
 
 // An indeterminate progress bar named "Loading", with a spinning icon.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const element = canvas.getByRole('progressbar', { name: 'Loading' });
     await expect(element).not.toHaveAttribute('aria-valuenow');
@@ -38,33 +32,33 @@ export const Default: Story = {
     // Its box grows as it turns.
     await expect(getComputedStyle(icon()).width).toBe('16px');
   },
-};
+});
 
-export const Label: Story = {
+export const Label = meta.story({
   args: { label: 'Saving changes' },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('progressbar', { name: 'Saving changes' }),
     ).toBeVisible();
   },
-};
+});
 
 // An empty label falls back to "Loading" rather than leaving it unnamed.
-export const EmptyLabel: Story = {
+export const EmptyLabel = meta.story({
   args: { label: '' },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('progressbar', { name: 'Loading' }),
     ).toBeVisible();
   },
-};
+});
 
 // The spinner hides its icon itself, even from an icon library that doesn't.
 const bareIcon: IconResolver = (_names, props) => (
   <svg viewBox="0 0 24 24" {...props} />
 );
 
-export const HiddenIcon: Story = {
+export const HiddenIcon = meta.story({
   play: async ({ canvas }) => {
     await expect(icon()).toHaveAttribute('aria-hidden', 'true');
     await expect(
@@ -76,9 +70,9 @@ export const HiddenIcon: Story = {
       <Spinner {...args} />
     </IconResolverContext>
   ),
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   play: async ({ canvas }) => {
     const spinners = canvas.getAllByRole('progressbar');
     await expect(spinners.map((element) => element.dataset.size)).toEqual([
@@ -100,10 +94,10 @@ export const Sizes: Story = {
       <Spinner label="Large" size="lg" />
     </div>
   ),
-};
+});
 
 // A span, so it stays inside a paragraph or a button, in line with the text.
-export const Inline: Story = {
+export const Inline = meta.story({
   play: async ({ canvas }) => {
     const paragraph = canvas.getByText(/Saving/u);
     await expect(paragraph.tagName).toBe('P');
@@ -124,10 +118,10 @@ export const Inline: Story = {
       </Button>
     </div>
   ),
-};
+});
 
 // The spinner takes its color from the text around it.
-export const CurrentColor: Story = {
+export const CurrentColor = meta.story({
   play: async ({ canvasElement }) => {
     const wrapper = canvasElement.querySelector('.text-primary');
     if (!wrapper) throw new Error('No wrapper');
@@ -140,10 +134,10 @@ export const CurrentColor: Story = {
       <Spinner />
     </div>
   ),
-};
+});
 
 // A consumer's class wins over the base class it conflicts with.
-export const ClassName: Story = {
+export const ClassName = meta.story({
   args: { className: 'flex text-destructive' },
   play: async () => {
     const style = getComputedStyle(spinner());
@@ -152,4 +146,4 @@ export const ClassName: Story = {
     await expect(style.color).not.toBe(getComputedStyle(document.body).color);
   },
   tags: ['dark'],
-};
+});

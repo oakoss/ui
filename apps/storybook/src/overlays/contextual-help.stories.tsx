@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentProps } from 'react';
 
 import { FieldLabel } from '@oakoss/ui/components/ui/inputs/field';
@@ -19,6 +18,7 @@ import {
 } from 'react-aria-components';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { closed } from './dialog-demo';
 import { settled } from './overlay-test';
 
@@ -42,14 +42,12 @@ function Demo(props: DemoProps) {
   );
 }
 
-const meta = {
-  render: (args) => <Demo {...args} />,
-  title: 'Overlays/ContextualHelp',
-} satisfies Meta<DemoProps>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview
+  .type<{ args: DemoProps }>()
+  .meta({
+    render: (args) => <Demo {...args} />,
+    title: 'Overlays/ContextualHelp',
+  });
 
 function iconScale(button: HTMLElement) {
   const svg = button.querySelector('svg');
@@ -71,7 +69,7 @@ async function settledPanel() {
 
 // A ghost icon button named "Help" opens a popover named by its title, below
 // and aligned to the button's start edge.
-export const Default: Story = {
+export const Default = meta.story({
   args: { defaultOpen: true },
   play: async () => {
     const button = screen.getByRole('button', { name: 'Help' });
@@ -89,25 +87,25 @@ export const Default: Story = {
     await expect(Math.abs(box.left - buttonBox.left)).toBeLessThan(1);
     await expect(Math.abs(box.top - buttonBox.bottom - 8)).toBeLessThan(1);
   },
-};
+});
 
-export const Info: Story = {
+export const Info = meta.story({
   args: { variant: 'info' },
   play: async () => {
     const button = screen.getByRole('button', { name: 'Information' });
     await expect(lucideIcon(button)).toContain('lucide-info');
   },
-};
+});
 
 // The labels are props, for translation.
-export const Labels: Story = {
+export const Labels = meta.story({
   args: { helpLabel: 'Aide' },
   play: async () => {
     await expect(screen.getByRole('button', { name: 'Aide' })).toBeVisible();
   },
-};
+});
 
-export const EscapeRestoresFocus: Story = {
+export const EscapeRestoresFocus = meta.story({
   play: async () => {
     const button = screen.getByRole('button', { name: 'Help' });
     await userEvent.click(button);
@@ -118,10 +116,10 @@ export const EscapeRestoresFocus: Story = {
       await expect(button).toHaveFocus();
     });
   },
-};
+});
 
 // In a right-to-left locale, start is the right edge.
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   args: { defaultOpen: true },
   globals: { locale: 'ar-EG' },
   play: async () => {
@@ -133,10 +131,10 @@ export const RightToLeft: Story = {
       Math.abs(box.right - button.getBoundingClientRect().right),
     ).toBeLessThan(1);
   },
-};
+});
 
 // A consumer's crossOffset reaches the popover.
-export const CrossOffset: Story = {
+export const CrossOffset = meta.story({
   args: { crossOffset: 20, defaultOpen: true },
   play: async () => {
     const button = screen.getByRole('button', { name: 'Help' });
@@ -145,19 +143,19 @@ export const CrossOffset: Story = {
       Math.abs(box.left - button.getBoundingClientRect().left - 20),
     ).toBeLessThan(1);
   },
-};
+});
 
 // Hebrew uses the Latin "?", and the info icon has no direction.
-export const Hebrew: Story = {
+export const Hebrew = meta.story({
   globals: { locale: 'he-IL' },
   play: async () => {
     await expect(iconScale(screen.getByRole('button', { name: 'Help' }))).toBe(
       'none',
     );
   },
-};
+});
 
-export const InfoInArabic: Story = {
+export const InfoInArabic = meta.story({
   args: { variant: 'info' },
   globals: { locale: 'ar-EG' },
   play: async () => {
@@ -165,11 +163,11 @@ export const InfoInArabic: Story = {
       iconScale(screen.getByRole('button', { name: 'Information' })),
     ).toBe('none');
   },
-};
+});
 
 // Beside a field's label, not inside it, the field keeps its own name and the
 // label still focuses the input.
-export const BesideFieldLabel: Story = {
+export const BesideFieldLabel = meta.story({
   play: async () => {
     const input = screen.getByRole('textbox');
     await expect(input).toHaveAccessibleName('Workspace ID');
@@ -193,11 +191,11 @@ export const BesideFieldLabel: Story = {
       <Input />
     </TextField>
   ),
-};
+});
 
 // Inside a disabled field whose buttons take the field's props, the help
 // button stays enabled and opens its own popover.
-export const InsideDisabledNumberField: Story = {
+export const InsideDisabledNumberField = meta.story({
   play: async () => {
     const help = screen.getByRole('button', { name: 'Help' });
     await expect(help).toBeEnabled();
@@ -224,12 +222,12 @@ export const InsideDisabledNumberField: Story = {
       </AriaGroup>
     </AriaNumberField>
   ),
-};
+});
 
 // A 44px hit area around the small button, like every icon button.
-export const TargetSize: Story = {
+export const TargetSize = meta.story({
   play: async () => {
     const button = screen.getByRole('button', { name: 'Help' });
     await expect(getComputedStyle(button, '::after').minHeight).toBe('44px');
   },
-};
+});

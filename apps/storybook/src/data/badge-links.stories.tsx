@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { badgeStyles } from '@oakoss/ui/components/ui/data/badge';
 import { Button, Link } from 'react-aria-components';
 import { expect, userEvent } from 'storybook/test';
@@ -7,16 +5,12 @@ import { expect, userEvent } from 'storybook/test';
 import { colorOf, hoverOf, intents, rolesOf } from '#/data/badge-roles';
 import { setState } from '#/helpers/state';
 
-const meta = { component: Link, title: 'Data/Badge/Links' } satisfies Meta<
-  typeof Link
->;
+import preview from '../../.storybook/preview';
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview.meta({ component: Link, title: 'Data/Badge/Links' });
 
 // A solid badge link swaps to its intent's hover fill on hover and press.
-export const SolidStates: Story = {
+export const SolidStates = meta.story({
   play: async ({ canvas }) => {
     for (const intent of intents) {
       const link = canvas.getByRole('link', { name: intent });
@@ -42,12 +36,12 @@ export const SolidStates: Story = {
       ))}
     </div>
   ),
-};
+});
 
 // Soft and outline badge links keep their fill and tint it with a state
 // layer, stronger when pressed than hovered. An outline link keeps its
 // intent's border.
-export const LayerStates: Story = {
+export const LayerStates = meta.story({
   play: async ({ canvas }) => {
     for (const variant of ['soft', 'outline'] as const) {
       const link = canvas.getByRole('link', { name: variant });
@@ -73,10 +67,10 @@ export const LayerStates: Story = {
       <Link className={badgeStyles({ variant: 'outline' })}>outline</Link>
     </div>
   ),
-};
+});
 
 // A disabled badge link fades and takes no pointer events.
-export const Disabled: Story = {
+export const Disabled = meta.story({
   play: async ({ canvas }) => {
     const style = getComputedStyle(canvas.getByRole('link'));
     await expect(style.opacity).toBe('0.5');
@@ -87,10 +81,10 @@ export const Disabled: Story = {
       Docs
     </Link>
   ),
-};
+});
 
 // Keyboard focus draws the ring; the 20px badge gets a 44×44 pointer target.
-export const FocusAndTarget: Story = {
+export const FocusAndTarget = meta.story({
   play: async ({ canvas }) => {
     const link = canvas.getByRole('link', { name: 'Docs' });
     await userEvent.tab();
@@ -104,11 +98,11 @@ export const FocusAndTarget: Story = {
     );
   },
   render: () => <Link className={badgeStyles()}>Docs</Link>,
-};
+});
 
 // targetSize: false drops the pointer target, for badges that sit closer
 // than 44px apart.
-export const WithoutTargetSize: Story = {
+export const WithoutTargetSize = meta.story({
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button', { name: 'Remove filter' });
     await expect(getComputedStyle(button, '::after').position).not.toBe(
@@ -120,4 +114,4 @@ export const WithoutTargetSize: Story = {
       Remove filter
     </Button>
   ),
-};
+});

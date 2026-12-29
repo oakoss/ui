@@ -206,7 +206,10 @@ function stories(text) {
       if (isExported) names.push(declaration.name.text);
       if (declaration.name.text !== 'meta') continue;
       let value = declaration.initializer;
-      if (value !== undefined && ts.isSatisfiesExpression(value)) {
+      // preview.meta({ … }), or a base capture's { … } satisfies Meta.
+      if (value !== undefined && ts.isCallExpression(value)) {
+        [value] = value.arguments;
+      } else if (value !== undefined && ts.isSatisfiesExpression(value)) {
         value = value.expression;
       }
       if (value === undefined || !ts.isObjectLiteralExpression(value)) continue;

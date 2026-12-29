@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import * as Icon from '@oakoss/ui/components/icons';
 import {
   TextareaField,
@@ -7,19 +5,17 @@ import {
 } from '@oakoss/ui/components/ui/inputs/text-field';
 import { expect, userEvent } from 'storybook/test';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   args: { label: 'Weight' },
   component: TextField,
   title: 'Inputs/Text Field/Decorations',
-} satisfies Meta<typeof TextField>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // Text inside the border describes the input, read after the description, so
 // a screen reader hears the unit too.
-export const Text: Story = {
+export const Text = meta.story({
   args: { description: 'Your weight today.', end: 'kg', start: '≈' },
   play: async ({ canvas }) => {
     const input = canvas.getByRole('textbox', { name: 'Weight' });
@@ -28,10 +24,10 @@ export const Text: Story = {
     await userEvent.click(canvas.getByText('kg'));
     await expect(input).toHaveFocus();
   },
-};
+});
 
 // start sits before the input and end after it, and numbers count as text.
-export const Placement: Story = {
+export const Placement = meta.story({
   args: { end: 100, label: 'Budget', start: '$' },
   play: async ({ canvas }) => {
     const input = canvas.getByRole('textbox', { name: 'Budget' });
@@ -44,31 +40,31 @@ export const Placement: Story = {
       canvas.getByText('100').getBoundingClientRect().left,
     ).toBeGreaterThan(box.right - 0.1);
   },
-};
+});
 
 // An element is decoration: it adds nothing to the description.
-export const Element: Story = {
+export const Element = meta.story({
   args: { label: 'Search', start: <Icon.Search aria-hidden /> },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('textbox', { name: 'Search' }),
     ).not.toHaveAccessibleDescription();
   },
-};
+});
 
 // An element is decoration even when it has text of its own.
-export const ElementWithText: Story = {
+export const ElementWithText = meta.story({
   args: { end: <kbd>Ctrl K</kbd>, label: 'Search' },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('textbox', { name: 'Search' }),
     ).not.toHaveAccessibleDescription();
   },
-};
+});
 
 // A consumer's own aria-describedby stays alongside the decoration's, on
 // both fields.
-export const OwnDescribedBy: Story = {
+export const OwnDescribedBy = meta.story({
   args: { 'aria-describedby': 'weight-hint', end: 'kg' },
   play: async ({ canvas }) => {
     await expect(
@@ -85,20 +81,20 @@ export const OwnDescribedBy: Story = {
       <p id="weight-hint">Round to the nearest kilo.</p>
     </div>
   ),
-};
+});
 
 // Without decorations there's no group, and empty ones count as none.
-export const None: Story = {
+export const None = meta.story({
   args: { end: '', start: false },
   play: async ({ canvas }) => {
     const input = canvas.getByRole('textbox', { name: 'Weight' });
     await expect(input.closest('[data-slot=input-group]')).toBeNull();
     await expect(input).not.toHaveAccessibleDescription();
   },
-};
+});
 
 // The group takes the field's size.
-export const Size: Story = {
+export const Size = meta.story({
   args: { end: 'kg', size: 'lg' },
   play: async ({ canvas }) => {
     const group = canvas
@@ -106,10 +102,10 @@ export const Size: Story = {
       .closest('[data-slot=input-group]');
     await expect(group?.getBoundingClientRect().height).toBe(40);
   },
-};
+});
 
 // A textarea's decorations sit above and below it.
-export const Textarea: Story = {
+export const Textarea = meta.story({
   play: async ({ canvas }) => {
     const textarea = canvas.getByRole('textbox', { name: 'Message' });
     await expect(textarea).toHaveAccessibleDescription(
@@ -127,10 +123,10 @@ export const Textarea: Story = {
   render: () => (
     <TextareaField end="Sent as email" label="Message" start="To: team" />
   ),
-};
+});
 
 // start alone still sits above the textarea.
-export const TextareaStartOnly: Story = {
+export const TextareaStartOnly = meta.story({
   play: async ({ canvas }) => {
     const textarea = canvas.getByRole('textbox', { name: 'Message' });
     await expect(
@@ -138,4 +134,4 @@ export const TextareaStartOnly: Story = {
     ).toBeLessThanOrEqual(textarea.getBoundingClientRect().top);
   },
   render: () => <TextareaField label="Message" start="To: team" />,
-};
+});

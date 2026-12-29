@@ -1,7 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { expect, screen, userEvent } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { closed, stayedOpen } from './dialog-demo';
 import {
   expectEdge,
@@ -10,18 +9,16 @@ import {
   type SheetDemoProps,
 } from './sheet-demo';
 
-const meta = {
-  args: { defaultOpen: true },
-  render: (args) => <SheetDemo {...args} />,
-  title: 'Overlays/Sheet',
-} satisfies Meta<SheetDemoProps>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview
+  .type<{ args: SheetDemoProps }>()
+  .meta({
+    args: { defaultOpen: true },
+    render: (args) => <SheetDemo {...args} />,
+    title: 'Overlays/Sheet',
+  });
 
 // The default side, end, is the right edge in a left-to-right page.
-export const Default: Story = {
+export const Default = meta.story({
   play: async () => {
     const { box, panel } = await expectEdge('right');
     const { dialog, overlay } = await settledPanel();
@@ -54,9 +51,9 @@ export const Default: Story = {
       ]),
     );
   },
-};
+});
 
-export const EscapeAndClose: Story = {
+export const EscapeAndClose = meta.story({
   args: { defaultOpen: false },
   play: async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Open filters' }));
@@ -67,26 +64,26 @@ export const EscapeAndClose: Story = {
     await userEvent.click(await screen.findByRole('button', { name: 'Done' }));
     await closed();
   },
-};
+});
 
-export const OutsideClickDismisses: Story = {
+export const OutsideClickDismisses = meta.story({
   play: async () => {
     const { overlay } = await settledPanel();
     await userEvent.click(overlay, { skipHover: true });
     await closed();
   },
-};
+});
 
-export const NotDismissable: Story = {
+export const NotDismissable = meta.story({
   args: { isDismissable: false },
   play: async () => {
     const { overlay } = await settledPanel();
     await userEvent.click(overlay, { skipHover: true });
     await stayedOpen(overlay);
   },
-};
+});
 
-export const CloseLabel: Story = {
+export const CloseLabel = meta.story({
   args: { closeLabel: 'Fermer' },
   play: async () => {
     await settledPanel();
@@ -94,20 +91,20 @@ export const CloseLabel: Story = {
       screen.getByRole('button', { name: 'Fermer' }),
     ).toHaveAttribute('data-slot', 'sheet-close');
   },
-};
+});
 
-export const WithoutCloseButton: Story = {
+export const WithoutCloseButton = meta.story({
   args: { showCloseButton: false },
   play: async () => {
     await settledPanel();
     await expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
     await expect(screen.getByRole('button', { name: 'Done' })).toBeVisible();
   },
-};
+});
 
 // Windows High Contrast drops the shadow, so the inner edge is a border it
 // repaints in a system color.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
   },
@@ -119,4 +116,4 @@ export const ForcedColors: Story = {
     await expect(style.borderLeftColor).not.toBe('rgba(0, 0, 0, 0)');
   },
   tags: ['forced-colors'],
-};
+});

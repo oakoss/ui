@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -8,7 +6,9 @@ import { expect } from 'storybook/test';
 
 import { contrast } from '#/helpers/color';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   args: { 'aria-label': 'Text style', selectionMode: 'multiple' },
   component: ToggleGroup,
   render: (args) => (
@@ -19,11 +19,7 @@ const meta = {
     </ToggleGroup>
   ),
   title: 'Inputs/Toggle Group/States',
-} satisfies Meta<typeof ToggleGroup>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function page() {
   return getComputedStyle(document.body).backgroundColor;
@@ -42,7 +38,7 @@ async function settled(name: string) {
 }
 
 // A selected item takes Toggle's solid fill, with readable text.
-export const Selected: Story = {
+export const Selected = meta.story({
   args: { defaultSelectedKeys: ['bold'] },
   play: async () => {
     const style = await settled('1');
@@ -54,11 +50,11 @@ export const Selected: Story = {
     await expect(off.backgroundColor).toBe('rgba(0, 0, 0, 0)');
   },
   tags: ['dark'],
-};
+});
 
 // Joined, two selected neighbors keep a page-colored line between them
 // rather than merging into one block.
-export const JoinedSelectedNeighbors: Story = {
+export const JoinedSelectedNeighbors = meta.story({
   args: {
     defaultSelectedKeys: ['bold', 'italic'],
     joined: true,
@@ -72,11 +68,11 @@ export const JoinedSelectedNeighbors: Story = {
     ).toBeGreaterThan(3);
   },
   tags: ['dark'],
-};
+});
 
 // Forced colors give a selected item the system's selection colors, and
 // joined neighbors stay apart by a text-colored border.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   args: {
     defaultSelectedKeys: ['bold', 'italic'],
     joined: true,
@@ -100,4 +96,4 @@ export const ForcedColors: Story = {
     ).toBeGreaterThan(3);
   },
   tags: ['forced-colors'],
-};
+});

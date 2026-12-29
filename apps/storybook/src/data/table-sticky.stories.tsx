@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   Table,
   TableBody,
@@ -14,9 +12,10 @@ import { tokenColor } from '#/helpers/color';
 import { part } from '#/helpers/parts';
 import { hoverReal } from '#/helpers/pointer';
 
+import preview from '../../.storybook/preview';
 import { cellOf, cue, InvoiceTable } from './table-demo';
 
-const meta = {
+const meta = preview.meta({
   args: {
     containerClassName: 'w-72 h-48',
     rows: 12,
@@ -25,11 +24,7 @@ const meta = {
   },
   component: InvoiceTable,
   title: 'Data/Table/Sticky',
-} satisfies Meta<typeof InvoiceTable>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function centerOf(element: Element) {
   const box = element.getBoundingClientRect();
@@ -49,7 +44,7 @@ function tint(id: string, column: number) {
 
 // With both sticky, the corner header stays over the column and the header
 // row, and body row headers scroll up under the header.
-export const Both: Story = {
+export const Both = meta.story({
   play: async ({ canvas }) => {
     const container = part('table-container');
     const corner = canvas.getByRole('columnheader', { name: 'Invoice' });
@@ -64,10 +59,10 @@ export const Both: Story = {
       container.getBoundingClientRect().top,
     );
   },
-};
+});
 
 // Scrolling back to the start hides both edge shadows again.
-export const ScrolledBack: Story = {
+export const ScrolledBack = meta.story({
   play: async ({ canvas }) => {
     const status = canvas.getByRole('columnheader', { name: 'Status' });
     const first = cellOf('INV001', 0);
@@ -78,10 +73,10 @@ export const ScrolledBack: Story = {
     await waitFor(() => expect(cue(first, '::before')).toBe(0));
     await waitFor(() => expect(cue(status, '::after')).toBe(0));
   },
-};
+});
 
 // A sticky cell keeps its row's tint: selected, striped and hovered.
-export const StickyCellTint: Story = {
+export const StickyCellTint = meta.story({
   args: { interactive: true, selected: 'INV002', striped: true },
   play: async () => {
     scrollTo({ left: 120 });
@@ -94,11 +89,11 @@ export const StickyCellTint: Story = {
     await waitFor(() => expect(tint('INV003', 0)).not.toBe(tint('INV001', 0)));
     await expect(tint('INV003', 0)).toBe(tint('INV003', 1));
   },
-};
+});
 
 // A first cell spanning several columns doesn't stick, so it never covers
 // the cells it spans past.
-export const SpanningFirstCell: Story = {
+export const SpanningFirstCell = meta.story({
   args: { containerClassName: 'w-48', rows: 2, stickyHeader: false },
   play: async ({ canvas }) => {
     const total = canvas.getByRole('rowheader', { name: 'Total' });
@@ -107,10 +102,10 @@ export const SpanningFirstCell: Story = {
     scrollTo({ left: 1000 });
     await waitFor(() => expect(centerOf(amount)).toBe(amount));
   },
-};
+});
 
 // The header sticks as a whole, so its rows keep their order when scrolled.
-export const MultiRowHeader: Story = {
+export const MultiRowHeader = meta.story({
   play: async ({ canvas }) => {
     const group = canvas.getByRole('columnheader', { name: 'Payment' });
     const status = canvas.getByRole('columnheader', { name: 'Status' });
@@ -125,11 +120,11 @@ export const MultiRowHeader: Story = {
     );
   },
   render: () => <PaymentsTable />,
-};
+});
 
 // Below a first cell spanning rows, the next row's first cell sits in the
 // second column, so it opts out of sticking rather than cover the corner.
-export const RowSpanningCorner: Story = {
+export const RowSpanningCorner = meta.story({
   play: async ({ canvas }) => {
     const corner = canvas.getByRole('columnheader', { name: 'Invoice' });
     const status = canvas.getByRole('columnheader', { name: 'Status' });
@@ -139,7 +134,7 @@ export const RowSpanningCorner: Story = {
     await expect(centerOf(corner)).toBe(corner);
   },
   render: () => <PaymentsTable containerClassName="h-40 w-48" />,
-};
+});
 
 function PaymentsTable({ containerClassName = 'h-40' }) {
   return (
@@ -175,16 +170,16 @@ function PaymentsTable({ containerClassName = 'h-40' }) {
 }
 
 // The edge shadow sits on the side the content scrolls in from.
-export const ShadowDirection: Story = {
+export const ShadowDirection = meta.story({
   globals: { locale: 'ar-EG' },
   play: async () => {
     const image = getComputedStyle(cellOf('INV001', 0), '::before');
     await expect(image.backgroundImage).toContain('to left');
   },
-};
+});
 
 // A nested table's shadows follow its own scrolling, not the outer table's.
-export const Nested: Story = {
+export const Nested = meta.story({
   play: async ({ canvasElement }) => {
     const [outer, inner] = canvasElement.querySelectorAll<HTMLElement>(
       '[data-slot=table-container]',
@@ -220,10 +215,10 @@ export const Nested: Story = {
       </TableBody>
     </Table>
   ),
-};
+});
 
 // The same holds for the header shadow when the outer table scrolls down.
-export const NestedHeader: Story = {
+export const NestedHeader = meta.story({
   play: async ({ canvas }) => {
     const outer = part('table-container');
     const innerHeader = canvas.getByRole('columnheader', { name: 'Inner' });
@@ -263,10 +258,10 @@ export const NestedHeader: Story = {
       </TableBody>
     </Table>
   ),
-};
+});
 
 // In forced colors the shadow is gone, so a border marks the column's edge.
-export const ForcedColorsEdge: Story = {
+export const ForcedColorsEdge = meta.story({
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
   },
@@ -279,4 +274,4 @@ export const ForcedColorsEdge: Story = {
     ).toBe('0px');
   },
   tags: ['forced-colors'],
-};
+});

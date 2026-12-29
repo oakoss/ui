@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   Meter,
   MeterLabel,
@@ -11,15 +9,13 @@ import { expect } from 'storybook/test';
 import { contrast, tokenColor } from '#/helpers/color';
 import { fillRatio, part } from '#/helpers/parts';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   args: { className: 'w-80', label: 'Storage', value: 40 },
   component: Meter,
   title: 'Feedback/Meter',
-} satisfies Meta<typeof Meter>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 const intents = [
   'primary',
@@ -31,7 +27,7 @@ const intents = [
 
 // The label prop renders the default layout: a meter named by its label, the
 // value formatted for the locale beside it, and a fill as wide as the value.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const meter = canvas.getByRole('meter', { name: 'Storage' });
     await expect(meter).toHaveAttribute('aria-valuenow', '40');
@@ -45,11 +41,11 @@ export const Default: Story = {
     await expect(track.height).toBe('6px');
     await expect(track.overflow).toBe('hidden');
   },
-};
+});
 
 // The label and value share a row above the track; the value sits at the
 // end, muted, in tabular digits.
-export const Layout: Story = {
+export const Layout = meta.story({
   play: async () => {
     const label = part('meter-label').getBoundingClientRect();
     const value = part('meter-value').getBoundingClientRect();
@@ -62,11 +58,11 @@ export const Layout: Story = {
     await expect(style.fontVariantNumeric).toBe('tabular-nums');
     await expect(style.color).toBe(tokenColor('--color-muted-foreground'));
   },
-};
+});
 
 // The fill follows the range; formatOptions and valueLabel set the text,
 // which is also the meter's aria-valuetext.
-export const Value: Story = {
+export const Value = meta.story({
   args: {
     formatOptions: { style: 'unit', unit: 'gigabyte' },
     maxValue: 256,
@@ -90,10 +86,10 @@ export const Value: Story = {
       />
     </div>
   ),
-};
+});
 
 // Without a label nothing mounts above the track; aria-label names the meter.
-export const WithoutLabel: Story = {
+export const WithoutLabel = meta.story({
   args: { 'aria-label': 'Storage', label: undefined },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('meter', { name: 'Storage' })).toBeVisible();
@@ -101,11 +97,11 @@ export const WithoutLabel: Story = {
     await expect(document.querySelector('[data-slot=meter-value]')).toBeNull();
     await expect(part('meter-track')).toBeVisible();
   },
-};
+});
 
 // Children replace the layout: here the track comes first, and the value
 // adds words around the formatted number.
-export const CustomLayout: Story = {
+export const CustomLayout = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('meter', { name: 'Storage' })).toBeVisible();
     await expect(part('meter-value')).toHaveTextContent('40% used');
@@ -123,12 +119,12 @@ export const CustomLayout: Story = {
       <MeterValue>{(text) => `${text} used`}</MeterValue>
     </Meter>
   ),
-};
+});
 
 // Each part takes className and its element's props; Meter's className can be
 // a function of the render props. A value that formats to nothing mounts
 // nothing.
-export const Parts: Story = {
+export const Parts = meta.story({
   play: async ({ canvas }) => {
     const meter = canvas.getByRole('meter', { name: 'Storage' });
     await expect(meter.getBoundingClientRect().width).toBe(288);
@@ -153,10 +149,10 @@ export const Parts: Story = {
       <MeterTrack className="h-2" id="storage-track" />
     </Meter>
   ),
-};
+});
 
 // A function child gets React Aria's render props.
-export const RenderProps: Story = {
+export const RenderProps = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByText('40 of 100 seats')).toBeVisible();
     await expect(fillRatio('meter')).toBe(0.4);
@@ -171,11 +167,11 @@ export const RenderProps: Story = {
       )}
     </Meter>
   ),
-};
+});
 
 // Each intent colors the fill with its text role, which stands 3:1 against
 // the track (WCAG 1.4.11) in light and dark.
-export const Intents: Story = {
+export const Intents = meta.story({
   play: async () => {
     const meters = document.querySelectorAll<HTMLElement>('[data-slot=meter]');
     await expect(meters).toHaveLength(intents.length);
@@ -200,11 +196,11 @@ export const Intents: Story = {
     </div>
   ),
   tags: ['dark'],
-};
+});
 
 // In a right-to-left locale the fill grows from the track's right end, and
 // the value sits at the row's left end.
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   globals: { locale: 'ar-EG' },
   play: async () => {
     fillRatio('meter');
@@ -216,21 +212,21 @@ export const RightToLeft: Story = {
       track.left,
     );
   },
-};
+});
 
 // The fill transitions only its width, so a new value slides rather than
 // jumps.
-export const ValueChange: Story = {
+export const ValueChange = meta.story({
   play: async () => {
     const style = getComputedStyle(part('meter-indicator'));
     await expect(style.transitionProperty).toBe('width');
     await expect(style.transitionDuration).toBe('0.3s');
   },
-};
+});
 
 // Forced colors repaint the track's fill as the page color, so the track
 // keeps a border, and the fill takes the system's highlight color.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
   },
@@ -245,4 +241,4 @@ export const ForcedColors: Story = {
     );
   },
   tags: ['forced-colors'],
-};
+});

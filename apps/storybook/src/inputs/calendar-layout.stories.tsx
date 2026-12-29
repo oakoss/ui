@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { CalendarDate } from '@internationalized/date';
 import * as Icon from '@oakoss/ui/components/icons';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
@@ -20,18 +18,16 @@ import { computedColor } from '#/helpers/color';
 import { freezeDate } from '#/helpers/date';
 import { setState } from '#/helpers/state';
 
+import preview from '../../.storybook/preview';
+
 const SingleCalendar = Calendar<CalendarDate>;
 
-const meta = {
+const meta = preview.meta({
   args: { 'aria-label': 'Delivery date' },
   beforeEach: () => freezeDate(new Date(2026, 0, 15, 12)),
   component: SingleCalendar,
   title: 'Inputs/Calendar/Layout',
-} satisfies Meta<typeof SingleCalendar>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 const onClear = fn<() => void>();
 const onReset = fn<() => void>();
@@ -46,7 +42,7 @@ function headings(canvas: HTMLElement) {
 // Each month shows its heading, while React Aria names the calendar with the
 // whole span; the steppers sit at the outer edges, and days a neighboring
 // month on screen repeats are hidden.
-export const TwoMonths: Story = {
+export const TwoMonths = meta.story({
   args: { visibleMonths: 2 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -75,11 +71,11 @@ export const TwoMonths: Story = {
     const trailing = february?.querySelector('[data-outside-visible-range]');
     await expect(trailing?.closest('td')).toBeVisible();
   },
-};
+});
 
 // The dropdown renders once however many months show, and keeps the years
 // within maxValue.
-export const MonthYearSelect: Story = {
+export const MonthYearSelect = meta.story({
   args: {
     heading: <CalendarMonthYearSelect visibleYears={20} />,
     maxValue: new CalendarDate(2027, 12, 31),
@@ -99,11 +95,11 @@ export const MonthYearSelect: Story = {
       expect(headings(canvasElement)).toContain('February 2027'),
     );
   },
-};
+});
 
 // Buttons in the heading and footer keep their own names and handlers rather
 // than taking a stepper slot.
-export const SlotButtons: Story = {
+export const SlotButtons = meta.story({
   args: {
     footer: <Button onPress={onClear}>Clear</Button>,
     heading: <Button onPress={onToday}>Today</Button>,
@@ -115,27 +111,27 @@ export const SlotButtons: Story = {
     await expect(onToday).toHaveBeenCalledOnce();
     await expect(onClear).toHaveBeenCalledOnce();
   },
-};
+});
 
-export const Japanese: Story = {
+export const Japanese = meta.story({
   globals: { locale: 'ja-JP' },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole('heading')).toHaveTextContent(
       '2026年1月',
     );
   },
-};
+});
 
 // German weeks start on Monday, so the grid opens on Monday, December 29.
-export const German: Story = {
+export const German = meta.story({
   globals: { locale: 'de-DE' },
   play: async ({ canvasElement }) => {
     const first = canvasElement.querySelector(':scope tbody td [role=button]');
     await expect(first).toHaveAccessibleName(/Montag, 29\. Dezember 2025/u);
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   globals: { locale: 'ar-EG' },
   play: async ({ canvasElement }) => {
     const previous = canvasElement.querySelector(
@@ -148,10 +144,10 @@ export const RightToLeft: Story = {
     await expect(getComputedStyle(previous).rotate).toBe('180deg');
     await expect(getComputedStyle(next).rotate).toBe('180deg');
   },
-};
+});
 
 // The hover layer tints a day in its own text color.
-export const Hover: Story = {
+export const Hover = meta.story({
   play: async ({ canvasElement }) => {
     const day = within(canvasElement).getByRole('button', {
       name: /January 20, 2026/u,
@@ -166,11 +162,11 @@ export const Hover: Story = {
     await expect(hovered).not.toBe(resting);
     await expect(hovered).not.toMatch(/rgba\(0, 0, 0, 0\) 0%/u);
   },
-};
+});
 
 // In High Contrast the selected day takes the system's selection colors, and
 // the hover layer stays off it.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   args: { defaultValue: new CalendarDate(2026, 1, 20) },
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
@@ -203,11 +199,11 @@ export const ForcedColors: Story = {
     );
   },
   tags: ['forced-colors'],
-};
+});
 
 // Children replace the layout with the exported parts. Buttons in the header
 // and anywhere else keep their own names and handlers, and the steppers page.
-export const CustomLayout: Story = {
+export const CustomLayout = meta.story({
   args: {
     children: (
       <>
@@ -238,11 +234,11 @@ export const CustomLayout: Story = {
       /February 2026/u,
     );
   },
-};
+});
 
 // A Button given a stepper slot in the header still pages, named by React
 // Aria, in place of the built-in one.
-export const OwnStepper: Story = {
+export const OwnStepper = meta.story({
   args: {
     children: (
       <>
@@ -265,11 +261,11 @@ export const OwnStepper: Story = {
       /February 2026/u,
     );
   },
-};
+});
 
 // Inside a popover, a footer Button keeps the dialog's close slot, which the
 // calendar's own button context hides.
-export const DialogClose: Story = {
+export const DialogClose = meta.story({
   parameters: { docsFrame: true },
   play: async () => {
     const dialog = await screen.findByRole('dialog', { name: 'Pick a date' });
@@ -291,12 +287,12 @@ export const DialogClose: Story = {
       </Popover>
     </PopoverTrigger>
   ),
-};
+});
 
 const onFix = fn<() => void>();
 
 // The error message renders a Button among its text.
-export const ErrorButton: Story = {
+export const ErrorButton = meta.story({
   args: {
     errorMessage: (
       <>
@@ -313,20 +309,20 @@ export const ErrorButton: Story = {
       within(error).getByRole('button', { name: 'Next weekday' }),
     ).toBeVisible();
   },
-};
+});
 
 // A Button in the error message keeps its own handler.
-export const ErrorButtonPress: Story = {
-  args: ErrorButton.args,
+export const ErrorButtonPress = meta.story({
+  args: ErrorButton.input.args,
   play: async ({ canvasElement }) => {
     await userEvent.click(
       within(canvasElement).getByRole('button', { name: 'Next weekday' }),
     );
     await expect(onFix).toHaveBeenCalledOnce();
   },
-};
+});
 
-export const RangeDialogClose: Story = {
+export const RangeDialogClose = meta.story({
   parameters: { docsFrame: true },
   play: DialogClose.play,
   render: () => (
@@ -344,11 +340,11 @@ export const RangeDialogClose: Story = {
       </Popover>
     </PopoverTrigger>
   ),
-};
+});
 
 // renderCell draws a day's contents in place of the today dot, and marks
 // today itself from isToday; React Aria still names the day by its date.
-export const RenderCell: Story = {
+export const RenderCell = meta.story({
   args: {
     renderCell: ({ formattedDate, isToday }) => (
       <span data-testid="price">
@@ -368,10 +364,10 @@ export const RenderCell: Story = {
     });
     await expect(within(other).getByTestId('price')).toHaveTextContent('16*');
   },
-};
+});
 
 // A disabled calendar disables its month and year dropdowns too.
-export const DisabledSelect: Story = {
+export const DisabledSelect = meta.story({
   args: { heading: <CalendarMonthYearSelect />, isDisabled: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -380,11 +376,11 @@ export const DisabledSelect: Story = {
     ).toBeDisabled();
     await expect(canvas.getByRole('button', { name: /year/iu })).toBeDisabled();
   },
-};
+});
 
 // The range calendar shares the layout: a footer Button keeps its handler and
 // the year dropdown keeps the month near maxValue.
-export const Range: Story = {
+export const Range = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: 'Clear' }));
@@ -405,4 +401,4 @@ export const Range: Story = {
       maxValue={new CalendarDate(2027, 12, 31)}
     />
   ),
-};
+});

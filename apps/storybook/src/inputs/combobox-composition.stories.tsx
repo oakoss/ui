@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { Key } from 'react-aria-components';
 
 import {
@@ -20,6 +19,7 @@ import {
 import { useState } from 'react';
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { openedList, OpenList } from './combobox-test';
 
 const FruitCombobox = Combobox<object>;
@@ -31,15 +31,11 @@ const fruits: Fruit[] = [
   { id: 'pear', name: 'Pear' },
 ];
 
-const meta = {
+const meta = preview.meta({
   args: { label: 'Fruit' },
   component: FruitCombobox,
   title: 'Inputs/Combobox/Composition',
-} satisfies Meta<typeof FruitCombobox>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 const produce = (
   <>
@@ -55,7 +51,7 @@ const produce = (
 );
 
 // Sections group options under a header and divide themselves.
-export const Sections: Story = {
+export const Sections = meta.story({
   args: { children: produce, end: <OpenList />, label: 'Produce' },
   parameters: { docsFrame: true },
   play: async () => {
@@ -63,12 +59,12 @@ export const Sections: Story = {
     const vegetables = within(list).getByRole('group', { name: 'Vegetables' });
     await expect(getComputedStyle(vegetables).borderTopWidth).toBe('1px');
   },
-};
+});
 
 // Typing filters across sections. The list opens by typing: opening it by the
 // button and then typing throws in React's dev build
 // (adobe/react-spectrum#9405).
-export const SectionsFilter: Story = {
+export const SectionsFilter = meta.story({
   args: { children: produce, label: 'Produce' },
   play: async ({ canvas }) => {
     const input = canvas.getByRole('combobox');
@@ -78,10 +74,10 @@ export const SectionsFilter: Story = {
     await userEvent.type(input, 'r');
     await expect(within(list).getAllByRole('option')).toHaveLength(1);
   },
-};
+});
 
 // An option's description describes it, and the chosen option is marked.
-export const ItemDescription: Story = {
+export const ItemDescription = meta.story({
   args: {
     children: (
       <>
@@ -111,11 +107,11 @@ export const ItemDescription: Story = {
       team.querySelector('[data-slot=combobox-item-indicator]'),
     ).toBeNull();
   },
-};
+});
 
 // In a custom layout with load-more, the list still takes its ComboBox's
 // items, and filters them.
-export const CustomLayoutLoadMore: Story = {
+export const CustomLayoutLoadMore = meta.story({
   parameters: { docsFrame: true },
   play: async () => {
     const { list } = await openedList();
@@ -141,7 +137,7 @@ export const CustomLayoutLoadMore: Story = {
       </ComboboxContent>
     </ComboboxRoot>
   ),
-};
+});
 
 function CountryCombobox({ isOpen = false }: { isOpen?: boolean }) {
   return (
@@ -165,18 +161,18 @@ function CountryCombobox({ isOpen = false }: { isOpen?: boolean }) {
 }
 
 // A custom layout composes the parts inside ComboboxRoot.
-export const CustomLayout: Story = {
+export const CustomLayout = meta.story({
   parameters: { docsFrame: true },
   play: async () => {
     const { list } = await openedList();
     await expect(within(list).getAllByRole('option')).toHaveLength(2);
   },
   render: () => <CountryCombobox isOpen />,
-};
+});
 
 // Typing filters the custom layout's list, and choosing an option fills the
 // input.
-export const CustomLayoutSelect: Story = {
+export const CustomLayoutSelect = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('combobox', { name: 'Country' });
     await userEvent.type(input, 'ca');
@@ -185,7 +181,7 @@ export const CustomLayoutSelect: Story = {
     await expect(input).toHaveValue('Canada');
   },
   render: () => <CountryCombobox />,
-};
+});
 
 const onChange = fn<(key: Key | null) => void>();
 const onSave = fn<() => void>();
@@ -233,7 +229,7 @@ function AddLabel() {
 // An option's action keeps the typed text and the option it chooses, by Enter
 // and by a press; one that chooses nothing leaves the list open. Tab leaves
 // without running it.
-export const ActionOption: Story = {
+export const ActionOption = meta.story({
   beforeEach: () => {
     onChange.mockClear();
     onSave.mockClear();
@@ -269,4 +265,4 @@ export const ActionOption: Story = {
     await expect(input).toHaveValue('Diary');
   },
   render: () => <AddLabel />,
-};
+});

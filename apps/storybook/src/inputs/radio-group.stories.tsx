@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
   RadioGroup,
@@ -15,9 +13,11 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
 
+import preview from '../../.storybook/preview';
+
 const onChange = fn<(value: string) => void>();
 
-const meta = {
+const meta = preview.meta({
   args: {
     children: (
       <>
@@ -36,15 +36,11 @@ const meta = {
   },
   component: RadioGroup,
   title: 'Inputs/RadioGroup',
-} satisfies Meta<typeof RadioGroup>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The group is named by its label, each option by its own, and an option's
 // description describes that option alone.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('radiogroup', { name: 'Plan' }),
@@ -56,11 +52,11 @@ export const Default: Story = {
       canvas.getByRole('radio', { name: 'Free' }),
     ).not.toHaveAccessibleDescription();
   },
-};
+});
 
 // Clicking an option's label selects it; arrow keys move the selection, and
 // Tab lands on the selected option.
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByText('Free'));
     await expect(canvas.getByRole('radio', { name: 'Free' })).toBeChecked();
@@ -68,11 +64,11 @@ export const Keyboard: Story = {
     await expect(canvas.getByRole('radio', { name: 'Team' })).toBeChecked();
     await expect(onChange.mock.calls).toEqual([['free'], ['team']]);
   },
-};
+});
 
 // The group's description and error describe the group, and its required
 // mark is hidden from the name.
-export const Validation: Story = {
+export const Validation = meta.story({
   args: {
     description: 'Billed monthly.',
     errorMessage: 'Choose a plan.',
@@ -101,16 +97,16 @@ export const Validation: Story = {
       ),
     ).toEqual(['field-label', 'field-description', 'field-error', undefined]);
   },
-};
+});
 
-export const Errors: Story = {
+export const Errors = meta.story({
   args: { errors: ['Choose a plan.'], isInvalid: true },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('radiogroup', { name: 'Plan' }),
     ).toHaveAccessibleDescription('Choose a plan.');
   },
-};
+});
 
 const joinErrors = (validation: ValidationResult) =>
   validation.validationErrors.join(' / ');
@@ -134,7 +130,7 @@ function Options() {
 // a Form or context, and leaves the radios unrequired, so a form still
 // submits. An optional or disabled group stays valid, and a group reports
 // only its own form's submit attempt, including one a native field stops.
-export const RequiredErrors: Story = {
+export const RequiredErrors = meta.story({
   play: async ({ canvas }) => {
     const groups = canvas.getAllByRole('radiogroup');
     const [
@@ -208,7 +204,7 @@ export const RequiredErrors: Story = {
       </Form>
     </div>
   ),
-};
+});
 
 function AriaGroups() {
   return (
@@ -259,7 +255,7 @@ function AriaGroups() {
 
 // An invalid group with no message renders no empty error element, which
 // would push the options down.
-export const InvalidNoMessage: Story = {
+export const InvalidNoMessage = meta.story({
   args: { isInvalid: true },
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole('radiogroup')).toHaveAttribute(
@@ -275,11 +271,11 @@ export const InvalidNoMessage: Story = {
       <Options />
     </RadioGroup>
   ),
-};
+});
 
 // Native validation shows nothing until a submit, then the radios' own
 // valueMissing, worded by requiredLabel.
-export const ErrorsOnSubmit: Story = {
+export const ErrorsOnSubmit = meta.story({
   play: async ({ canvas }) => {
     const [required, ownMessage] = canvas.getAllByRole('radiogroup');
     if (!required || !ownMessage) throw new Error('Missing groups');
@@ -306,12 +302,12 @@ export const ErrorsOnSubmit: Story = {
       <Button type="submit">Order</Button>
     </form>
   ),
-};
+});
 
 // A submit that finds the group filled flags nothing, so clearing the value
 // in state afterwards, as a form library's reset does, shows no error until
 // the next submit finds it empty.
-export const ClearedAfterSubmit: Story = {
+export const ClearedAfterSubmit = meta.story({
   play: async ({ canvas }) => {
     const group = canvas.getByRole('radiogroup');
     await userEvent.click(canvas.getByRole('radio', { name: 'Team' }));
@@ -323,7 +319,7 @@ export const ClearedAfterSubmit: Story = {
     await expect(group).toHaveAttribute('data-invalid', 'true');
   },
   render: () => <ClearedDemo />,
-};
+});
 
 function ClearedDemo() {
   const [value, setValue] = useState<null | string>(null);
@@ -349,7 +345,7 @@ function ClearedDemo() {
 
 // Aria validation doesn't stop the submit; a consumer's own error outranks the
 // group's report, and a blank requiredLabel falls back to the default.
-export const AriaSubmit: Story = {
+export const AriaSubmit = meta.story({
   play: async ({ canvas }) => {
     const [plain, consumer, blank] = canvas.getAllByRole('radiogroup');
     if (!plain || !consumer || !blank) throw new Error('Missing groups');
@@ -361,7 +357,7 @@ export const AriaSubmit: Story = {
     await expect(blank).toHaveAccessibleDescription('Select an option.');
   },
   render: () => <AriaSubmitDemo />,
-};
+});
 
 function AriaSubmitDemo() {
   const [submits, setSubmits] = useState(0);
@@ -397,7 +393,7 @@ function AriaSubmitDemo() {
 const groupRef = createRef<HTMLDivElement>();
 
 // A consumer's ref reaches the group's element alongside the group's own.
-export const RefForwarded: Story = {
+export const RefForwarded = meta.story({
   play: async ({ canvas }) => {
     await expect(groupRef.current).toBe(canvas.getByRole('radiogroup'));
   },
@@ -406,10 +402,10 @@ export const RefForwarded: Story = {
       <Options />
     </RadioGroup>
   ),
-};
+});
 
 // Horizontal lays the options out in a row, matching the arrow keys.
-export const Horizontal: Story = {
+export const Horizontal = meta.story({
   args: { orientation: 'horizontal' },
   play: async ({ canvas }) => {
     const [first, second] = canvas
@@ -420,10 +416,10 @@ export const Horizontal: Story = {
     );
     await expect(second?.left).toBeGreaterThan(first?.right ?? 0);
   },
-};
+});
 
 // Right to left, the arrow keys follow the reading direction.
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   args: { orientation: 'horizontal' },
   globals: { locale: 'ar-EG' },
   play: async ({ canvas }) => {
@@ -441,9 +437,9 @@ export const RightToLeft: Story = {
       ),
     );
   },
-};
+});
 
-export const DisabledItem: Story = {
+export const DisabledItem = meta.story({
   args: {
     children: (
       <>
@@ -459,4 +455,4 @@ export const DisabledItem: Story = {
     await userEvent.click(canvas.getByText('Team'), { pointerEventsCheck: 0 });
     await expect(canvas.getByRole('radio', { name: 'Team' })).not.toBeChecked();
   },
-};
+});

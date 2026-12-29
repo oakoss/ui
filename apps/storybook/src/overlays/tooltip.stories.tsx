@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { Dialog, DialogTitle } from '@oakoss/ui/components/ui/overlays/dialog';
 import {
@@ -10,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { Focusable } from 'react-aria-components';
 import { expect, fn, screen, userEvent, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   exitStarted,
   expectAfter,
@@ -26,18 +25,16 @@ import {
   type TooltipDemoProps,
 } from './tooltip-demo';
 
-const meta = {
-  render: (args) => <TooltipDemo {...args} />,
-  title: 'Overlays/Tooltip',
-} satisfies Meta<TooltipDemoProps>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview
+  .type<{ args: TooltipDemoProps }>()
+  .meta({
+    render: (args) => <TooltipDemo {...args} />,
+    title: 'Overlays/Tooltip',
+  });
 
 // Keyboard focus opens the tooltip at once, and the trigger is described by
 // it; Escape closes it and focus stays on the trigger.
-export const FocusOpensAtOnce: Story = {
+export const FocusOpensAtOnce = meta.story({
   play: async () => {
     await userEvent.tab();
     const trigger = screen.getByRole('button', { name: 'Save' });
@@ -51,12 +48,12 @@ export const FocusOpensAtOnce: Story = {
     });
     await expect(trigger).toHaveFocus();
   },
-};
+});
 
 // A trigger that isn't a React Aria control, such as a plain link, needs
 // Focusable. Ends with its tooltip open above a hover story, which fails if
 // withTooltipCooldown stops cooling the shared warm-up.
-export const FocusableTrigger: Story = {
+export const FocusableTrigger = meta.story({
   play: async () => {
     await userEvent.tab();
     const link = screen.getByRole('link', { name: 'Shortcuts' });
@@ -73,11 +70,11 @@ export const FocusableTrigger: Story = {
       </TooltipTrigger>
     </Centered>
   ),
-};
+});
 
 // Hover waits half a second to open and half a second to close, so passing
 // over a control doesn't flash its tooltip.
-export const HoverDelays: Story = {
+export const HoverDelays = meta.story({
   play: async () => {
     const trigger = screen.getByRole('button', { name: 'Save' });
     const hovered = await hoverFresh(trigger);
@@ -91,45 +88,45 @@ export const HoverDelays: Story = {
     await expectAfter(left, 500, () => exitStarted(tooltip));
     await leave(trigger, 'tooltip');
   },
-};
+});
 
 // Tooltips sit on the tooltip layer, above popovers and toasts.
-export const Layer: Story = {
+export const Layer = meta.story({
   args: { defaultOpen: true },
   play: async () => {
     const { tooltip } = await settledTooltip();
     await expect(getComputedStyle(tooltip).zIndex).toBe('1600');
   },
-};
+});
 
 // A consumer's z-index class or inline z-index wins over the layer.
-export const ZIndexOverride: Story = {
+export const ZIndexOverride = meta.story({
   args: { className: 'z-(--z-toast)', defaultOpen: true },
   play: async () => {
     const { tooltip } = await settledTooltip();
     await expect(getComputedStyle(tooltip).zIndex).toBe('1350');
   },
-};
+});
 
-export const StyleZIndex: Story = {
+export const StyleZIndex = meta.story({
   args: { defaultOpen: true, style: { zIndex: 1300 } },
   play: async () => {
     const { tooltip } = await settledTooltip();
     await expect(getComputedStyle(tooltip).zIndex).toBe('1300');
   },
-};
+});
 
-export const StyleFunction: Story = {
+export const StyleFunction = meta.story({
   args: { defaultOpen: true, style: () => ({ zIndex: 1300 }) },
   play: async () => {
     const { tooltip } = await settledTooltip();
     await expect(getComputedStyle(tooltip).zIndex).toBe('1300');
   },
-};
+});
 
 // A consumer's delay and offset reach React Aria. The delay is longer than the
 // default, so a dropped prop or a leftover warm-up opens too soon and fails.
-export const ConsumerDelay: Story = {
+export const ConsumerDelay = meta.story({
   args: { delay: 800 },
   play: async () => {
     const trigger = screen.getByRole('button', { name: 'Save' });
@@ -140,19 +137,19 @@ export const ConsumerDelay: Story = {
     );
     await leave(trigger, 'tooltip');
   },
-};
+});
 
-export const Offset: Story = {
+export const Offset = meta.story({
   args: { defaultOpen: true, offset: 4 },
   play: async () => {
     const { box, trigger } = await settledTooltip();
     await expect(Math.abs(trigger.top - box.bottom - 4)).toBeLessThan(1);
   },
-};
+});
 
 // Inside an open dialog the tooltip stays out of the content React Aria makes
 // inert, so screen readers and the pointer can still reach it.
-export const InsideDialog: Story = {
+export const InsideDialog = meta.story({
   parameters: { docsFrame: true },
   play: async () => {
     await screen.findByRole('dialog', { name: 'Layers' });
@@ -172,7 +169,7 @@ export const InsideDialog: Story = {
       </TooltipTrigger>
     </Dialog>
   ),
-};
+});
 
 // Lets a play function disable the trigger once it has seen the tooltip, so
 // no timer races a slow runner.
@@ -199,7 +196,7 @@ function DisablesOnCue() {
 }
 
 // Disabling the trigger closes an open tooltip while focus stays on it.
-export const DisableWhileOpen: Story = {
+export const DisableWhileOpen = meta.story({
   play: async () => {
     await userEvent.tab();
     await expect(await screen.findByRole('tooltip')).toBeInTheDocument();
@@ -214,11 +211,11 @@ export const DisableWhileOpen: Story = {
     await expect(screen.getByRole('button', { name: 'Save' })).toHaveFocus();
   },
   render: () => <DisablesOnCue />,
-};
+});
 
 // Disabling closes a tooltip that was hovered again during its close delay,
 // which React Aria reopens without animating.
-export const DisableAfterRehover: Story = {
+export const DisableAfterRehover = meta.story({
   play: async () => {
     const save = screen.getByRole('button', { name: 'Save' });
     await hoverFresh(save);
@@ -243,10 +240,10 @@ export const DisableAfterRehover: Story = {
     await leave(save, 'tooltip');
   },
   render: () => <DisablesOnCue />,
-};
+});
 
 // A controlled tooltip shows from isOpen and reports Escape.
-export const Controlled: Story = {
+export const Controlled = meta.story({
   args: { onOpenChange: fn<(isOpen: boolean) => void>() },
   parameters: { docsFrame: true },
   play: async ({ args }) => {
@@ -263,4 +260,4 @@ export const Controlled: Story = {
       </TooltipTrigger>
     </Centered>
   ),
-};
+});

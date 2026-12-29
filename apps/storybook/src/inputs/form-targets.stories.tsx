@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { Form } from '@oakoss/ui/components/ui/inputs/form';
 import {
@@ -13,13 +11,9 @@ import {
 import { useState } from 'react';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
-const meta = { component: Form, title: 'Inputs/Form/Targets' } satisfies Meta<
-  typeof Form
->;
+import preview from '../../.storybook/preview';
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview.meta({ component: Form, title: 'Inputs/Form/Targets' });
 
 const preventSubmit = (event: { preventDefault: () => void }) => {
   event.preventDefault();
@@ -37,7 +31,7 @@ const settle = async () => {
 
 // A textarea joined to the form by id counts, and a checked radio that is
 // disabled gives way to the first enabled one.
-export const OwnedAndDisabled: Story = {
+export const OwnedAndDisabled = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
     await waitFor(async () => {
@@ -74,14 +68,14 @@ export const OwnedAndDisabled: Story = {
       />
     </div>
   ),
-};
+});
 
 const page: { rerender?: () => void; setLate?: (isInvalid: boolean) => void } =
   {};
 
 // Once focus lands, the form waits for the next submit: neither a field
 // turning invalid later nor a re-render with an inline errors object moves it.
-export const NoRefocusWithoutSubmit: Story = {
+export const NoRefocusWithoutSubmit = meta.story({
   play: async ({ canvas }) => {
     const name = canvas.getByRole('textbox', { name: 'Name' });
     const save = canvas.getByRole('button', { name: 'Save' });
@@ -117,4 +111,4 @@ export const NoRefocusWithoutSubmit: Story = {
       </Form>
     );
   },
-};
+});

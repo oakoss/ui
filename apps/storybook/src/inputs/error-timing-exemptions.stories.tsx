@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   CheckboxGroup,
   CheckboxGroupItem,
@@ -10,13 +8,11 @@ import { TextField } from '@oakoss/ui/components/ui/inputs/text-field';
 import { CheckboxGroupContext, TextFieldContext } from 'react-aria-components';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
+
 // Errors the consumer or the server controls show at once, whatever the
 // field's errorTiming.
-const meta = { title: 'Inputs/Error timing/Exemptions' } satisfies Meta;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview.meta({ title: 'Inputs/Error timing/Exemptions' });
 
 const preventSubmit = (event: { preventDefault: () => void }) => {
   event.preventDefault();
@@ -30,7 +26,7 @@ function fieldsOf(canvasElement: HTMLElement) {
 
 // A server error from Form's validationErrors, under the field's name, or a
 // DateRangePicker's startName or endName.
-export const ServerErrors: Story = {
+export const ServerErrors = meta.story({
   play: async ({ canvasElement }) => {
     const fields = fieldsOf(canvasElement);
     await expect(fields).toHaveLength(3);
@@ -50,10 +46,10 @@ export const ServerErrors: Story = {
       <DateRangePicker endName="to" label="Return" startName="from" />
     </Form>
   ),
-};
+});
 
 // An isInvalid or name from a field's context counts as the consumer's own.
-export const FromContext: Story = {
+export const FromContext = meta.story({
   play: async ({ canvasElement }) => {
     const fields = fieldsOf(canvasElement);
     await expect(fields).toHaveLength(3);
@@ -80,4 +76,4 @@ export const FromContext: Story = {
       </CheckboxGroupContext>
     </Form>
   ),
-};
+});

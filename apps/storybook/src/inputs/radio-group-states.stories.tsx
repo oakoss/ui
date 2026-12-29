@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   RadioGroup,
   RadioGroupItem,
@@ -9,7 +7,9 @@ import { expect, fn, userEvent } from 'storybook/test';
 import { computedColor, contrast, tokenColor } from '#/helpers/color';
 import { part } from '#/helpers/parts';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   args: {
     'aria-label': 'Plan',
     children: (
@@ -21,11 +21,7 @@ const meta = {
   },
   component: RadioGroup,
   title: 'Inputs/RadioGroup/States',
-} satisfies Meta<typeof RadioGroup>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function dots() {
   return [
@@ -46,7 +42,7 @@ async function settle() {
 }
 
 // An unselected dot's border meets 3:1; a selected one is a thick ring.
-export const Dot: Story = {
+export const Dot = meta.story({
   args: { defaultValue: 'team' },
   play: async () => {
     const [free, team] = dots();
@@ -57,18 +53,18 @@ export const Dot: Story = {
     await expect(team?.borderTopWidth).toBe('4px');
   },
   tags: ['dark'],
-};
+});
 
-export const FocusRing: Story = {
+export const FocusRing = meta.story({
   play: async () => {
     await userEvent.tab();
     const [free] = dots();
     await expect(free?.outlineStyle).toBe('solid');
   },
-};
+});
 
 // A selected option that's invalid keeps the error color.
-export const InvalidSelected: Story = {
+export const InvalidSelected = meta.story({
   args: { defaultValue: 'team', isInvalid: true },
   play: async ({ canvasElement }) => {
     const [, team] = dots();
@@ -76,18 +72,18 @@ export const InvalidSelected: Story = {
       tokenColor('--color-destructive-text', canvasElement),
     );
   },
-};
+});
 
-export const TargetSize: Story = {
+export const TargetSize = meta.story({
   play: async () => {
     const area = getComputedStyle(part('radio-group-indicator'), '::after');
     await expect(area.minWidth).toBe('44px');
   },
-};
+});
 
 // Stacked options sit far enough apart that their hit areas only meet: a
 // point between two dots belongs to one of them, never both.
-export const TargetSpacing: Story = {
+export const TargetSpacing = meta.story({
   play: async () => {
     const [first, second] = [
       ...document.querySelectorAll('[data-slot=radio-group-indicator]'),
@@ -95,10 +91,10 @@ export const TargetSpacing: Story = {
     const pitch = (second?.top ?? 0) - (first?.top ?? 0);
     await expect(pitch).toBeGreaterThanOrEqual(44);
   },
-};
+});
 
 // In a row too, the last pixel of a label still belongs to its own option.
-export const TargetSpacingHorizontal: Story = {
+export const TargetSpacingHorizontal = meta.story({
   args: {
     children: (
       <>
@@ -121,9 +117,9 @@ export const TargetSpacingHorizontal: Story = {
       ).toBe(label);
     }
   },
-};
+});
 
-export const TargetSizeOff: Story = {
+export const TargetSizeOff = meta.story({
   args: { targetSize: false },
   play: async () => {
     const area = getComputedStyle(part('radio-group-indicator'), '::after');
@@ -132,7 +128,7 @@ export const TargetSizeOff: Story = {
       part('radio-group-item').getBoundingClientRect().height,
     ).toBeGreaterThanOrEqual(24);
   },
-};
+});
 
 function cards() {
   return (
@@ -152,7 +148,7 @@ function cards() {
 
 // A card selects from anywhere on it, its description included, and keeps
 // its option's name; the card shows focus and selection, not the dot.
-export const Card: Story = {
+export const Card = meta.story({
   args: { children: cards(), variant: 'card' },
   play: async ({ canvas, canvasElement }) => {
     const team = canvas.getByRole('radio', { name: 'Team' });
@@ -182,13 +178,13 @@ export const Card: Story = {
       getComputedStyle(part('radio-group-indicator'), '::after').minWidth,
     ).not.toBe('44px');
   },
-};
+});
 
 const onTerms = fn();
 
 // A link in a card's description stays a link, above the stretched label,
 // even nested in other text.
-export const CardLink: Story = {
+export const CardLink = meta.story({
   args: {
     children: (
       <RadioGroupItem
@@ -230,9 +226,9 @@ export const CardLink: Story = {
     await expect(onTerms).toHaveBeenCalledOnce();
     await expect(canvas.getByRole('radio', { name: 'Team' })).not.toBeChecked();
   },
-};
+});
 
-export const CardFocusRing: Story = {
+export const CardFocusRing = meta.story({
   args: { children: cards(), variant: 'card' },
   play: async () => {
     await userEvent.tab();
@@ -241,11 +237,11 @@ export const CardFocusRing: Story = {
     const [free] = dots();
     await expect(free?.outlineStyle).toBe('none');
   },
-};
+});
 
 // Forced colors keep both dots outlined and tell the selected one by its
 // thick ring.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   args: { defaultValue: 'team' },
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
@@ -263,11 +259,11 @@ export const ForcedColors: Story = {
     await expect(team?.borderTopColor).toBe(computedColor('Highlight'));
   },
   tags: ['forced-colors'],
-};
+});
 
 // Disabled dots turn GrayText, selected or not, as a native disabled
 // control's do; the selected one stays apart by its thick ring.
-export const ForcedColorsDisabled: Story = {
+export const ForcedColorsDisabled = meta.story({
   args: { defaultValue: 'team', isDisabled: true },
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
@@ -279,9 +275,9 @@ export const ForcedColorsDisabled: Story = {
     await expect(team?.borderTopWidth).toBe('4px');
   },
   tags: ['forced-colors'],
-};
+});
 
-export const ForcedColorsCard: Story = {
+export const ForcedColorsCard = meta.story({
   args: { children: cards(), defaultValue: 'team', variant: 'card' },
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
@@ -297,4 +293,4 @@ export const ForcedColorsCard: Story = {
     await expect(team?.borderTopColor).not.toBe(free?.borderTopColor);
   },
   tags: ['forced-colors'],
-};
+});

@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
   CheckboxGroup,
@@ -29,11 +27,9 @@ import {
 } from 'react-aria-components';
 import { expect, userEvent } from 'storybook/test';
 
-const meta = { title: 'Inputs/Value missing' } satisfies Meta;
+import preview from '../../.storybook/preview';
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview.meta({ title: 'Inputs/Value missing' });
 
 const preventSubmit = (event: { preventDefault: () => void }) => {
   event.preventDefault();
@@ -63,7 +59,7 @@ function rootOf(canvasElement: HTMLElement, slot: string) {
 // null value invalid, since it skips `validate` on null. Each field reports
 // its own valueMissing once a submit finds it empty, not before, and the
 // submit still goes through.
-export const RequiredAria: Story = {
+export const RequiredAria = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const roots = fields.map(([slot]) => rootOf(canvasElement, slot));
     for (const root of roots) {
@@ -77,7 +73,7 @@ export const RequiredAria: Story = {
     }
   },
   render: () => <RequiredForm />,
-};
+});
 
 function RequiredForm({
   validationBehavior = 'aria',
@@ -113,7 +109,7 @@ function RequiredForm({
 }
 
 // A read-only field reports nothing: its user can't fill it.
-export const ReadOnlySkipped: Story = {
+export const ReadOnlySkipped = meta.story({
   play: async ({ canvas, canvasElement }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
     const roots = canvasElement.querySelectorAll('[data-slot]');
@@ -155,11 +151,11 @@ export const ReadOnlySkipped: Story = {
       <Button type="submit">Save</Button>
     </Form>
   ),
-};
+});
 
 // Native validation blocks the submit and shows each field's own valueMissing,
 // worded by requiredLabel rather than the browser's message.
-export const RequiredNative: Story = {
+export const RequiredNative = meta.story({
   play: async ({ canvas, canvasElement }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
     await expect(canvas.getByText('Submitted 0')).toBeVisible();
@@ -170,11 +166,11 @@ export const RequiredNative: Story = {
     }
   },
   render: () => <RequiredForm validationBehavior="native" />,
-};
+});
 
 // isRequired from a field's context counts, as React Aria resolves it, and a
 // prop overrides it; a range missing one end is as empty as one missing both.
-export const RequiredFrom: Story = {
+export const RequiredFrom = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const range = rootOf(canvasElement, 'date-range-picker');
     const [startMonth] = range.querySelectorAll('[role="spinbutton"]');
@@ -208,11 +204,11 @@ export const RequiredFrom: Story = {
       <Button type="submit">Save</Button>
     </Form>
   ),
-};
+});
 
 // A multiple Select is empty with an empty list, and a Combobox that allows a
 // custom value is filled by typed text alone.
-export const EmptyKinds: Story = {
+export const EmptyKinds = meta.story({
   play: async ({ canvas, canvasElement }) => {
     await userEvent.type(canvas.getByRole('combobox', { name: 'Tag' }), 'new');
     // Closes the list, which hides the rest of the page while open.
@@ -240,11 +236,11 @@ export const EmptyKinds: Story = {
       <Button type="submit">Save</Button>
     </Form>
   ),
-};
+});
 
 // A formNoValidate submit, such as Save draft, is no attempt: it flags nothing,
 // and clears nothing an earlier attempt flagged.
-export const DraftSubmit: Story = {
+export const DraftSubmit = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const roots = ['select', 'checkbox-group'].map((slot) =>
       rootOf(canvasElement, slot),
@@ -282,4 +278,4 @@ export const DraftSubmit: Story = {
       </div>
     </Form>
   ),
-};
+});

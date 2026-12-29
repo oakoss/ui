@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
   FieldDescription,
@@ -10,22 +8,20 @@ import { useState } from 'react';
 import { Text } from 'react-aria-components';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
+
 // Storybook reads props from a component, not a generic one.
 const SingleSlider = Slider<number>;
 
-const meta = {
+const meta = preview.meta({
   args: { className: 'w-80', defaultValue: 40, label: 'Volume' },
   component: SingleSlider,
   title: 'Inputs/Slider/Description',
-} satisfies Meta<typeof SingleSlider>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // React Aria's Slider has no description slot; the slider links one to every
 // thumb, ahead of any description the consumer points at.
-export const Description: Story = {
+export const Description = meta.story({
   play: async ({ canvas }) => {
     for (const thumb of canvas.getAllByRole('slider')) {
       await expect(thumb).toHaveAccessibleDescription(
@@ -46,10 +42,10 @@ export const Description: Story = {
       <p id="volume-note">Changes save at once.</p>
     </>
   ),
-};
+});
 
 // A description that renders nothing mounts nothing to point at.
-export const EmptyDescription: Story = {
+export const EmptyDescription = meta.story({
   args: { description: <>{false}</> },
   play: async ({ canvas, canvasElement }) => {
     // React Aria writes the attribute even when empty.
@@ -61,7 +57,7 @@ export const EmptyDescription: Story = {
       canvasElement.querySelector('[data-slot=field-description]'),
     ).toBeNull();
   },
-};
+});
 
 function ToggledNote() {
   const [isShown, setIsShown] = useState(true);
@@ -80,7 +76,7 @@ function ToggledNote() {
 }
 
 // A description that unmounts takes its link with it.
-export const Unmounts: Story = {
+export const Unmounts = meta.story({
   play: async ({ canvas }) => {
     const thumb = canvas.getByRole('slider', { name: 'Volume' });
     await expect(thumb).toHaveAccessibleDescription(
@@ -90,10 +86,10 @@ export const Unmounts: Story = {
     await expect(thumb).toHaveAttribute('aria-describedby', '');
   },
   render: () => <ToggledNote />,
-};
+});
 
 // A description with its own id keeps it, and the thumbs point at that id.
-export const OwnId: Story = {
+export const OwnId = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('slider')).toHaveAccessibleDescription(
       'Applies to every speaker.',
@@ -112,7 +108,7 @@ export const OwnId: Story = {
       </FieldDescription>
     </Slider>
   ),
-};
+});
 
 function ChangingNoteId() {
   const [version, setVersion] = useState(1);
@@ -131,7 +127,7 @@ function ChangingNoteId() {
 }
 
 // A description whose id changes while mounted keeps its link.
-export const IdChanges: Story = {
+export const IdChanges = meta.story({
   play: async ({ canvas }) => {
     const thumb = canvas.getByRole('slider', { name: 'Volume' });
     await userEvent.click(canvas.getByRole('button', { name: 'Change id' }));
@@ -143,10 +139,10 @@ export const IdChanges: Story = {
     );
   },
   render: () => <ChangingNoteId />,
-};
+});
 
 // Text with no slot is plain text, not a description, and doesn't throw.
-export const PlainText: Story = {
+export const PlainText = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByText('Drag or use the arrow keys.')).toBeVisible();
     await expect(canvas.getByRole('slider')).toHaveAttribute(
@@ -161,4 +157,4 @@ export const PlainText: Story = {
       <Text>Drag or use the arrow keys.</Text>
     </Slider>
   ),
-};
+});

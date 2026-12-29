@@ -1,20 +1,16 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   TextareaField,
   TextField,
 } from '@oakoss/ui/components/ui/inputs/text-field';
 import { expect, userEvent } from 'storybook/test';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   args: { label: 'Bio' },
   component: TextareaField,
   title: 'Inputs/Textarea/Sizing',
-} satisfies Meta<typeof TextareaField>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // Keystrokes for that many lines of text.
 const lines = (count: number) =>
@@ -24,7 +20,7 @@ const lines = (count: number) =>
 
 // Three rows by default: the control height plus two more lines. A fixed box
 // below HTML's default of two rows still takes minRows.
-export const MinRows: Story = {
+export const MinRows = meta.story({
   play: async ({ canvas }) => {
     const heights = ['Default', 'One row', 'Five rows', 'Fixed one row'].map(
       (name) =>
@@ -40,10 +36,10 @@ export const MinRows: Story = {
       <TextareaField autoGrow={false} label="Fixed one row" minRows={1} />
     </div>
   ),
-};
+});
 
 // One row matches an Input of the same size, with its text on the same line.
-export const MatchesInput: Story = {
+export const MatchesInput = meta.story({
   play: async ({ canvas }) => {
     for (const size of ['sm', 'md', 'lg']) {
       const input = canvas.getByRole('textbox', { name: `Input ${size}` });
@@ -73,10 +69,10 @@ export const MatchesInput: Story = {
       ))}
     </div>
   ),
-};
+});
 
 // The box grows with its content up to maxRows, then scrolls.
-export const AutoGrow: Story = {
+export const AutoGrow = meta.story({
   args: { maxRows: 5 },
   play: async ({ canvas }) => {
     const textarea = canvas.getByRole('textbox', { name: 'Bio' });
@@ -87,20 +83,20 @@ export const AutoGrow: Story = {
     await expect(textarea.getBoundingClientRect().height).toBe(116);
     await expect(textarea.scrollHeight).toBeGreaterThan(textarea.clientHeight);
   },
-};
+});
 
 // Without maxRows the box keeps growing rather than scrolling.
-export const Unbounded: Story = {
+export const Unbounded = meta.story({
   play: async ({ canvas }) => {
     const textarea = canvas.getByRole('textbox', { name: 'Bio' });
     await userEvent.type(textarea, lines(12));
     await expect(getComputedStyle(textarea).maxHeight).toBe('none');
     await expect(textarea.getBoundingClientRect().height).toBe(256);
   },
-};
+});
 
 // Where auto-grow works, a drag would fix the height, so there's no handle.
-export const Resize: Story = {
+export const Resize = meta.story({
   play: async ({ canvas }) => {
     const resize = (name: string) =>
       getComputedStyle(canvas.getByRole('textbox', { name })).resize;
@@ -115,10 +111,10 @@ export const Resize: Story = {
       <TextareaField autoGrow={false} isDisabled label="Disabled" />
     </div>
   ),
-};
+});
 
 // Without auto-grow the box keeps its rows and scrolls.
-export const Fixed: Story = {
+export const Fixed = meta.story({
   args: { autoGrow: false },
   play: async ({ canvas }) => {
     const textarea = canvas.getByRole('textbox', { name: 'Bio' });
@@ -126,4 +122,4 @@ export const Fixed: Story = {
     await expect(textarea.getBoundingClientRect().height).toBe(76);
     await expect(textarea.scrollHeight).toBeGreaterThan(textarea.clientHeight);
   },
-};
+});

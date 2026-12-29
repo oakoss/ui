@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { Key } from 'react-aria-components';
 
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
@@ -8,13 +7,9 @@ import { TextField } from '@oakoss/ui/components/ui/inputs/text-field';
 import { useState } from 'react';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
-const meta = { component: Form, title: 'Inputs/Form/Submit' } satisfies Meta<
-  typeof Form
->;
+import preview from '../../.storybook/preview';
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview.meta({ component: Form, title: 'Inputs/Form/Submit' });
 
 const preventSubmit = (event: { preventDefault: () => void }) => {
   event.preventDefault();
@@ -46,7 +41,7 @@ const server: { setErrors?: (errors: Record<string, string>) => void } = {};
 // Errors that arrive after a submit, such as a server's, take focus, even
 // after a client error took it; errors that arrive without a submit, or after
 // the user has pressed a key, don't.
-export const ServerErrors: Story = {
+export const ServerErrors = meta.story({
   play: async ({ canvas }) => {
     const name = canvas.getByRole('textbox', { name: 'Name' });
     const fruit = canvas.getByRole('button', { name: /Fruit/u });
@@ -102,10 +97,10 @@ export const ServerErrors: Story = {
       </Form>
     );
   },
-};
+});
 
 // A form library's errors come a moment after the submit.
-export const LateErrors: Story = {
+export const LateErrors = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
     await waitFor(async () => {
@@ -135,13 +130,13 @@ export const LateErrors: Story = {
       </Form>
     );
   },
-};
+});
 
 const seen: { form?: HTMLFormElement | null } = {};
 
 // A function ref is new on every render; the submit's own re-render mustn't
 // restart the watch before the errors arrive.
-export const FunctionRef: Story = {
+export const FunctionRef = meta.story({
   play: async ({ canvas, canvasElement }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
     await waitFor(async () => {
@@ -178,14 +173,14 @@ export const FunctionRef: Story = {
       </Form>
     );
   },
-};
+});
 
 const handled: { count: number; finish?: () => void } = { count: 0 };
 
 // The same holds for a form handled by onSubmit that passes isPending, which
 // its plain submit Button follows. The blocked submit is no attempt either: an emptied required field stays
 // unflagged, and focus stays where the user is, off the invalid Code.
-export const NoSubmitWhilePendingHandler: Story = {
+export const NoSubmitWhilePendingHandler = meta.story({
   play: async ({ canvas, canvasElement }) => {
     handled.count = 0;
     const name = canvas.getByRole('textbox', { name: 'Name' });
@@ -253,14 +248,14 @@ export const NoSubmitWhilePendingHandler: Story = {
       </Form>
     );
   },
-};
+});
 
 const runningAction: { count: number; finish?: () => void } = { count: 0 };
 
 // A pending submit button turns into a plain button, so Enter in a lone text
 // field would submit again; the form waits for the first submit instead, one
 // sent from script included.
-export const NoSubmitWhilePending: Story = {
+export const NoSubmitWhilePending = meta.story({
   play: async ({ canvas, canvasElement }) => {
     runningAction.count = 0;
     const save = canvas.getByRole('button', { name: /^Save/u });
@@ -291,4 +286,4 @@ export const NoSubmitWhilePending: Story = {
       <Button type="submit">Save</Button>
     </Form>
   ),
-};
+});

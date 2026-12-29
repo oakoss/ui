@@ -107,6 +107,21 @@ describe('storyImages', () => {
     });
   });
 
+  test('reads the title from preview.meta', () => {
+    expect(
+      storyImages(
+        `
+        const meta = preview.type<{ args: Args }>().meta({
+          component: Toggle,
+          title: 'Inputs/Toggle',
+        });
+        export const Default = meta.story({ args: { title: 'Bold' } });
+      `,
+        'toggle.stories.tsx',
+      ),
+    ).toEqual({ 'inputs-toggle-default': 'Inputs/Toggle/Default' });
+  });
+
   test('throws without a literal meta title', () => {
     expect(() =>
       storyImages('const meta = { title: prefix + name };', 'a.stories.tsx'),

@@ -1,17 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Skeleton } from '@oakoss/ui/components/ui/feedback/skeleton';
 import { expect } from 'storybook/test';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   args: { className: 'h-4 w-48' },
   component: Skeleton,
   title: 'Feedback/Skeleton',
-} satisfies Meta<typeof Skeleton>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function skeleton() {
   const element = document.querySelector('[data-slot=skeleton]');
@@ -20,7 +16,7 @@ function skeleton() {
 }
 
 // Hidden from screen readers, filled with the muted color, and pulsing.
-export const Default: Story = {
+export const Default = meta.story({
   play: async () => {
     const element = skeleton();
     await expect(element).toHaveAttribute('aria-hidden', 'true');
@@ -31,10 +27,10 @@ export const Default: Story = {
     await expect(height).toBe(16);
     await expect(width).toBe(192);
   },
-};
+});
 
 // className sets the shape, over the default radius.
-export const Circle: Story = {
+export const Circle = meta.story({
   args: { className: 'size-10 rounded-full' },
   play: async () => {
     const element = skeleton();
@@ -42,11 +38,11 @@ export const Circle: Story = {
     await expect(Number(radius.replace('px', ''))).toBeGreaterThanOrEqual(20);
     await expect(element.getBoundingClientRect().width).toBe(40);
   },
-};
+});
 
 // Forced colors repaint the fill as the page color; the border keeps the
 // shape visible.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   play: async () => {
     await expect(matchMedia('(forced-colors: active)').matches).toBe(true);
     const style = getComputedStyle(skeleton());
@@ -55,11 +51,11 @@ export const ForcedColors: Story = {
     await expect(style.borderTopColor).not.toBe(style.backgroundColor);
   },
   tags: ['forced-colors'],
-};
+});
 
 // The region that's loading tells screen readers it's busy; the shapes inside
 // stay silent.
-export const LoadingRegion: Story = {
+export const LoadingRegion = meta.story({
   play: async ({ canvas }) => {
     const region = canvas.getByRole('region', { name: 'Profile' });
     await expect(region).toHaveAttribute('aria-busy', 'true');
@@ -74,4 +70,4 @@ export const LoadingRegion: Story = {
       </div>
     </section>
   ),
-};
+});

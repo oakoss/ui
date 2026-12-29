@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   Progress,
   ProgressTrack,
@@ -14,9 +12,10 @@ import { computedColor } from '#/helpers/color';
 import { valueUnderMedia } from '#/helpers/media';
 import { part } from '#/helpers/parts';
 
+import preview from '../../.storybook/preview';
 import { broken, photo, tree } from './file-field-demo';
 
-const meta = {
+const meta = preview.meta({
   args: {
     className: 'max-w-md',
     description: 'Scans and photographs of the record.',
@@ -24,13 +23,9 @@ const meta = {
   },
   component: FileField,
   title: 'Inputs/File Field',
-} satisfies Meta<typeof FileField>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button', { name: 'Photos Choose file' });
     await expect(button).toHaveAccessibleDescription(
@@ -41,10 +36,10 @@ export const Default: Story = {
     await expect(button).toHaveFocus();
     await expect(canvas.getAllByRole('button')).toHaveLength(1);
   },
-};
+});
 
 // A touch screen shows only the button.
-export const TouchOnly: Story = {
+export const TouchOnly = meta.story({
   play: async () => {
     const zone = part('file-field-drop-zone');
     const coarse = '(pointer: coarse)';
@@ -53,11 +48,11 @@ export const TouchOnly: Story = {
     if (!hint) throw new Error('No hint');
     await expect(valueUnderMedia(hint, coarse, 'display')).toBe('none');
   },
-};
+});
 
 // A photo previews; one the browser can't draw, and any other file, has an
 // icon.
-export const WithFiles: Story = {
+export const WithFiles = meta.story({
   args: { allowsMultiple: true, defaultValue: [photo, broken, tree] },
   play: async ({ canvas }) => {
     const [first, second, third] = canvas.getAllByRole('listitem');
@@ -70,9 +65,9 @@ export const WithFiles: Story = {
     await expect(third?.querySelector('.lucide-file')).toBeVisible();
     await expect(third).toHaveTextContent('bell-family.ged6 bytes');
   },
-};
+});
 
-export const LongName: Story = {
+export const LongName = meta.story({
   args: {
     className: 'max-w-64',
     defaultValue: [new File(['x'], `${'bell-family-'.repeat(8)}1910.ged`)],
@@ -81,9 +76,9 @@ export const LongName: Story = {
     const row = canvas.getByRole('listitem');
     await expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth);
   },
-};
+});
 
-export const Required: Story = {
+export const Required = meta.story({
   args: { isRequired: true },
   play: ({ canvas }) =>
     expect(
@@ -91,9 +86,9 @@ export const Required: Story = {
     ).toHaveAccessibleDescription(
       'Scans and photographs of the record. Required',
     ),
-};
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: { errorMessage: 'Add at least one photo.', isInvalid: true },
   play: ({ canvas }) =>
     expect(
@@ -101,18 +96,18 @@ export const Invalid: Story = {
     ).toHaveAccessibleDescription(
       'Scans and photographs of the record. Add at least one photo.',
     ),
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { defaultValue: [photo], isDisabled: true, name: 'photos' },
   play: async ({ canvas }) => {
     for (const button of canvas.getAllByRole('button'))
       await expect(button).toBeDisabled();
   },
-};
+});
 
 // The app's own row, for a file it's uploading.
-export const Uploading: Story = {
+export const Uploading = meta.story({
   args: {
     allowsMultiple: true,
     defaultValue: [photo, tree],
@@ -132,9 +127,9 @@ export const Uploading: Story = {
     expect(
       canvas.getByRole('progressbar', { name: 'Uploading bell-family.ged' }),
     ).toBeVisible(),
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   args: { allowsMultiple: true, defaultValue: [tree] },
   globals: { locale: 'ar-EG' },
   play: async ({ canvas }) => {
@@ -144,10 +139,10 @@ export const RightToLeft: Story = {
       .getBoundingClientRect();
     await expect(remove.left - row.left).toBeLessThan(row.right - remove.right);
   },
-};
+});
 
 // Forced colors drop the fill that marks a drop, so the border does.
-export const DropTargetInForcedColors: Story = {
+export const DropTargetInForcedColors = meta.story({
   play: async () => {
     const zone = part('file-field-drop-zone');
     const resting = getComputedStyle(zone).borderTopColor;
@@ -161,4 +156,4 @@ export const DropTargetInForcedColors: Story = {
     await expect(resting).not.toBe(computedColor('Highlight'));
   },
   tags: ['forced-colors'],
-};
+});

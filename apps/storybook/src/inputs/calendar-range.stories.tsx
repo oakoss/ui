@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { CalendarDate, isWeekend } from '@internationalized/date';
 import { RangeCalendar } from '@oakoss/ui/components/ui/inputs/calendar';
 import { expect, userEvent, within } from 'storybook/test';
@@ -8,18 +6,16 @@ import { computedColor, contrast, tokenColor } from '#/helpers/color';
 import { freezeDate } from '#/helpers/date';
 import { setState } from '#/helpers/state';
 
+import preview from '../../.storybook/preview';
+
 const DateRangeCalendar = RangeCalendar<CalendarDate>;
 
-const meta = {
+const meta = preview.meta({
   args: { 'aria-label': 'Trip dates' },
   beforeEach: () => freezeDate(new Date(2026, 0, 15, 12)),
   component: DateRangeCalendar,
   title: 'Inputs/Calendar/Range',
-} satisfies Meta<typeof DateRangeCalendar>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function cell(canvas: HTMLElement, label: RegExp) {
   return within(canvas).getByRole('button', { name: label });
@@ -39,7 +35,7 @@ function styles(element: HTMLElement) {
 }
 
 // The ends fill and the days between take the band, whose text meets 4.5:1.
-export const Selecting: Story = {
+export const Selecting = meta.story({
   play: async ({ canvasElement }) => {
     await userEvent.click(cell(canvasElement, /January 12, 2026/u));
     await userEvent.click(cell(canvasElement, /January 16, 2026/u));
@@ -59,10 +55,10 @@ export const Selecting: Story = {
     );
   },
   tags: ['dark'],
-};
+});
 
 // Moving focus after the first pick previews the range, as hovering does.
-export const KeyboardPreview: Story = {
+export const KeyboardPreview = meta.story({
   play: async ({ canvasElement }) => {
     await userEvent.tab();
     await userEvent.tab();
@@ -72,11 +68,11 @@ export const KeyboardPreview: Story = {
       tokenColor('--color-primary-subtle', canvasElement),
     );
   },
-};
+});
 
 // React Aria never selects days outside the month, but the band runs on
 // through the ones inside the range.
-export const OutsideDaysInRange: Story = {
+export const OutsideDaysInRange = meta.story({
   args: {
     defaultValue: {
       end: new CalendarDate(2026, 2, 3),
@@ -102,11 +98,11 @@ export const OutsideDaysInRange: Story = {
       tokenColor('--color-primary', canvasElement),
     );
   },
-};
+});
 
 // Unavailable days break a non-contiguous range's band, outside the month as
 // inside it.
-export const UnavailableInRange: Story = {
+export const UnavailableInRange = meta.story({
   args: {
     allowsNonContiguousRanges: true,
     defaultValue: {
@@ -130,9 +126,9 @@ export const UnavailableInRange: Story = {
       clear,
     );
   },
-};
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: {
     defaultValue: {
       end: new CalendarDate(2026, 1, 16),
@@ -154,11 +150,11 @@ export const Invalid: Story = {
     ).toBeVisible();
   },
   tags: ['dark'],
-};
+});
 
 // Outside days past maxValue stay off the band and unfilled, as in-month ones
 // do; React Aria won't select either.
-export const OutsideDaysPastMax: Story = {
+export const OutsideDaysPastMax = meta.story({
   args: {
     defaultValue: {
       end: new CalendarDate(2026, 2, 3),
@@ -177,11 +173,11 @@ export const OutsideDaysPastMax: Story = {
       clear,
     );
   },
-};
+});
 
 // An invalid range bands its unavailable days, as React Aria does inside the
 // month, so the outside ones leave no gap.
-export const InvalidRangeUnavailable: Story = {
+export const InvalidRangeUnavailable = meta.story({
   args: {
     defaultValue: {
       end: new CalendarDate(2026, 2, 3),
@@ -200,11 +196,11 @@ export const InvalidRangeUnavailable: Story = {
       band,
     );
   },
-};
+});
 
 // Across two months the band runs through each month's own days, while the
 // days a month repeats from its neighbor stay hidden.
-export const TwoMonths: Story = {
+export const TwoMonths = meta.story({
   args: {
     defaultValue: {
       end: new CalendarDate(2026, 2, 4),
@@ -222,11 +218,11 @@ export const TwoMonths: Story = {
     ].find((day) => day.textContent === '3');
     await expect(repeated?.closest('td')).not.toBeVisible();
   },
-};
+});
 
 // In High Contrast the band's fill is repainted, so it keeps a Highlight
 // border, and an invalid end takes Mark.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   args: {
     defaultValue: {
       end: new CalendarDate(2026, 1, 16),
@@ -263,4 +259,4 @@ export const ForcedColors: Story = {
     );
   },
   tags: ['forced-colors'],
-};
+});

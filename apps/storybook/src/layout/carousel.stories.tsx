@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
   Carousel,
@@ -15,6 +13,7 @@ import { expect, screen, userEvent, waitFor } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
 
+import preview from '../../.storybook/preview';
 import {
   CarouselDemo,
   exposed,
@@ -25,19 +24,15 @@ import {
   slides,
 } from './carousel-demo';
 
-const meta = {
+const meta = preview.meta({
   component: CarouselDemo,
   title: 'Layout/Carousel',
-} satisfies Meta<typeof CarouselDemo>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // A named carousel region of slides named "n of m"; only the slide on screen
 // is in the accessibility tree, Previous starts disabled, and nothing is
 // announced on load.
-export const Default: Story = {
+export const Default = meta.story({
   play: async () => {
     const region = screen.getByRole('region', { name: 'Photos' });
     await expect(region).toHaveAttribute('aria-roledescription', 'carousel');
@@ -49,10 +44,10 @@ export const Default: Story = {
     await expect(live()).toHaveRole('status');
     await expect(live()).toBeEmptyDOMElement();
   },
-};
+});
 
 // Next moves a slide on, and the live region says which.
-export const Step: Story = {
+export const Step = meta.story({
   play: async () => {
     await waitFor(() => expect(next()).toBeEnabled());
     await userEvent.click(next());
@@ -60,11 +55,11 @@ export const Step: Story = {
     await waitFor(() => expect(exposed()).toEqual([slides()[1]]));
     await expect(previous()).toBeEnabled();
   },
-};
+});
 
 // Right to left, the first slide starts on the right and Next sits at the
 // start of the line, pointing left.
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   globals: { locale: 'ar-EG' },
   play: async () => {
     await waitFor(() => expect(next()).toBeEnabled());
@@ -75,10 +70,10 @@ export const RightToLeft: Story = {
     await userEvent.click(next());
     await waitFor(() => expect(slideOffset(1, 'right')).toBeCloseTo(0, 0));
   },
-};
+});
 
 // Vertical, the buttons sit above and below.
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: { itemClassName: 'basis-full', orientation: 'vertical' },
   play: async () => {
     await waitFor(() => expect(next()).toBeEnabled());
@@ -92,22 +87,22 @@ export const Vertical: Story = {
     await userEvent.click(next());
     await waitFor(() => expect(live()).toHaveTextContent('Slide 2 of 5'));
   },
-};
+});
 
 // Several slides per view: each is exposed, and the announcement names the
 // slides on screen, whatever Embla steps by.
-export const SeveralPerView: Story = {
+export const SeveralPerView = meta.story({
   args: { count: 9, itemClassName: 'basis-1/3' },
   play: async () => {
     await waitFor(() => expect(exposed()).toHaveLength(3));
     await userEvent.click(next());
     await waitFor(() => expect(live()).toHaveTextContent('Slides 2 to 4 of 9'));
   },
-};
+});
 
 // Looping a view at a time, the slides on screen wrap, and the announcement
 // lists them in reading order.
-export const LoopAnnouncement: Story = {
+export const LoopAnnouncement = meta.story({
   args: {
     itemClassName: 'basis-1/3',
     opts: { align: 'start', loop: true, slidesToScroll: 'auto' },
@@ -119,11 +114,11 @@ export const LoopAnnouncement: Story = {
       expect(live()).toHaveTextContent('Slides 4, 5 and 1 of 5'),
     );
   },
-};
+});
 
 // Slides of uneven height, centered in the row, are announced left to
 // right.
-export const UnevenHeights: Story = {
+export const UnevenHeights = meta.story({
   play: async () => {
     await waitFor(() => expect(next()).toBeEnabled());
     await userEvent.click(next());
@@ -146,7 +141,7 @@ export const UnevenHeights: Story = {
       </Carousel>
     </div>
   ),
-};
+});
 
 // useCarousel has shadcn's shape, so a control of your own steps the
 // carousel and reads where it is.
@@ -159,7 +154,7 @@ function OwnNext() {
   );
 }
 
-export const OwnControls: Story = {
+export const OwnControls = meta.story({
   play: async () => {
     const own = await screen.findByRole('button', { name: 'Forward from 1' });
     await waitFor(() => expect(own).toBeEnabled());
@@ -172,7 +167,7 @@ export const OwnControls: Story = {
       <OwnNext />
     </CarouselDemo>
   ),
-};
+});
 
 // Removing slides clears the last announcement rather than reading a slide
 // that's gone.
@@ -192,7 +187,7 @@ function Shrinking() {
   );
 }
 
-export const SlidesRemoved: Story = {
+export const SlidesRemoved = meta.story({
   play: async () => {
     await waitFor(() => expect(next()).toBeEnabled());
     await userEvent.click(next());
@@ -204,29 +199,29 @@ export const SlidesRemoved: Story = {
     await waitFor(() => expect(live()).toBeEmptyDOMElement());
   },
   render: () => <Shrinking />,
-};
+});
 
 // Looping, neither button disables.
-export const Loop: Story = {
+export const Loop = meta.story({
   args: { opts: { loop: true } },
   play: async () => {
     await waitFor(() => expect(previous()).toBeEnabled());
     await expect(next()).toBeEnabled();
   },
-};
+});
 
 // Before Embla starts, as a server renders it, every slide is exposed and
 // both buttons are disabled.
-export const FirstFrame: Story = {
+export const FirstFrame = meta.story({
   play: async () => {
     const html = renderToString(<CarouselDemo />);
     await expect(html).not.toContain('inert');
     await expect(html.match(/disabled=""/gu)).toHaveLength(2);
   },
-};
+});
 
 // Forced colors repaint the buttons and keep the focus outline.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   play: async () => {
     await expect(matchMedia('(forced-colors: active)').matches).toBe(true);
     await waitFor(() => expect(next()).toBeEnabled());
@@ -238,4 +233,4 @@ export const ForcedColors: Story = {
     await expect(getComputedStyle(next()).outlineStyle).toBe('solid');
   },
   tags: ['forced-colors'],
-};
+});

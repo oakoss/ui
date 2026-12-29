@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { InputOTP } from '@oakoss/ui/components/ui/inputs/input-otp';
 import { useState } from 'react';
@@ -10,15 +8,13 @@ import { computedColor, tokenColor } from '#/helpers/color';
 import { valueUnderMedia } from '#/helpers/media';
 import { withReducedMotion } from '#/helpers/motion';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   args: { label: 'Verification code' },
   component: InputOTP,
   title: 'Inputs/Input OTP/States',
-} satisfies Meta<typeof InputOTP>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function firstSlot() {
   const slot = document.querySelector('[data-slot=input-otp-slot]');
@@ -31,13 +27,13 @@ function input() {
 }
 
 // The slot taking the next character draws the focus outline.
-export const Focused: Story = {
+export const Focused = meta.story({
   play: async () => {
     await userEvent.click(input());
     await expect(firstSlot()).toHaveAttribute('data-active', 'true');
     await expect(getComputedStyle(firstSlot()).outlineStyle).toBe('solid');
   },
-};
+});
 
 function active() {
   return [
@@ -46,7 +42,7 @@ function active() {
 }
 
 // The input's own keys move the active slot.
-export const Keys: Story = {
+export const Keys = meta.story({
   play: async () => {
     await userEvent.type(input(), '123');
     await expect(active()).toBe(3);
@@ -57,10 +53,10 @@ export const Keys: Story = {
     await userEvent.keyboard('{End}');
     await expect(active()).toBe(3);
   },
-};
+});
 
 // The caret blinks, and holds still under reduced motion.
-export const Caret: Story = {
+export const Caret = meta.story({
   play: async () => {
     input().focus();
     await waitFor(() =>
@@ -76,11 +72,11 @@ export const Caret: Story = {
       );
     });
   },
-};
+});
 
 // The description and error describe the input, which reports itself
 // invalid, and the slots take the invalid border.
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: {
     description: 'Enter the 6-digit code we sent.',
     errorMessage: 'That code has expired.',
@@ -95,18 +91,18 @@ export const Invalid: Story = {
       tokenColor('--color-destructive-text'),
     );
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { defaultValue: '12', isDisabled: true },
   play: async () => {
     await expect(input()).toBeDisabled();
     await expect(getComputedStyle(firstSlot()).opacity).toBe('0.5');
   },
-};
+});
 
 // A read-only code takes neither typing nor a paste.
-export const ReadOnly: Story = {
+export const ReadOnly = meta.story({
   args: { defaultValue: '12', isReadOnly: true },
   play: async () => {
     await userEvent.type(input(), '3');
@@ -114,12 +110,12 @@ export const ReadOnly: Story = {
     await userEvent.paste('987 654');
     await expect(input()).toHaveValue('12');
   },
-};
+});
 
 // A nonce reaches the style tag input-otp adds once per page, for sites
 // with a Content Security Policy. Chrome hides the attribute but keeps the
 // property.
-export const Nonce: Story = {
+export const Nonce = meta.story({
   args: { nonce: 'story-nonce' },
   beforeEach: () => {
     document.querySelector('#input-otp-style')?.remove();
@@ -131,16 +127,16 @@ export const Nonce: Story = {
       ).toBe('story-nonce'),
     );
   },
-};
+});
 
 // Slots grow to 44px where the pointer is coarse.
-export const TouchTarget: Story = {
+export const TouchTarget = meta.story({
   play: async () => {
     await expect(
       valueUnderMedia(firstSlot(), '(any-pointer: coarse)', 'width'),
     ).toBe('calc(var(--spacing) * 11)');
   },
-};
+});
 
 // In a form, the code submits under its name, a required field blocks an
 // empty submit, and a reset clears it.
@@ -167,7 +163,7 @@ function FormDemo() {
   );
 }
 
-export const InAForm: Story = {
+export const InAForm = meta.story({
   play: async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Verify' }));
     await expect(input()).toHaveAttribute('aria-invalid', 'true');
@@ -186,11 +182,11 @@ export const InAForm: Story = {
     await expect(firstSlot().textContent).toBe('');
   },
   render: () => <FormDemo />,
-};
+});
 
 // A paste the pattern rejects changes nothing, so an untouched required
 // field doesn't turn invalid, before or after it loses focus.
-export const RejectedPaste: Story = {
+export const RejectedPaste = meta.story({
   args: { isRequired: true },
   play: async () => {
     input().focus();
@@ -199,11 +195,11 @@ export const RejectedPaste: Story = {
     await userEvent.tab();
     await expect(input()).not.toHaveAttribute('aria-invalid');
   },
-};
+});
 
 // Forced colors keep the slot borders, gray a disabled field like a native
 // one, and keep the focus outline.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   args: { defaultValue: '12', isDisabled: true },
   play: async () => {
     await expect(matchMedia('(forced-colors: active)').matches).toBe(true);
@@ -215,9 +211,9 @@ export const ForcedColors: Story = {
     await expect(style.opacity).toBe('1');
   },
   tags: ['forced-colors'],
-};
+});
 
-export const ForcedColorsFocus: Story = {
+export const ForcedColorsFocus = meta.story({
   play: async () => {
     await userEvent.click(input());
     await expect(getComputedStyle(firstSlot()).outlineStyle).toBe('solid');
@@ -226,4 +222,4 @@ export const ForcedColorsFocus: Story = {
     );
   },
   tags: ['forced-colors'],
-};
+});

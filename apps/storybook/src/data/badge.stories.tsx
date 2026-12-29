@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import * as Icon from '@oakoss/ui/components/icons';
 import { Badge, badgeStyles } from '@oakoss/ui/components/ui/data/badge';
 import { Link } from 'react-aria-components';
@@ -9,19 +7,17 @@ import { colorOf, intents, rolesOf, variants } from '#/data/badge-roles';
 import { part } from '#/helpers/parts';
 import { hoverReal } from '#/helpers/pointer';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   args: { children: 'New' },
   component: Badge,
   title: 'Data/Badge',
-} satisfies Meta<typeof Badge>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // A plain span with no role, primary and solid by default. Counts keep their
 // width as digits change, and text stays on one line.
-export const Default: Story = {
+export const Default = meta.story({
   args: { children: '1,024 requests to the billing service' },
   play: async () => {
     const badge = part('badge');
@@ -39,11 +35,11 @@ export const Default: Story = {
       'absolute',
     );
   },
-};
+});
 
 // Each look takes its intent's roles; axe checks the contrast of each in
 // light and dark.
-export const Looks: Story = {
+export const Looks = meta.story({
   play: async () => {
     for (const intent of intents) {
       for (const variant of variants) {
@@ -72,11 +68,11 @@ export const Looks: Story = {
       ))}
     </div>
   ),
-};
+});
 
 // A static badge has no hover style, so it doesn't look clickable. On a plain
 // element hover: matches only :hover, so the story moves the real mouse.
-export const StaticHover: Story = {
+export const StaticHover = meta.story({
   play: async () => {
     const badge = part('badge');
     await expect(badge.matches(':hover')).toBe(false);
@@ -86,11 +82,11 @@ export const StaticHover: Story = {
     await expect(getComputedStyle(badge).backgroundColor).toBe(resting);
     await expect(getComputedStyle(badge).cursor).toBe('auto');
   },
-};
+});
 
 // An icon shrinks to the badge's text size, and the badge pads it less on
 // that side.
-export const WithIcon: Story = {
+export const WithIcon = meta.story({
   play: async () => {
     const [start, end] =
       document.querySelectorAll<HTMLElement>('[data-slot=badge]');
@@ -115,10 +111,10 @@ export const WithIcon: Story = {
       </Badge>
     </div>
   ),
-};
+});
 
 // A count reads as a whole phrase: the visible number plus hidden words.
-export const Count: Story = {
+export const Count = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByText('unread messages')).toHaveClass('sr-only');
     await expect(part('badge')).toHaveTextContent('3 unread messages');
@@ -128,12 +124,12 @@ export const Count: Story = {
       3<span className="sr-only"> unread messages</span>
     </Badge>
   ),
-};
+});
 
 // Forced colors repaint the transparent border, so a solid badge keeps its
 // edge, and a disabled badge link takes the system's disabled color like a
 // native disabled button.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
   },
@@ -159,4 +155,4 @@ export const ForcedColors: Story = {
     </div>
   ),
   tags: ['forced-colors'],
-};
+});

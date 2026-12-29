@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   ContextMenu,
   ContextMenuItem,
@@ -14,6 +12,7 @@ import { useRef, useState } from 'react';
 import { Pressable } from 'react-aria-components';
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { menuClosed } from './menu-test';
 import { settled } from './overlay-test';
 
@@ -66,17 +65,13 @@ function EmptyMenuDemo({ emptyLabel }: { emptyLabel: string }) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   beforeEach: () => {
     onAction.mockClear();
   },
   component: ContextMenuDemo,
   title: 'Overlays/ContextMenu',
-} satisfies Meta<typeof ContextMenuDemo>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The menu takes its target's name.
 async function settledMenu() {
@@ -90,7 +85,7 @@ async function settledMenu() {
 // A right-click opens the menu with its corner on the pointer, sized to its
 // items rather than the target. The target announces no popup, since a
 // context menu isn't its main action.
-export const RightClick: Story = {
+export const RightClick = meta.story({
   play: async ({ canvas }) => {
     const target = canvas.getByRole('button', { name: 'report.pdf' });
     await expect(target).not.toHaveAttribute('aria-haspopup');
@@ -108,11 +103,11 @@ export const RightClick: Story = {
     await menuClosed();
     await expect(onAction.mock.lastCall?.[0]).toBe('rename');
   },
-};
+});
 
 // A popover that controls its own open state opens at its trigger, not where the
 // menu was opened.
-export const OpensPopover: Story = {
+export const OpensPopover = meta.story({
   play: async ({ canvas }) => {
     const target = canvas.getByRole('button', { name: 'report.pdf' });
     await userEvent.pointer({ keys: '[MouseRight]', target });
@@ -153,12 +148,12 @@ export const OpensPopover: Story = {
       </ContextMenuTrigger>
     );
   },
-};
+});
 
 // Shift+F10 and the context menu key make the browser fire contextmenu on
 // the focused target, which tests can't press, so the story sends that
 // event. The menu opens on its first item, and Escape returns focus.
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   play: async ({ canvas }) => {
     const target = canvas.getByRole('button', { name: 'report.pdf' });
     await userEvent.tab();
@@ -185,11 +180,11 @@ export const Keyboard: Story = {
       await expect(target).toHaveFocus();
     });
   },
-};
+});
 
 // The open menu's items, with a destructive one past a separator. Opened
 // without a pointer, it anchors to the target's corner, not a pointer.
-export const Open: Story = {
+export const Open = meta.story({
   args: { defaultOpen: true },
   play: async () => {
     const { menu } = await settledMenu();
@@ -198,10 +193,10 @@ export const Open: Story = {
       menu.querySelector('[data-slot=context-menu-separator]'),
     ).toHaveAttribute('role', 'separator');
   },
-};
+});
 
 // emptyLabel shows when the menu has no items; a blank one mounts nothing.
-export const Empty: Story = {
+export const Empty = meta.story({
   parameters: { docsFrame: true },
   play: async () => {
     const { menu } = await settledMenu();
@@ -211,19 +206,19 @@ export const Empty: Story = {
     await expect(getComputedStyle(empty).paddingBlock).toBe('6px');
   },
   render: () => <EmptyMenuDemo emptyLabel="No actions available" />,
-};
+});
 
-export const BlankEmptyLabel: Story = {
+export const BlankEmptyLabel = meta.story({
   parameters: { docsFrame: true },
   play: async () => {
     const { menu } = await settledMenu();
     await expect(menu).toBeEmptyDOMElement();
   },
   render: () => <EmptyMenuDemo emptyLabel=" " />,
-};
+});
 
 // A submenu opens beside its item, with its first item level with it.
-export const Submenu: Story = {
+export const Submenu = meta.story({
   play: async ({ canvas }) => {
     const target = canvas.getByRole('button', { name: 'report.pdf' });
     await userEvent.pointer({ keys: '[MouseRight]', target });
@@ -273,4 +268,4 @@ export const Submenu: Story = {
       </ContextMenuTrigger>
     </div>
   ),
-};
+});

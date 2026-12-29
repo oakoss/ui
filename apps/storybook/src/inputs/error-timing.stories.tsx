@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { parseDate } from '@internationalized/date';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { Checkbox } from '@oakoss/ui/components/ui/inputs/checkbox';
@@ -26,11 +24,9 @@ import { expect, fireEvent, screen, userEvent, waitFor } from 'storybook/test';
 import { part } from '#/helpers/parts';
 import { clickReal } from '#/helpers/pointer';
 
-const meta = { title: 'Inputs/Error timing' } satisfies Meta;
+import preview from '../../.storybook/preview';
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview.meta({ title: 'Inputs/Error timing' });
 
 const preventSubmit = (event: { preventDefault: () => void }) => {
   event.preventDefault();
@@ -49,7 +45,7 @@ function rootsOf(canvasElement: HTMLElement, slot: string) {
 
 // A typed value's error waits for focus to leave the field; once shown, it
 // clears and returns as the value changes. Tabbing past shows nothing.
-export const Typed: Story = {
+export const Typed = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const [name, other] = rootsOf(canvasElement, 'text-field');
     if (!name || !other) throw new Error('No fields');
@@ -71,11 +67,11 @@ export const Typed: Story = {
       <TextField label="Nickname" validate={tooShort} />
     </Form>
   ),
-};
+});
 
 // React Aria's own errors wait too: a NumberField's range under
 // commitBehavior="validate" and a DateField's minValue show once committed.
-export const Builtin: Story = {
+export const Builtin = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const [number] = rootsOf(canvasElement, 'number-field');
     const [date] = rootsOf(canvasElement, 'date-field');
@@ -97,11 +93,11 @@ export const Builtin: Story = {
       <Button type="submit">Save</Button>
     </Form>
   ),
-};
+});
 
 // A chosen value commits as it's chosen: a toggle, a box in a group and an
 // option show their error at once.
-export const Chosen: Story = {
+export const Chosen = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const [box] = rootsOf(canvasElement, 'checkbox-field');
     const [group] = rootsOf(canvasElement, 'checkbox-group');
@@ -135,10 +131,10 @@ export const Chosen: Story = {
       </Select>
     </Form>
   ),
-};
+});
 
 // A pasted code commits when focus leaves the field, as a typed one does.
-export const PastedCode: Story = {
+export const PastedCode = meta.story({
   play: async ({ canvasElement }) => {
     const [otp] = rootsOf(canvasElement, 'input-otp');
     const input = otp?.querySelector('input');
@@ -160,11 +156,11 @@ export const PastedCode: Story = {
       <Button type="submit">Verify</Button>
     </Form>
   ),
-};
+});
 
 // Text typed in a ComboBox commits when focus leaves it, and a date picked in
 // a DatePicker's calendar commits as it's picked.
-export const TypedAndPicked: Story = {
+export const TypedAndPicked = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const [combobox] = rootsOf(canvasElement, 'combobox');
     const [picker] = rootsOf(canvasElement, 'date-picker');
@@ -199,7 +195,7 @@ export const TypedAndPicked: Story = {
       />
     </Form>
   ),
-};
+});
 
 const boxOf = (element: Element) => {
   const { height, top } = element.getBoundingClientRect();
@@ -209,7 +205,7 @@ const boxOf = (element: Element) => {
 // A press takes focus from a field before it clicks, so a message that came or
 // went then would move the button away: it waits for the press to end. The
 // field still announces its error and names it as its description.
-export const ClickBelow: StoryObj<{ hasOwnId: boolean }> = {
+export const ClickBelow = meta.type<{ args: { hasOwnId: boolean } }>().story({
   args: { hasOwnId: false },
   play: async ({ canvas, canvasElement }) => {
     for (const mode of ['aria', 'native']) {
@@ -272,16 +268,13 @@ export const ClickBelow: StoryObj<{ hasOwnId: boolean }> = {
       </>
     );
   },
-};
+});
 
-export const ClickBelowOwnId: typeof ClickBelow = {
-  ...ClickBelow,
-  args: { hasOwnId: true },
-};
+export const ClickBelowOwnId = ClickBelow.extend({ args: { hasOwnId: true } });
 
 // The press that shows a field's first error starts before its FieldError
 // mounts, when the field renders one only while invalid.
-export const ClickBelowMounted: Story = {
+export const ClickBelowMounted = meta.story({
   play: async ({ canvas }) => {
     await userEvent.type(canvas.getByRole('textbox', { name: 'Name' }), 'a');
     await clickReal(canvas.getByRole('button', { name: 'Cancel' }));
@@ -311,11 +304,11 @@ export const ClickBelowMounted: Story = {
       </Form>
     );
   },
-};
+});
 
 // Form scrolls to the first invalid field with its message in place, from a
 // Save that stays on screen.
-export const SubmitFromFixedBar: Story = {
+export const SubmitFromFixedBar = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('textbox', { name: 'Name' });
     await userEvent.type(input, 'a');
@@ -338,7 +331,7 @@ export const SubmitFromFixedBar: Story = {
       </Button>
     </Form>
   ),
-};
+});
 
 // Whether the message takes up space.
 function isPlaced() {
@@ -356,7 +349,7 @@ async function leaveOn(input: HTMLElement, startPress: () => Promise<unknown>) {
 
 // A message waits for any end of a press the page can hear of, since some
 // presses, such as one released outside the window, send no release.
-export const PressEnds: Story = {
+export const PressEnds = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('textbox', { name: 'Name' });
     const { body } = document;
@@ -393,11 +386,11 @@ export const PressEnds: Story = {
       <iframe className="h-8" sandbox="" title="Frame" />
     </Form>
   ),
-};
+});
 
 // A tap moves focus on the mousedown after its pointerup, so the message waits
 // for the mouseup.
-export const Tap: Story = {
+export const Tap = meta.story({
   play: async ({ canvas }) => {
     const { body } = document;
     await leaveOn(canvas.getByRole('textbox', { name: 'Name' }), async () => {
@@ -417,11 +410,11 @@ export const Tap: Story = {
       <TextField label="Name" validate={tooShort} />
     </Form>
   ),
-};
+});
 
 // A submit attempt shows every field's error, untouched ones included, focuses
 // the first, and a reset hides them again.
-export const SubmitAndReset: Story = {
+export const SubmitAndReset = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const [name] = rootsOf(canvasElement, 'text-field');
     if (!name) throw new Error('No field');
@@ -441,12 +434,12 @@ export const SubmitAndReset: Story = {
       <Button type="reset">Reset</Button>
     </Form>
   ),
-};
+});
 
 // errorTiming="change" shows errors as the value changes, "submit" only after
 // a submit attempt; a field's own errorTiming overrides its Form's, and an
 // isInvalid the consumer controls keeps its own timing.
-export const Timings: Story = {
+export const Timings = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const [live, waits, controlled] = rootsOf(canvasElement, 'text-field');
     if (!live || !waits || !controlled) throw new Error('No fields');
@@ -471,4 +464,4 @@ export const Timings: Story = {
       <Button type="submit">Save</Button>
     </Form>
   ),
-};
+});

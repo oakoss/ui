@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import * as Icon from '@oakoss/ui/components/icons';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { Input } from '@oakoss/ui/components/ui/inputs/input';
@@ -35,9 +33,11 @@ import { expect, fn, screen, userEvent, waitFor } from 'storybook/test';
 import { keyReal, tabReal } from '#/helpers/keyboard';
 import { part } from '#/helpers/parts';
 
+import preview from '../../.storybook/preview';
+
 const names = ['One', 'Two', 'Three'];
 
-const meta = {
+const meta = preview.meta({
   args: { 'aria-label': 'Image' },
   component: Toolbar,
   render: (args) => (
@@ -50,11 +50,7 @@ const meta = {
     </Between>
   ),
   title: 'Inputs/Toolbar/Keyboard',
-} satisfies Meta<typeof Toolbar>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function Between({ children }: { children: React.ReactNode }) {
   return (
@@ -93,7 +89,7 @@ async function tabTo(name: string, isBackward = false) {
 }
 
 // Tab stops on the toolbar once and comes back to the control it left.
-export const OneTabStop: Story = {
+export const OneTabStop = meta.story({
   play: async () => {
     await tab('Before');
     await tab('One');
@@ -103,9 +99,9 @@ export const OneTabStop: Story = {
     await tab('Before', true);
     await tab('Two');
   },
-};
+});
 
-export const EndsAndModifiers: Story = {
+export const EndsAndModifiers = meta.story({
   play: async ({ canvas }) => {
     canvas.getByRole('button', { name: 'One' }).focus();
     await press('{ArrowLeft}', 'One');
@@ -115,11 +111,11 @@ export const EndsAndModifiers: Story = {
     // Alt and an arrow is the browser's Back.
     await press('{Alt>}{ArrowRight}{/Alt}', 'One');
   },
-};
+});
 
 // React Aria's own Toolbar moves focus to its last control as Tab leaves,
 // which opens that control's tooltip.
-export const TabLeavesWithoutADetour: Story = {
+export const TabLeavesWithoutADetour = meta.story({
   play: async ({ canvas }) => {
     const seen = new Set<string>();
     const observer = new MutationObserver(() => {
@@ -150,7 +146,7 @@ export const TabLeavesWithoutADetour: Story = {
       </Toolbar>
     </Between>
   ),
-};
+});
 
 type Change = 'add' | 'away' | 'hide' | 'none' | 'remove' | 'short' | 'turn';
 
@@ -203,7 +199,7 @@ async function expectStop(name: string) {
 
 // The one tab stop stays right as controls come and go: on the control it was
 // on while that's there, or else the closest one.
-export const ControlsChange: Story = {
+export const ControlsChange = meta.story({
   play: async ({ canvas }) => {
     const change = (name: Change) =>
       userEvent.click(canvas.getByRole('button', { name }));
@@ -239,7 +235,7 @@ export const ControlsChange: Story = {
     await press('{ArrowRight}', 'Two');
   },
   render: (args) => <Changing {...args} />,
-};
+});
 
 const onSubmit = fn<(event: { preventDefault: () => void }) => void>((event) =>
   event.preventDefault(),
@@ -286,7 +282,7 @@ function Leaving(args: React.ComponentProps<typeof Toolbar>) {
 // A disabled Button is as inert as a native one: letting go of a key pressed
 // before it was disabled does nothing, and Enter in a field of its form
 // doesn't submit past it.
-export const DisabledIsInert: Story = {
+export const DisabledIsInert = meta.story({
   play: async ({ canvas }) => {
     onSubmit.mockClear();
     const save = canvas.getByRole('button', { name: 'Save' });
@@ -303,10 +299,10 @@ export const DisabledIsInert: Story = {
     await expect(onSubmit).not.toHaveBeenCalled();
   },
   render: (args) => <Leaving {...args} />,
-};
+});
 
 // What a toolbar gives its Buttons stops at an overlay opened from it.
-export const OverlaysReset: Story = {
+export const OverlaysReset = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Adjust' }));
     const apply = await screen.findByRole('button', { name: 'Apply' });
@@ -323,7 +319,7 @@ export const OverlaysReset: Story = {
       </PopoverTrigger>
     </Toolbar>
   ),
-};
+});
 
 function Zoom(args: React.ComponentProps<typeof Toolbar>) {
   const [zoom, setZoom] = useState(2);
@@ -357,7 +353,7 @@ function Zoom(args: React.ComponentProps<typeof Toolbar>) {
 
 // A Button that turns itself off at its limit keeps focus, so the arrow keys
 // still work from it; pressing it does nothing, a form's submit included.
-export const DisabledKeepsFocus: Story = {
+export const DisabledKeepsFocus = meta.story({
   play: async ({ canvas }) => {
     onSubmit.mockClear();
     const out = canvas.getByRole('button', { name: 'Zoom out' });
@@ -384,12 +380,12 @@ export const DisabledKeepsFocus: Story = {
     await expect(out).not.toHaveAttribute('aria-disabled');
   },
   render: (args) => <Zoom {...args} />,
-};
+});
 
 // Keys pressed in a menu opened from the toolbar are the menu's, and closing
 // it returns to its Button. On a Select, Left and Right move along the toolbar
 // rather than change its value.
-export const MenusAndSelects: Story = {
+export const MenusAndSelects = meta.story({
   play: async ({ canvas }) => {
     canvas.getByRole('button', { name: 'More' }).focus();
     await userEvent.keyboard('{Enter}');
@@ -430,4 +426,4 @@ export const MenusAndSelects: Story = {
       <Button>Last</Button>
     </Toolbar>
   ),
-};
+});

@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import * as Icon from '@oakoss/ui/components/icons';
 import { Toggle } from '@oakoss/ui/components/ui/inputs/toggle';
 import { expect, fn, userEvent } from 'storybook/test';
@@ -12,20 +10,18 @@ import {
 } from '#/helpers/color';
 import { paintedColor } from '#/helpers/paint';
 
+import preview from '../../.storybook/preview';
+
 const onChange = fn<(isSelected: boolean) => void>();
 
-const meta = {
+const meta = preview.meta({
   args: { children: 'Bold', onChange },
   beforeEach: () => {
     onChange.mockClear();
   },
   component: Toggle,
   title: 'Inputs/Toggle',
-} satisfies Meta<typeof Toggle>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function page() {
   return getComputedStyle(document.body).backgroundColor;
@@ -38,7 +34,7 @@ async function settle() {
 }
 
 // A toggle is a button that reports its state with aria-pressed.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const toggle = canvas.getByRole('button', { name: 'Bold' });
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
@@ -48,9 +44,9 @@ export const Default: Story = {
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
     await expect(onChange).toHaveBeenCalledWith(true);
   },
-};
+});
 
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   play: async ({ canvas }) => {
     await userEvent.tab();
     await userEvent.keyboard(' ');
@@ -59,11 +55,11 @@ export const Keyboard: Story = {
       'true',
     );
   },
-};
+});
 
 // On is Button's solid neutral fill, well apart from the page, with its text
 // readable on it.
-export const Selected: Story = {
+export const Selected = meta.story({
   args: { defaultSelected: true },
   play: async ({ canvas }) => {
     const toggle = canvas.getByRole('button', { name: 'Bold' });
@@ -77,11 +73,11 @@ export const Selected: Story = {
     );
   },
   tags: ['dark'],
-};
+});
 
 // Hovered, an on toggle keeps its fill under the state layer. Ends hovered so
 // axe checks that state.
-export const SelectedHover: Story = {
+export const SelectedHover = meta.story({
   args: { defaultSelected: true },
   play: async ({ canvas }) => {
     const toggle = canvas.getByRole('button', { name: 'Bold' });
@@ -91,11 +87,11 @@ export const SelectedHover: Story = {
     await expect(contrast(style.backgroundColor, page())).toBeGreaterThan(3);
   },
   tags: ['dark'],
-};
+});
 
 // Off and hovered, a toggle shows only the faint state layer, so hover can't
 // pass for on.
-export const HoverIsNotSelected: Story = {
+export const HoverIsNotSelected = meta.story({
   play: async ({ canvas }) => {
     const toggle = canvas.getByRole('button', { name: 'Bold' });
     // The hover variant matches the attribute at any value, so remove it.
@@ -108,9 +104,9 @@ export const HoverIsNotSelected: Story = {
     await expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)');
     await expect(style.backgroundImage).not.toBe(rest);
   },
-};
+});
 
-export const Outline: Story = {
+export const Outline = meta.story({
   args: { variant: 'outline' },
   play: async ({ canvas }) => {
     const toggle = canvas.getByRole('button', { name: 'Bold' });
@@ -124,10 +120,10 @@ export const Outline: Story = {
     await expect(style.borderTopColor).toBe('rgba(0, 0, 0, 0)');
   },
   tags: ['dark'],
-};
+});
 
 // A consumer's classes win over the toggle's own, as a string or a function.
-export const ClassNameOverride: Story = {
+export const ClassNameOverride = meta.story({
   args: { className: 'selected:bg-destructive', defaultSelected: true },
   play: async ({ canvas }) => {
     const toggle = canvas.getByRole('button', { name: 'Bold' });
@@ -137,9 +133,9 @@ export const ClassNameOverride: Story = {
       tokenColor('--color-destructive'),
     );
   },
-};
+});
 
-export const RenderPropClassName: Story = {
+export const RenderPropClassName = meta.story({
   args: {
     className: ({ isSelected }) => (isSelected ? 'rounded-full' : ''),
     defaultSelected: true,
@@ -149,9 +145,9 @@ export const RenderPropClassName: Story = {
     await expect(toggle).toHaveClass('rounded-full');
     await expect(toggle).not.toHaveClass('rounded-control');
   },
-};
+});
 
-export const IconOnly: Story = {
+export const IconOnly = meta.story({
   args: { 'aria-label': 'Bold', children: <Icon.Check />, size: 'icon' },
   play: async ({ canvas }) => {
     const toggle = canvas.getByRole('button', { name: 'Bold' });
@@ -160,44 +156,44 @@ export const IconOnly: Story = {
       toggle.getBoundingClientRect().height,
     );
   },
-};
+});
 
-export const FocusRing: Story = {
+export const FocusRing = meta.story({
   play: async ({ canvas }) => {
     await userEvent.tab();
     await expect(
       getComputedStyle(canvas.getByRole('button')).outlineStyle,
     ).toBe('solid');
   },
-};
+});
 
-export const TargetSize: Story = {
+export const TargetSize = meta.story({
   play: async ({ canvas }) => {
     const area = getComputedStyle(canvas.getByRole('button'), '::after');
     await expect(area.minWidth).toBe('44px');
   },
-};
+});
 
-export const TargetSizeOff: Story = {
+export const TargetSizeOff = meta.story({
   args: { targetSize: false },
   play: async ({ canvas }) => {
     const area = getComputedStyle(canvas.getByRole('button'), '::after');
     await expect(area.minWidth).not.toBe('44px');
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { isDisabled: true },
   play: async ({ canvas }) => {
     const toggle = canvas.getByRole('button', { name: 'Bold' });
     await expect(toggle).toBeDisabled();
     await expect(getComputedStyle(toggle).opacity).toBe('0.5');
   },
-};
+});
 
 // Forced colors repaint fills, so on takes the system's selection colors and
 // stays apart from off.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   // In High Contrast the user's system colors set contrast, and axe's rule
   // misreads the forced colors.
   parameters: {
@@ -219,13 +215,13 @@ export const ForcedColors: Story = {
     await expect(style.borderTopColor).toBe(computedColor('Highlight'));
   },
   tags: ['forced-colors'],
-};
+});
 
 // Opted out of forced colors, a selected toggle sets its focus outline to the
 // system's selection color itself.
-export const ForcedColorsFocus: Story = {
+export const ForcedColorsFocus = meta.story({
   args: { defaultSelected: true },
-  parameters: ForcedColors.parameters,
+  parameters: ForcedColors.input.parameters,
   play: async ({ canvas }) => {
     await userEvent.tab();
     const toggle = canvas.getByRole('button', { name: 'Bold' });
@@ -235,13 +231,13 @@ export const ForcedColorsFocus: Story = {
     await expect(style.outlineColor).toBe(style.backgroundColor);
   },
   tags: ['forced-colors'],
-};
+});
 
 // The hover layer would wash over the selection fill, so a selected toggle
 // drops it in forced colors.
-export const ForcedColorsSelectedHover: Story = {
+export const ForcedColorsSelectedHover = meta.story({
   args: { defaultSelected: true },
-  parameters: ForcedColors.parameters,
+  parameters: ForcedColors.input.parameters,
   play: async ({ canvas }) => {
     const toggle = canvas.getByRole('button', { name: 'Bold' });
     toggle.dataset.hovered = 'true';
@@ -249,12 +245,12 @@ export const ForcedColorsSelectedHover: Story = {
     await expect(getComputedStyle(toggle).backgroundImage).toBe('none');
   },
   tags: ['forced-colors'],
-};
+});
 
 // A disabled toggle, on or not, paints like a native disabled button rather
 // than in the selection colors, which would make it look live.
-export const ForcedColorsSelectedDisabled: Story = {
-  parameters: ForcedColors.parameters,
+export const ForcedColorsSelectedDisabled = meta.story({
+  parameters: ForcedColors.input.parameters,
   play: async ({ canvas }) => {
     const native = getComputedStyle(canvas.getByText('Native'));
     const live = getComputedStyle(canvas.getByRole('button', { name: 'Live' }));
@@ -276,16 +272,16 @@ export const ForcedColorsSelectedDisabled: Story = {
     </div>
   ),
   tags: ['forced-colors'],
-};
+});
 
 // Forced colors draw a page-colored backplate behind text, which would paint
 // over the selected fill and hide its light label; on, a toggle opts out.
-export const ForcedColorsLabel: Story = {
+export const ForcedColorsLabel = meta.story({
   args: {
     children: <span data-testid="label">Bold text</span>,
     defaultSelected: true,
   },
-  parameters: ForcedColors.parameters,
+  parameters: ForcedColors.input.parameters,
   play: async ({ canvas }) => {
     await settle();
     await expect(await paintedColor(canvas.getByTestId('label'))).toBe(
@@ -293,4 +289,4 @@ export const ForcedColorsLabel: Story = {
     );
   },
   tags: ['forced-colors'],
-};
+});

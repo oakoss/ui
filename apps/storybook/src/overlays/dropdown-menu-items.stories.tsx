@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   DropdownMenuGroup,
   DropdownMenuItem,
@@ -14,6 +12,7 @@ import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import { tokenColor } from '#/helpers/color';
 import { part } from '#/helpers/parts';
 
+import preview from '../../.storybook/preview';
 import {
   DropdownMenuDemo,
   type DropdownMenuDemoProps,
@@ -21,14 +20,12 @@ import {
 import { openedMenu, openMenu } from './menu-test';
 import { settled } from './overlay-test';
 
-const meta = {
-  render: (args) => <DropdownMenuDemo {...args} />,
-  title: 'Overlays/DropdownMenu/Items',
-} satisfies Meta<DropdownMenuDemoProps>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview
+  .type<{ args: DropdownMenuDemoProps }>()
+  .meta({
+    render: (args) => <DropdownMenuDemo {...args} />,
+    title: 'Overlays/DropdownMenu/Items',
+  });
 
 const view = (
   <>
@@ -62,7 +59,7 @@ const mark = (item: HTMLElement) =>
 
 // Action and selection groups mix in one menu: single selection marks with a
 // dot, multiple with a check, and only selecting items leave room for it.
-export const Selection: Story = {
+export const Selection = meta.story({
   args: { children: view, defaultOpen: true },
   play: async () => {
     const { menu } = await openedMenu();
@@ -103,10 +100,10 @@ export const Selection: Story = {
       menu.querySelector('[data-slot=dropdown-menu-separator]'),
     ).toHaveAttribute('role', 'separator');
   },
-};
+});
 
 // Choosing an unchecked item checks it and marks it.
-export const SelectionToggles: Story = {
+export const SelectionToggles = meta.story({
   args: { children: view },
   play: async () => {
     const { menu } = await openMenu();
@@ -117,7 +114,7 @@ export const SelectionToggles: Story = {
     await expect(guides).toHaveAttribute('aria-checked', 'true');
     await expect(mark(guides)).not.toBeNull();
   },
-};
+});
 
 const share = (
   <>
@@ -134,7 +131,7 @@ const share = (
 
 // The arrow key opens a submenu beside its item, with its first item level
 // with the trigger, and the trigger stays highlighted while focus is inside.
-export const Submenu: Story = {
+export const Submenu = meta.story({
   args: { children: share },
   play: async () => {
     const { menu } = await openMenu();
@@ -174,12 +171,12 @@ export const Submenu: Story = {
       await expect(trigger).toHaveFocus();
     });
   },
-};
+});
 
 // With room on neither side of its item, as in a zoomed view, a submenu sits
 // below it, and goes back beside it once there's room. Its text wraps the same
 // wherever it lands, so it doesn't slide into place.
-export const SubmenuCramped: Story = {
+export const SubmenuCramped = meta.story({
   args: {
     children: (
       <DropdownMenuSub>
@@ -228,11 +225,11 @@ export const SubmenuCramped: Story = {
       for (const key of Object.keys(fakes)) Reflect.deleteProperty(view, key);
     }
   },
-};
+});
 
 // Right to left, a submenu opens on the left and its chevron points there, even
 // with the menu against the right edge and no room there.
-export const SubmenuRightToLeft: Story = {
+export const SubmenuRightToLeft = meta.story({
   args: { children: share },
   globals: { locale: 'ar-EG' },
   play: async () => {
@@ -257,10 +254,10 @@ export const SubmenuRightToLeft: Story = {
       <DropdownMenuDemo {...args} />
     </div>
   ),
-};
+});
 
 // An item with an href is a link.
-export const Links: Story = {
+export const Links = meta.story({
   args: {
     children: (
       <DropdownMenuItem href="/docs" id="docs">
@@ -275,4 +272,4 @@ export const Links: Story = {
     await expect(docs.tagName).toBe('A');
     await expect(docs).toHaveAttribute('href', '/docs');
   },
-};
+});

@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { useState } from 'react';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 
 import { atViewportWidth, phoneViewport } from '#/helpers/viewport';
 
+import preview from '../../.storybook/preview';
 import { closed } from '../overlays/dialog-demo';
 import { settled } from '../overlays/overlay-test';
 import {
@@ -14,15 +13,13 @@ import {
   sidebarTrigger,
 } from './sidebar-demo';
 
-const meta = {
-  parameters: { layout: 'fullscreen' },
-  render: (args) => <SidebarDemo {...args} />,
-  title: 'Navigation/Sidebar/Mobile',
-} satisfies Meta<SidebarDemoProps>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview
+  .type<{ args: SidebarDemoProps }>()
+  .meta({
+    parameters: { layout: 'fullscreen' },
+    render: (args) => <SidebarDemo {...args} />,
+    title: 'Navigation/Sidebar/Mobile',
+  });
 
 function Deferred(args: SidebarDemoProps) {
   const [isShown, setIsShown] = useState(false);
@@ -46,7 +43,7 @@ async function phoneLayout() {
 
 // Below Tailwind's `md`, the sidebar is a sheet named like the nav. A link
 // closes it as it navigates, and focus goes back to the trigger.
-export const Sheet: Story = {
+export const Sheet = meta.story({
   play: async () => {
     await atViewportWidth(375, async () => {
       await waitFor(async () => {
@@ -75,11 +72,11 @@ export const Sheet: Story = {
       await expect(screen.getByText('/inbox')).toBeVisible();
     });
   },
-};
+});
 
 // An unnamed sidebar's sheet takes mobileLabel, or Sidebar when it's blank,
 // and mobileDescription describes it.
-export const UnnamedSheet: Story = {
+export const UnnamedSheet = meta.story({
   args: {
     'aria-label': '',
     mobileDescription: 'Pages in this workspace',
@@ -95,9 +92,9 @@ export const UnnamedSheet: Story = {
       );
     });
   },
-};
+});
 
-export const MobileLabel: Story = {
+export const MobileLabel = meta.story({
   args: { 'aria-label': '', mobileLabel: 'Menu' },
   play: async () => {
     await atViewportWidth(375, async () => {
@@ -106,29 +103,29 @@ export const MobileLabel: Story = {
       await screen.findByRole('dialog', { name: 'Menu' });
     });
   },
-};
+});
 
 // The phone layout, open and closed, for the Visual run.
-export const PhoneOpen: Story = {
+export const PhoneOpen = meta.story({
   args: { isMobileOpen: true },
   globals: phoneViewport,
   play: async () => {
     await phoneLayout();
     await settled(await screen.findByRole('dialog', { name: 'Main' }));
   },
-};
+});
 
-export const PhoneClosed: Story = {
+export const PhoneClosed = meta.story({
   globals: phoneViewport,
   play: async () => {
     await phoneLayout();
     await expect(sidebarTrigger()).toHaveAttribute('aria-expanded', 'false');
     await expect(screen.queryByRole('dialog')).toBeNull();
   },
-};
+});
 
 // The shortcut opens and closes the sheet; Escape closes it too.
-export const SheetShortcut: Story = {
+export const SheetShortcut = meta.story({
   play: async () => {
     await atViewportWidth(375, async () => {
       await waitFor(async () => {
@@ -147,10 +144,10 @@ export const SheetShortcut: Story = {
       trigger.blur();
     });
   },
-};
+});
 
 // A sidebar that first renders on a phone never mounts the desktop panel.
-export const FirstRenderOnPhone: Story = {
+export const FirstRenderOnPhone = meta.story({
   play: async () => {
     await atViewportWidth(375, async () => {
       let isDesktopSeen = false;
@@ -167,10 +164,10 @@ export const FirstRenderOnPhone: Story = {
     });
   },
   render: (args) => <Deferred {...args} />,
-};
+});
 
 // The phone layout and the panel's CSS switch at the same width.
-export const Breakpoint: Story = {
+export const Breakpoint = meta.story({
   play: async () => {
     await atViewportWidth(767, async () => {
       await waitFor(async () => {
@@ -186,4 +183,4 @@ export const Breakpoint: Story = {
       await expect(getComputedStyle(root).display).toBe('block');
     });
   },
-};
+});

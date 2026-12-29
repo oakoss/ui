@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   Table,
   TableBody,
@@ -15,17 +13,14 @@ import { contrast, flatBackground, flatColor } from '#/helpers/color';
 import { paintedColor } from '#/helpers/paint';
 import { hoverReal } from '#/helpers/pointer';
 
+import preview from '../../.storybook/preview';
 import { cellOf, gradientColor, InvoiceTable } from './table-demo';
 
-const meta = {
+const meta = preview.meta({
   args: { interactive: true, selected: 'INV002' },
   component: InvoiceTable,
   title: 'Data/Table/States',
-} satisfies Meta<typeof InvoiceTable>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // A translucent tint as painted over the page, as an opaque rgb() color.
 function onPage(color: string) {
@@ -41,7 +36,7 @@ function tintColor(id: string) {
 }
 
 // Hovering a row tints it; rows are plain elements, so the real mouse hovers.
-export const Hover: Story = {
+export const Hover = meta.story({
   play: async () => {
     const row = cellOf('INV001', 1).parentElement;
     await expect(row?.matches(':hover')).toBe(false);
@@ -51,11 +46,11 @@ export const Hover: Story = {
     await expect(tint('INV001')).not.toBe(resting);
     await expect(tint('INV001')).not.toBe(tint('INV003'));
   },
-};
+});
 
 // A row marked aria-selected takes a primary tint, apart from hover's, and
 // hovering it deepens the tint.
-export const Selected: Story = {
+export const Selected = meta.story({
   play: async () => {
     const selected = tint('INV002');
     await expect(selected).not.toBe(tint('INV001'));
@@ -73,11 +68,11 @@ export const Selected: Story = {
       await expect(tint('INV002')).not.toBe(other);
     }
   },
-};
+});
 
 // Rows that aren't interactive don't tint on hover, and a hovered stripe or
 // selected row keeps its tint.
-export const NotInteractive: Story = {
+export const NotInteractive = meta.story({
   args: { interactive: false, striped: true },
   play: async () => {
     const resting = [tint('INV001'), tint('INV002'), tint('INV004')];
@@ -89,11 +84,11 @@ export const NotInteractive: Story = {
       resting,
     );
   },
-};
+});
 
 // A table that isn't interactive still tints a selected row, apart from a
 // stripe.
-export const SelectedNotInteractive: Story = {
+export const SelectedNotInteractive = meta.story({
   args: { interactive: false, selected: 'INV004', striped: true },
   play: async () => {
     const selected = onPage(tintColor('INV004'));
@@ -102,11 +97,11 @@ export const SelectedNotInteractive: Story = {
     await expect(contrast(selected, stripe)).toBeGreaterThan(1.04);
   },
   tags: ['dark'],
-};
+});
 
 // Stripe, hover, selected and hovered-selected tints stay apart in both
 // themes; dark mode's primary/10 and /15 selection tints fell to 1.026.
-export const TintsDistinct: Story = {
+export const TintsDistinct = meta.story({
   args: { selected: 'INV004', striped: true },
   play: async () => {
     const color = tintColor;
@@ -127,10 +122,10 @@ export const TintsDistinct: Story = {
     }
   },
   tags: ['dark'],
-};
+});
 
 // Text on a striped or selected row keeps AA contrast over its tint.
-export const TintContrast: Story = {
+export const TintContrast = meta.story({
   args: { striped: true },
   play: async () => {
     for (const id of ['INV002', 'INV004']) {
@@ -143,11 +138,11 @@ export const TintContrast: Story = {
     }
   },
   tags: ['dark'],
-};
+});
 
 // Striped rows tint every other body row; hovering a striped row still
 // changes it.
-export const Striped: Story = {
+export const Striped = meta.story({
   args: { selected: undefined, striped: true },
   play: async () => {
     await expect(tint('INV002')).not.toBe(tint('INV001'));
@@ -156,11 +151,11 @@ export const Striped: Story = {
     await hoverReal(cellOf('INV002', 1));
     await waitFor(() => expect(tint('INV002')).not.toBe(stripe));
   },
-};
+});
 
 // Only body rows stripe: header rows stay plain and footer rows keep the
 // footer's tint, even rows included.
-export const StripedSections: Story = {
+export const StripedSections = meta.story({
   play: async ({ canvasElement }) => {
     const table = canvasElement.querySelector('table');
     const image = (row: number) =>
@@ -208,11 +203,11 @@ export const StripedSections: Story = {
       </TableFooter>
     </Table>
   ),
-};
+});
 
 // In forced colors tints vanish, so a selected row takes the system's
 // selection colors, and rows keep their dividing lines.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
   },
@@ -233,4 +228,4 @@ export const ForcedColors: Story = {
     );
   },
   tags: ['forced-colors'],
-};
+});

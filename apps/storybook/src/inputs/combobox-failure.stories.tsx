@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { StringsProvider } from '@oakoss/ui/components/strings-provider';
 import {
   Combobox,
@@ -21,6 +19,7 @@ import { announced, clearAnnouncer, wait } from '#/helpers/announcer';
 import { part } from '#/helpers/parts';
 import { phoneViewport } from '#/helpers/viewport';
 
+import preview from '../../.storybook/preview';
 import { names } from '../foundations/strings-names';
 import { openedList, OpenList } from './combobox-test';
 
@@ -50,7 +49,7 @@ async function goOffline(): Promise<Person[]> {
   throw new Error('Offline');
 }
 
-const meta = {
+const meta = preview.meta({
   args: {
     children: (person: Person) => <ComboboxItem>{person.name}</ComboboxItem>,
     items: people,
@@ -65,11 +64,7 @@ const meta = {
   },
   component: PersonCombobox,
   title: 'Inputs/Combobox/Failure',
-} satisfies Meta<typeof PersonCombobox>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 const message = 'Couldn’t load results.';
 const retryName = `${message} Try again`;
@@ -113,7 +108,7 @@ async function failSearch() {
 // A failed search drops the earlier results and says so, and trying again
 // from the keyboard keeps the text and the list open, and works again if that
 // fails too.
-export const RetryWithKeyboard: Story = {
+export const RetryWithKeyboard = meta.story({
   play: async () => {
     const { input } = await failSearch();
     // Once, though every letter's search failed.
@@ -156,9 +151,9 @@ export const RetryWithKeyboard: Story = {
       <AsyncPeople />
     </form>
   ),
-};
+});
 
-export const RetryWithPointer: Story = {
+export const RetryWithPointer = meta.story({
   play: async () => {
     const { input, retry } = await failSearch();
     await userEvent.click(retry);
@@ -169,7 +164,7 @@ export const RetryWithPointer: Story = {
     await expect(search).toHaveBeenCalledExactlyOnceWith('grace');
   },
   render: () => <AsyncPeople />,
-};
+});
 
 function SlowRetry() {
   const [loadingState, setLoadingState] = useState<'error' | 'loading'>(
@@ -191,7 +186,7 @@ function SlowRetry() {
 
 // The spinner sits inside its row, or the list would cut it off, and it's the
 // only one.
-export const Retrying: Story = {
+export const Retrying = meta.story({
   globals: phoneViewport,
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('combobox'));
@@ -209,10 +204,10 @@ export const Retrying: Story = {
     ).toHaveLength(1);
   },
   render: () => <SlowRetry />,
-};
+});
 
 // Leaving the field from the row doesn't try again.
-export const TabAway: Story = {
+export const TabAway = meta.story({
   args: {
     errorLabel: 'We can’t reach the server.',
     items: [],
@@ -232,10 +227,10 @@ export const TabAway: Story = {
     });
     await expect(onRetry).not.toHaveBeenCalled();
   },
-};
+});
 
 // Without onRetry there's nothing to choose.
-export const NoRetry: Story = {
+export const NoRetry = meta.story({
   args: { end: <OpenList />, loadingState: 'error', onLoadMore },
   parameters: { docsFrame: true },
   play: async () => {
@@ -250,7 +245,7 @@ export const NoRetry: Story = {
     await wait(100);
     await expect(onLoadMore).not.toHaveBeenCalled();
   },
-};
+});
 
 // The list asks for its next page as it opens, and never gets it.
 function FailingPages() {
@@ -282,7 +277,7 @@ function FailingPages() {
 
 // A failed next page keeps the options above it and isn't asked for again by
 // itself; trying again asks for that page.
-export const NextPage: Story = {
+export const NextPage = meta.story({
   parameters: { docsFrame: true },
   play: async () => {
     const { list } = await openedList();
@@ -326,7 +321,7 @@ export const NextPage: Story = {
     await expect(part('combobox-failure').querySelector('svg')).toBeNull();
   },
   render: () => <FailingPages />,
-};
+});
 
 function FailingEdit() {
   const [text, setText] = useState('Ada Lovelace');
@@ -346,7 +341,7 @@ function FailingEdit() {
 
 // The field reads its chosen person's name from the list, so a failure that
 // dropped every option would leave the field blank with its value still set.
-export const KeepsChosen: Story = {
+export const KeepsChosen = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('combobox');
     await userEvent.type(input, 'x');
@@ -358,10 +353,10 @@ export const KeepsChosen: Story = {
     await expect(input).toHaveValue('Ada Lovelace');
   },
   render: () => <FailingEdit />,
-};
+});
 
 // Where the field filters its own options, no text filters out the row.
-export const OwnFilter: Story = {
+export const OwnFilter = meta.story({
   play: async ({ canvas }) => {
     await userEvent.type(canvas.getByRole('combobox'), 'zzz');
     await screen.findByRole('option', { name: retryName });
@@ -376,10 +371,10 @@ export const OwnFilter: Story = {
       {(person) => <ComboboxItem>{person.name}</ComboboxItem>}
     </PersonCombobox>
   ),
-};
+});
 
 // Before the first answer there are no results to report.
-export const FirstLoad: Story = {
+export const FirstLoad = meta.story({
   args: { end: <OpenList />, items: [], loadingState: 'loading' },
   parameters: { docsFrame: true },
   play: async () => {
@@ -389,9 +384,9 @@ export const FirstLoad: Story = {
       within(list).getByRole('progressbar', { name: 'Loading' }),
     ).toBeVisible();
   },
-};
+});
 
-export const Strings: Story = {
+export const Strings = meta.story({
   args: { end: <OpenList />, loadingState: 'error', onRetry },
   decorators: [
     (Story) => (
@@ -407,4 +402,4 @@ export const Strings: Story = {
       'combobox.errorLabel combobox.retryLabel',
     );
   },
-};
+});

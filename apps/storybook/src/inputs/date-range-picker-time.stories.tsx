@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   type CalendarDateTime,
   parseDateTime,
@@ -14,12 +12,14 @@ import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 import { freezeDate } from '#/helpers/date';
 import { settled } from '#/overlays/overlay-test';
 
+import preview from '../../.storybook/preview';
+
 type Value = CalendarDateTime | ZonedDateTime;
 
 const DateTimeRangePicker = DateRangePicker<Value>;
 const onChange = fn<(value: { end: Value; start: Value } | null) => void>();
 
-const meta = {
+const meta = preview.meta({
   args: {
     className: 'w-96',
     defaultOpen: true,
@@ -37,11 +37,7 @@ const meta = {
   },
   component: DateTimeRangePicker,
   title: 'Inputs/Date Range Picker/Time',
-} satisfies Meta<typeof DateTimeRangePicker>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 async function openedTimes(names?: string[]) {
   const dialog = await screen.findByRole('dialog');
@@ -55,16 +51,16 @@ async function openedTimes(names?: string[]) {
 }
 
 // A date and time range adds start and end time fields under the calendar.
-export const Times: Story = {
+export const Times = meta.story({
   play: async () => {
     const { end, start } = await openedTimes();
     await expect(start).toHaveTextContent(/9:30/u);
     await expect(end).toHaveTextContent(/10:00/u);
   },
-};
+});
 
 // Each time field edits its own end of the range.
-export const TimesEdit: Story = {
+export const TimesEdit = meta.story({
   play: async () => {
     const { end, start } = await openedTimes();
     await userEvent.click(
@@ -84,11 +80,11 @@ export const TimesEdit: Story = {
       start: parseDateTime('2026-03-14T10:30'),
     });
   },
-};
+});
 
 // startTimeLabel and endTimeLabel name the fields, which take the picker's
 // granularity, hour cycle and hidden time zone.
-export const TimeProps: Story = {
+export const TimeProps = meta.story({
   args: {
     defaultValue: {
       end: parseZonedDateTime('2026-03-16T23:00:00[America/New_York]'),
@@ -111,7 +107,7 @@ export const TimeProps: Story = {
     await expect(start).toHaveTextContent('21:30:15');
     await expect(end).not.toHaveTextContent(/[A-Z]{2,}T/u);
   },
-};
+});
 
 async function clearTime(group: HTMLElement) {
   for (const [unit, keys] of [
@@ -130,17 +126,17 @@ async function clearTime(group: HTMLElement) {
 
 // Emptying a time changes nothing: a date and time value always has one, so
 // the field returns to the range's time.
-export const ClearTime: Story = {
+export const ClearTime = meta.story({
   play: async () => {
     const { start } = await openedTimes();
     await clearTime(start);
     await waitFor(() => expect(start).toHaveTextContent(/9:30/u));
     await expect(onChange).not.toHaveBeenCalled();
   },
-};
+});
 
 // Times typed before the dates survive being emptied, as in Date Picker.
-export const ClearPendingTime: Story = {
+export const ClearPendingTime = meta.story({
   args: { defaultValue: undefined },
   play: async () => {
     const times = await openedTimes();
@@ -153,10 +149,10 @@ export const ClearPendingTime: Story = {
       await waitFor(() => expect(group).toHaveTextContent(/9:30/u));
     }
   },
-};
+});
 
 // A date alone gets no time fields.
-export const DateOnly: Story = {
+export const DateOnly = meta.story({
   args: { defaultValue: undefined, granularity: undefined },
   play: async () => {
     const dialog = await screen.findByRole('dialog');
@@ -165,10 +161,10 @@ export const DateOnly: Story = {
       within(dialog).queryByRole('spinbutton', { name: /^hour/u }),
     ).toBeNull();
   },
-};
+});
 
 // Times typed before the dates keep the zoned placeholder's time zone.
-export const ZonedPlaceholder: Story = {
+export const ZonedPlaceholder = meta.story({
   args: {
     defaultValue: undefined,
     placeholderValue: parseZonedDateTime('2026-03-14T09:00[America/New_York]'),
@@ -188,7 +184,7 @@ export const ZonedPlaceholder: Story = {
     );
     await expect(value?.hour).toBe(10);
   },
-};
+});
 
 async function expectLocks(attribute: 'aria-disabled' | 'aria-readonly') {
   const { end, start } = await openedTimes();
@@ -225,13 +221,13 @@ function Lockable({ prop }: { prop: 'isDisabled' | 'isReadOnly' }) {
 }
 
 // Both time fields follow the picker's read-only state while open.
-export const ReadOnlyWhileOpen: Story = {
+export const ReadOnlyWhileOpen = meta.story({
   play: () => expectLocks('aria-readonly'),
   render: () => <Lockable prop="isReadOnly" />,
-};
+});
 
 // Both time fields follow the picker's disabled state while open.
-export const DisabledWhileOpen: Story = {
+export const DisabledWhileOpen = meta.story({
   play: () => expectLocks('aria-disabled'),
   render: () => <Lockable prop="isDisabled" />,
-};
+});

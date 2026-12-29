@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import * as Icon from '@oakoss/ui/components/icons';
 import {
   Empty,
@@ -14,6 +12,8 @@ import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { expect } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
+
+import preview from '../../.storybook/preview';
 
 function EmptyDemo(props: EmptyMediaProps) {
   return (
@@ -35,17 +35,11 @@ function EmptyDemo(props: EmptyMediaProps) {
   );
 }
 
-const meta = { component: EmptyDemo, title: 'Feedback/Empty' } satisfies Meta<
-  typeof EmptyDemo
->;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview.meta({ component: EmptyDemo, title: 'Feedback/Empty' });
 
 // The title is a level-3 heading, so screen reader users can jump to it, and
 // the description is a paragraph. The icon is decoration, hidden from them.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('heading', { level: 3, name: 'No results' }),
@@ -58,9 +52,9 @@ export const Default: Story = {
     // A border class draws the outline dashed.
     await expect(getComputedStyle(part('empty')).borderTopStyle).toBe('dashed');
   },
-};
+});
 
-export const HeadingLevel: Story = {
+export const HeadingLevel = meta.story({
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('heading', { level: 2, name: 'No messages' }),
@@ -73,10 +67,10 @@ export const HeadingLevel: Story = {
       </EmptyHeader>
     </Empty>
   ),
-};
+});
 
 // A named media is an image screen readers announce.
-export const NamedMedia: Story = {
+export const NamedMedia = meta.story({
   args: { 'aria-label': 'Search' },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('img', { name: 'Search' })).toBe(
@@ -84,28 +78,28 @@ export const NamedMedia: Story = {
     );
     await expect(part('empty-media')).not.toHaveAttribute('aria-hidden');
   },
-};
+});
 
 // A blank name is no name: the media stays hidden rather than becoming an
 // unnamed image.
-export const EmptyName: Story = {
+export const EmptyName = meta.story({
   args: { 'aria-label': ' ' },
   play: async ({ canvas }) => {
     await expect(part('empty-media')).toHaveAttribute('aria-hidden', 'true');
     await expect(canvas.queryByRole('img')).toBeNull();
   },
-};
+});
 
 // A link in the description is underlined, so it doesn't rely on color.
-export const DescriptionLink: Story = {
+export const DescriptionLink = meta.story({
   play: async ({ canvas }) => {
     const link = canvas.getByRole('link', { name: 'clear the filters' });
     await expect(getComputedStyle(link).textDecorationLine).toBe('underline');
   },
-};
+});
 
 // Nested in other text, a link is still underlined.
-export const DescriptionNestedLink: Story = {
+export const DescriptionNestedLink = meta.story({
   play: async ({ canvas }) => {
     const link = canvas.getByRole('link', { name: 'the docs' });
     await expect(getComputedStyle(link).textDecorationLine).toBe('underline');
@@ -124,11 +118,11 @@ export const DescriptionNestedLink: Story = {
       </EmptyHeader>
     </Empty>
   ),
-};
+});
 
 // Forced colors repaint the icon tile's fill as the page color; its border
 // keeps the tile.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
   },
@@ -139,4 +133,4 @@ export const ForcedColors: Story = {
     await expect(style.borderTopColor).not.toBe('rgba(0, 0, 0, 0)');
   },
   tags: ['forced-colors'],
-};
+});

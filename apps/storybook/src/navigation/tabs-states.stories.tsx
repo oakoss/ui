@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   Tabs,
   TabsContent,
@@ -12,7 +10,9 @@ import { contrast, flatBackground } from '#/helpers/color';
 import { paintedColor } from '#/helpers/paint';
 import { part } from '#/helpers/parts';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   args: { disabledKeys: ['team'] },
   component: Tabs,
   render: (args) => (
@@ -28,11 +28,7 @@ const meta = {
     </Tabs>
   ),
   title: 'Navigation/Tabs/States',
-} satisfies Meta<typeof Tabs>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 async function settle() {
   for (const tab of tabs()) delete tab.dataset.hovered;
@@ -49,7 +45,7 @@ function tabs() {
 
 // In the default look the selected tab is a filled chip with readable text,
 // in a list as tall as a small control.
-export const DefaultLook: Story = {
+export const DefaultLook = meta.story({
   play: async () => {
     await settle();
     const [selected, other] = tabs().map((tab) => getComputedStyle(tab));
@@ -60,11 +56,11 @@ export const DefaultLook: Story = {
     await expect(part('tabs-list').getBoundingClientRect().height).toBe(32);
   },
   tags: ['dark'],
-};
+});
 
 // Hovered, an unselected tab's label darkens. Ends hovered so axe checks
 // that state.
-export const Hover: Story = {
+export const Hover = meta.story({
   play: async () => {
     await settle();
     const [, other] = tabs();
@@ -77,20 +73,20 @@ export const Hover: Story = {
     await expect(getComputedStyle(other).color).not.toBe(rest);
   },
   tags: ['dark'],
-};
+});
 
-export const FocusRing: Story = {
+export const FocusRing = meta.story({
   play: async () => {
     await userEvent.tab();
     await expect(
       getComputedStyle(tabs()[0] ?? document.body).outlineStyle,
     ).toBe('solid');
   },
-};
+});
 
 // Forced colors give the selected tab the system's selection colors, and a
 // disabled tab the system's disabled color.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   // In High Contrast the user's system colors set contrast, and axe's rule
   // misreads the forced colors.
   parameters: {
@@ -113,12 +109,12 @@ export const ForcedColors: Story = {
     );
   },
   tags: ['forced-colors'],
-};
+});
 
 // Opted out of forced colors, the selected tab sets its focus outline to the
 // system's selection color itself.
-export const ForcedColorsFocus: Story = {
-  parameters: ForcedColors.parameters,
+export const ForcedColorsFocus = meta.story({
+  parameters: ForcedColors.input.parameters,
   play: async ({ canvas }) => {
     await userEvent.tab();
     const tab = canvas.getByRole('tab', { name: 'Profile' });
@@ -128,24 +124,24 @@ export const ForcedColorsFocus: Story = {
     await expect(style.outlineColor).toBe(style.backgroundColor);
   },
   tags: ['forced-colors'],
-};
+});
 
 // A disabled tab stays gray even when it's the selected one.
-export const ForcedColorsSelectedDisabled: Story = {
+export const ForcedColorsSelectedDisabled = meta.story({
   args: { isDisabled: true },
-  parameters: ForcedColors.parameters,
+  parameters: ForcedColors.input.parameters,
   play: async () => {
     await settle();
     const [selected, other] = tabs().map((tab) => getComputedStyle(tab));
     await expect(selected?.color).toBe(other?.color);
   },
   tags: ['forced-colors'],
-};
+});
 
 // Forced colors draw a page-colored backplate behind text, which would hide
 // the selected tab's light label; the selected tab opts out.
-export const ForcedColorsLabel: Story = {
-  parameters: ForcedColors.parameters,
+export const ForcedColorsLabel = meta.story({
+  parameters: ForcedColors.input.parameters,
   play: async ({ canvas }) => {
     await settle();
     // A tab is tight around its label, so compare against the page, which
@@ -167,4 +163,4 @@ export const ForcedColorsLabel: Story = {
     </Tabs>
   ),
   tags: ['forced-colors'],
-};
+});

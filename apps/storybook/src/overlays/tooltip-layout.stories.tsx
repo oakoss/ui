@@ -1,7 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { driftAsTriggerMoves, expectSlide } from './overlay-test';
 import {
   settledTooltip,
@@ -10,19 +9,17 @@ import {
   type TooltipDemoProps,
 } from './tooltip-demo';
 
-const meta = {
-  args: { defaultOpen: true },
-  render: (args) => <TooltipDemo {...args} />,
-  title: 'Overlays/Tooltip/Layout',
-} satisfies Meta<TooltipDemoProps>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview
+  .type<{ args: TooltipDemoProps }>()
+  .meta({
+    args: { defaultOpen: true },
+    render: (args) => <TooltipDemo {...args} />,
+    title: 'Overlays/Tooltip/Layout',
+  });
 
 // Above the trigger by default, inverted against the page, with an arrow in
 // the tooltip's color pointing down at the trigger.
-export const Default: Story = {
+export const Default = meta.story({
   play: async () => {
     const { box, tooltip, trigger } = await settledTooltip();
     const style = getComputedStyle(tooltip);
@@ -37,34 +34,34 @@ export const Default: Story = {
     // The border only shows in forced colors.
     await expect(style.borderTopColor).toBe('rgba(0, 0, 0, 0)');
   },
-};
+});
 
-export const Bottom: Story = {
+export const Bottom = meta.story({
   args: { placement: 'bottom' },
   play: async () => {
     await settledTooltip();
     await expect(tooltipArrow().rotate).toBe('180deg');
   },
-};
+});
 
-export const Left: Story = {
+export const Left = meta.story({
   args: { placement: 'left' },
   play: async () => {
     await settledTooltip();
     await expect(tooltipArrow().rotate).toBe('-90deg');
   },
-};
+});
 
-export const Right: Story = {
+export const Right = meta.story({
   args: { placement: 'right' },
   play: async () => {
     await settledTooltip();
     await expect(tooltipArrow().rotate).toBe('90deg');
   },
-};
+});
 
 // Long text wraps at 20rem.
-export const Wraps: Story = {
+export const Wraps = meta.story({
   args: {
     text: 'Saves every open document and uploads them to the shared workspace, replacing older copies.',
   },
@@ -72,42 +69,42 @@ export const Wraps: Story = {
     const { box } = await settledTooltip();
     await expect(box.width).toBe(320);
   },
-};
+});
 
 // The tooltip enters from, and exits toward, 4px nearer the trigger.
-export const Slide: Story = {
+export const Slide = meta.story({
   play: async () => {
     const { tooltip } = await settledTooltip();
     await expectSlide(tooltip, '0px 4px');
   },
-};
+});
 
-export const SlideBottom: Story = {
+export const SlideBottom = meta.story({
   args: { placement: 'bottom' },
   play: async () => {
     const { tooltip } = await settledTooltip();
     await expectSlide(tooltip, '0px -4px');
   },
-};
+});
 
-export const SlideLeft: Story = {
+export const SlideLeft = meta.story({
   args: { placement: 'left' },
   play: async () => {
     const { tooltip } = await settledTooltip();
     await expectSlide(tooltip, '4px');
   },
-};
+});
 
-export const SlideRight: Story = {
+export const SlideRight = meta.story({
   args: { placement: 'right' },
   play: async () => {
     const { tooltip } = await settledTooltip();
     await expectSlide(tooltip, '-4px');
   },
-};
+});
 
 // The tooltip slides along with its trigger.
-export const FollowsTrigger: Story = {
+export const FollowsTrigger = meta.story({
   play: async () => {
     const { tooltip } = await settledTooltip();
     const trigger = document.querySelector('[data-slot=button]');
@@ -118,11 +115,11 @@ export const FollowsTrigger: Story = {
       resized: 0,
     });
   },
-};
+});
 
 // Windows High Contrast keeps a border, and the arrow takes the tooltip's
 // system colors.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
   },
@@ -135,4 +132,4 @@ export const ForcedColors: Story = {
     await expect(tooltipArrow().stroke).toBe(style.borderTopColor);
   },
   tags: ['forced-colors'],
-};
+});

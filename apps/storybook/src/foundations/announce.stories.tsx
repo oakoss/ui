@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
   Dialog,
@@ -12,18 +10,16 @@ import { expect, screen, userEvent, waitFor } from 'storybook/test';
 import { announced, clearAnnouncer, wait } from '#/helpers/announcer';
 import { part } from '#/helpers/parts';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   beforeEach: () => clearAnnouncer,
   title: 'Foundations/Announce',
-} satisfies Meta;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The region is on the page well before its first message, or Safari skips it,
 // and a repeated message gets a node of its own, or it isn't read again.
-export const Priorities: Story = {
+export const Priorities = meta.story({
   play: async () => {
     const start = performance.now();
     announce('Saved');
@@ -44,11 +40,11 @@ export const Priorities: Story = {
     );
   },
   render: () => <p>Messages for screen readers</p>,
-};
+});
 
 // React Aria makes everything outside an open dialog inert. It has to skip the
 // regions, whether they came before the dialog or while it's open.
-export const BehindDialog: Story = {
+export const BehindDialog = meta.story({
   play: async ({ canvas }) => {
     announce('Before');
     await userEvent.click(canvas.getByRole('button', { name: 'Open' }));
@@ -78,12 +74,12 @@ export const BehindDialog: Story = {
       </DialogTrigger>
     </div>
   ),
-};
+});
 
 // With the region first added inside an inner dialog, the outer one takes over
 // again without knowing it, and hides what it doesn't.
-export const AfterInnerDialog: Story = {
-  ...BehindDialog,
+export const AfterInnerDialog = meta.story({
+  ...BehindDialog.input,
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Open' }));
     await userEvent.click(await screen.findByRole('button', { name: 'More' }));
@@ -101,4 +97,4 @@ export const AfterInnerDialog: Story = {
       part('announcer-normal').querySelector('[inert], [aria-hidden=true]'),
     ).toBeNull();
   },
-};
+});

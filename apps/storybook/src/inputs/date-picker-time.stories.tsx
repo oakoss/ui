@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   type CalendarDateTime,
   parseDateTime,
@@ -14,10 +12,12 @@ import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 import { freezeDate } from '#/helpers/date';
 import { settled } from '#/overlays/overlay-test';
 
+import preview from '../../.storybook/preview';
+
 const DateTimePicker = DatePicker<CalendarDateTime | ZonedDateTime>;
 const onChange = fn<(value: CalendarDateTime | null | ZonedDateTime) => void>();
 
-const meta = {
+const meta = preview.meta({
   args: {
     className: 'w-80',
     defaultOpen: true,
@@ -31,11 +31,7 @@ const meta = {
   },
   component: DateTimePicker,
   title: 'Inputs/Date Picker/Time',
-} satisfies Meta<typeof DateTimePicker>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 async function openedTime() {
   const dialog = await screen.findByRole('dialog');
@@ -45,7 +41,7 @@ async function openedTime() {
 
 // A date and time value adds a time field under the calendar, named by
 // timeLabel.
-export const WithTime: Story = {
+export const WithTime = meta.story({
   args: {
     className: 'w-72',
     defaultValue: parseDateTime('2026-03-14T09:30'),
@@ -58,11 +54,11 @@ export const WithTime: Story = {
       within(dialog).getByRole('group', { name: 'Starts' }),
     ).toHaveTextContent(/9:30/u);
   },
-};
+});
 
 // The time field edits the picker's time.
-export const WithTimeEdits: Story = {
-  args: WithTime.args,
+export const WithTimeEdits = meta.story({
+  args: WithTime.input.args,
   play: async ({ canvas }) => {
     const group = canvas.getByRole('group', { name: 'Meeting' });
     await settled(await screen.findByRole('dialog'));
@@ -71,11 +67,11 @@ export const WithTimeEdits: Story = {
     await userEvent.keyboard('{ArrowUp}');
     await expect(group).toHaveTextContent(/10:30/u);
   },
-};
+});
 
 // The popover's time field, named "Time" by default, takes the picker's
 // granularity, hour cycle and hidden time zone.
-export const TimeProps: Story = {
+export const TimeProps = meta.story({
   args: {
     defaultValue: parseZonedDateTime('2026-03-14T21:30:15[America/New_York]'),
     granularity: 'second',
@@ -94,11 +90,11 @@ export const TimeProps: Story = {
     await expect(time).toHaveTextContent('21:30:15');
     await expect(time).not.toHaveTextContent(/[A-Z]{2,}T/u);
   },
-};
+});
 
 // Emptying the time changes nothing: a date and time value always has one, so
 // the field returns to the picker's time.
-export const ClearTime: Story = {
+export const ClearTime = meta.story({
   args: { defaultValue: parseDateTime('2026-03-14T09:30') },
   play: async () => {
     const { time } = await openedTime();
@@ -117,10 +113,10 @@ export const ClearTime: Story = {
     await waitFor(() => expect(time).toHaveTextContent(/9:30/u));
     await expect(onChange).not.toHaveBeenCalled();
   },
-};
+});
 
 // A time typed before the date keeps the zoned placeholder's time zone.
-export const ZonedPlaceholder: Story = {
+export const ZonedPlaceholder = meta.story({
   args: {
     placeholderValue: parseZonedDateTime('2026-03-14T09:00[America/New_York]'),
   },
@@ -137,7 +133,7 @@ export const ZonedPlaceholder: Story = {
       'America/New_York',
     );
   },
-};
+});
 
 function Lockable() {
   const [locked, setLocked] = useState(false);
@@ -157,7 +153,7 @@ function Lockable() {
 }
 
 // The time field follows the picker's read-only state while open.
-export const ReadOnlyWhileOpen: Story = {
+export const ReadOnlyWhileOpen = meta.story({
   play: async () => {
     const { time } = await openedTime();
     const hour = within(time).getByRole('spinbutton', { name: /^hour/u });
@@ -166,4 +162,4 @@ export const ReadOnlyWhileOpen: Story = {
     await expect(hour).toHaveAttribute('aria-readonly', 'true');
   },
   render: () => <Lockable />,
-};
+});

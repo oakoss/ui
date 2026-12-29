@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   FieldDescription,
   FieldError,
@@ -15,17 +13,13 @@ import { expect, userEvent } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
 
-const meta = { component: FieldError, title: 'Inputs/Field' } satisfies Meta<
-  typeof FieldError
->;
+import preview from '../../.storybook/preview';
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview.meta({ component: FieldError, title: 'Inputs/Field' });
 
 // Children replace TextField's layout; the parts still wire up, and each
 // takes the consumer's className.
-export const Composed: Story = {
+export const Composed = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByLabelText('Password');
     await expect(input).toHaveAccessibleDescription(
@@ -58,10 +52,10 @@ export const Composed: Story = {
       <FieldError className="underline">Use a passphrase.</FieldError>
     </TextField>
   ),
-};
+});
 
 // The parts work inside other React Aria fields too, disabled state included.
-export const InSearchField: Story = {
+export const InSearchField = meta.story({
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('searchbox', { name: 'Search docs' }),
@@ -77,11 +71,11 @@ export const InSearchField: Story = {
       <FieldDescription>Press / to focus.</FieldDescription>
     </SearchField>
   ),
-};
+});
 
 // Form libraries pass whatever validators return: strings and objects with a
 // string message show, one per line; duplicates, blanks and anything else drop.
-export const ErrorList: Story = {
+export const ErrorList = meta.story({
   play: async ({ canvas }) => {
     const error = canvas
       .getByRole('textbox', { name: 'Email' })
@@ -119,10 +113,10 @@ export const ErrorList: Story = {
       />
     </TextField>
   ),
-};
+});
 
 // Children win over errors, but empty children (`cond && 'msg'`) fall through.
-export const ChildrenOverErrors: Story = {
+export const ChildrenOverErrors = meta.story({
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('textbox', { name: 'Custom' }),
@@ -156,11 +150,11 @@ export const ChildrenOverErrors: Story = {
       />
     </div>
   ),
-};
+});
 
 // FieldError follows React Aria: it renders only while the field is invalid,
 // so errors alone show nothing.
-export const ErrorsNeedInvalid: Story = {
+export const ErrorsNeedInvalid = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.queryByText('Too short.')).toBeNull();
   },
@@ -171,11 +165,11 @@ export const ErrorsNeedInvalid: Story = {
       <FieldError errors={['Too short.']} />
     </TextField>
   ),
-};
+});
 
 // Without children or errors, FieldError shows React Aria's own validation.
 // Composed children get no built-in asterisk.
-export const NativeValidation: Story = {
+export const NativeValidation = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.queryByText('*')).toBeNull();
     await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
@@ -197,11 +191,11 @@ export const NativeValidation: Story = {
       <Button type="submit">Submit</Button>
     </Form>
   ),
-};
+});
 
 // A label pointed at its own control with htmlFor names that control only,
 // not the React Aria field it sits in.
-export const LabelFor: Story = {
+export const LabelFor = meta.story({
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole('textbox')).toHaveAccessibleName('Name');
     await expect(canvas.getByRole('checkbox')).toHaveAccessibleName(
@@ -222,10 +216,10 @@ export const LabelFor: Story = {
       </div>
     </TextField>
   ),
-};
+});
 
 // htmlFor pointing at the field's own input keeps the field's wiring.
-export const LabelForField: Story = {
+export const LabelForField = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('textbox', { name: 'Email' });
     await expect(input).toHaveAttribute(
@@ -239,11 +233,11 @@ export const LabelForField: Story = {
       <Input />
     </TextField>
   ),
-};
+});
 
 // A link in a description is underlined, so it doesn't rely on color, even
 // nested in other text.
-export const DescriptionLinks: Story = {
+export const DescriptionLinks = meta.story({
   play: async ({ canvas }) => {
     for (const name of ['Privacy', 'terms']) {
       await expect(
@@ -264,9 +258,9 @@ export const DescriptionLinks: Story = {
       </FieldDescription>
     </TextField>
   ),
-};
+});
 
-export const FieldSetLayout: Story = {
+export const FieldSetLayout = meta.story({
   play: async ({ canvas }) => {
     const group = canvas.getByRole('group', { name: 'Shipping address' });
     await expect(group).toHaveAttribute('data-slot', 'field-set');
@@ -290,4 +284,4 @@ export const FieldSetLayout: Story = {
       </FieldGroup>
     </FieldSet>
   ),
-};
+});

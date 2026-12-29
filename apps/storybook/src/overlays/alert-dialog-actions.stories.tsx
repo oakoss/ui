@@ -1,8 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { useState } from 'react';
 import { expect, fn, screen, spyOn, userEvent, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   AlertDemo,
   type AlertDemoProps,
@@ -11,15 +10,13 @@ import {
 } from './alert-dialog-demo';
 import { closed, dialogParts } from './dialog-demo';
 
-const meta = {
-  args: { onError: fn<(error: unknown) => void>() },
-  render: (args) => <AlertDemo {...args} />,
-  title: 'Overlays/Alert Dialog/Actions',
-} satisfies Meta<AlertDemoProps>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview
+  .type<{ args: AlertDemoProps }>()
+  .meta({
+    args: { onError: fn<(error: unknown) => void>() },
+    render: (args) => <AlertDemo {...args} />,
+    title: 'Overlays/Alert Dialog/Actions',
+  });
 
 async function pressDelete() {
   const action = screen.getByRole('button', { name: 'Delete' });
@@ -40,7 +37,7 @@ async function stillOpen() {
 
 // Without onError, a failure goes to reportError, which dispatches an error
 // event on window.
-export const DefaultReportsError: Story = {
+export const DefaultReportsError = meta.story({
   args: { onError: undefined },
   play: async () => {
     const reported: unknown[] = [];
@@ -72,10 +69,10 @@ export const DefaultReportsError: Story = {
       }}
     />
   ),
-};
+});
 
 // Without onAction, or with a synchronous one, the action closes at once.
-export const SyncAction: Story = {
+export const SyncAction = meta.story({
   play: async ({ canvas }) => {
     await openAlert();
     await pressDelete();
@@ -91,11 +88,11 @@ export const SyncAction: Story = {
       </>
     );
   },
-};
+});
 
 // While the promise is pending the action shows its pending state, Cancel is
 // disabled and Escape doesn't dismiss; it closes once the promise resolves.
-export const AsyncAction: Story = {
+export const AsyncAction = meta.story({
   play: async () => {
     work.current = Promise.withResolvers<null>();
     const { content } = dialogParts(await openAlert(), 'alert-dialog');
@@ -111,10 +108,10 @@ export const AsyncAction: Story = {
   render: (args) => (
     <AlertDemo {...args} onAction={() => work.current.promise} />
   ),
-};
+});
 
 // Even with isDismissable, a click outside doesn't close a pending dialog.
-export const OutsideClickWhilePending: Story = {
+export const OutsideClickWhilePending = meta.story({
   args: { isDismissable: true },
   play: async () => {
     work.current = Promise.withResolvers<null>();
@@ -128,11 +125,11 @@ export const OutsideClickWhilePending: Story = {
   render: (args) => (
     <AlertDemo {...args} onAction={() => work.current.promise} />
   ),
-};
+});
 
 // A rejected promise leaves the dialog open, out of its pending state, and
 // hands the error to onError.
-export const FailedAction: Story = {
+export const FailedAction = meta.story({
   play: async ({ args }) => {
     work.current = Promise.withResolvers<null>();
     await openAlert();
@@ -149,10 +146,10 @@ export const FailedAction: Story = {
   render: (args) => (
     <AlertDemo {...args} onAction={() => work.current.promise} />
   ),
-};
+});
 
 // A synchronous throw takes the same path as a rejection.
-export const ThrowingAction: Story = {
+export const ThrowingAction = meta.story({
   play: async ({ args }) => {
     await openAlert();
     await pressDelete();
@@ -169,11 +166,11 @@ export const ThrowingAction: Story = {
       }}
     />
   ),
-};
+});
 
 // A promise-like value that isn't a native Promise also holds the dialog open
 // until it settles.
-export const ThenableAction: Story = {
+export const ThenableAction = meta.story({
   play: async () => {
     work.current = Promise.withResolvers<null>();
     await openAlert();
@@ -192,10 +189,10 @@ export const ThenableAction: Story = {
       })}
     />
   ),
-};
+});
 
 // A function with a then method is a thenable too.
-export const CallableThenableAction: Story = {
+export const CallableThenableAction = meta.story({
   play: ThenableAction.play,
   render: (args) => (
     <AlertDemo
@@ -209,4 +206,4 @@ export const CallableThenableAction: Story = {
       }
     />
   ),
-};
+});

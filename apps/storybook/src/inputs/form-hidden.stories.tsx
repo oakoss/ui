@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { Field, FieldLabel } from '@oakoss/ui/components/ui/inputs/field';
 import {
@@ -34,6 +32,7 @@ import { expect, fn, userEvent, waitFor, type within } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
 
+import preview from '../../.storybook/preview';
 import { Ticker } from './form-demo';
 
 type Canvas = ReturnType<typeof within>;
@@ -68,15 +67,11 @@ function Address({ children, ...props }: FormProps) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   args: { validationBehavior: 'native' },
   component: Address,
   title: 'Inputs/Form hidden errors',
-} satisfies Meta<typeof Address>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // Time for a section that shouldn't open, or an error that shouldn't be read,
 // to do so.
@@ -96,7 +91,7 @@ const spoken = () =>
 
 // The first invalid field in page order opens the sections around it, takes
 // focus and scrolls into view once they've opened.
-export const OpensSections: Story = {
+export const OpensSections = meta.story({
   play: async ({ canvas }) => {
     await save(canvas);
     const city = await canvas.findByRole('textbox', { name: /^City/u });
@@ -110,12 +105,12 @@ export const OpensSections: Story = {
     await expect(bottom).toBeLessThanOrEqual(window.innerHeight);
     await expect(spoken()).toEqual([]);
   },
-};
+});
 
 // Errors a form library sets a moment after the submit open one too, and are
 // focused without being read out as well, while the page changes every frame
 // and the app takes a moment to open the section.
-export const OpensForLateErrors: Story = {
+export const OpensForLateErrors = meta.story({
   play: async ({ canvas }) => {
     for (const delay of ['10', '100']) {
       await userEvent.click(canvas.getByRole('button', { name: delay }));
@@ -171,13 +166,13 @@ export const OpensForLateErrors: Story = {
       </Form>
     );
   },
-};
+});
 
 const refused = fn<(isExpanded: boolean) => void>();
 
 // An app can keep a section closed. It's asked once for each submit, and the
 // error is read out.
-export const RefusesToOpen: Story = {
+export const RefusesToOpen = meta.story({
   play: async ({ canvas }) => {
     refused.mockClear();
     for (const count of [1, 2]) {
@@ -200,11 +195,11 @@ export const RefusesToOpen: Story = {
       <Button type="submit">Save</Button>
     </Form>
   ),
-};
+});
 
 // An app's own form, with nowhere to read an error out, goes on to the next
 // field when a section stays closed.
-export const OwnFormPastRefused: Story = {
+export const OwnFormPastRefused = meta.story({
   play: async ({ canvas }) => {
     await save(canvas);
     const email = canvas.getByRole('textbox', { name: /^Email/u });
@@ -226,11 +221,11 @@ export const OwnFormPastRefused: Story = {
       </form>
     );
   },
-};
+});
 
 // A section still closing when the user submits opens again once it has, along
 // with a closed one inside it.
-export const OpensClosingSection: Story = {
+export const OpensClosingSection = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Address' }));
     await settle();
@@ -242,13 +237,13 @@ export const OpensClosingSection: Story = {
     );
     await expect(expanded(canvas, 'More')).toBe('true');
   },
-};
+});
 
 // Under native validation, Form goes by what the browser found invalid: a
 // field keeps an old error until its value next commits, and NativeSelect and
 // a plain input carry no mark. A field outside the form joins it by id, and
 // another form's stays out of it.
-export const NativeInvalid: Story = {
+export const NativeInvalid = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
     const name = canvas.getByRole('textbox', { name: /^Name/u });
@@ -293,21 +288,21 @@ export const NativeInvalid: Story = {
       </>
     );
   },
-};
+});
 
 // An app that handles the errors itself keeps its sections as they are, and
 // the first error is read out, hidden or not.
-export const LeavesSections: Story = {
+export const LeavesSections = meta.story({
   args: { focusInvalid: false },
   play: async ({ canvas }) => {
     await save(canvas);
     await waitFor(() => expect(spoken()).toEqual(['City', expect.any(String)]));
     await expect(expanded(canvas, 'Address')).toBe('false');
   },
-};
+});
 
 // It can handle just one, and Form goes to the next.
-export const LeavesPrevented: Story = {
+export const LeavesPrevented = meta.story({
   args: {
     onInvalid: (event) => {
       if (
@@ -325,11 +320,11 @@ export const LeavesPrevented: Story = {
     await expect(expanded(canvas, 'Address')).toBe('false');
     await expect(spoken()).toEqual([]);
   },
-};
+});
 
 // A tab that isn't selected but stays mounted is selected, then the section
 // inside it opens.
-export const OpensTab: Story = {
+export const OpensTab = meta.story({
   play: async ({ canvas }) => {
     await save(canvas);
     const card = await canvas.findByRole('textbox', { name: /^Card/u });
@@ -364,7 +359,7 @@ export const OpensTab: Story = {
       <Button type="submit">Save</Button>
     </Form>
   ),
-};
+});
 
 // Form can't show Country, inside an inert part of the page, so its section
 // stays closed too.
@@ -392,7 +387,7 @@ function Unopenable({ hasEmail }: { hasEmail: boolean }) {
 
 // It's read out only when no other field can take focus, with the browser's
 // message where the field shows none of its own.
-export const ReadsUnopenable: Story = {
+export const ReadsUnopenable = meta.story({
   play: async ({ canvas }) => {
     await save(canvas);
     await waitFor(() =>
@@ -400,9 +395,9 @@ export const ReadsUnopenable: Story = {
     );
   },
   render: () => <Unopenable hasEmail={false} />,
-};
+});
 
-export const SkipsUnopenable: Story = {
+export const SkipsUnopenable = meta.story({
   play: async ({ canvas }) => {
     await save(canvas);
     const email = canvas.getByRole('textbox', { name: /^Email/u });
@@ -415,4 +410,4 @@ export const SkipsUnopenable: Story = {
     );
   },
   render: () => <Unopenable hasEmail />,
-};
+});

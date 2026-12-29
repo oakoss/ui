@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -12,7 +10,9 @@ import { expect, userEvent } from 'storybook/test';
 import { tokenColor } from '#/helpers/color';
 import { atViewportWidth } from '#/helpers/viewport';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   component: Breadcrumb,
   render: (args) => (
     <Breadcrumb {...args}>
@@ -30,11 +30,7 @@ const meta = {
     </Breadcrumb>
   ),
   title: 'Navigation/Breadcrumb/States',
-} satisfies Meta<typeof Breadcrumb>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 async function settle(element: Element) {
   await Promise.all(element.getAnimations().map((a) => a.finished));
@@ -43,7 +39,7 @@ async function settle(element: Element) {
 // The current page reads as the foreground at full strength and semibold, so
 // the cue isn't color alone, and isn't faded like a disabled link, whichever
 // part renders it.
-export const CurrentPage: Story = {
+export const CurrentPage = meta.story({
   play: async ({ canvas }) => {
     const link = getComputedStyle(canvas.getByRole('link', { name: 'Home' }));
     for (const name of ['Breadcrumb', 'Settings']) {
@@ -79,11 +75,11 @@ export const CurrentPage: Story = {
     </div>
   ),
   tags: ['dark'],
-};
+});
 
 // A disabled trail fades its links but not the current page, which React Aria
 // also marks disabled.
-export const Disabled: Story = {
+export const Disabled = meta.story({
   play: async ({ canvas }) => {
     await expect(
       getComputedStyle(canvas.getByRole('link', { name: 'Home' })).opacity,
@@ -104,10 +100,10 @@ export const Disabled: Story = {
       </BreadcrumbList>
     </Breadcrumb>
   ),
-};
+});
 
 // A hovered link turns the foreground color, like the current page.
-export const Hover: Story = {
+export const Hover = meta.story({
   play: async ({ canvas }) => {
     const home = canvas.getByRole('link', { name: 'Home' });
     const current = getComputedStyle(
@@ -121,10 +117,10 @@ export const Hover: Story = {
     await expect(getComputedStyle(home).color).toBe(current);
   },
   tags: ['dark'],
-};
+});
 
 // Keyboard focus draws the ring: its color, width and a gap off the text.
-export const FocusRing: Story = {
+export const FocusRing = meta.story({
   play: async ({ canvas }) => {
     const home = canvas.getByRole('link', { name: 'Home' });
     await expect(getComputedStyle(home).outlineStyle).toBe('none');
@@ -137,11 +133,11 @@ export const FocusRing: Story = {
     await expect(style.outlineOffset).toBe('2px');
     await expect(style.outlineColor).toBe(tokenColor('--ring'));
   },
-};
+});
 
 // A pointer press focuses a link without drawing the ring. Without an href,
 // the press doesn't navigate the test page away.
-export const PointerFocus: Story = {
+export const PointerFocus = meta.story({
   play: async ({ canvas }) => {
     const home = canvas.getByRole('link', { name: 'Home' });
     await userEvent.click(home);
@@ -160,12 +156,12 @@ export const PointerFocus: Story = {
       </BreadcrumbList>
     </Breadcrumb>
   ),
-};
+});
 
 // Links are text height, so WCAG's spacing exception carries them: a 24px
 // circle on each link's center stays clear of the others, even with every
 // item wrapped onto its own line on a phone.
-export const TargetSpacing: Story = {
+export const TargetSpacing = meta.story({
   play: async ({ canvas }) => {
     await atViewportWidth(375, async () => {
       await expect(matchMedia('(min-width: 40rem)').matches).toBe(false);
@@ -200,11 +196,11 @@ export const TargetSpacing: Story = {
       </Breadcrumb>
     </div>
   ),
-};
+});
 
 // Forced colors draw no box around a link at rest, and the current page's
 // weight, the cue that isn't color, survives them.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
   },
@@ -218,4 +214,4 @@ export const ForcedColors: Story = {
     ).toBe('600');
   },
   tags: ['forced-colors'],
-};
+});

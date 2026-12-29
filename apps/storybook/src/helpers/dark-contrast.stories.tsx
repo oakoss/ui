@@ -1,17 +1,12 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { checkDarkContrast, lastChecked } from './dark-contrast';
 
-const meta = {
+const meta = preview.meta({
   render: () => <p>Checked in dark</p>,
   title: 'Helpers/Dark Contrast',
-} satisfies Meta;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 const check = () =>
   checkDarkContrast({
@@ -23,7 +18,7 @@ const check = () =>
 const isOn = import.meta.env.VITE_CHECK_DARK === 'true';
 
 // Text that reads in light and not in dark fails, and the page is light again.
-export const Catches: Story = {
+export const Catches = meta.story({
   play: async ({ canvasElement }) => {
     if (!isOn) return;
     await expect(check()).resolves.toBeUndefined();
@@ -42,13 +37,13 @@ export const Catches: Story = {
     line.remove();
     await expect(document.documentElement).not.toHaveClass('dark');
   },
-};
+});
 
 // The preview ran the check on the story before this one.
-export const RunsAfterEachStory: Story = {
+export const RunsAfterEachStory = meta.story({
   play: async () => {
     if (isOn) {
       await expect(lastChecked()).toBe('helpers-dark-contrast--catches');
     }
   },
-};
+});

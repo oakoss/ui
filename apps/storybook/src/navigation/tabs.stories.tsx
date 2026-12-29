@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   Tabs,
   TabsContent,
@@ -10,7 +8,9 @@ import { expect, userEvent } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   component: Tabs,
   render: (args) => (
     <Tabs {...args} className="w-96">
@@ -25,14 +25,10 @@ const meta = {
     </Tabs>
   ),
   title: 'Navigation/Tabs',
-} satisfies Meta<typeof Tabs>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // A named tab list; arrow keys move the selection and show its panel.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('tablist', { name: 'Account' }),
@@ -53,10 +49,10 @@ export const Default: Story = {
       part('tabs-content').getBoundingClientRect().top,
     ).toBeGreaterThanOrEqual(list.bottom);
   },
-};
+});
 
 // With manual activation, arrows move focus and Enter selects.
-export const ManualActivation: Story = {
+export const ManualActivation = meta.story({
   args: { keyboardActivation: 'manual' },
   play: async ({ canvas }) => {
     await userEvent.tab();
@@ -65,9 +61,9 @@ export const ManualActivation: Story = {
     await expect(billing).toHaveFocus();
     await expect(billing).toHaveAttribute('aria-selected', 'false');
   },
-};
+});
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: { orientation: 'vertical' },
   play: async ({ canvas }) => {
     await userEvent.tab();
@@ -89,11 +85,11 @@ export const Vertical: Story = {
         .justifyContent,
     ).toMatch(/^(?:flex|flow)-start$/u);
   },
-};
+});
 
 // A horizontal Tabs in a vertical one's panel keeps its own layout: its line
 // sits under the tab, and its tabs stay centered.
-export const Nested: Story = {
+export const Nested = meta.story({
   play: async ({ canvas }) => {
     const inner = canvas.getByRole('tab', { name: 'Inbox' });
     const indicator = inner.querySelector('[data-slot=tabs-indicator]');
@@ -120,10 +116,10 @@ export const Nested: Story = {
       </TabsContent>
     </Tabs>
   ),
-};
+});
 
 // Right to left, ArrowLeft moves to the next tab.
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   globals: { locale: 'ar-EG' },
   play: async ({ canvas }) => {
     await userEvent.tab();
@@ -133,9 +129,9 @@ export const RightToLeft: Story = {
       'true',
     );
   },
-};
+});
 
-export const DisabledTab: Story = {
+export const DisabledTab = meta.story({
   args: { disabledKeys: ['billing'] },
   play: async ({ canvas }) => {
     await userEvent.tab();
@@ -145,11 +141,11 @@ export const DisabledTab: Story = {
       getComputedStyle(canvas.getByRole('tab', { name: 'Billing' })).opacity,
     ).toBe('0.5');
   },
-};
+});
 
 // A panel with nothing focusable inside is a tab stop with the focus outline,
 // drawn inside its edge.
-export const PanelFocus: Story = {
+export const PanelFocus = meta.story({
   play: async ({ canvas }) => {
     await userEvent.tab();
     await userEvent.tab();
@@ -159,10 +155,10 @@ export const PanelFocus: Story = {
     await expect(style.outlineStyle).toBe('solid');
     await expect(style.outlineOffset).toMatch(/^-/u);
   },
-};
+});
 
 // Every part takes a consumer's className.
-export const ClassNames: Story = {
+export const ClassNames = meta.story({
   play: async () => {
     await expect(part('tabs')).toHaveClass('w-96');
     await expect(part('tabs-list')).toHaveClass('w-full');
@@ -181,4 +177,4 @@ export const ClassNames: Story = {
       </TabsContent>
     </Tabs>
   ),
-};
+});

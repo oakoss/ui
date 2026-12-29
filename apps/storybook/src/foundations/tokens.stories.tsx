@@ -1,8 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CSSProperties } from 'react';
 
 import { families, formatColor, resolveTheme } from '@oakoss/tokens';
 import { expect } from 'storybook/test';
+
+import preview from '../../.storybook/preview';
 
 type FamilyId = keyof typeof families;
 
@@ -53,7 +54,7 @@ function TokenSwatches({ family }: { family: FamilyId }) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   component: TokenSwatches,
   // Every swatch shows the color the generator resolved for its token.
   play: async ({ args, canvasElement }) => {
@@ -74,17 +75,13 @@ const meta = {
     }
   },
   title: 'Foundations/Tokens',
-} satisfies Meta<typeof TokenSwatches>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Zinc: Story = { args: { family: 'zinc' } };
-export const Neutral: Story = { args: { family: 'neutral' } };
-export const Stone: Story = { args: { family: 'stone' } };
-export const Mauve: Story = { args: { family: 'mauve' } };
-export const Olive: Story = { args: { family: 'olive' } };
-export const Mist: Story = { args: { family: 'mist' } };
-export const Taupe: Story = { args: { family: 'taupe' } };
-export const Catppuccin: Story = { args: { family: 'catppuccin' } };
+export const Zinc = meta.story({ args: { family: 'zinc' } });
+export const Neutral = meta.story({ args: { family: 'neutral' } });
+export const Stone = meta.story({ args: { family: 'stone' } });
+export const Mauve = meta.story({ args: { family: 'mauve' } });
+export const Olive = meta.story({ args: { family: 'olive' } });
+export const Mist = meta.story({ args: { family: 'mist' } });
+export const Taupe = meta.story({ args: { family: 'taupe' } });
+export const Catppuccin = meta.story({ args: { family: 'catppuccin' } });

@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { Input } from '@oakoss/ui/components/ui/inputs/input';
 import {
@@ -17,6 +15,7 @@ import { expect, screen, userEvent, waitFor } from 'storybook/test';
 import { withReducedMotion } from '#/helpers/motion';
 import { part } from '#/helpers/parts';
 
+import preview from '../../.storybook/preview';
 import {
   CarouselDemo,
   exposed,
@@ -28,14 +27,10 @@ import {
   slides,
 } from './carousel-demo';
 
-const meta = {
+const meta = preview.meta({
   component: CarouselDemo,
   title: 'Layout/Carousel/Interaction',
-} satisfies Meta<typeof CarouselDemo>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function caption(index: number) {
   return <Input aria-label={`Caption ${String(index + 1)}`} />;
@@ -43,7 +38,7 @@ function caption(index: number) {
 
 // At the last slide Next disables, and focus passes to Previous rather than
 // dropping to the page.
-export const FocusAtTheEnd: Story = {
+export const FocusAtTheEnd = meta.story({
   args: { count: 2 },
   play: async () => {
     await waitFor(() => expect(next()).toBeEnabled());
@@ -55,10 +50,10 @@ export const FocusAtTheEnd: Story = {
     await waitFor(() => expect(previous()).toBeDisabled());
     await expect(next()).toHaveFocus();
   },
-};
+});
 
 // The carousel takes no arrow keys, so a text field in a slide keeps them.
-export const InputInSlide: Story = {
+export const InputInSlide = meta.story({
   args: { renderSlide: caption },
   play: async () => {
     const input = screen.getByRole('textbox', { name: 'Caption 1' });
@@ -68,13 +63,13 @@ export const InputInSlide: Story = {
     await expect(input).toHaveProperty('selectionStart', 1);
     await expect(live()).toBeEmptyDOMElement();
   },
-};
+});
 
 // A slide holding focus stays reachable after it scrolls out of view, until
 // focus leaves it.
 const story: { api?: CarouselApi } = {};
 
-export const FocusedSlideStays: Story = {
+export const FocusedSlideStays = meta.story({
   args: {
     renderSlide: caption,
     setApi: (api) => {
@@ -96,7 +91,7 @@ export const FocusedSlideStays: Story = {
     next().focus();
     await waitFor(() => expect(exposed()).toEqual([slides()[1]]));
   },
-};
+});
 
 async function dragAcross(target: HTMLElement) {
   const box = target.getBoundingClientRect();
@@ -142,7 +137,7 @@ function Pressable({ kind }: { kind: 'button' | 'link' }) {
   );
 }
 
-export const DragDoesNotPress: Story = {
+export const DragDoesNotPress = meta.story({
   play: async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Pressed 0' }));
     await dragAcross(screen.getByRole('button', { name: 'Pressed 1' }));
@@ -150,9 +145,9 @@ export const DragDoesNotPress: Story = {
     await expect(screen.getByText('Pressed 1')).toBeInTheDocument();
   },
   render: () => <Pressable kind="button" />,
-};
+});
 
-export const DragDoesNotFollowLink: Story = {
+export const DragDoesNotFollowLink = meta.story({
   play: async () => {
     await userEvent.click(screen.getByRole('link', { name: 'Pressed 0' }));
     await dragAcross(screen.getByRole('link', { name: 'Pressed 1' }));
@@ -160,7 +155,7 @@ export const DragDoesNotFollowLink: Story = {
     await expect(screen.getByText('Pressed 1')).toBeInTheDocument();
   },
   render: () => <Pressable kind="link" />,
-};
+});
 
 function statusOf(name: string) {
   return screen
@@ -169,7 +164,7 @@ function statusOf(name: string) {
 }
 
 // A drag on a carousel nested in a slide moves only the nested one.
-export const NestedDrag: Story = {
+export const NestedDrag = meta.story({
   play: async () => {
     const [outer, inner] = [statusOf('Photos'), statusOf('Inner')];
     await dragAcross(screen.getByText('Inner 1'));
@@ -191,7 +186,7 @@ export const NestedDrag: Story = {
       }
     />
   ),
-};
+});
 
 // A consumer's refs reach the slide and the buttons, the slide's already in
 // a mount effect, and the slide keeps its name.
@@ -217,18 +212,18 @@ function RefsDemo() {
   );
 }
 
-export const ConsumerRefs: Story = {
+export const ConsumerRefs = meta.story({
   play: async () => {
     await expect(mounted.item).toBe(slides()[0]);
     await waitFor(() => expect(slides()[0]).toHaveAccessibleName('1 of 2'));
     await expect(nextRef.current).toBe(next());
   },
   render: () => <RefsDemo />,
-};
+});
 
 // Grabbing the row while a step is still moving holds the announcement
 // until the pointer lets go.
-export const HeldDrag: Story = {
+export const HeldDrag = meta.story({
   play: async () => {
     await waitFor(() => expect(next()).toBeEnabled());
     await userEvent.click(next());
@@ -248,10 +243,10 @@ export const HeldDrag: Story = {
     );
     await waitFor(() => expect(live()).not.toBeEmptyDOMElement());
   },
-};
+});
 
 // With reduced motion, a step jumps rather than animating.
-export const ReducedMotion: Story = {
+export const ReducedMotion = meta.story({
   play: async () => {
     await withReducedMotion(async () => {
       await waitFor(() => expect(next()).toBeEnabled());
@@ -261,4 +256,4 @@ export const ReducedMotion: Story = {
       await expect(slideOffset(1)).toBeCloseTo(0, 0);
     });
   },
-};
+});

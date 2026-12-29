@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   Pagination,
   PaginationContent,
@@ -14,7 +12,9 @@ import { expect, userEvent } from 'storybook/test';
 import { part } from '#/helpers/parts';
 import { atViewportWidth } from '#/helpers/viewport';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   component: Pagination,
   render: (args) => (
     <Pagination {...args}>
@@ -43,15 +43,11 @@ const meta = {
     </Pagination>
   ),
   title: 'Navigation/Pagination',
-} satisfies Meta<typeof Pagination>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // A named landmark of links: pages read as "Page N", the current one is
 // marked, the ends link to their neighbors, and the ellipsis is announced.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('navigation', { name: 'Pagination' }),
@@ -85,10 +81,10 @@ export const Default: Story = {
       ).toBeGreaterThan(1);
     }
   },
-};
+});
 
 // pageLabel words the page names, and a link's own name wins over it.
-export const PageLabel: Story = {
+export const PageLabel = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('link', { name: 'Seite 1' })).toBeVisible();
     await expect(
@@ -111,29 +107,29 @@ export const PageLabel: Story = {
       </PaginationContent>
     </Pagination>
   ),
-};
+});
 
 // The landmark's name is a prop; a blank one leaves it unnamed.
-export const NavLabel: Story = {
+export const NavLabel = meta.story({
   args: { label: 'Results pages' },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('navigation', { name: 'Results pages' }),
     ).toBeVisible();
   },
-};
+});
 
-export const BlankNavLabel: Story = {
+export const BlankNavLabel = meta.story({
   args: { label: '  ' },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('navigation')).not.toHaveAttribute(
       'aria-label',
     );
   },
-};
+});
 
 // At the first page, Previous is disabled: out of the tab order and faded.
-export const DisabledEnd: Story = {
+export const DisabledEnd = meta.story({
   play: async ({ canvas }) => {
     const previous = canvas.getByRole('link', { name: 'Previous' });
     await expect(previous).toHaveAttribute('aria-disabled', 'true');
@@ -158,10 +154,10 @@ export const DisabledEnd: Story = {
       </PaginationContent>
     </Pagination>
   ),
-};
+});
 
 // Right to left, the chevrons point the reading direction.
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   globals: { locale: 'ar-EG' },
   play: async ({ canvas }) => {
     for (const name of ['Previous', 'Next']) {
@@ -170,7 +166,7 @@ export const RightToLeft: Story = {
       await expect(getComputedStyle(chevron).rotate).toBe('180deg');
     }
   },
-};
+});
 
 function center(box: DOMRect) {
   return box.left + box.width / 2;
@@ -178,7 +174,7 @@ function center(box: DOMRect) {
 
 // On a phone, Previous and Next hide their text but keep it as their name,
 // and shrink to a page link's size with the chevron centered.
-export const SmallScreen: Story = {
+export const SmallScreen = meta.story({
   play: async ({ canvas }) => {
     await atViewportWidth(375, async () => {
       const page = canvas.getByRole('link', { name: 'Page 1' });
@@ -196,11 +192,11 @@ export const SmallScreen: Story = {
       }
     });
   },
-};
+});
 
 // A page given as a number, as from a loop, is named like text; a blank name
 // is no name, and the ellipsis takes its own wording.
-export const Names: Story = {
+export const Names = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('link', { name: 'Page 4' })).toBeVisible();
     await expect(canvas.getByRole('link', { name: 'Page 5' })).toBeVisible();
@@ -223,10 +219,10 @@ export const Names: Story = {
       </PaginationContent>
     </Pagination>
   ),
-};
+});
 
 // Every part takes a consumer's className.
-export const ClassNames: Story = {
+export const ClassNames = meta.story({
   play: async ({ canvas }) => {
     await expect(part('pagination')).toHaveClass('mt-2');
     await expect(part('pagination-content')).toHaveClass('tracking-wide');
@@ -260,4 +256,4 @@ export const ClassNames: Story = {
       </PaginationContent>
     </Pagination>
   ),
-};
+});

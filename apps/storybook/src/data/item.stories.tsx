@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import * as Icon from '@oakoss/ui/components/icons';
 import {
   Item,
@@ -16,9 +14,11 @@ import { expect, fn, userEvent } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
 
+import preview from '../../.storybook/preview';
+
 const onArchive = fn();
 
-const meta = {
+const meta = preview.meta({
   component: Item,
   render: (args) => (
     <Item {...args} className="w-96">
@@ -45,11 +45,7 @@ const meta = {
     </Item>
   ),
   title: 'Data/Item',
-} satisfies Meta<typeof Item>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The element a pointer hits at another element's center.
 function atCenter(element: Element) {
@@ -61,18 +57,18 @@ function atCenter(element: Element) {
 }
 
 // A plain Item is a row of parts: no link, no list role, and decorative media.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole('link')).toBeNull();
     await expect(canvas.queryByRole('listitem')).toBeNull();
     await expect(part('item-media')).toHaveAttribute('aria-hidden', 'true');
     await expect(part('item-title').tagName).toBe('DIV');
   },
-};
+});
 
 // A group is a list whose Items are its list items; the separator between
 // them is hidden, since a list allows only list items.
-export const Group: Story = {
+export const Group = meta.story({
   play: async ({ canvas }) => {
     const list = canvas.getByRole('list');
     await expect(canvas.getAllByRole('listitem')).toHaveLength(2);
@@ -96,11 +92,11 @@ export const Group: Story = {
       </Item>
     </ItemGroup>
   ),
-};
+});
 
 // A linked Item's title is its link, named by the title alone and stretched
 // over the row; the row's actions and the description's links sit above it.
-export const Linked: Story = {
+export const Linked = meta.story({
   args: { href: '#billing' },
   play: async ({ canvas }) => {
     onArchive.mockClear();
@@ -145,17 +141,17 @@ export const Linked: Story = {
       </ItemActions>
     </Item>
   ),
-};
+});
 
 // An undefined href links nowhere, so the Item stays a plain row.
-export const UndefinedHref: Story = {
+export const UndefinedHref = meta.story({
   args: { href: undefined },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole('link')).toBeNull();
   },
-};
+});
 
-export const TitleHeading: Story = {
+export const TitleHeading = meta.story({
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('heading', { level: 3, name: 'Billing updated' }),
@@ -168,10 +164,10 @@ export const TitleHeading: Story = {
       </ItemContent>
     </Item>
   ),
-};
+});
 
 // Named media is an image.
-export const NamedMedia: Story = {
+export const NamedMedia = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('img', { name: 'Ada' })).toBeVisible();
   },
@@ -185,10 +181,10 @@ export const NamedMedia: Story = {
       </ItemContent>
     </Item>
   ),
-};
+});
 
 // A long title stays on one line.
-export const Truncate: Story = {
+export const Truncate = meta.story({
   play: async () => {
     const [short, long] = [
       ...document.querySelectorAll<HTMLElement>('[data-slot=item-title]'),
@@ -209,10 +205,10 @@ export const Truncate: Story = {
       </Item>
     </div>
   ),
-};
+});
 
 // Each size has its own spacing.
-export const Sizes: Story = {
+export const Sizes = meta.story({
   play: async () => {
     const paddings = [
       ...document.querySelectorAll<HTMLElement>('[data-slot=item]'),
@@ -230,10 +226,10 @@ export const Sizes: Story = {
       ))}
     </div>
   ),
-};
+});
 
 // Every part takes a consumer's className.
-export const ClassNames: Story = {
+export const ClassNames = meta.story({
   play: async () => {
     await expect(part('item-group')).toHaveClass('mt-2');
     await expect(part('item')).toHaveClass('shadow-sm');
@@ -257,4 +253,4 @@ export const ClassNames: Story = {
       <ItemSeparator className="my-4" />
     </ItemGroup>
   ),
-};
+});

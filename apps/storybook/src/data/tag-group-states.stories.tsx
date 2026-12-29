@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   Tag,
   TagGroup,
@@ -10,15 +8,13 @@ import { expect, userEvent } from 'storybook/test';
 import { computedColor, tokenColor } from '#/helpers/color';
 import { setState, transitioned } from '#/helpers/state';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   args: { label: 'Filters', selectionMode: 'multiple' },
   component: TagGroup,
   title: 'Data/TagGroup/States',
-} satisfies Meta<typeof TagGroup>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 const intents = [
   'neutral',
@@ -32,7 +28,7 @@ const intents = [
 // A selected tag turns solid, so selection shows as a fill and not as color
 // alone, and darkens on hover and press; a resting selectable tag tints with
 // a state layer. Selectable tags take a pointer.
-export const Selection: Story = {
+export const Selection = meta.story({
   play: async ({ canvas }) => {
     const tag = canvas.getByRole('row', { name: 'Open' });
     const rest = canvas.getByRole('row', { name: 'Closed' });
@@ -66,11 +62,11 @@ export const Selection: Story = {
       <Tag id="closed">Closed</Tag>
     </TagGroup>
   ),
-};
+});
 
 // Each intent's tag is soft at rest and solid when selected; axe checks the
 // contrast of both in light and dark.
-export const Intents: Story = {
+export const Intents = meta.story({
   args: { defaultSelectedKeys: intents.map((intent) => `${intent}-on`) },
   play: async ({ canvas }) => {
     for (const intent of intents) {
@@ -106,10 +102,10 @@ export const Intents: Story = {
       ])}
     </TagGroup>
   ),
-};
+});
 
 // A disabled tag fades, can't be selected, and the keyboard skips it.
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabledKeys: ['closed'] },
   play: async ({ canvas }) => {
     const disabled = canvas.getByRole('row', { name: 'Closed' });
@@ -128,11 +124,11 @@ export const Disabled: Story = {
       <Tag id="draft">Draft</Tag>
     </TagGroup>
   ),
-};
+});
 
 // In forced colors a selected tag takes the system's selection colors, and a
 // disabled one the system's disabled color, like a native disabled button.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   args: {
     defaultSelectedKeys: ['open', 'closed'],
     disabledKeys: ['closed', 'archived'],
@@ -192,7 +188,7 @@ export const ForcedColors: Story = {
     </div>
   ),
   tags: ['forced-colors'],
-};
+});
 
 // A story's args without the tag items, so a render can pass its own tags.
 function groupArgs({

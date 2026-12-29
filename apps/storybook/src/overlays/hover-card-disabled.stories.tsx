@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
   HoverCard,
@@ -9,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-aria-components';
 import { expect, fn, screen, userEvent, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { stayedOpen } from './dialog-demo';
 import { hoverAt, hoverFresh, leave, slowTimeout, wait } from './overlay-test';
 
@@ -91,15 +90,13 @@ function useDisableCue(setIsDisabled: (isDisabled: boolean) => void) {
   }, [setIsDisabled]);
 }
 
-const meta = {
-  args: { onOpenChange: fn<(isOpen: boolean) => void>() },
-  render: (args) => <ToggleDemo {...args} />,
-  title: 'Overlays/HoverCard/Disabled',
-} satisfies Meta<ToggleDemoProps>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview
+  .type<{ args: ToggleDemoProps }>()
+  .meta({
+    args: { onOpenChange: fn<(isOpen: boolean) => void>() },
+    render: (args) => <ToggleDemo {...args} />,
+    title: 'Overlays/HoverCard/Disabled',
+  });
 
 async function expectClosed() {
   await waitFor(async () => {
@@ -123,21 +120,21 @@ function link() {
   return screen.getByRole('link', { name: '@ada' });
 }
 
-export const ReenableAfterFocus: Story = {
+export const ReenableAfterFocus = meta.story({
   args: { disabled: true },
   play: async ({ args }) => {
     await focusThenEnable();
     await expect(args.onOpenChange).not.toHaveBeenCalled();
   },
-};
+});
 
-export const ReenableAfterFocusControlled: Story = {
+export const ReenableAfterFocusControlled = meta.story({
   args: { controlled: true, disabled: true },
   play: async ({ args }) => {
     await focusThenEnable();
     await expect(args.onOpenChange).not.toHaveBeenCalled();
   },
-};
+});
 
 // Disabling an open card closes it and reports the close; re-enabling leaves
 // it closed.
@@ -155,7 +152,7 @@ async function openThenDisable(onOpenChange: unknown) {
 }
 
 // Opened by hover, disabled as the pointer moves to the toggle, re-enabled.
-export const DisableWhileHovered: Story = {
+export const DisableWhileHovered = meta.story({
   play: async ({ args }) => {
     await hoverFresh(link());
     await screen.findByRole('dialog', undefined, { timeout: slowTimeout });
@@ -169,10 +166,10 @@ export const DisableWhileHovered: Story = {
     await expectClosed();
     await leave(link(), 'dialog');
   },
-};
+});
 
 // Disabling closes a card that opened warm and was staying open.
-export const DisableWarmOpen: Story = {
+export const DisableWarmOpen = meta.story({
   play: async ({ args }) => {
     await hoverFresh(link());
     await screen.findByRole('dialog', undefined, { timeout: slowTimeout });
@@ -188,33 +185,33 @@ export const DisableWarmOpen: Story = {
     await expectClosed();
     await leave(link(), 'dialog');
   },
-};
+});
 
-export const DisableWhileOpen: Story = {
+export const DisableWhileOpen = meta.story({
   play: async ({ args }) => {
     await openThenDisable(args.onOpenChange);
   },
-};
+});
 
-export const DisableWhileOpenControlled: Story = {
+export const DisableWhileOpenControlled = meta.story({
   args: { controlled: true },
   play: async ({ args }) => {
     await openThenDisable(args.onOpenChange);
   },
-};
+});
 
 // Disabling a card that isn't open reports nothing.
-export const DisableWhileClosed: Story = {
+export const DisableWhileClosed = meta.story({
   play: async ({ args }) => {
     await userEvent.click(screen.getByRole('button', { name: 'Disable' }));
     await wait(100);
     await expect(args.onOpenChange).not.toHaveBeenCalled();
   },
-};
+});
 
 // A trigger mounted disabled ignores defaultOpen, reports nothing, and stays
 // closed once enabled.
-export const MountedDisabled: Story = {
+export const MountedDisabled = meta.story({
   args: { defaultOpen: true, disabled: true },
   parameters: { docsFrame: false },
   play: async ({ args }) => {
@@ -225,11 +222,11 @@ export const MountedDisabled: Story = {
     await expectClosed();
     await expect(args.onOpenChange).not.toHaveBeenCalled();
   },
-};
+});
 
 // Mounted disabled with a controlled isOpen of true: hidden, nothing reported,
 // shown once enabled.
-export const MountedDisabledControlled: Story = {
+export const MountedDisabledControlled = meta.story({
   args: { disabled: true, fixedOpen: true },
   play: async ({ args }) => {
     await wait(100);
@@ -238,10 +235,10 @@ export const MountedDisabledControlled: Story = {
     await userEvent.click(screen.getByRole('button', { name: 'Enable' }));
     await screen.findByRole('dialog');
   },
-};
+});
 
 // A controlled false wins over hover.
-export const ControlledClosed: Story = {
+export const ControlledClosed = meta.story({
   args: { fixedOpen: false },
   play: async () => {
     await hoverFresh(link());
@@ -250,11 +247,11 @@ export const ControlledClosed: Story = {
     // The ignored hover still warmed React Aria up.
     await leave(link(), 'dialog');
   },
-};
+});
 
 // A consumer that keeps isOpen true sees the card hidden while disabled and
 // back once enabled.
-export const ControlledOpenReenabled: Story = {
+export const ControlledOpenReenabled = meta.story({
   args: { fixedOpen: true },
   parameters: { docsFrame: true },
   play: async ({ args }) => {
@@ -265,4 +262,4 @@ export const ControlledOpenReenabled: Story = {
     await userEvent.click(screen.getByRole('button', { name: 'Enable' }));
     await screen.findByRole('dialog');
   },
-};
+});

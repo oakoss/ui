@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Avatar, AvatarFallback } from '@oakoss/ui/components/ui/data/avatar';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
@@ -16,6 +14,7 @@ import { expect, screen, within } from 'storybook/test';
 
 import { phoneViewport } from '#/helpers/viewport';
 
+import preview from '../../.storybook/preview';
 import { openedList, OpenList } from './combobox-test';
 
 const longWord =
@@ -34,11 +33,7 @@ function Initials({ children }: { children: string }) {
   );
 }
 
-const meta = { title: 'Inputs/Option media' } satisfies Meta;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview.meta({ title: 'Inputs/Option media' });
 
 // The media sits before the name and description, hidden from screen readers,
 // and a long word breaks, so the panel stays inside the page.
@@ -65,7 +60,7 @@ async function checkRows(rows: HTMLElement[], list: HTMLElement) {
   await expect(right).toBeLessThanOrEqual(innerWidth - 12);
 }
 
-export const InCombobox: Story = {
+export const InCombobox = meta.story({
   globals: phoneViewport,
   parameters: { docsFrame: true },
   play: async () => {
@@ -86,10 +81,10 @@ export const InCombobox: Story = {
       ))}
     </Combobox>
   ),
-};
+});
 
 // The trigger shows the chosen name alone.
-export const InSelect: Story = {
+export const InSelect = meta.story({
   globals: phoneViewport,
   parameters: { docsFrame: true },
   play: async () => {
@@ -115,9 +110,9 @@ export const InSelect: Story = {
       ))}
     </Select>
   ),
-};
+});
 
-export const InMenu: Story = {
+export const InMenu = meta.story({
   globals: phoneViewport,
   parameters: { docsFrame: true },
   play: async () => {
@@ -145,4 +140,4 @@ export const InMenu: Story = {
       </DropdownMenu>
     </DropdownMenuTrigger>
   ),
-};
+});

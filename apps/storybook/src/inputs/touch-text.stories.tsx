@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { DateField } from '@oakoss/ui/components/ui/inputs/date-field';
 import { InputOTP } from '@oakoss/ui/components/ui/inputs/input-otp';
 import {
@@ -15,11 +13,9 @@ import { expect } from 'storybook/test';
 
 import { valueUnderMedia } from '#/helpers/media';
 
-const meta = { title: 'Inputs/Touch text' } satisfies Meta;
+import preview from '../../.storybook/preview';
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview.meta({ title: 'Inputs/Touch text' });
 
 // The pixel size a control's text takes on a touch screen, with each size set
 // for touch applied to the element that declares it.
@@ -33,7 +29,7 @@ function touchTextSize(control: HTMLElement) {
 
 // Safari on iOS zooms the page into a focused control whose text is under 16px.
 // Other fields draw their text with these controls.
-export const NoZoomOnFocus: Story = {
+export const NoZoomOnFocus = meta.story({
   play: async ({ canvasElement }) => {
     const controls = [
       ...canvasElement.querySelectorAll<HTMLElement>(
@@ -66,4 +62,4 @@ export const NoZoomOnFocus: Story = {
       <SidebarInput aria-label="Find" />
     </div>
   ),
-};
+});

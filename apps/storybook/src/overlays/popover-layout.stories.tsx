@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { PopoverContent } from '@oakoss/ui/components/ui/overlays/popover';
 import { useRef, useState } from 'react';
 import { expect, screen, userEvent } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { closed } from './dialog-demo';
 import { driftAsTriggerMoves, expectIdle, settled, wait } from './overlay-test';
 import {
@@ -12,15 +11,13 @@ import {
   settledPopover,
 } from './popover-demo';
 
-const meta = {
-  args: { defaultOpen: true },
-  render: (args) => <PopoverDemo {...args} />,
-  title: 'Overlays/Popover/Layout',
-} satisfies Meta<PopoverDemoProps>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview
+  .type<{ args: PopoverDemoProps }>()
+  .meta({
+    args: { defaultOpen: true },
+    render: (args) => <PopoverDemo {...args} />,
+    title: 'Overlays/Popover/Layout',
+  });
 
 const screenTop = 20;
 
@@ -85,7 +82,7 @@ function visibleBottom() {
 
 // With an arrow the panel sits 12px out, and the arrow, filled like the panel,
 // points at the trigger.
-export const Arrow: Story = {
+export const Arrow = meta.story({
   args: { showArrow: true },
   play: async () => {
     const { box, panel, trigger } = await settledPopover();
@@ -95,29 +92,29 @@ export const Arrow: Story = {
       getComputedStyle(panel).backgroundColor,
     );
   },
-};
+});
 
-export const ArrowOnLeft: Story = {
+export const ArrowOnLeft = meta.story({
   args: { placement: 'left', showArrow: true },
   play: async () => {
     const { box, trigger } = await settledPopover();
     await expect(Math.abs(trigger.left - box.right - 12)).toBeLessThan(1);
     await expect(arrowRotation()).toBe('-90deg');
   },
-};
+});
 
-export const ArrowOnTop: Story = {
+export const ArrowOnTop = meta.story({
   args: { placement: 'top', showArrow: true },
   play: async () => {
     const { box, trigger } = await settledPopover();
     await expect(Math.round(trigger.top - box.bottom)).toBe(12);
     await expect(arrowRotation()).toBe('none');
   },
-};
+});
 
 // React Aria resolves `start` from the locale: right of the trigger in a
 // right-to-left locale.
-export const StartRightToLeft: Story = {
+export const StartRightToLeft = meta.story({
   args: { placement: 'start', showArrow: true },
   globals: { locale: 'ar-EG' },
   play: async () => {
@@ -127,10 +124,10 @@ export const StartRightToLeft: Story = {
     await expect(Math.abs(box.left - trigger.right - 12)).toBeLessThan(1);
     await expect(arrowRotation()).toBe('90deg');
   },
-};
+});
 
 // Tall content scrolls inside PopoverBody while the header stays put.
-export const ScrollingBody: Story = {
+export const ScrollingBody = meta.story({
   args: { rows: 60 },
   play: async () => {
     const { box, dialog, panel } = await settledPopover();
@@ -153,11 +150,11 @@ export const ScrollingBody: Story = {
       screen.getByRole('heading', { name: 'Dimensions' }),
     ).toBeVisible();
   },
-};
+});
 
 // Without PopoverBody, the whole popover scrolls inside the space React Aria
 // gives it; tabbing to a control inside scrolls it into view.
-export const TallWithoutBody: Story = {
+export const TallWithoutBody = meta.story({
   args: { rows: 60, withBody: false },
   play: async () => {
     const { box, dialog } = await settledPopover();
@@ -176,11 +173,11 @@ export const TallWithoutBody: Story = {
     await wait(100);
     await expect(dialog.scrollTop).toBe(scrollTop);
   },
-};
+});
 
 // The popover slides along with its trigger, keeping its scroll position, and
 // stops watching once closed.
-export const FollowsTrigger: Story = {
+export const FollowsTrigger = meta.story({
   args: { placement: 'left', rows: 30, withBody: false },
   play: async () => {
     const { dialog, panel } = await settledPopover();
@@ -199,11 +196,11 @@ export const FollowsTrigger: Story = {
     await closed();
     await expectIdle();
   },
-};
+});
 
 // In a zoomed Safari on a scrolled page, a popover fills the space it opens into,
 // and one beside its trigger moves up to fit.
-export const FitsZoomedPage: Story = {
+export const FitsZoomedPage = meta.story({
   args: { containerPadding: 30, defaultOpen: false, rows: 60 },
   beforeEach: ({ viewMode }) =>
     fakeSafari(viewMode, { offsetTop: -2000, scale: 1.15 }),
@@ -216,10 +213,10 @@ export const FitsZoomedPage: Story = {
     await userEvent.keyboard('{Escape}');
     await closed();
   },
-};
+});
 
 // With the on-screen keyboard open, one opening upwards fills the space above.
-export const FitsAboveKeyboard: Story = {
+export const FitsAboveKeyboard = meta.story({
   args: { defaultOpen: false, placement: 'top', rows: 60, shouldFlip: false },
   beforeEach: ({ viewMode }) =>
     fakeSafari(viewMode, { offsetTop: 2000, scale: 1 }),
@@ -229,9 +226,9 @@ export const FitsAboveKeyboard: Story = {
     await userEvent.keyboard('{Escape}');
     await closed();
   },
-};
+});
 
-export const FitsZoomedPageBeside: Story = {
+export const FitsZoomedPageBeside = meta.story({
   args: {
     defaultOpen: false,
     maxHeight: 200,
@@ -254,11 +251,11 @@ export const FitsZoomedPageBeside: Story = {
     await userEvent.keyboard('{Escape}');
     await closed();
   },
-};
+});
 
 // A popover with its own anchor, in a positioned body that moves and grows, moves
 // once, even as its style changes, and stays put while the anchor is gone.
-export const FollowsOwnAnchor: Story = {
+export const FollowsOwnAnchor = meta.story({
   beforeEach: () => {
     document.body.style.position = 'relative';
     return () => {
@@ -316,11 +313,11 @@ export const FollowsOwnAnchor: Story = {
       </>
     );
   },
-};
+});
 
 // Windows High Contrast drops the ring and shadow, so the panel keeps a border
 // and the arrow takes system colors.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   args: { showArrow: true },
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
@@ -337,4 +334,4 @@ export const ForcedColors: Story = {
     await expect(arrow.stroke).toBe(style.borderTopColor);
   },
   tags: ['forced-colors'],
-};
+});

@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
   Combobox,
@@ -11,6 +9,7 @@ import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 
 import { wait } from '#/helpers/announcer';
 
+import preview from '../../.storybook/preview';
 import { openedList, OpenList } from './combobox-test';
 
 const FruitCombobox = Combobox<Fruit>;
@@ -24,7 +23,7 @@ const fruits: Fruit[] = [
 
 const onLoadMore = fn<() => void>();
 
-const meta = {
+const meta = preview.meta({
   args: {
     children: (fruit: Fruit) => <ComboboxItem>{fruit.name}</ComboboxItem>,
     defaultItems: fruits,
@@ -35,14 +34,10 @@ const meta = {
   },
   component: FruitCombobox,
   title: 'Inputs/Combobox/States',
-} satisfies Meta<typeof FruitCombobox>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // defaultItems with a function child still filters by the input's text.
-export const DefaultItems: Story = {
+export const DefaultItems = meta.story({
   args: { defaultInputValue: 'pe', end: <OpenList trigger="input" /> },
   parameters: { docsFrame: true },
   play: async () => {
@@ -50,22 +45,22 @@ export const DefaultItems: Story = {
     await expect(within(list).getAllByRole('option')).toHaveLength(1);
     await expect(within(list).getByRole('option')).toHaveTextContent('Pear');
   },
-};
+});
 
 // Every typed word has to match, in any order and with the extra spaces phone
 // keyboards add.
-export const WordsInAnyOrder: Story = {
+export const WordsInAnyOrder = meta.story({
   args: { defaultItems: [...fruits, { id: 'red', name: 'Red pear' }] },
   play: async ({ canvas }) => {
     await userEvent.type(canvas.getByRole('combobox'), ' ear  red ');
     await screen.findByRole('option', { name: 'Red pear' });
     await expect(screen.queryByRole('option', { name: 'Pear' })).toBeNull();
   },
-};
+});
 
 // Scrolling the page, as on a phone to see more of it, keeps the typed text and
 // the list, which follows its field. A press elsewhere still closes it.
-export const ScrolledPage: Story = {
+export const ScrolledPage = meta.story({
   decorators: [
     (Field) => (
       <div className="pt-40">
@@ -94,11 +89,11 @@ export const ScrolledPage: Story = {
       await expect(screen.queryByRole('listbox')).toBeNull();
     });
   },
-};
+});
 
 // In a box that scrolls, the list hides while its field is out of view, and
 // the text is still there when it's back.
-export const ScrolledBox: Story = {
+export const ScrolledBox = meta.story({
   decorators: [
     (Field) => (
       <div className="h-40 overflow-y-auto" data-testid="box">
@@ -124,10 +119,10 @@ export const ScrolledBox: Story = {
     await waitFor(() => expect(popover).toHaveAttribute('data-exiting'));
     await expect(getComputedStyle(popover).visibility).toBe('hidden');
   },
-};
+});
 
 // A disabled or read-only field shows no clear button, so its value stays.
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { defaultValue: 'pear', isDisabled: true },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('combobox', { name: 'Fruit' })).toHaveValue(
@@ -137,9 +132,9 @@ export const Disabled: Story = {
       canvas.queryByRole('button', { hidden: true, name: 'Clear' }),
     ).toBeNull();
   },
-};
+});
 
-export const ReadOnly: Story = {
+export const ReadOnly = meta.story({
   args: { defaultValue: 'pear', isReadOnly: true },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('combobox', { name: 'Fruit' })).toHaveValue(
@@ -149,10 +144,10 @@ export const ReadOnly: Story = {
       canvas.queryByRole('button', { hidden: true, name: 'Clear' }),
     ).toBeNull();
   },
-};
+});
 
 // Read-only from a ComboBoxContext hides the clear button too.
-export const ReadOnlyFromContext: Story = {
+export const ReadOnlyFromContext = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('combobox', { name: 'Fruit' })).toHaveValue(
       'Pear',
@@ -168,10 +163,10 @@ export const ReadOnlyFromContext: Story = {
       </FruitCombobox>
     </ComboBoxContext>
   ),
-};
+});
 
 // With value and inputValue both controlled, clearing still clears the value.
-export const ControlledClear: Story = {
+export const ControlledClear = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('combobox', { name: 'Fruit' });
     await expect(input).toHaveValue('Pear');
@@ -198,10 +193,10 @@ export const ControlledClear: Story = {
       </div>
     );
   },
-};
+});
 
 // The loading spinner waits 500ms, so a fast response doesn't flash it.
-export const Loading: Story = {
+export const Loading = meta.story({
   args: { loadingState: 'loading' },
   play: async ({ canvas }) => {
     await expect(
@@ -215,10 +210,10 @@ export const Loading: Story = {
       ),
     ).toBeVisible();
   },
-};
+});
 
 // useAsyncList reports 'filtering' while a typed search loads.
-export const Filtering: Story = {
+export const Filtering = meta.story({
   args: { loadingState: 'filtering' },
   play: async ({ canvas }) => {
     await expect(
@@ -229,11 +224,11 @@ export const Filtering: Story = {
       ),
     ).toBeVisible();
   },
-};
+});
 
 // An interpolated label filters as one string, and a blank textValue falls
 // back to the label.
-export const ItemText: Story = {
+export const ItemText = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('combobox', { name: 'Action' });
     await userEvent.type(input, 'delete 3');
@@ -260,10 +255,10 @@ export const ItemText: Story = {
       </Combobox>
     );
   },
-};
+});
 
 // With nothing matching and no emptyLabel, the list says "No results".
-export const EmptyDefault: Story = {
+export const EmptyDefault = meta.story({
   args: { defaultInputValue: 'zz', end: <OpenList trigger="input" /> },
   parameters: { docsFrame: true },
   play: async () => {
@@ -272,10 +267,10 @@ export const EmptyDefault: Story = {
       'No results',
     );
   },
-};
+});
 
 // A blank emptyLabel shows nothing, rather than an unnamed option.
-export const BlankEmptyLabel: Story = {
+export const BlankEmptyLabel = meta.story({
   args: {
     defaultInputValue: 'zz',
     emptyLabel: ' ',
@@ -287,11 +282,11 @@ export const BlankEmptyLabel: Story = {
     await expect(within(list).queryByRole('option')).toBeNull();
     await expect(list).toBeEmptyDOMElement();
   },
-};
+});
 
 // dependencies re-render the options when outside state the function child
 // reads changes.
-export const Dependencies: Story = {
+export const Dependencies = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Shout' }));
     await userEvent.click(
@@ -326,18 +321,11 @@ export const Dependencies: Story = {
       </div>
     );
   },
-};
+});
 
 // The load-more row asks for the next page once it's in view, and shows a
 // spinner while that page loads.
-export const LoadMore: Story = {
-  args: {
-    defaultItems: undefined,
-    end: <OpenList />,
-    items: fruits,
-    loadingState: 'loadingMore',
-    onLoadMore,
-  },
+export const LoadMore = meta.story({
   parameters: { docsFrame: true },
   play: async () => {
     const { list } = await openedList();
@@ -350,10 +338,21 @@ export const LoadMore: Story = {
     // The row asks once an observer sees it, after the list renders.
     await waitFor(() => expect(onLoadMore).toHaveBeenCalled());
   },
-};
+  render: () => (
+    <FruitCombobox
+      end={<OpenList />}
+      items={fruits}
+      label="Fruit"
+      loadingState="loadingMore"
+      onLoadMore={onLoadMore}
+    >
+      {(fruit) => <ComboboxItem>{fruit.name}</ComboboxItem>}
+    </FruitCombobox>
+  ),
+});
 
 // With defaultItems, the options beside the load-more row still filter.
-export const LoadMoreDefaultItems: Story = {
+export const LoadMoreDefaultItems = meta.story({
   args: {
     defaultInputValue: 'pe',
     end: <OpenList trigger="input" />,
@@ -366,4 +365,4 @@ export const LoadMoreDefaultItems: Story = {
     await expect(options).toHaveLength(1);
     await expect(options[0]).toHaveTextContent('Pear');
   },
-};
+});

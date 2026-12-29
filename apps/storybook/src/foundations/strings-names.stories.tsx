@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { StringsProvider } from '@oakoss/ui/components/strings-provider';
 import {
   ChartContainer,
@@ -52,6 +50,7 @@ import { freezeDate } from '#/helpers/date';
 import { part } from '#/helpers/parts';
 import { phoneViewport } from '#/helpers/viewport';
 
+import preview from '../../.storybook/preview';
 import {
   emptyVisitorsChart,
   overlaidVisitorsChart,
@@ -76,17 +75,13 @@ import { SidebarDemo } from '../navigation/sidebar-demo';
 import { visible } from '../overlays/dialog-demo';
 import { names, shows } from './strings-names';
 
-const meta = {
+const meta = preview.meta({
   args: { children: null, strings: names },
   component: StringsProvider,
   title: 'Foundations/Strings names',
-} satisfies Meta<typeof StringsProvider>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Inline: Story = {
+export const Inline = meta.story({
   args: {
     children: (
       <>
@@ -119,11 +114,11 @@ export const Inline: Story = {
       'pagination.ellipsisLabel',
       'pagination.nextText',
     ]),
-};
+});
 
 const statuses = ['complete', 'error', 'upcoming', 'working'] as const;
 
-export const Steps: Story = {
+export const Steps = meta.story({
   args: {
     children: (['complete', null] as const).map((step) => (
       <Stepper
@@ -151,9 +146,9 @@ export const Steps: Story = {
       'stepper.position 1 4',
       'stepper.summary 1 4',
     ]),
-};
+});
 
-export const CopyResults: Story = {
+export const CopyResults = meta.story({
   args: { children: <CopyButton text="T624-1496">Copy</CopyButton> },
   beforeEach: () => clearAnnouncer,
   play: async ({ canvas }) => {
@@ -169,10 +164,10 @@ export const CopyResults: Story = {
       expect(announced()).toContain('copyButton.failedLabel'),
     );
   },
-};
+});
 
 // Calendar and Combobox say what their Spinner does.
-export const LoadingSpinners: Story = {
+export const LoadingSpinners = meta.story({
   args: {
     children: (
       <>
@@ -190,9 +185,9 @@ export const LoadingSpinners: Story = {
         screen.getAllByRole('progressbar', { name: 'spinner.label' }),
       ).toHaveLength(2),
     ),
-};
+});
 
-export const ComboboxParts: Story = {
+export const ComboboxParts = meta.story({
   args: {
     children: (
       <Combobox label="Fruit">
@@ -204,9 +199,9 @@ export const ComboboxParts: Story = {
     await userEvent.type(canvas.getByRole('combobox'), 'zzz');
     await shows(['combobox.clearLabel', 'combobox.emptyLabel']);
   },
-};
+});
 
-export const CommandParts: Story = {
+export const CommandParts = meta.story({
   args: {
     children: (
       <CommandDialog isOpen>
@@ -224,18 +219,18 @@ export const CommandParts: Story = {
     await userEvent.type(await screen.findByRole('searchbox'), 'zzz');
     await shows(['command.title', 'command.searchLabel', 'command.emptyLabel']);
   },
-};
+});
 
-export const DatePickerTime: Story = {
+export const DatePickerTime = meta.story({
   args: {
     children: <DatePicker defaultOpen granularity="minute" label="Due" />,
   },
   beforeEach: () => freezeDate(new Date(2026, 2, 14)),
   parameters: { docsFrame: true },
   play: () => shows(['datePicker.timeLabel']),
-};
+});
 
-export const DateRangePickerTimes: Story = {
+export const DateRangePickerTimes = meta.story({
   args: {
     children: <DateRangePicker defaultOpen granularity="minute" label="Stay" />,
   },
@@ -243,9 +238,9 @@ export const DateRangePickerTimes: Story = {
   parameters: { docsFrame: true },
   play: () =>
     shows(['dateRangePicker.startTimeLabel', 'dateRangePicker.endTimeLabel']),
-};
+});
 
-export const DrawerHandle: Story = {
+export const DrawerHandle = meta.story({
   args: {
     children: (
       <DrawerTrigger defaultOpen>
@@ -258,10 +253,10 @@ export const DrawerHandle: Story = {
   },
   parameters: { docsFrame: true },
   play: () => shows(['drawer.handleLabel', 'dialog.closeLabel']),
-};
+});
 
 // The rail and the trigger do the same thing, so they share a name.
-export const SidebarToggles: Story = {
+export const SidebarToggles = meta.story({
   args: { children: <SidebarDemo /> },
   play: async () => {
     await shows(['sidebar.toggleLabel']);
@@ -272,9 +267,9 @@ export const SidebarToggles: Story = {
       );
     }
   },
-};
+});
 
-export const SidebarOnPhone: Story = {
+export const SidebarOnPhone = meta.story({
   args: { children: <SidebarDemo aria-label=" " isMobileOpen /> },
   globals: phoneViewport,
   play: async () => {
@@ -282,9 +277,9 @@ export const SidebarOnPhone: Story = {
       await screen.findByRole('dialog', { name: 'sidebar.mobileLabel' }),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const CarouselParts: Story = {
+export const CarouselParts = meta.story({
   args: { children: <CarouselDemo count={2} /> },
   play: async ({ canvas }) => {
     const parts = [
@@ -301,9 +296,9 @@ export const CarouselParts: Story = {
     );
     await shows([...parts, 'carousel.showing 2 2']);
   },
-};
+});
 
-export const ToastParts: Story = {
+export const ToastParts = meta.story({
   args: { children: <Demo /> },
   beforeEach: resetDemoStore,
   play: async () => {
@@ -313,7 +308,7 @@ export const ToastParts: Story = {
     await userEvent.click(await screen.findByRole('button', { name: 'Undo' }));
     await shows(['toast.region 1', 'toast.pending', 'toast.close']);
   },
-};
+});
 
 const chart = {
   config: visitorsConfig,
@@ -321,7 +316,7 @@ const chart = {
   title: 'Visitors by month',
 };
 
-export const ChartStates: Story = {
+export const ChartStates = meta.story({
   args: {
     children: (
       <>
@@ -345,9 +340,9 @@ export const ChartStates: Story = {
     // With no points to draw, and with the status an app sets.
     await expect(canvas.getAllByText('chart.emptyLabel')).toHaveLength(2);
   },
-};
+});
 
-export const ChartParts: Story = {
+export const ChartParts = meta.story({
   args: {
     children: (
       <ChartContainer {...chart}>
@@ -370,7 +365,7 @@ export const ChartParts: Story = {
     }
     await shows(['chart.legendLabel', 'chart.hiddenLabel', 'chart.tableLabel']);
   },
-};
+});
 
 const columns = [
   selectionColumn<Payment>(),
@@ -397,7 +392,7 @@ const table = [
   'dataTable.selectRowLabel',
 ];
 
-export const TableSelection: Story = {
+export const TableSelection = meta.story({
   args: { children: <FiltersTable columns={columns} /> },
   play: async ({ canvas }) => {
     const announcer = part('data-table-announcer');
@@ -428,9 +423,9 @@ export const TableSelection: Story = {
       expect(announcer).toHaveTextContent('dataTable.selectionCleared'),
     );
   },
-};
+});
 
-export const TableAnnouncements: Story = {
+export const TableAnnouncements = meta.story({
   args: { children: <FiltersTable columns={columns} /> },
   play: async ({ canvas }) => {
     const announcer = part('data-table-announcer');
@@ -450,9 +445,9 @@ export const TableAnnouncements: Story = {
     await userEvent.type(canvas.getByRole('searchbox'), 'customer01');
     await says('dataTable.results 1');
   },
-};
+});
 
-export const TableFilters: Story = {
+export const TableFilters = meta.story({
   args: {
     children: (
       <FiltersTable
@@ -486,13 +481,13 @@ export const TableFilters: Story = {
     await userEvent.type(search, 'zzz');
     await visible(await screen.findByText('dataTableFilters.emptyLabel'));
   },
-};
+});
 
 // Spread, as an app without exactOptionalPropertyTypes can pass one.
 const undefinedNext: object = { next: undefined };
 
 // A message left undefined keeps the provider's words.
-export const PropsWin: Story = {
+export const PropsWin = meta.story({
   args: {
     children: (
       <>
@@ -521,9 +516,9 @@ export const PropsWin: Story = {
     ).toBeVisible();
     await expect(canvas.getByRole('link', { name: 'Own next' })).toBeVisible();
   },
-};
+});
 
-export const TablePropsWin: Story = {
+export const TablePropsWin = meta.story({
   args: { children: <OwnWordsTable /> },
   play: async ({ canvas }) => {
     await userEvent.click(
@@ -544,10 +539,10 @@ export const TablePropsWin: Story = {
       expect(part('data-table-announcer')).toHaveTextContent('Own page change'),
     );
   },
-};
+});
 
 // The English defaults, with no provider's words.
-export const LargeCounts: Story = {
+export const LargeCounts = meta.story({
   args: { children: <FiltersTable data={manyPayments} />, strings: {} },
   play: async ({ canvas }) => {
     await userEvent.click(
@@ -562,9 +557,9 @@ export const LargeCounts: Story = {
       ),
     );
   },
-};
+});
 
-export const TableStates: Story = {
+export const TableStates = meta.story({
   args: {
     children: (
       <>
@@ -591,4 +586,4 @@ export const TableStates: Story = {
     await userEvent.click(fetch);
     await shows([...states, 'dataTable.retryFailedLabel']);
   },
-};
+});

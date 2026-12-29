@@ -1,25 +1,21 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import * as Icon from '@oakoss/ui/components/icons';
 import { Spinner } from '@oakoss/ui/components/ui/feedback/spinner';
 import { Button, buttonStyles } from '@oakoss/ui/components/ui/inputs/button';
 import { ButtonContext, Link } from 'react-aria-components';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   args: { children: 'Save', onPress: fn<() => void>() },
   component: Button,
   title: 'Inputs/Button/States',
-} satisfies Meta<typeof Button>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // A press shrinks the button, except an open trigger, which React Aria keeps
 // pressed while its overlay is open. Dialog and popover triggers set
 // aria-expanded without aria-haspopup.
-export const Pressed: Story = {
+export const Pressed = meta.story({
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button', { name: 'Save' });
     const scale = async () => {
@@ -44,9 +40,9 @@ export const Pressed: Story = {
     button.setAttribute('aria-expanded', 'false');
     await expect(await scale()).toBe('0.97');
   },
-};
+});
 
-export const Pending: Story = {
+export const Pending = meta.story({
   args: { isPending: true },
   play: async ({ args, canvas }) => {
     const button = canvas.getByRole('button', { name: /save/iu });
@@ -62,13 +58,13 @@ export const Pending: Story = {
     await expect(args.onPress).not.toHaveBeenCalled();
     await expect(button).toHaveFocus();
   },
-};
+});
 
 const runningAction: { finish?: () => void } = {};
 
 // A submit Button in a form running an action is pending until the action
 // settles; other Buttons, and one given isPending={false}, aren't.
-export const PendingFormAction: Story = {
+export const PendingFormAction = meta.story({
   play: async ({ canvas }) => {
     const send = canvas.getByRole('button', { name: /^Send/u });
     await userEvent.click(send);
@@ -106,11 +102,11 @@ export const PendingFormAction: Story = {
       </Button>
     </form>
   ),
-};
+});
 
 // Pending from React Aria's ButtonContext still applies when isPending is left
 // unset.
-export const PendingFromContext: Story = {
+export const PendingFromContext = meta.story({
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('button', { name: /^Save/u }),
@@ -121,20 +117,20 @@ export const PendingFromContext: Story = {
       <Button type="submit">Save</Button>
     </ButtonContext>
   ),
-};
+});
 
-export const PendingLabel: Story = {
+export const PendingLabel = meta.story({
   args: { isPending: true, pendingLabel: 'Saving' },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('progressbar', { name: 'Saving' }),
     ).toBeVisible();
   },
-};
+});
 
 // React Aria adds the spinner to a named button's name while it's pending, by
 // id, so an icon-only button still says what it is and that it's busy.
-export const PendingIconOnly: Story = {
+export const PendingIconOnly = meta.story({
   args: {
     'aria-label': 'Close',
     children: <Icon.X />,
@@ -146,11 +142,11 @@ export const PendingIconOnly: Story = {
       canvas.getByRole('button', { name: 'Close Pending' }),
     ).toBeVisible();
   },
-};
+});
 
 // A Spinner in the button's own content doesn't take the loader's id, so the
 // button still names itself with its pending label.
-export const PendingWithSpinnerContent: Story = {
+export const PendingWithSpinnerContent = meta.story({
   args: {
     'aria-label': 'Sync',
     children: <Spinner label="Syncing" />,
@@ -167,9 +163,9 @@ export const PendingWithSpinnerContent: Story = {
       .filter(Boolean);
     await expect(new Set(ids).size).toBe(ids.length);
   },
-};
+});
 
-export const PendingKeepsWidth: Story = {
+export const PendingKeepsWidth = meta.story({
   args: { children: 'Save changes' },
   play: async ({ canvas }) => {
     const [idle, pending] = canvas
@@ -183,11 +179,11 @@ export const PendingKeepsWidth: Story = {
       <Button {...args} isPending />
     </div>
   ),
-};
+});
 
 // The loader is positioned against the button even without the hit-area
 // recipe, which also sets `relative`.
-export const PendingWithoutTargetSize: Story = {
+export const PendingWithoutTargetSize = meta.story({
   args: { isPending: true, targetSize: false },
   play: async ({ canvas }) => {
     const button = canvas
@@ -197,9 +193,9 @@ export const PendingWithoutTargetSize: Story = {
     await expect(loader.left).toBeGreaterThanOrEqual(button.left);
     await expect(loader.right).toBeLessThanOrEqual(button.right);
   },
-};
+});
 
-export const PendingIgnoresHover: Story = {
+export const PendingIgnoresHover = meta.story({
   args: { isPending: true },
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button', { name: /save/iu });
@@ -208,9 +204,9 @@ export const PendingIgnoresHover: Story = {
     for (const animation of button.getAnimations()) animation.finish();
     await expect(getComputedStyle(button).backgroundColor).toBe(rest);
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { isDisabled: true },
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button', { name: 'Save' });
@@ -218,9 +214,9 @@ export const Disabled: Story = {
     await expect(getComputedStyle(button).opacity).toBe('0.5');
     await expect(getComputedStyle(button).pointerEvents).toBe('none');
   },
-};
+});
 
-export const DisabledLink: Story = {
+export const DisabledLink = meta.story({
   play: async ({ canvas }) => {
     const link = canvas.getByText('Docs');
     await expect(getComputedStyle(link).opacity).toBe('0.5');
@@ -230,11 +226,11 @@ export const DisabledLink: Story = {
       Docs
     </Link>
   ),
-};
+});
 
 // In forced colors only the focused button has an outline: one on every
 // button would leave its color as the only sign of focus.
-export const ForcedColorsFocus: Story = {
+export const ForcedColorsFocus = meta.story({
   play: async ({ canvas }) => {
     await expect(matchMedia('(forced-colors: active)').matches).toBe(true);
     const save = canvas.getByRole('button', { name: 'Save' });
@@ -252,11 +248,11 @@ export const ForcedColorsFocus: Story = {
     </div>
   ),
   tags: ['forced-colors'],
-};
+});
 
 // In forced colors a disabled button, or a link styled as one, paints like a
 // native disabled button: the system's disabled color, unfaded.
-export const ForcedColorsDisabled: Story = {
+export const ForcedColorsDisabled = meta.story({
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
   },
@@ -296,4 +292,4 @@ export const ForcedColorsDisabled: Story = {
     </div>
   ),
   tags: ['forced-colors'],
-};
+});

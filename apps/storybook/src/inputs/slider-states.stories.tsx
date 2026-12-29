@@ -1,23 +1,19 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Slider } from '@oakoss/ui/components/ui/inputs/slider';
 import { expect, userEvent } from 'storybook/test';
 
 import { contrast } from '#/helpers/color';
 import { part } from '#/helpers/parts';
 
+import preview from '../../.storybook/preview';
+
 // Storybook reads props from a component, not a generic one.
 const SingleSlider = Slider<number>;
 
-const meta = {
+const meta = preview.meta({
   args: { className: 'w-80', defaultValue: 40, label: 'Volume' },
   component: SingleSlider,
   title: 'Inputs/Slider/States',
-} satisfies Meta<typeof SingleSlider>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function center(box: DOMRect) {
   return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
@@ -39,7 +35,7 @@ function thumbs() {
 
 // The rail's line and the fill both meet 3:1 against the page, so the slider
 // reads as a control and its value shows.
-export const Rail: Story = {
+export const Rail = meta.story({
   play: async () => {
     const line = part('slider-rail').firstElementChild;
     if (!line) throw new Error('No rail line');
@@ -50,10 +46,10 @@ export const Rail: Story = {
     await expect(contrast(fill, page())).toBeGreaterThan(3);
   },
   tags: ['dark'],
-};
+});
 
 // The thumb sits on the fill's end, centered on the rail, label or not.
-export const Thumb: Story = {
+export const Thumb = meta.story({
   play: async () => {
     const [thumb] = thumbs();
     if (!thumb) throw new Error('No thumb');
@@ -61,10 +57,10 @@ export const Thumb: Story = {
     await expect(center(thumb).x).toBeCloseTo(fill.right, 0);
     await expect(center(thumb).y).toBeCloseTo(center(rect('slider-rail')).y, 0);
   },
-};
+});
 
 // At either end the thumb stays inside the slider's box.
-export const Ends: Story = {
+export const Ends = meta.story({
   play: async () => {
     const slider = rect('slider');
     const [start, end] = thumbs();
@@ -80,10 +76,10 @@ export const Ends: Story = {
       thumbLabels={['Minimum', 'Maximum']}
     />
   ),
-};
+});
 
 // Right to left, the fill grows from the right and the thumb follows it.
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   globals: { locale: 'ar-EG' },
   play: async () => {
     const [thumb] = thumbs();
@@ -92,12 +88,12 @@ export const RightToLeft: Story = {
     await expect(fill.right).toBeCloseTo(rect('slider-rail').right, 0);
     await expect(center(thumb).x).toBeCloseTo(fill.left, 0);
   },
-};
+});
 
 // Vertical, the slider takes the consumer's height and the track fills it;
 // the fill grows from the bottom and the thumb is centered on the rail in
 // either direction.
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: { className: 'h-60', orientation: 'vertical' },
   play: async () => {
     const [thumb] = thumbs();
@@ -112,15 +108,15 @@ export const Vertical: Story = {
     await expect(center(thumb).x).toBeCloseTo(center(rail).x, 0);
     await expect(rect('slider-track').width).toBe(44);
   },
-};
+});
 
-export const VerticalRightToLeft: Story = {
-  ...Vertical,
+export const VerticalRightToLeft = meta.story({
+  ...Vertical.input,
   globals: { locale: 'ar-EG' },
-};
+});
 
 // Vertical, the thumbs at either end stay inside the slider's box too.
-export const VerticalEnds: Story = {
+export const VerticalEnds = meta.story({
   play: async () => {
     const slider = rect('slider');
     const [bottom, top] = thumbs();
@@ -137,22 +133,22 @@ export const VerticalEnds: Story = {
       thumbLabels={['Minimum', 'Maximum']}
     />
   ),
-};
+});
 
-export const FocusRing: Story = {
+export const FocusRing = meta.story({
   play: async () => {
     await userEvent.tab();
     await expect(getComputedStyle(part('slider-thumb')).outlineStyle).toBe(
       'solid',
     );
   },
-};
+});
 
 // Forced colors keep the rail, the fill and the thumb visible, and disabled
 // takes the system's disabled color. Highlight can sit close to the text color
 // (Chrome's emulation measured 1.1:1), so the rail thins to an outline and the
 // solid fill stands out by shape.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   // In High Contrast the user's system colors set contrast, and axe's rule
   // misreads the forced colors.
   parameters: {
@@ -171,11 +167,11 @@ export const ForcedColors: Story = {
     await expect(contrast(thumb, page())).toBeGreaterThan(3);
   },
   tags: ['forced-colors'],
-};
+});
 
-export const ForcedColorsDisabled: Story = {
+export const ForcedColorsDisabled = meta.story({
   args: { isDisabled: true },
-  parameters: ForcedColors.parameters,
+  parameters: ForcedColors.input.parameters,
   play: async () => {
     const line = part('slider-rail').firstElementChild;
     if (!line) throw new Error('No rail line');
@@ -189,4 +185,4 @@ export const ForcedColorsDisabled: Story = {
     await expect(contrast(gray, page())).toBeGreaterThan(1.5);
   },
   tags: ['forced-colors'],
-};
+});

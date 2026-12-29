@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   Table,
   TableBody,
@@ -12,15 +10,10 @@ import { expect } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
 
+import preview from '../../.storybook/preview';
 import { cellOf, InvoiceTable } from './table-demo';
 
-const meta = { component: InvoiceTable, title: 'Data/Table' } satisfies Meta<
-  typeof InvoiceTable
->;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview.meta({ component: InvoiceTable, title: 'Data/Table' });
 
 function height(table: HTMLTableElement | undefined, index: number) {
   return table?.rows[index]?.getBoundingClientRect().height;
@@ -28,7 +21,7 @@ function height(table: HTMLTableElement | undefined, index: number) {
 
 // A native table named by its caption; header cells head their column, and a
 // header cell in the body heads its row.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('table')).toHaveAccessibleName(
       'Recent invoices',
@@ -43,20 +36,20 @@ export const Default: Story = {
       canvas.getByRole('rowheader', { name: 'Total' }),
     ).toHaveAttribute('scope', 'row');
   },
-};
+});
 
 // A table that fits doesn't scroll, so it's no tab stop or landmark.
-export const FitsWithoutScrolling: Story = {
+export const FitsWithoutScrolling = meta.story({
   play: async () => {
     const container = part('table-container');
     await expect(container).not.toHaveAttribute('tabindex');
     await expect(container).not.toHaveAttribute('role');
   },
-};
+});
 
 // Numbers align to the end with digits of equal width, so columns line up;
 // the end follows the reading direction.
-export const AlignEnd: Story = {
+export const AlignEnd = meta.story({
   globals: { locale: 'ar-EG' },
   play: async () => {
     const amount = cellOf('INV001', 3);
@@ -75,10 +68,10 @@ export const AlignEnd: Story = {
       0,
     );
   },
-};
+});
 
 // A scope the consumer sets wins over the section's default.
-export const ExplicitScope: Story = {
+export const ExplicitScope = meta.story({
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('columnheader', { name: 'Total' }),
@@ -98,10 +91,10 @@ export const ExplicitScope: Story = {
       </TableBody>
     </Table>
   ),
-};
+});
 
 // Compact rows suit dense data.
-export const Sizes: Story = {
+export const Sizes = meta.story({
   play: async ({ canvasElement }) => {
     const [md, sm] = canvasElement.querySelectorAll('table');
     await expect(height(md, 0)).toBe(40);
@@ -115,10 +108,10 @@ export const Sizes: Story = {
       <InvoiceTable caption="Compact" size="sm" />
     </div>
   ),
-};
+});
 
 // No rows: one cell spans every column with a message.
-export const Empty: Story = {
+export const Empty = meta.story({
   play: async ({ canvas }) => {
     const cell = canvas.getByRole('cell', { name: 'No invoices yet.' });
     await expect(cell.getBoundingClientRect().width).toBeCloseTo(
@@ -148,11 +141,11 @@ export const Empty: Story = {
       </TableBody>
     </Table>
   ),
-};
+});
 
 // Table cells ignore max-width, so a span inside truncates; the cell keeps
 // its full text for screen readers, and a title shows it on hover.
-export const Truncated: Story = {
+export const Truncated = meta.story({
   play: async ({ canvas }) => {
     const note = 'Paid in two installments after the first reminder';
     const cell = canvas.getByRole('cell', { name: note });
@@ -177,4 +170,4 @@ export const Truncated: Story = {
       </TableBody>
     </Table>
   ),
-};
+});

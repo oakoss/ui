@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
   RadioGroup,
@@ -11,15 +9,13 @@ import { expect, userEvent, waitFor } from 'storybook/test';
 
 import { wait } from '#/overlays/overlay-test';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   args: { label: 'Plan' },
   component: RadioGroup,
   title: 'Inputs/RadioGroup/Form owner',
-} satisfies Meta<typeof RadioGroup>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 const preventSubmit = (event: { preventDefault: () => void }) => {
   event.preventDefault();
@@ -40,7 +36,7 @@ if (!customElements.get('missing-control')) {
 // A group finds its form at each event, not once: one it joins by id from
 // outside, one that mounts after the group, and a submit stopped by a
 // control outside the form that joins it by id all count.
-export const FormOwner: Story = {
+export const FormOwner = meta.story({
   play: async ({ canvas }) => {
     const [byId, blocked, later] = canvas.getAllByRole('radiogroup');
     if (!byId || !blocked || !later) throw new Error('Missing groups');
@@ -56,7 +52,7 @@ export const FormOwner: Story = {
     await expect(later).toHaveAttribute('data-invalid', 'true');
   },
   render: () => <FormOwnerDemo />,
-};
+});
 
 function FormOwnerDemo() {
   const [hasForm, setHasForm] = useState(false);
@@ -97,7 +93,7 @@ function isInvalidIn(root: ParentNode) {
 // Whatever blocks the submit, a textarea, a form-associated custom element or
 // a control named `elements`, counts as an attempt; another form's reset doesn't clear the error, and an
 // `invalid` outside any form doesn't flag a group outside one.
-export const Controls: Story = {
+export const Controls = meta.story({
   play: async ({ canvas }) => {
     const [byTextarea, byCustom, byNamed, kept, formless] =
       canvas.getAllByRole('radiogroup');
@@ -124,7 +120,7 @@ export const Controls: Story = {
     await expect(formless).not.toHaveAttribute('data-invalid');
   },
   render: () => <ControlsDemo />,
-};
+});
 
 function ControlsDemo() {
   return (
@@ -166,7 +162,7 @@ function ControlsDemo() {
 
 // A group in a shadow root or another window still hears its form, whose
 // submit React's own handlers there never see, so the story stops it natively.
-export const OtherRoots: Story = {
+export const OtherRoots = meta.story({
   play: async ({ canvasElement }) => {
     const host = canvasElement.querySelector('[data-testid="shadow-host"]');
     const frame = canvasElement.querySelector('iframe');
@@ -201,7 +197,7 @@ export const OtherRoots: Story = {
       <FrameHost />
     </div>
   ),
-};
+});
 
 function ElsewhereForm() {
   return (

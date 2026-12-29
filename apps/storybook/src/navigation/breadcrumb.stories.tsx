@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ComponentProps } from 'react';
 
 import {
   Breadcrumb,
@@ -12,10 +12,11 @@ import { expect, fn, userEvent } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
 
-const meta = {
-  component: Breadcrumb,
-  render: (args) => (
-    <Breadcrumb {...args}>
+import preview from '../../.storybook/preview';
+
+function Trail(props: ComponentProps<typeof Breadcrumb>) {
+  return (
+    <Breadcrumb {...props}>
       <BreadcrumbList>
         <BreadcrumbItem>
           <BreadcrumbLink href="#home">Home</BreadcrumbLink>
@@ -28,13 +29,14 @@ const meta = {
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>
-  ),
+  );
+}
+
+const meta = preview.meta({
+  component: Breadcrumb,
+  render: (args) => <Trail {...args} />,
   title: 'Navigation/Breadcrumb',
-} satisfies Meta<typeof Breadcrumb>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function separators() {
   return [
@@ -46,7 +48,7 @@ function separators() {
 
 // The nav takes the list's name from React Aria, and the last item is the
 // current page, out of the tab order, with a separator between items only.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('navigation', { name: 'Breadcrumbs' }),
@@ -67,11 +69,11 @@ export const Default: Story = {
     await userEvent.tab();
     await expect(current).not.toHaveFocus();
   },
-};
+});
 
 // React Aria translates the list's name, and the nav follows it; the
 // separator points the reading direction.
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   globals: { locale: 'ar-EG' },
   play: async ({ canvas }) => {
     const name = canvas.getByRole('list').getAttribute('aria-label') ?? '';
@@ -85,19 +87,19 @@ export const RightToLeft: Story = {
     if (!chevron) throw new Error('No chevron');
     await expect(getComputedStyle(chevron).rotate).toBe('180deg');
   },
-};
+});
 
 // A consumer's name on the nav replaces the borrowed one.
-export const NamedNav: Story = {
+export const NamedNav = meta.story({
   args: { 'aria-label': 'You are here' },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('navigation', { name: 'You are here' }),
     ).toBeVisible();
   },
-};
+});
 
-export const LabelledByNav: Story = {
+export const LabelledByNav = meta.story({
   args: { 'aria-labelledby': 'trail-heading' },
   play: async ({ canvas }) => {
     await expect(
@@ -107,32 +109,32 @@ export const LabelledByNav: Story = {
   render: (args) => (
     <div>
       <h2 id="trail-heading">Trail</h2>
-      {meta.render(args)}
+      <Trail {...args} />
     </div>
   ),
-};
+});
 
 // A blank name is no name, so the nav keeps the borrowed one.
-export const BlankLabelledBy: Story = {
+export const BlankLabelledBy = meta.story({
   args: { 'aria-labelledby': '  ' },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('navigation', { name: 'Breadcrumbs' }),
     ).toBeVisible();
   },
-};
+});
 
-export const BlankLabel: Story = {
+export const BlankLabel = meta.story({
   args: { 'aria-label': '  ' },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('navigation', { name: 'Breadcrumbs' }),
     ).toBeVisible();
   },
-};
+});
 
 // The separator keeps a gap from the link before it.
-export const SeparatorGap: Story = {
+export const SeparatorGap = meta.story({
   play: async ({ canvas }) => {
     const home = canvas.getByRole('link', { name: 'Home' });
     const [separator] = separators();
@@ -141,13 +143,13 @@ export const SeparatorGap: Story = {
         home.getBoundingClientRect().right,
     ).toBeGreaterThanOrEqual(6);
   },
-};
+});
 
 const onAction = fn();
 
 // onAction gets the id of the item whose link was pressed. Without an href,
 // pressing a link doesn't navigate the test page away.
-export const Actions: Story = {
+export const Actions = meta.story({
   play: async ({ canvas }) => {
     onAction.mockClear();
     await userEvent.click(canvas.getByRole('link', { name: 'Components' }));
@@ -172,10 +174,10 @@ export const Actions: Story = {
       </BreadcrumbList>
     </Breadcrumb>
   ),
-};
+});
 
 // The ellipsis is decorative: its item holds nothing a screen reader reads.
-export const Ellipsis: Story = {
+export const Ellipsis = meta.story({
   play: async ({ canvas }) => {
     await expect(part('breadcrumb-ellipsis')).toHaveAttribute(
       'aria-hidden',
@@ -201,10 +203,10 @@ export const Ellipsis: Story = {
       </BreadcrumbList>
     </Breadcrumb>
   ),
-};
+});
 
 // Every part takes a consumer's className.
-export const ClassNames: Story = {
+export const ClassNames = meta.story({
   play: async () => {
     await expect(part('breadcrumb')).toHaveClass('mb-2');
     await expect(part('breadcrumb-list')).toHaveClass('tracking-wide');
@@ -231,4 +233,4 @@ export const ClassNames: Story = {
       </BreadcrumbList>
     </Breadcrumb>
   ),
-};
+});

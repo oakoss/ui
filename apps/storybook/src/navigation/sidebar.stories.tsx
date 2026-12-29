@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { useState } from 'react';
 import { expect, fn, screen, userEvent, waitFor } from 'storybook/test';
@@ -7,6 +5,7 @@ import { expect, fn, screen, userEvent, waitFor } from 'storybook/test';
 import { valueUnderMedia } from '#/helpers/media';
 import { hoverFresh, leave, slowTimeout, wait } from '#/overlays/overlay-test';
 
+import preview from '../../.storybook/preview';
 import {
   settle,
   sidebarContainer,
@@ -15,19 +14,17 @@ import {
   sidebarTrigger,
 } from './sidebar-demo';
 
-const meta = {
-  parameters: { layout: 'fullscreen' },
-  render: (args) => <SidebarDemo {...args} />,
-  title: 'Navigation/Sidebar',
-} satisfies Meta<SidebarDemoProps>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview
+  .type<{ args: SidebarDemoProps }>()
+  .meta({
+    parameters: { layout: 'fullscreen' },
+    render: (args) => <SidebarDemo {...args} />,
+    title: 'Navigation/Sidebar',
+  });
 
 // A named sidebar is a navigation landmark of lists; the trigger reports it
 // open and names the panel it controls.
-export const Default: Story = {
+export const Default = meta.story({
   play: async () => {
     const nav = screen.getByRole('navigation', { name: 'Main' });
     const trigger = sidebarTrigger();
@@ -45,11 +42,11 @@ export const Default: Story = {
       'page',
     );
   },
-};
+});
 
 // Hidden off-canvas, the links leave the tab order and the accessibility tree;
 // focus inside moves to the trigger first.
-export const CollapseOffcanvas: Story = {
+export const CollapseOffcanvas = meta.story({
   play: async () => {
     const home = screen.getByRole('link', { name: 'Home' });
     home.focus();
@@ -65,11 +62,11 @@ export const CollapseOffcanvas: Story = {
     await expect(getComputedStyle(home).visibility).toBe('visible');
     await expect(sidebarContainer().getBoundingClientRect().left).toBe(0);
   },
-};
+});
 
 // The rail stays at the page's edge while the sidebar is off-canvas, and
 // opens it again.
-export const Rail: Story = {
+export const Rail = meta.story({
   play: async () => {
     const rail = screen
       .getAllByRole('button', { name: 'Toggle sidebar' })
@@ -85,10 +82,10 @@ export const Rail: Story = {
     await expect(sidebarTrigger()).toHaveAttribute('aria-expanded', 'true');
     await expect(rail).not.toHaveFocus();
   },
-};
+});
 
 // The shortcut skips typing, where Cmd+B is bold, and other modifiers.
-export const Shortcut: Story = {
+export const Shortcut = meta.story({
   play: async () => {
     const trigger = sidebarTrigger();
     await userEvent.click(screen.getByRole('textbox', { name: 'Notes' }));
@@ -104,9 +101,9 @@ export const Shortcut: Story = {
       await expect(trigger).toHaveAttribute('aria-expanded', 'true');
     });
   },
-};
+});
 
-export const ShortcutOff: Story = {
+export const ShortcutOff = meta.story({
   args: { keyboardShortcut: false },
   play: async () => {
     const trigger = sidebarTrigger();
@@ -114,9 +111,9 @@ export const ShortcutOff: Story = {
     await userEvent.keyboard('{Control>}b{/Control}');
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   },
-};
+});
 
-export const CustomShortcut: Story = {
+export const CustomShortcut = meta.story({
   args: { keyboardShortcut: 'j' },
   play: async () => {
     const trigger = sidebarTrigger();
@@ -126,10 +123,10 @@ export const CustomShortcut: Story = {
     await userEvent.keyboard('{Control>}j{/Control}');
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   },
-};
+});
 
 // The trigger's tooltip shows the shortcut for the platform.
-export const ShortcutInTooltip: Story = {
+export const ShortcutInTooltip = meta.story({
   play: async () => {
     const trigger = sidebarTrigger();
     await hoverFresh(trigger);
@@ -143,10 +140,10 @@ export const ShortcutInTooltip: Story = {
     );
     await leave(trigger, 'tooltip');
   },
-};
+});
 
 // Alt or a held key doesn't toggle, and a blank shortcut turns it off.
-export const ShortcutModifiers: Story = {
+export const ShortcutModifiers = meta.story({
   play: async () => {
     const trigger = sidebarTrigger();
     trigger.focus();
@@ -162,18 +159,18 @@ export const ShortcutModifiers: Story = {
     );
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   },
-};
+});
 
-export const BlankShortcut: Story = {
+export const BlankShortcut = meta.story({
   args: { keyboardShortcut: ' ' },
   play: async () => {
     await userEvent.keyboard('{Control>} {/Control}');
     await expect(sidebarTrigger()).toHaveAttribute('aria-expanded', 'true');
   },
-};
+});
 
 // A rail's onPress runs before it toggles, as the trigger's does.
-export const RailOnPress: Story = {
+export const RailOnPress = meta.story({
   args: { onRailPress: fn<() => void>() },
   play: async ({ args }) => {
     const rail = screen
@@ -184,11 +181,11 @@ export const RailOnPress: Story = {
     await expect(args.onRailPress).toHaveBeenCalledTimes(1);
     await expect(sidebarTrigger()).toHaveAttribute('aria-expanded', 'false');
   },
-};
+});
 
 // Groups open for the current page in browsers without Set's newer methods,
 // such as Safari 16.
-export const WithoutSetMethods: Story = {
+export const WithoutSetMethods = meta.story({
   args: { start: '/projects/2' },
   beforeEach: () => {
     const descriptor = Object.getOwnPropertyDescriptor(
@@ -208,10 +205,10 @@ export const WithoutSetMethods: Story = {
       screen.getByRole('button', { name: 'Projects' }),
     ).toHaveAttribute('aria-expanded', 'true');
   },
-};
+});
 
 // A sidebar that can't collapse ignores the shortcut.
-export const NotCollapsible: Story = {
+export const NotCollapsible = meta.story({
   args: { collapsible: 'none' },
   play: async () => {
     const trigger = sidebarTrigger();
@@ -219,11 +216,11 @@ export const NotCollapsible: Story = {
     await userEvent.keyboard('{Control>}b{/Control}');
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   },
-};
+});
 
 // Collapsed to icons, items keep their names in tooltips, a collapsed group
 // still shows its items, and labels leave the tab order.
-export const IconMode: Story = {
+export const IconMode = meta.story({
   args: { collapsible: 'icon' },
   play: async () => {
     const home = screen.getByRole('link', { name: 'Home' });
@@ -244,19 +241,19 @@ export const IconMode: Story = {
     ).toHaveTextContent('Home');
     await leave(home, 'tooltip');
   },
-};
+});
 
-export const IconCollapsed: Story = {
+export const IconCollapsed = meta.story({
   args: { collapsible: 'icon', defaultOpen: false },
   play: async () => {
     await expect(sidebarContainer().getBoundingClientRect().width).toBe(48);
     await expect(screen.getByRole('link', { name: 'Project 2' })).toBeVisible();
   },
-};
+});
 
 // A link marked current, by the prop or by a router setting aria-current, is
 // highlighted; navigating moves the mark.
-export const Current: Story = {
+export const Current = meta.story({
   play: async () => {
     const home = screen.getByRole('link', { name: 'Home' });
     const inbox = screen.getByRole('link', { name: 'Inbox' });
@@ -267,11 +264,11 @@ export const Current: Story = {
     await expect(home).not.toHaveAttribute('aria-current');
     await expect(getComputedStyle(home).backgroundColor).toBe(rest);
   },
-};
+});
 
 // A collapsible group holding the current page starts open, without
 // animating; one the router marks later opens then.
-export const GroupOpensOnCurrent: Story = {
+export const GroupOpensOnCurrent = meta.story({
   args: { start: '/projects/2' },
   play: async () => {
     const label = screen.getByRole('button', { name: 'Projects' });
@@ -287,28 +284,28 @@ export const GroupOpensOnCurrent: Story = {
       await expect(label).toHaveAttribute('aria-expanded', 'true');
     });
   },
-};
+});
 
-export const GroupClosedWithoutCurrent: Story = {
+export const GroupClosedWithoutCurrent = meta.story({
   play: async () => {
     await expect(
       screen.getByRole('button', { name: 'Projects' }),
     ).toHaveAttribute('aria-expanded', 'false');
   },
-};
+});
 
 // A group told to start closed stays closed though it holds the current page.
-export const DefaultExpandedWins: Story = {
+export const DefaultExpandedWins = meta.story({
   args: { projectsExpanded: false, start: '/projects/2' },
   play: async () => {
     await expect(
       screen.getByRole('button', { name: 'Projects' }),
     ).toHaveAttribute('aria-expanded', 'false');
   },
-};
+});
 
 // The content scrolls the current page into view when it mounts.
-export const CurrentScrolledIntoView: Story = {
+export const CurrentScrolledIntoView = meta.story({
   args: { projects: 40, start: '/projects/40' },
   play: async () => {
     const content = document.querySelector('[data-slot=sidebar-content]');
@@ -323,11 +320,11 @@ export const CurrentScrolledIntoView: Story = {
     await expect(target.bottom).toBeLessThanOrEqual(box.bottom);
     await expect(content).toHaveAttribute('tabindex', '0');
   },
-};
+});
 
 // Once the user presses in the sidebar, a current page that shows up later
 // doesn't scroll it.
-export const RevealStopsOnInteraction: Story = {
+export const RevealStopsOnInteraction = meta.story({
   args: { projects: 40, projectsExpanded: false, start: '/projects/40' },
   play: async () => {
     const content = document.querySelector('[data-slot=sidebar-content]');
@@ -338,7 +335,7 @@ export const RevealStopsOnInteraction: Story = {
     await expect(label).toHaveAttribute('aria-expanded', 'true');
     await expect(content.scrollTop).toBe(0);
   },
-};
+});
 
 const cookie = 'sidebar_story';
 
@@ -356,7 +353,7 @@ function Remountable(args: SidebarDemoProps) {
 
 // An uncontrolled sidebar keeps its state in a cookie and opens that way
 // again.
-export const Persisted: Story = {
+export const Persisted = meta.story({
   args: { persistKey: cookie },
   beforeEach: async () => {
     await cookieStore.delete(cookie);
@@ -372,10 +369,10 @@ export const Persisted: Story = {
     await expect(sidebarTrigger()).toHaveAttribute('aria-expanded', 'false');
   },
   render: (args) => <Remountable {...args} />,
-};
+});
 
 // A controlled sidebar reports changes and stores nothing.
-export const Controlled: Story = {
+export const Controlled = meta.story({
   args: {
     isOpen: true,
     onOpenChange: fn<(isOpen: boolean) => void>(),
@@ -391,10 +388,10 @@ export const Controlled: Story = {
     await expect(sidebarTrigger()).toHaveAttribute('aria-expanded', 'true');
     await expect(await cookieStore.get(cookie)).toBeNull();
   },
-};
+});
 
 // persistKey={false} stores nothing.
-export const NoPersistence: Story = {
+export const NoPersistence = meta.story({
   beforeEach: async () => {
     await cookieStore.delete('sidebar_state');
   },
@@ -403,11 +400,11 @@ export const NoPersistence: Story = {
     await expect(sidebarTrigger()).toHaveAttribute('aria-expanded', 'false');
     await expect(await cookieStore.get('sidebar_state')).toBeNull();
   },
-};
+});
 
 // A page that can't read cookies, such as a sandboxed iframe, starts the
 // sidebar from defaultOpen instead of failing to render.
-export const BlockedCookies: Story = {
+export const BlockedCookies = meta.story({
   args: { defaultOpen: false, persistKey: 'sidebar_blocked' },
   beforeEach: () => {
     Object.defineProperty(document, 'cookie', {
@@ -423,10 +420,10 @@ export const BlockedCookies: Story = {
   play: async () => {
     await expect(sidebarTrigger()).toHaveAttribute('aria-expanded', 'false');
   },
-};
+});
 
 // A hover-only action shows while its item has focus, and always on touch.
-export const ActionOnHover: Story = {
+export const ActionOnHover = meta.story({
   play: async () => {
     const action = screen.getByRole('button', { name: 'More settings' });
     await expect(getComputedStyle(action).opacity).toBe('0');
@@ -437,4 +434,4 @@ export const ActionOnHover: Story = {
     await settle();
     await expect(getComputedStyle(action).opacity).toBe('1');
   },
-};
+});

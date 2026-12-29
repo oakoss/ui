@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
   CheckboxGroup,
@@ -13,15 +11,13 @@ import {
 } from 'react-aria-components';
 import { expect, userEvent, within } from 'storybook/test';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   args: { label: 'Toppings' },
   component: CheckboxGroup,
   title: 'Inputs/Checkbox Group/Validation',
-} satisfies Meta<typeof CheckboxGroup>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 const joinErrors = (validation: ValidationResult) =>
   validation.validationErrors.join(' / ');
@@ -32,7 +28,7 @@ const noOlives = (value: string[]) =>
 // The group's errors come from its errors prop, its errorMessage, or its
 // validate function, which aria validation under errorTiming="change" shows
 // without a submit.
-export const Errors: Story = {
+export const Errors = meta.story({
   play: async ({ canvas }) => {
     const [fromErrors, fromMessage, fromValidate] =
       canvas.getAllByRole('group');
@@ -59,7 +55,7 @@ export const Errors: Story = {
       </CheckboxGroup>
     </div>
   ),
-};
+});
 
 const preventSubmit = (event: { preventDefault: () => void }) => {
   event.preventDefault();
@@ -72,7 +68,7 @@ const preventSubmit = (event: { preventDefault: () => void }) => {
 // from the group, a Form or context, and leaves the boxes unrequired, so a
 // form still submits. An optional or disabled group stays valid, and a group
 // reports only its own form's submit.
-export const RequiredErrors: Story = {
+export const RequiredErrors = meta.story({
   play: async ({ canvas }) => {
     const groups = canvas.getAllByRole('group');
     const [
@@ -147,7 +143,7 @@ export const RequiredErrors: Story = {
       </Form>
     </div>
   ),
-};
+});
 
 function AriaGroups() {
   return (
@@ -198,7 +194,7 @@ function AriaGroups() {
 
 // Native validation shows nothing until a change or submit commits it, and
 // then only the boxes' own valueMissing.
-export const ErrorsOnSubmit: Story = {
+export const ErrorsOnSubmit = meta.story({
   play: async ({ canvas }) => {
     const groups = canvas.getAllByRole('group');
     for (const group of groups) {
@@ -247,12 +243,12 @@ export const ErrorsOnSubmit: Story = {
       <Button type="submit">Order</Button>
     </form>
   ),
-};
+});
 
 // A submit that finds the group filled flags nothing, so clearing the value
 // in state afterwards, as a form library's reset does, shows no error until
 // the next submit finds it empty.
-export const ClearedAfterSubmit: Story = {
+export const ClearedAfterSubmit = meta.story({
   play: async ({ canvas }) => {
     const group = canvas.getByRole('group');
     await userEvent.click(canvas.getByRole('checkbox', { name: 'Olives' }));
@@ -264,7 +260,7 @@ export const ClearedAfterSubmit: Story = {
     await expect(group).toHaveAttribute('data-invalid', 'true');
   },
   render: () => <ClearedDemo />,
-};
+});
 
 function ClearedDemo() {
   const [value, setValue] = useState<string[]>([]);
@@ -295,7 +291,7 @@ function ClearedDemo() {
 
 // Aria validation doesn't stop the submit; a consumer's own error outranks the
 // group's report, and a blank requiredLabel falls back to the default.
-export const AriaSubmit: Story = {
+export const AriaSubmit = meta.story({
   play: async ({ canvas }) => {
     const [plain, consumer, blank] = canvas.getAllByRole('group');
     if (!plain || !consumer || !blank) throw new Error('Missing groups');
@@ -311,7 +307,7 @@ export const AriaSubmit: Story = {
     );
   },
   render: () => <AriaSubmitDemo />,
-};
+});
 
 function AriaSubmitDemo() {
   const [submits, setSubmits] = useState(0);
@@ -347,7 +343,7 @@ function AriaSubmitDemo() {
 const groupRef = createRef<HTMLDivElement>();
 
 // A consumer's ref reaches the group's element alongside the group's own.
-export const RefForwarded: Story = {
+export const RefForwarded = meta.story({
   play: async ({ canvas }) => {
     await expect(groupRef.current).toBe(canvas.getByRole('group'));
   },
@@ -356,7 +352,7 @@ export const RefForwarded: Story = {
       <Options />
     </CheckboxGroup>
   ),
-};
+});
 
 function Options() {
   return (

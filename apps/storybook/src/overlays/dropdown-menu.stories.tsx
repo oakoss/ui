@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Kbd, KbdGroup } from '@oakoss/ui/components/ui/data/kbd';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
@@ -17,6 +15,7 @@ import {
 } from '@oakoss/ui/components/ui/overlays/dropdown-menu';
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   DropdownMenuDemo,
   type DropdownMenuDemoProps,
@@ -25,22 +24,18 @@ import { menuClosed, openedMenu, openMenu } from './menu-test';
 
 const onAction = fn<(key: unknown) => void>();
 
-const meta = {
+const meta = preview.type<{ args: DropdownMenuDemoProps }>().meta({
   args: { onAction },
   beforeEach: () => {
     onAction.mockClear();
   },
   render: (args) => <DropdownMenuDemo {...args} />,
   title: 'Overlays/DropdownMenu',
-} satisfies Meta<DropdownMenuDemoProps>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The menu opens 4px below the trigger's start edge on the popover layer;
 // choosing an item runs its action, closes the menu and returns focus.
-export const Default: Story = {
+export const Default = meta.story({
   play: async () => {
     const trigger = screen.getByRole('button', { name: 'Options' });
     await expect(trigger).toHaveAttribute('aria-haspopup', 'true');
@@ -64,10 +59,10 @@ export const Default: Story = {
       await expect(trigger).toHaveFocus();
     });
   },
-};
+});
 
 // Arrow keys open the menu on its first item, and typing jumps to an item.
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   play: async () => {
     screen.getByRole('button', { name: 'Options' }).focus();
     await userEvent.keyboard('{ArrowDown}');
@@ -85,11 +80,11 @@ export const Keyboard: Story = {
     await menuClosed();
     await expect(onAction.mock.lastCall?.[0]).toBe('archive');
   },
-};
+});
 
 // A blank textValue falls back to a text label, so typeahead still reaches
 // the item.
-export const BlankTextValue: Story = {
+export const BlankTextValue = meta.story({
   args: {
     children: (
       <>
@@ -114,11 +109,11 @@ export const BlankTextValue: Story = {
       within(menu).getByRole('menuitem', { name: 'Copy' }),
     ).toHaveFocus();
   },
-};
+});
 
 // A shortcut describes its item instead of joining its name, including one
 // built from several keys.
-export const Shortcuts: Story = {
+export const Shortcuts = meta.story({
   args: {
     children: (
       <>
@@ -159,11 +154,11 @@ export const Shortcuts: Story = {
     await expect(cut).not.toHaveAttribute('aria-describedby');
     await expect(cut.querySelector('kbd, [slot=description]')).toBeNull();
   },
-};
+});
 
 // A description describes its item, and stays muted until its item has
 // focus.
-export const Descriptions: Story = {
+export const Descriptions = meta.story({
   args: {
     children: (
       <>
@@ -180,10 +175,10 @@ export const Descriptions: Story = {
     const share = within(menu).getByRole('menuitem', { name: 'Share' });
     await expect(share).toHaveAccessibleDescription('Visible to your team');
   },
-};
+});
 
 // A menu with nothing in it says so.
-export const Empty: Story = {
+export const Empty = meta.story({
   args: { children: [], defaultOpen: true, emptyLabel: 'No actions available' },
   play: async () => {
     const { menu } = await openedMenu();
@@ -192,20 +187,20 @@ export const Empty: Story = {
     await expect(getComputedStyle(empty).paddingInline).toBe('8px');
     await expect(getComputedStyle(empty).paddingBlock).toBe('6px');
   },
-};
+});
 
 // A blank empty label shows nothing, rather than an unnamed row.
-export const BlankEmptyLabel: Story = {
+export const BlankEmptyLabel = meta.story({
   args: { children: [], defaultOpen: true, emptyLabel: ' ' },
   play: async () => {
     const { menu } = await openedMenu();
     await expect(within(menu).queryByRole('menuitem')).toBeNull();
     await expect(menu).toBeEmptyDOMElement();
   },
-};
+});
 
 // A passed placement wins, and an undefined offset keeps the 4px default.
-export const Placement: Story = {
+export const Placement = meta.story({
   args: { defaultOpen: true },
   play: async () => {
     const { panel } = await openedMenu();
@@ -219,10 +214,10 @@ export const Placement: Story = {
   render: (args) => (
     <DropdownMenuDemo {...args} offset={undefined} placement="bottom end" />
   ),
-};
+});
 
 // The menu sizes to its items, at least 8rem, rather than the trigger.
-export const Width: Story = {
+export const Width = meta.story({
   args: {
     children: (
       <DropdownMenuItem id="long">
@@ -241,7 +236,7 @@ export const Width: Story = {
     );
     await expect(getComputedStyle(panel).minWidth).toBe('128px');
   },
-};
+});
 
 function BreadcrumbDemo({ defaultOpen }: { defaultOpen?: boolean }) {
   return (
@@ -275,7 +270,7 @@ function BreadcrumbDemo({ defaultOpen }: { defaultOpen?: boolean }) {
 
 // A breadcrumb's collapsed crumbs sit in a menu outside the navigation, and
 // its items are links.
-export const InBreadcrumb: Story = {
+export const InBreadcrumb = meta.story({
   parameters: { docsFrame: true },
   play: async () => {
     const { menu } = await openedMenu();
@@ -284,10 +279,10 @@ export const InBreadcrumb: Story = {
     await expect(screen.getByRole('navigation').contains(menu)).toBe(false);
   },
   render: () => <BreadcrumbDemo defaultOpen />,
-};
+});
 
 // The menu button inside a crumb still opens on press.
-export const InBreadcrumbOpens: Story = {
+export const InBreadcrumbOpens = meta.story({
   play: async () => {
     const { menu } = await openMenu('Show more');
     await expect(
@@ -295,4 +290,4 @@ export const InBreadcrumbOpens: Story = {
     ).toBeVisible();
   },
   render: () => <BreadcrumbDemo />,
-};
+});
