@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   ChartContainer,
   ChartPlot,
@@ -11,6 +9,7 @@ import { expect, userEvent, waitFor } from 'storybook/test';
 import { computedColor, contrast, tokenColor } from '#/helpers/color';
 import { hoverReal } from '#/helpers/pointer';
 
+import preview from '../../.storybook/preview';
 import {
   silentVisitorsChart,
   visitorsBarsChart,
@@ -45,7 +44,7 @@ function RedrawnBars() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   args: {
     children: <ChartPlot definition={visitorsChart} />,
     config: visitorsConfig,
@@ -54,11 +53,7 @@ const meta = {
   },
   component: ChartContainer,
   title: 'Data/Chart/Focus',
-} satisfies Meta<typeof ChartContainer>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 async function focusChart() {
   await userEvent.tab();
@@ -92,7 +87,7 @@ function tooltip() {
 
 // A line point's ring takes the page's colors, so it holds 3:1 on any
 // series color, and marks focus in place of an outline around the chart.
-export const LineRing: Story = {
+export const LineRing = meta.story({
   play: async ({ canvas }) => {
     await focusChart();
     const chart = canvas.getByRole('img');
@@ -108,10 +103,10 @@ export const LineRing: Story = {
     await expect(fill).toBe(tokenColor('--color-background'));
   },
   tags: ['dark'],
-};
+});
 
 // A bar takes an outline in place of the dot, for keyboard focus and hover.
-export const BarOutline: Story = {
+export const BarOutline = meta.story({
   args: { children: <ChartPlot definition={visitorsBarsChart} /> },
   play: async ({ canvas }) => {
     await focusChart();
@@ -135,11 +130,11 @@ export const BarOutline: Story = {
     await waitFor(() => expect(outlinedBars()).toHaveLength(1));
   },
   tags: ['dark'],
-};
+});
 
 // Escape hides an open tooltip, which TanStack leaves up unless pinned, and
 // the next arrow brings it back.
-export const EscapeHides: Story = {
+export const EscapeHides = meta.story({
   play: async () => {
     await focusChart();
     await userEvent.keyboard('{Escape}');
@@ -148,11 +143,11 @@ export const EscapeHides: Story = {
     await waitFor(() => expect(tooltip()).toBeVisible());
     await expect(tooltip()).toHaveTextContent('February');
   },
-};
+});
 
 // The tooltip's spoken text names series from the config, in the app's
 // locale, as the tooltip shows them.
-export const SpokenText: Story = {
+export const SpokenText = meta.story({
   globals: { locale: 'ar-EG' },
   play: async () => {
     await focusChart();
@@ -161,10 +156,10 @@ export const SpokenText: Story = {
       'January\nDesktop: ١٨٦\nMobile: ٨٠',
     );
   },
-};
+});
 
 // Without a tooltip, the chart announces the focused points itself.
-export const AnnouncedWithoutTooltip: Story = {
+export const AnnouncedWithoutTooltip = meta.story({
   args: { children: <ChartPlot definition={silentVisitorsChart} /> },
   play: async ({ canvas }) => {
     await userEvent.tab();
@@ -176,11 +171,11 @@ export const AnnouncedWithoutTooltip: Story = {
     );
     await expect(document.querySelector('.ts-chart-tooltip')).toBeNull();
   },
-};
+});
 
 // The tooltip sits beside the focused mark, never over it. TanStack Charts
 // shows it a frame before placing it on first open; each move lands in place.
-export const TooltipClear: Story = {
+export const TooltipClear = meta.story({
   args: { children: <ChartPlot definition={visitorsBarsChart} /> },
   play: async () => {
     await focusChart();
@@ -192,11 +187,11 @@ export const TooltipClear: Story = {
       await userEvent.keyboard('{ArrowRight}');
     }
   },
-};
+});
 
 // Hiding the focused point's series leaves no focus on it: focus comes back
 // to the first point still drawn, with only the shown series spoken.
-export const FocusAfterHide: Story = {
+export const FocusAfterHide = meta.story({
   args: {
     children: (
       <>
@@ -216,10 +211,10 @@ export const FocusAfterHide: Story = {
     );
     await expect(outlinedBars()).toHaveLength(1);
   },
-};
+});
 
 // A redraw while the chart has focus restores it, outline and all.
-export const OutlineAfterRedraw: Story = {
+export const OutlineAfterRedraw = meta.story({
   args: { children: <RedrawnBars /> },
   play: async () => {
     await focusChart();
@@ -231,11 +226,11 @@ export const OutlineAfterRedraw: Story = {
     await expect(tooltip()).toHaveTextContent('February');
     await expect(outlinedBars()).toHaveLength(1);
   },
-};
+});
 
 // SVG strokes keep their colors in forced colors, so the marker takes
 // system colors there and shows on the page color.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   args: { children: <ChartPlot definition={visitorsBarsChart} /> },
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
@@ -250,4 +245,4 @@ export const ForcedColors: Story = {
     );
   },
   tags: ['forced-colors'],
-};
+});

@@ -1,10 +1,10 @@
 import type { DataTableColumn } from '@oakoss/ui/components/ui/data/data-table/data-table';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { phoneViewport } from '#/helpers/viewport';
 
+import preview from '../../.storybook/preview';
 import {
   bodyRows,
   type Payment,
@@ -20,16 +20,12 @@ import {
   ServerFiltersTable,
 } from './data-table-filters-demo';
 
-const meta = {
+const meta = preview.meta({
   component: FiltersTable,
   title: 'Data/Data Table/Filters',
-} satisfies Meta<typeof FiltersTable>;
-
-export default meta;
+});
 
 type Canvas = ReturnType<typeof within>;
-
-type Story = StoryObj<typeof meta>;
 
 const paidFilter = { columnFilters: [{ id: 'status', value: ['paid'] }] };
 
@@ -46,7 +42,7 @@ function wait(ms: number) {
 // The table filters once typing pauses, so each keystroke doesn't refilter
 // or announce a result count. Extra spaces, as a phone's keyboard adds, stay in
 // the field but not in the search, and those in the data don't matter either.
-export const SearchWaitsForTyping: Story = {
+export const SearchWaitsForTyping = meta.story({
   args: {
     data: payments.map((payment) => ({
       ...payment,
@@ -62,11 +58,11 @@ export const SearchWaitsForTyping: Story = {
       expect(canvas.getByRole('status')).toHaveTextContent('6 results'),
     );
   },
-};
+});
 
 // A search on one column filters that column, shows its chip, and clearing
 // the field removes the filter.
-export const ColumnSearch: Story = {
+export const ColumnSearch = meta.story({
   args: { searchColumn: 'id' },
   play: async ({ canvas }) => {
     await userEvent.type(searchBox(canvas), 'PAY-02');
@@ -81,10 +77,10 @@ export const ColumnSearch: Story = {
       ).not.toBeInTheDocument(),
     );
   },
-};
+});
 
 // Removing a column's chip clears its filter.
-export const RemoveChip: Story = {
+export const RemoveChip = meta.story({
   args: { defaultState: paidFilter },
   play: async ({ canvas }) => {
     const chips = canvas.getByRole('grid', { name: 'Active filters' });
@@ -96,30 +92,30 @@ export const RemoveChip: Story = {
     ).not.toBeInTheDocument();
     await expect(bodyRows(canvas)).toHaveLength(10);
   },
-};
+});
 
 // Delete removes the focused chip.
-export const RemoveChipByKeyboard: Story = {
+export const RemoveChipByKeyboard = meta.story({
   args: { defaultState: paidFilter },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByText('Status: Paid'));
     await userEvent.keyboard('{Delete}');
     await expect(bodyRows(canvas)).toHaveLength(10);
   },
-};
+});
 
 // The chips go with the last one, so focus moves to the search.
-export const LastChipFocusesSearch: Story = {
+export const LastChipFocusesSearch = meta.story({
   args: { defaultState: paidFilter },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: /Remove/u }));
     await expect(searchBox(canvas)).toHaveFocus();
   },
-};
+});
 
 // A range filter's chip shows its ends, leaving an open end out; a longer
 // list shows every value.
-export const RangeChip: Story = {
+export const RangeChip = meta.story({
   args: {
     defaultState: {
       columnFilters: [
@@ -136,10 +132,10 @@ export const RangeChip: Story = {
       canvas.getByRole('row', { name: /Payment: PAY-001, PAY-002, PAY-003/u }),
     ).toBeVisible();
   },
-};
+});
 
 // Reset clears every filter and the search, and focus moves to the search.
-export const ResetFocusesSearch: Story = {
+export const ResetFocusesSearch = meta.story({
   args: { defaultState: { ...paidFilter, globalFilter: 'customer' } },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
@@ -152,10 +148,10 @@ export const ResetFocusesSearch: Story = {
       canvas.getByText('Page 1 of 3', { selector: 'p' }),
     ).toBeVisible();
   },
-};
+});
 
 // Reset also drops search text still waiting to apply.
-export const ResetDropsPendingSearch: Story = {
+export const ResetDropsPendingSearch = meta.story({
   args: { defaultState: paidFilter },
   play: async ({ canvas }) => {
     await userEvent.type(searchBox(canvas), 'customer2');
@@ -166,11 +162,11 @@ export const ResetDropsPendingSearch: Story = {
       canvas.getByText('Page 1 of 3', { selector: 'p' }),
     ).toBeVisible();
   },
-};
+});
 
 // TanStack's own reset clears the search to undefined, which still counts
 // as no search.
-export const ResetSearchFromApp: Story = {
+export const ResetSearchFromApp = meta.story({
   args: { defaultState: { globalFilter: 'customer2' } },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: 'Reset' })).toBeVisible();
@@ -181,11 +177,11 @@ export const ResetSearchFromApp: Story = {
       canvas.queryByRole('button', { name: 'Reset' }),
     ).not.toBeInTheDocument();
   },
-};
+});
 
 // A filter that matches nothing offers to clear the filters, then focuses the
 // search so focus isn't lost with the button.
-export const NoResultsClears: Story = {
+export const NoResultsClears = meta.story({
   args: { defaultState: { globalFilter: 'nobody' } },
   play: async ({ canvas }) => {
     await userEvent.click(
@@ -194,11 +190,11 @@ export const NoResultsClears: Story = {
     await expect(bodyRows(canvas)).toHaveLength(10);
     await expect(searchBox(canvas)).toHaveFocus();
   },
-};
+});
 
 // A filter on a hidden column keeps its chip, so the hidden rows can be
 // explained and cleared.
-export const HiddenColumnKeepsChip: Story = {
+export const HiddenColumnKeepsChip = meta.story({
   args: {
     defaultState: { ...paidFilter, columnVisibility: { status: false } },
   },
@@ -207,19 +203,19 @@ export const HiddenColumnKeepsChip: Story = {
       canvas.getByRole('row', { name: /Status: Paid/u }),
     ).toBeVisible();
   },
-};
+});
 
-export const Searched: Story = {
+export const Searched = meta.story({
   args: { defaultState: { globalFilter: 'customer2' } },
   play: async ({ canvas }) => {
     await expect(searchBox(canvas)).toHaveValue('customer2');
     await expect(bodyRows(canvas)).toHaveLength(6);
   },
-};
+});
 
 // Search the app controls, such as one in the URL, shows a change made from
 // outside.
-export const AppSearchSyncs: Story = {
+export const AppSearchSyncs = meta.story({
   args: { appSearch: '' },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'App search' }));
@@ -229,11 +225,11 @@ export const AppSearchSyncs: Story = {
       canvas.getByText('Page 1 of 1', { selector: 'p' }),
     ).toBeVisible();
   },
-};
+});
 
 // A search the app starts with, as from a saved link, stays as given: writing
 // it back without its space would go to the first page.
-export const AppSearchUntouched: Story = {
+export const AppSearchUntouched = meta.story({
   args: {
     appSearch: 'customer ',
     data: payments.map((payment) => ({
@@ -249,11 +245,11 @@ export const AppSearchUntouched: Story = {
       canvas.getByText(/^Page 2 of/u, { selector: 'p' }),
     ).toBeVisible();
   },
-};
+});
 
 // An app that applies the search late, as a router might, doesn't cut off
 // what was typed after the search wrote.
-export const LateCommitKeepsTyping: Story = {
+export const LateCommitKeepsTyping = meta.story({
   args: { appCommitMs: 250, appSearch: '' },
   play: async ({ canvas }) => {
     await userEvent.type(searchBox(canvas), 'cust');
@@ -264,10 +260,10 @@ export const LateCommitKeepsTyping: Story = {
     });
     await expect(searchBox(canvas)).toHaveValue('customer2');
   },
-};
+});
 
 // On a phone the search takes the toolbar's width and the rest wraps.
-export const Phone: Story = {
+export const Phone = meta.story({
   args: { defaultState: paidFilter },
   globals: phoneViewport,
   play: async ({ canvas }) => {
@@ -283,7 +279,7 @@ export const Phone: Story = {
       document.documentElement.clientWidth,
     );
   },
-};
+});
 
 const withUnpaid = [
   ...payments.slice(0, 3),
@@ -319,7 +315,7 @@ const amountFacet = {
 // Each option reads its count as its description, so its name stays the
 // label; choosing values filters to them and shows a chip, and choosing the
 // last one again clears the filter. Three options need no search.
-export const FacetCounts: Story = {
+export const FacetCounts = meta.story({
   play: async ({ canvas }) => {
     let list = await openFacet('Status');
     await expect(
@@ -349,10 +345,10 @@ export const FacetCounts: Story = {
     ).not.toBeInTheDocument();
     await expect(bodyRows(canvas)).toHaveLength(10);
   },
-};
+});
 
 // Counts follow the table's other filters.
-export const CountsFollowSearch: Story = {
+export const CountsFollowSearch = meta.story({
   args: { defaultState: { globalFilter: 'customer2' }, openedFacet: 'status' },
   parameters: { docsFrame: true },
   play: async () => {
@@ -361,10 +357,10 @@ export const CountsFollowSearch: Story = {
       list.getByRole('option', { name: 'Paid' }),
     ).toHaveAccessibleDescription('2');
   },
-};
+});
 
 // Counts passed in replace the rows' own, and a value they leave out counts 0.
-export const CountsFromProps: Story = {
+export const CountsFromProps = meta.story({
   args: { openedFacet: 'status', statusCounts: { paid: 99 } },
   parameters: { docsFrame: true },
   play: async () => {
@@ -376,10 +372,10 @@ export const CountsFromProps: Story = {
       list.getByRole('option', { name: 'Pending' }),
     ).toHaveAccessibleDescription('0');
   },
-};
+});
 
 // A faceted column matches values exactly, so "paid" doesn't match "unpaid".
-export const ExactValues: Story = {
+export const ExactValues = meta.story({
   args: { data: withUnpaid },
   play: async ({ canvas }) => {
     const list = await openFacet('Status');
@@ -387,10 +383,10 @@ export const ExactValues: Story = {
     await userEvent.keyboard('{Escape}');
     await expect(rowHeaders(canvas)).toEqual(['PAY-001']);
   },
-};
+});
 
 // A column in a group matches exactly too.
-export const GroupedColumn: Story = {
+export const GroupedColumn = meta.story({
   args: {
     columns: [
       ...paymentColumns.slice(1, 2),
@@ -404,10 +400,10 @@ export const GroupedColumn: Story = {
     await userEvent.keyboard('{Escape}');
     await expect(rowHeaders(canvas)).toEqual(['PAY-001']);
   },
-};
+});
 
 // A column's own filterFn wins, and receives the picked values.
-export const OwnFilterFn: Story = {
+export const OwnFilterFn = meta.story({
   args: {
     columns: withColumn('status', (column) => ({
       ...column,
@@ -421,11 +417,11 @@ export const OwnFilterFn: Story = {
     await userEvent.keyboard('{Escape}');
     await expect(rowHeaders(canvas)).toEqual(['PAY-001', 'PAY-X']);
   },
-};
+});
 
 // Options are strings, so a number column's values match and count by their
 // text; a number and the same text count as one value.
-export const NumberValues: Story = {
+export const NumberValues = meta.story({
   args: {
     ...amountFacet,
     data: [
@@ -442,10 +438,10 @@ export const NumberValues: Story = {
     await userEvent.keyboard('{Escape}');
     await expect(rowHeaders(canvas)).toEqual(['PAY-001', 'PAY-S']);
   },
-};
+});
 
 // A single number stays set when another filter changes.
-export const SingleNumberValue: Story = {
+export const SingleNumberValue = meta.story({
   args: {
     ...amountFacet,
     defaultState: { columnFilters: [{ id: 'amount', value: 100 }] },
@@ -459,10 +455,10 @@ export const SingleNumberValue: Story = {
       'Amount 1 selected',
     );
   },
-};
+});
 
 // A single value, as a URL might restore, counts as one pick everywhere.
-export const SingleValue: Story = {
+export const SingleValue = meta.story({
   args: { defaultState: { columnFilters: [{ id: 'status', value: 'paid' }] } },
   play: async ({ canvas }) => {
     await expect(bodyRows(canvas)).toHaveLength(9);
@@ -473,10 +469,10 @@ export const SingleValue: Story = {
       canvas.getByRole('row', { name: /Status: Paid/u }),
     ).toBeVisible();
   },
-};
+});
 
 // Picking two values keeps rows with either.
-export const TwoValues: Story = {
+export const TwoValues = meta.story({
   play: async ({ canvas }) => {
     const list = await openFacet('Customer');
     await userEvent.click(
@@ -488,11 +484,11 @@ export const TwoValues: Story = {
     await userEvent.keyboard('{Escape}');
     await expect(rowHeaders(canvas)).toEqual(['PAY-001', 'PAY-002']);
   },
-};
+});
 
 // Past seven options a search field leads the list and takes focus. Its
 // words match in any order.
-export const FacetSearch: Story = {
+export const FacetSearch = meta.story({
   play: async () => {
     const list = await openFacet('Customer');
     const search = within(document.body).getByRole('searchbox', {
@@ -503,11 +499,11 @@ export const FacetSearch: Story = {
     await waitFor(() => expect(list.getAllByRole('option')).toHaveLength(1));
     await expect(list.getByRole('option')).toHaveTextContent('21');
   },
-};
+});
 
 // A server table counts from the server's numbers, since its rows are one
 // page.
-export const ServerCounts: Story = {
+export const ServerCounts = meta.story({
   play: async ({ canvas }) => {
     const list = await openFacet('Status');
     await expect(
@@ -518,10 +514,10 @@ export const ServerCounts: Story = {
     await expect(bodyRows(canvas)).toHaveLength(9);
   },
   render: () => <ServerFiltersTable hasCounts />,
-};
+});
 
 // Without the server's counts, options show none rather than one page's.
-export const ServerWithoutCounts: Story = {
+export const ServerWithoutCounts = meta.story({
   play: async () => {
     const list = await openFacet('Status');
     await expect(
@@ -529,4 +525,4 @@ export const ServerWithoutCounts: Story = {
     ).not.toHaveAccessibleDescription();
   },
   render: () => <ServerFiltersTable hasCounts={false} />,
-};
+});

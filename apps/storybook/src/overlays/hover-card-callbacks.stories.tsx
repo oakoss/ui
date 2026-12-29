@@ -1,13 +1,12 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   HoverCard,
   HoverCardTrigger,
 } from '@oakoss/ui/components/ui/overlays/hover-card';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-aria-components';
-import { expect, fn, screen, userEvent, waitFor } from 'storybook/test';
+import { expect, fn, mocked, screen, userEvent, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { slowTimeout, wait } from './overlay-test';
 
 type CallbackDemoProps = {
@@ -58,19 +57,17 @@ function CallbackDemo({
   );
 }
 
-const meta = {
-  args: { onOpenChange: fn<(version: number, isOpen: boolean) => void>() },
-  render: (args) => <CallbackDemo {...args} />,
-  title: 'Overlays/HoverCard/Callbacks',
-} satisfies Meta<CallbackDemoProps>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview
+  .type<{ args: CallbackDemoProps }>()
+  .meta({
+    args: { onOpenChange: fn<(version: number, isOpen: boolean) => void>() },
+    render: (args) => <CallbackDemo {...args} />,
+    title: 'Overlays/HoverCard/Callbacks',
+  });
 
 // The close from disabling goes to the onOpenChange of the render that
 // disabled it, not an earlier one.
-export const DisableReportsToCurrentCallback: Story = {
+export const DisableReportsToCurrentCallback = meta.story({
   args: { disableAfter: 300 },
   play: async ({ args }) => {
     await userEvent.tab();
@@ -82,10 +79,10 @@ export const DisableReportsToCurrentCallback: Story = {
       { timeout: slowTimeout },
     );
   },
-};
+});
 
 // A handler that disables the trigger on close hears the close once.
-export const DisableOnCloseReportsOnce: Story = {
+export const DisableOnCloseReportsOnce = meta.story({
   args: { disableOnClose: true },
   play: async ({ args }) => {
     await userEvent.tab();
@@ -95,7 +92,9 @@ export const DisableOnCloseReportsOnce: Story = {
       await expect(screen.queryByRole('dialog')).toBeNull();
     });
     await wait(200);
-    const closes = args.onOpenChange.mock.calls.filter(([, isOpen]) => !isOpen);
+    const closes = mocked(args.onOpenChange).mock.calls.filter(
+      ([, isOpen]) => !isOpen,
+    );
     await expect(closes).toHaveLength(1);
   },
-};
+});

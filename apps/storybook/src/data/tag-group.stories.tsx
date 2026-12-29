@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import * as Icon from '@oakoss/ui/components/icons';
 import {
   Tag,
@@ -11,19 +9,17 @@ import { expect } from 'storybook/test';
 import { tokenColor } from '#/helpers/color';
 import { part } from '#/helpers/parts';
 
+import preview from '../../.storybook/preview';
+
 type Item = { id: string; name: string };
 
 const TagGroupItems = TagGroup<Item>;
 
-const meta = {
+const meta = preview.meta({
   args: { label: 'Categories' },
   component: TagGroupItems,
   title: 'Data/TagGroup',
-} satisfies Meta<typeof TagGroupItems>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 const categories: Item[] = [
   { id: 'news', name: 'News' },
@@ -33,7 +29,7 @@ const categories: Item[] = [
 
 // A grid named by its label, with a row per tag named by its text and the
 // description below. Tags are 24px and neutral soft at rest.
-export const Default: Story = {
+export const Default = meta.story({
   args: { description: 'Shown on your profile.' },
   play: async ({ canvas }) => {
     const grid = canvas.getByRole('grid', { name: 'Categories' });
@@ -54,12 +50,12 @@ export const Default: Story = {
       {(item) => <Tag>{item.name}</Tag>}
     </TagGroupItems>
   ),
-};
+});
 
 // A tag whose content isn't plain text takes its name from textValue; an
 // interpolated label is still read as one string. An icon sits on the text's
 // line inside the 24px tag, at the size of the text.
-export const TextValue: Story = {
+export const TextValue = meta.story({
   play: async ({ canvas }) => {
     const verified = canvas.getByRole('row', { name: 'Verified' });
     // React Aria sets each row's aria-label from its textValue.
@@ -88,11 +84,11 @@ export const TextValue: Story = {
       </TagGroupItems>
     );
   },
-};
+});
 
 // A long tag stays on one line; className caps its width and the text
 // truncates, while its name stays whole.
-export const LongText: Story = {
+export const LongText = meta.story({
   play: async ({ canvas }) => {
     const row = canvas.getByRole('row', {
       name: 'Quarterly planning and roadmap review',
@@ -108,10 +104,10 @@ export const LongText: Story = {
       <Tag className="max-w-32">Quarterly planning and roadmap review</Tag>
     </TagGroupItems>
   ),
-};
+});
 
 // A tag with href is a link, underlined so it doesn't rely on color.
-export const Link: Story = {
+export const Link = meta.story({
   play: async ({ canvas }) => {
     const link = getComputedStyle(canvas.getByRole('row', { name: 'Docs' }));
     const plain = getComputedStyle(canvas.getByRole('row', { name: 'Draft' }));
@@ -127,10 +123,10 @@ export const Link: Story = {
       <Tag id="draft">Draft</Tag>
     </TagGroupItems>
   ),
-};
+});
 
 // emptyLabel shows when there are no tags; a blank one mounts nothing.
-export const Empty: Story = {
+export const Empty = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByText('No categories yet')).toBeVisible();
     const blank = document.querySelectorAll('[data-slot=tag-list]')[1];
@@ -143,10 +139,10 @@ export const Empty: Story = {
       <TagGroupItems emptyLabel=" " label="Labels" />
     </div>
   ),
-};
+});
 
 // errorMessage shows below the tags and describes the group.
-export const ErrorMessage: Story = {
+export const ErrorMessage = meta.story({
   args: { errorMessage: 'Pick at least one category.' },
   play: async ({ canvas }) => {
     await expect(
@@ -161,7 +157,7 @@ export const ErrorMessage: Story = {
       {(item) => <Tag>{item.name}</Tag>}
     </TagGroupItems>
   ),
-};
+});
 
 // A story's args without the tag items, so a render can pass its own tags.
 function groupArgs({

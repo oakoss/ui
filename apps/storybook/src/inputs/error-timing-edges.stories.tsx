@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { parseDate, Time } from '@internationalized/date';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
@@ -14,11 +12,9 @@ import { TimeField } from '@oakoss/ui/components/ui/inputs/time-field';
 import { useState } from 'react';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
-const meta = { title: 'Inputs/Error timing/Edges' } satisfies Meta;
+import preview from '../../.storybook/preview';
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview.meta({ title: 'Inputs/Error timing/Edges' });
 
 const preventSubmit = (event: { preventDefault: () => void }) => {
   event.preventDefault();
@@ -36,7 +32,7 @@ const linesOf = (region: Element | null | undefined) =>
   [...(region?.children ?? [])].map((line) => line.textContent);
 
 // Each field's error waits until focus leaves it after a change.
-export const LeavingFields: Story = {
+export const LeavingFields = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const body = canvasElement.ownerDocument.body;
     const roots = canvasElement.querySelectorAll(
@@ -71,11 +67,11 @@ export const LeavingFields: Story = {
       <SearchField label="Query" validate={tooShort} />
     </Form>
   ),
-};
+});
 
 // A reset hides an error a commit showed, and leaving the field again without a
 // change doesn't bring it back.
-export const ResetAfterCommit: Story = {
+export const ResetAfterCommit = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const root = canvasElement.querySelector('[data-slot="text-field"]');
     const input = canvas.getByRole('textbox', { name: 'Name' });
@@ -94,10 +90,10 @@ export const ResetAfterCommit: Story = {
       <Button type="reset">Reset</Button>
     </Form>
   ),
-};
+});
 
 // A reset that stops propagating at the form still lets later changes commit.
-export const ResetStopped: Story = {
+export const ResetStopped = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const group = canvasElement.querySelector('[data-slot="checkbox-group"]');
     await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
@@ -121,10 +117,10 @@ export const ResetStopped: Story = {
       <Button type="reset">Reset</Button>
     </Form>
   ),
-};
+});
 
 // Each Form announces only its own fields.
-export const TwoForms: Story = {
+export const TwoForms = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const [first, second] = canvasElement.querySelectorAll(
       '[data-slot="form-announcer"]',
@@ -146,11 +142,11 @@ export const TwoForms: Story = {
       </Form>
     </>
   ),
-};
+});
 
 // A Save draft submit isn't an attempt, so an error that arrives after it is
 // still announced.
-export const DraftThenServerError: Story = {
+export const DraftThenServerError = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const region = canvasElement.querySelector('[data-slot="form-announcer"]');
     await userEvent.click(canvas.getByRole('button', { name: 'Save draft' }));
@@ -178,11 +174,11 @@ export const DraftThenServerError: Story = {
       </Form>
     );
   },
-};
+});
 
 // Without focusInvalid, a submit announces the first visible invalid field,
 // skipping a hidden one before it, and the same error again on a second submit.
-export const VisibleAndRepeated: Story = {
+export const VisibleAndRepeated = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const region = canvasElement.querySelector('[data-slot="form-announcer"]');
     if (!region) throw new Error('No region');
@@ -214,4 +210,4 @@ export const VisibleAndRepeated: Story = {
       <Button type="submit">Save</Button>
     </Form>
   ),
-};
+});

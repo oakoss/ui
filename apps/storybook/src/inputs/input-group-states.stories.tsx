@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import * as Icon from '@oakoss/ui/components/icons';
 import { Input } from '@oakoss/ui/components/ui/inputs/input';
 import {
@@ -12,14 +10,12 @@ import { expect, fn, userEvent } from 'storybook/test';
 
 import { tokenColor } from '#/helpers/color';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   component: InputGroup,
   title: 'Inputs/Input Group/States',
-} satisfies Meta<typeof InputGroup>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 const onClick = fn((event: { preventDefault: () => void }) => {
   event.preventDefault();
@@ -34,7 +30,7 @@ function group(input: HTMLElement) {
 
 // Outside a field the border follows the input's own aria-invalid, or the
 // group's isInvalid.
-export const InvalidOutsideField: Story = {
+export const InvalidOutsideField = meta.story({
   play: async ({ canvas }) => {
     const destructive = tokenColor('--color-destructive-text');
     for (const name of ['Amount', 'Total']) {
@@ -54,9 +50,9 @@ export const InvalidOutsideField: Story = {
       </InputGroup>
     </div>
   ),
-};
+});
 
-export const NamedByLabelledBy: Story = {
+export const NamedByLabelledBy = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('group', { name: 'Price' })).toBeVisible();
   },
@@ -68,11 +64,11 @@ export const NamedByLabelledBy: Story = {
       </InputGroup>
     </div>
   ),
-};
+});
 
 // Text beside an addon keeps a small gap; an addon holding a button sits
 // close to the edge, since the button brings its own padding.
-export const Spacing: Story = {
+export const Spacing = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('textbox', { name: 'Website' });
     await expect(getComputedStyle(input).paddingInlineStart).toBe('8px');
@@ -110,10 +106,10 @@ export const Spacing: Story = {
       </InputGroup>
     </div>
   ),
-};
+});
 
 // A button with no size of its own takes the addon's small size.
-export const ButtonSize: Story = {
+export const ButtonSize = meta.story({
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button', { name: 'Send' });
     await expect(button).toHaveAttribute('data-size', 'sm');
@@ -127,10 +123,10 @@ export const ButtonSize: Story = {
       </InputGroupAddon>
     </InputGroup>
   ),
-};
+});
 
 // A consumer's onClick runs first, and preventing it keeps focus where it is.
-export const PreventedClick: Story = {
+export const PreventedClick = meta.story({
   beforeEach: () => {
     onClick.mockClear();
   },
@@ -148,11 +144,11 @@ export const PreventedClick: Story = {
       <Input aria-label="Website" />
     </InputGroup>
   ),
-};
+});
 
 // A custom control in an addon keeps the focus a click gives it. This one is
 // out of the Tab order, so only its role keeps the focus.
-export const AddonSwitch: Story = {
+export const AddonSwitch = meta.story({
   play: async ({ canvas }) => {
     const toggle = canvas.getByRole('switch', { name: 'Exact match' });
     await userEvent.click(toggle);
@@ -173,4 +169,4 @@ export const AddonSwitch: Story = {
       </InputGroupAddon>
     </InputGroup>
   ),
-};
+});

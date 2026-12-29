@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
   Command,
@@ -14,6 +12,7 @@ import { DialogTrigger } from '@oakoss/ui/components/ui/overlays/dialog';
 import { useFilter } from 'react-aria-components';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { settled } from './overlay-test';
 
 const count = 3;
@@ -37,7 +36,7 @@ function Labels(props: Omit<CommandProps, 'children'>) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   component: Labels,
   decorators: [
     (Story) => (
@@ -47,11 +46,7 @@ const meta = {
     ),
   ],
   title: 'Overlays/Command/States',
-} satisfies Meta<typeof Labels>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 async function search(text: string) {
   const input = screen.getByRole('searchbox');
@@ -66,7 +61,7 @@ async function search(text: string) {
 
 // An interpolated label is searchable as one string, a textValue wins over
 // rich children, and a blank textValue falls back to a text label.
-export const ItemText: Story = {
+export const ItemText = meta.story({
   play: async () => {
     await expect(await search('delete 3 f')).toHaveAccessibleName(
       'Delete 3 files',
@@ -74,17 +69,17 @@ export const ItemText: Story = {
     await expect(await search('rename')).toHaveAccessibleName('Edit name');
     await expect(await search('copy')).toHaveAccessibleName('Copy');
   },
-};
+});
 
 // A separator sits between items, and filtering hides it with them.
-export const Separator: Story = {
+export const Separator = meta.story({
   play: async ({ canvas }) => {
     const separator = canvas.getByRole('separator');
     await expect(separator).toHaveAttribute('data-slot', 'command-separator');
     await search('help');
     await expect(canvas.queryByRole('separator')).toBeNull();
   },
-};
+});
 
 function StartsWith() {
   const { startsWith } = useFilter({ sensitivity: 'base' });
@@ -92,18 +87,18 @@ function StartsWith() {
 }
 
 // A filter passed in replaces the default contains match.
-export const CustomFilter: Story = {
+export const CustomFilter = meta.story({
   play: async ({ canvas }) => {
     await userEvent.type(canvas.getByRole('searchbox'), 'files');
     await expect(await canvas.findByText('No results')).toBeVisible();
     await expect(await search('del')).toHaveAccessibleName('Delete 3 files');
   },
   render: () => <StartsWith />,
-};
+});
 
 // A blank name falls back to Search, a label elsewhere replaces it, and a
 // blank empty label shows nothing.
-export const BlankLabels: Story = {
+export const BlankLabels = meta.story({
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('searchbox', { name: 'Find a page' }),
@@ -136,11 +131,11 @@ export const BlankLabels: Story = {
       </Command>
     </div>
   ),
-};
+});
 
 // The dialog takes its name from title, falls back on a blank one, and sits
 // flush and near the top from sm up.
-export const DialogTitle: Story = {
+export const DialogTitle = meta.story({
   decorators: [(Story) => <Story />],
   play: async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Go to' }));
@@ -180,4 +175,4 @@ export const DialogTitle: Story = {
       </DialogTrigger>
     </div>
   ),
-};
+});

@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import * as Icon from '@oakoss/ui/components/icons';
 import {
   Timeline,
@@ -13,7 +11,9 @@ import { expect, within } from 'storybook/test';
 import { part } from '#/helpers/parts';
 import { phoneViewport } from '#/helpers/viewport';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   component: Timeline,
   render: () => (
     <Timeline aria-label="Alex Bell" className="max-w-md">
@@ -45,11 +45,7 @@ const meta = {
     </Timeline>
   ),
   title: 'Data/Timeline',
-} satisfies Meta<typeof Timeline>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The line's two parts in an item: above its marker, and on to the next item.
 function lines(item: Element) {
@@ -67,7 +63,7 @@ function lines(item: Element) {
 
 // A named, ordered list read date first, with the markers hidden. Its line runs
 // unbroken from marker to marker, in the style each item sets for the next.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const list = canvas.getByRole('list', { name: 'Alex Bell' });
     const items = within(list).getAllByRole('listitem');
@@ -95,11 +91,11 @@ export const Default: Story = {
       await expect(center - top).toBeCloseTo(12, 0);
     }
   },
-};
+});
 
 // Long dates wrap in their column, at 200% text too, so the page never scrolls
 // sideways, and a solid dot stays solid.
-export const Phone: Story = {
+export const Phone = meta.story({
   globals: phoneViewport,
   play: async ({ canvas }) => {
     const root = document.documentElement;
@@ -119,19 +115,19 @@ export const Phone: Story = {
       root.style.fontSize = '';
     }
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   globals: { locale: 'ar-EG' },
   play: async ({ canvas }) => {
     const date = canvas.getByText('1891').getBoundingClientRect();
     const event = canvas.getByText('Birth').getBoundingClientRect();
     await expect(date.left).toBeGreaterThan(event.right);
   },
-};
+});
 
 // A dot an app enlarges stays solid, though forced colors drop backgrounds.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   play: async () => {
     await expect(matchMedia('(forced-colors: active)').matches).toBe(true);
     const { backgroundColor, borderTopColor } = getComputedStyle(
@@ -148,10 +144,10 @@ export const ForcedColors: Story = {
     </Timeline>
   ),
   tags: ['forced-colors'],
-};
+});
 
 // A list inside an event keeps its own lines and spacing.
-export const Nested: Story = {
+export const Nested = meta.story({
   play: async ({ canvas }) => {
     const [first, second] = within(
       canvas.getByRole('list', { name: 'Household' }),
@@ -185,4 +181,4 @@ export const Nested: Story = {
       </TimelineItem>
     </Timeline>
   ),
-};
+});

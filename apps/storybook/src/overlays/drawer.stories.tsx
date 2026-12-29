@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Drawer } from '@oakoss/ui/components/ui/overlays/drawer';
 import { expect, fn, screen, userEvent, waitFor } from 'storybook/test';
 
 import { withReducedMotion } from '#/helpers/motion';
 import { atViewportSize, phoneViewport } from '#/helpers/viewport';
 
+import preview from '../../.storybook/preview';
 import { stayedOpen } from './dialog-demo';
 import {
   drawerClosed,
@@ -18,18 +17,16 @@ import {
 } from './drawer-demo';
 import { slowTimeout } from './overlay-test';
 
-const meta = {
-  args: { defaultOpen: true },
-  render: (args) => <DrawerDemo {...args} />,
-  title: 'Overlays/Drawer',
-} satisfies Meta<DrawerDemoProps>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview
+  .type<{ args: DrawerDemoProps }>()
+  .meta({
+    args: { defaultOpen: true },
+    render: (args) => <DrawerDemo {...args} />,
+    title: 'Overlays/Drawer',
+  });
 
 // Spans the bottom edge, fits its content, and dims the page.
-export const Default: Story = {
+export const Default = meta.story({
   play: async () => {
     const { dialog, panel } = await openedDrawer();
     const box = dialog.getBoundingClientRect();
@@ -59,17 +56,17 @@ export const Default: Story = {
       ]),
     );
   },
-};
+});
 
-export const Phone: Story = {
+export const Phone = meta.story({
   globals: phoneViewport,
   play: async () => {
     const { dialog } = await openedDrawer();
     await expect(dialog.getBoundingClientRect().width).toBe(innerWidth);
   },
-};
+});
 
-export const CloseReturnsFocus: Story = {
+export const CloseReturnsFocus = meta.story({
   args: { defaultOpen: false },
   play: async () => {
     const trigger = screen.getByRole('button', { name: 'Open filters' });
@@ -89,11 +86,11 @@ export const CloseReturnsFocus: Story = {
       });
     }
   },
-};
+});
 
 // A swipe is the browser scrolling the drawer off screen, so scrolling it
 // there stands in for one. The backdrop fades as it goes.
-export const SwipeCloses: Story = {
+export const SwipeCloses = meta.story({
   args: { onOpenChange: fn<(isOpen: boolean) => void>() },
   play: async ({ args }) => {
     const { dialog } = await openedDrawer();
@@ -109,9 +106,9 @@ export const SwipeCloses: Story = {
     await drawerClosed();
     await expect(args.onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
   },
-};
+});
 
-export const PreventDismissal: Story = {
+export const PreventDismissal = meta.story({
   args: { preventDismissal: true },
   play: async () => {
     const { dialog, overlay } = await openedDrawer();
@@ -122,26 +119,26 @@ export const PreventDismissal: Story = {
     await userEvent.click(screen.getByRole('button', { name: 'Done' }));
     await drawerClosed();
   },
-};
+});
 
-export const CloseLabel: Story = {
+export const CloseLabel = meta.story({
   args: { closeLabel: 'Fermer' },
   play: async () => {
     await openedDrawer();
     await expect(screen.getByRole('button', { name: 'Fermer' })).toBeVisible();
   },
-};
+});
 
-export const WithoutCloseButton: Story = {
+export const WithoutCloseButton = meta.story({
   args: { showCloseButton: false },
   play: async () => {
     await openedDrawer();
     await expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
   },
-};
+});
 
 // The labels reach the dialog; `className` styles the panel.
-export const Untitled: Story = {
+export const Untitled = meta.story({
   play: async () => {
     const dialog = await screen.findByRole('dialog', { name: 'Settings' });
     await expect(dialog).toHaveAccessibleDescription('Settings go here.');
@@ -159,9 +156,9 @@ export const Untitled: Story = {
       <p id="settings-note">Settings go here.</p>
     </Drawer>
   ),
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   globals: { locale: 'ar-EG' },
   play: async () => {
     const { dialog } = await openedDrawer();
@@ -171,11 +168,11 @@ export const RightToLeft: Story = {
     );
     await expect(dialog.getBoundingClientRect().left).toBe(0);
   },
-};
+});
 
 // The body scrolls between the header and footer, and a strip of the page
 // stays to tap.
-export const TallBody: Story = {
+export const TallBody = meta.story({
   args: { rows: 60 },
   play: async () => {
     const { dialog } = await openedDrawer();
@@ -186,11 +183,11 @@ export const TallBody: Story = {
     await expectOnScreen(screen.getByText('Filters'));
     await expectOnScreen(screen.getByRole('button', { name: 'Done' }));
   },
-};
+});
 
 // With no DrawerBody, everything under the handle scrolls together, and the
 // close button stays put.
-export const TallWithoutBody: Story = {
+export const TallWithoutBody = meta.story({
   args: { rows: 60, withBody: false },
   play: async () => {
     await openedDrawer();
@@ -203,11 +200,11 @@ export const TallWithoutBody: Story = {
     await expectOnScreen(done);
     await expectOnScreen(screen.getByRole('button', { name: 'Close' }));
   },
-};
+});
 
 // A phone on its side leaves the body no room of its own, so it scrolls with
 // the header and footer.
-export const ShortScreen: Story = {
+export const ShortScreen = meta.story({
   args: { rows: 20 },
   play: async () => {
     await openedDrawer();
@@ -219,10 +216,10 @@ export const ShortScreen: Story = {
       await expectOnScreen(done);
     });
   },
-};
+});
 
 // React Aria sets the variable to the on-screen keyboard's height.
-export const KeyboardOpen: Story = {
+export const KeyboardOpen = meta.story({
   args: { rows: 60 },
   globals: phoneViewport,
   play: async () => {
@@ -236,10 +233,10 @@ export const KeyboardOpen: Story = {
     });
     await expectOnScreen(screen.getByLabelText('Keyword'));
   },
-};
+});
 
 // The handle changes the height at once, without the slide.
-export const ReducedMotion: Story = {
+export const ReducedMotion = meta.story({
   args: { defaultOpen: false, rows: 20, snapPoints: [200] },
   play: async () => {
     await withReducedMotion(async () => {
@@ -256,10 +253,10 @@ export const ReducedMotion: Story = {
       await drawerClosed();
     });
   },
-};
+});
 
 // The edge and the handle are borders, which forced colors repaint.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   args: { snapPoints: [150] },
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
@@ -277,7 +274,7 @@ export const ForcedColors: Story = {
     }
   },
   tags: ['forced-colors'],
-};
+});
 
 async function expectOnScreen(element: HTMLElement) {
   await waitFor(

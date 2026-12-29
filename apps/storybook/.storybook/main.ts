@@ -1,6 +1,6 @@
-import type { StorybookConfig } from '@storybook/react-vite';
+import { defineMain } from '@storybook/react-vite/node';
 
-const config: StorybookConfig = {
+export default defineMain({
   addons: [
     '@storybook/addon-vitest',
     '@storybook/addon-a11y',
@@ -15,6 +15,4 @@ const config: StorybookConfig = {
     const { default: tailwindcss } = await import('@tailwindcss/vite');
     return mergeConfig(viteConfig, { plugins: [tailwindcss()] });
   },
-};
-
-export default config;
+});

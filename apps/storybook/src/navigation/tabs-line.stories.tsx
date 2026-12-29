@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   Tabs,
   TabsContent,
@@ -11,7 +9,9 @@ import { expect, userEvent, waitFor } from 'storybook/test';
 import { flatBackground } from '#/helpers/color';
 import { withReducedMotion } from '#/helpers/motion';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   args: { variant: 'line' },
   component: Tabs,
   // Labels of different widths, so a slide resizes the line as it moves.
@@ -28,11 +28,7 @@ const meta = {
     </Tabs>
   ),
   title: 'Navigation/Tabs/Line',
-} satisfies Meta<typeof Tabs>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The one indicator, which only the selected tab renders.
 function indicator() {
@@ -77,7 +73,7 @@ function tab(name: string) {
 
 // The selected tab has a 2px line along its bottom edge, as wide as the tab
 // and hidden from assistive technology; tabs are still at least 24px.
-export const LineLook: Story = {
+export const LineLook = meta.story({
   play: async () => {
     await settle();
     const line = indicator();
@@ -96,10 +92,10 @@ export const LineLook: Story = {
       ).toBeGreaterThanOrEqual(24);
     }
   },
-};
+});
 
 // The line moves to the tab selected, and sizes to it.
-export const FollowsSelection: Story = {
+export const FollowsSelection = meta.story({
   play: async () => {
     await userEvent.click(tab('Billing and invoices'));
     const selected = tab('Billing and invoices');
@@ -110,20 +106,20 @@ export const FollowsSelection: Story = {
       );
     });
   },
-};
+});
 
-export const SlidesLeftToRight: Story = { play: slidesFromLastTab };
+export const SlidesLeftToRight = meta.story({ play: slidesFromLastTab });
 
 // Right to left, the line stays anchored left, so the slide still starts
 // where the last line was.
-export const SlidesRightToLeft: Story = {
+export const SlidesRightToLeft = meta.story({
   globals: { locale: 'ar-EG' },
   play: slidesFromLastTab,
-};
+});
 
 // With reduced motion, the line jumps to the tab selected: base.css's
 // near-zero transition leaves nothing for React Aria to slide.
-export const ReducedMotion: Story = {
+export const ReducedMotion = meta.story({
   play: async () => {
     await withReducedMotion(async () => {
       await userEvent.click(tab('Billing and invoices'));
@@ -135,11 +131,11 @@ export const ReducedMotion: Story = {
       await expect(box.width).toBe(target.width);
     });
   },
-};
+});
 
 // Vertical, the line runs along the side facing the panel, in either
 // direction.
-export const LineVertical: Story = {
+export const LineVertical = meta.story({
   args: { orientation: 'vertical' },
   play: async () => {
     await settle();
@@ -150,9 +146,9 @@ export const LineVertical: Story = {
       tab('Profile').getBoundingClientRect().height,
     );
   },
-};
+});
 
-export const LineVerticalRightToLeft: Story = {
+export const LineVerticalRightToLeft = meta.story({
   args: { orientation: 'vertical' },
   globals: { locale: 'ar-EG' },
   play: async () => {
@@ -161,21 +157,21 @@ export const LineVerticalRightToLeft: Story = {
     await expect(style.borderLeftWidth).toBe('2px');
     await expect(style.left).toBe('0px');
   },
-};
+});
 
 // The default look marks the selected tab with a fill, not a line.
-export const DefaultLookHasNoLine: Story = {
+export const DefaultLookHasNoLine = meta.story({
   args: { variant: 'default' },
   play: async () => {
     await expect(
       document.querySelector('[data-slot=tabs-indicator]'),
     ).toBeNull();
   },
-};
+});
 
 // Forced colors keep the line, a border, in a system color; a disabled tab's
 // line grays with its label.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
   },
@@ -190,11 +186,11 @@ export const ForcedColors: Story = {
     );
   },
   tags: ['forced-colors'],
-};
+});
 
-export const ForcedColorsDisabled: Story = {
+export const ForcedColorsDisabled = meta.story({
   args: { isDisabled: true },
-  parameters: ForcedColors.parameters,
+  parameters: ForcedColors.input.parameters,
   play: async () => {
     await settle();
     await expect(getComputedStyle(indicator()).borderBottomColor).toBe(
@@ -202,4 +198,4 @@ export const ForcedColorsDisabled: Story = {
     );
   },
   tags: ['forced-colors'],
-};
+});

@@ -1,22 +1,17 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { computedColor } from './color';
 
-const meta = {
+const meta = preview.meta({
   render: () => <div data-testid="probe" />,
   title: 'Internal/Forced colors',
-} satisfies Meta;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // Each forced-colors project runs the High Contrast palette matching its
 // theme: Chromium picks it from the context's color scheme, so a project that
 // dropped the scheme would test the light palette twice.
-export const PaletteMatchesTheme: Story = {
+export const PaletteMatchesTheme = meta.story({
   play: async ({ canvas }) => {
     const isDark = import.meta.env.VITE_STORY_THEME === 'dark';
     await expect(matchMedia('(forced-colors: active)').matches).toBe(true);
@@ -35,4 +30,4 @@ export const PaletteMatchesTheme: Story = {
     );
   },
   tags: ['forced-colors'],
-};
+});

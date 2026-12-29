@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   CalendarDate,
   isWeekend,
@@ -18,18 +16,16 @@ import { contrast, tokenColor } from '#/helpers/color';
 import { freezeDate } from '#/helpers/date';
 import { valueUnderMedia } from '#/helpers/media';
 
+import preview from '../../.storybook/preview';
+
 const SingleCalendar = Calendar<CalendarDate>;
 
-const meta = {
+const meta = preview.meta({
   args: { 'aria-label': 'Delivery date' },
   beforeEach: () => freezeDate(new Date(2026, 0, 15, 12)),
   component: SingleCalendar,
   title: 'Inputs/Calendar',
-} satisfies Meta<typeof SingleCalendar>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function day(canvas: HTMLElement, label: RegExp) {
   return within(canvas).getByRole('button', { name: label });
@@ -42,7 +38,7 @@ function face(cell: HTMLElement) {
 }
 
 // Six weeks always render, so the calendar keeps its height between months.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('heading')).toHaveTextContent('January 2026');
@@ -55,11 +51,11 @@ export const Default: Story = {
     ).toBeVisible();
     await expect(today.getBoundingClientRect().width).toBe(36);
   },
-};
+});
 
 // Days grow to 44px wherever a touch pointer is present, a touchscreen laptop
 // included.
-export const TouchSize: Story = {
+export const TouchSize = meta.story({
   play: async ({ canvasElement }) => {
     const today = day(canvasElement, /January 15, 2026/u);
     const probe = document.createElement('div');
@@ -72,11 +68,11 @@ export const TouchSize: Story = {
     probe.remove();
     await expect([box.width, box.height]).toEqual([44, 44]);
   },
-};
+});
 
 // A zoned value sets the time zone today is read in: at noon UTC it's already
 // January 16 in Auckland, whatever zone the runner is in.
-export const ZonedValue: Story = {
+export const ZonedValue = meta.story({
   beforeEach: () => freezeDate(new Date(Date.UTC(2026, 0, 15, 12))),
   play: async ({ canvasElement }) => {
     const auckland = today('Pacific/Auckland');
@@ -92,18 +88,18 @@ export const ZonedValue: Story = {
       defaultValue={parseZonedDateTime('2026-01-20T09:00[Pacific/Auckland]')}
     />
   ),
-};
+});
 
 // firstDayOfWeek overrides the locale's, so a US grid can open on Monday.
-export const FirstDayOfWeek: Story = {
+export const FirstDayOfWeek = meta.story({
   args: { firstDayOfWeek: 'mon' },
   play: async ({ canvasElement }) => {
     const first = canvasElement.querySelector(':scope tbody td [role=button]');
     await expect(first).toHaveAccessibleName(/Monday, December 29, 2025/u);
   },
-};
+});
 
-export const Selecting: Story = {
+export const Selecting = meta.story({
   play: async ({ canvasElement }) => {
     const cell = day(canvasElement, /January 20, 2026/u);
     await userEvent.click(cell);
@@ -120,11 +116,11 @@ export const Selecting: Story = {
     ).toBeGreaterThanOrEqual(4.5);
   },
   tags: ['dark'],
-};
+});
 
 // React Aria's Home and End go to the month's first and last day, not the
 // week's.
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   play: async ({ canvasElement }) => {
     await userEvent.tab();
     await userEvent.tab();
@@ -145,9 +141,9 @@ export const Keyboard: Story = {
       'February 2026',
     );
   },
-};
+});
 
-export const Unavailable: Story = {
+export const Unavailable = meta.story({
   args: { isDateUnavailable: (date) => isWeekend(date, 'en-US') },
   play: async ({ canvasElement }) => {
     const saturday = day(canvasElement, /Saturday, January 17, 2026/u);
@@ -160,11 +156,11 @@ export const Unavailable: Story = {
       'none',
     );
   },
-};
+});
 
 // The message renders only while the calendar is invalid, and describes the
 // selected day.
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: {
     defaultValue: new CalendarDate(2026, 1, 17),
     errorMessage: 'Pick a weekday.',
@@ -182,11 +178,11 @@ export const Invalid: Story = {
     ).toBeGreaterThanOrEqual(4.5);
   },
   tags: ['dark'],
-};
+});
 
 // Layout props that render nothing mount nothing: the month keeps its heading
 // and an invalid calendar gets no empty message.
-export const EmptySlots: Story = {
+export const EmptySlots = meta.story({
   args: { errorMessage: false, heading: false, isInvalid: true },
   play: async ({ canvasElement }) => {
     await expect(
@@ -196,18 +192,18 @@ export const EmptySlots: Story = {
       canvasElement.querySelector('[data-slot=calendar-error]'),
     ).toBeNull();
   },
-};
+});
 
-export const ValidHidesMessage: Story = {
+export const ValidHidesMessage = meta.story({
   args: { errorMessage: 'Pick a weekday.' },
   play: async ({ canvasElement }) => {
     await expect(
       within(canvasElement).queryByText('Pick a weekday.'),
     ).toBeNull();
   },
-};
+});
 
-export const Loading: Story = {
+export const Loading = meta.story({
   args: { isLoading: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -218,9 +214,9 @@ export const Loading: Story = {
       canvas.getByRole('progressbar', { name: 'Loading' }),
     ).toBeVisible();
   },
-};
+});
 
-export const LoadingLabel: Story = {
+export const LoadingLabel = meta.story({
   args: { isLoading: true, loadingLabel: 'Fetching availability' },
   play: async ({ canvasElement }) => {
     await expect(
@@ -229,10 +225,10 @@ export const LoadingLabel: Story = {
       }),
     ).toBeVisible();
   },
-};
+});
 
 // Holidays come from the app; a fixed-date one is unavailable in any year.
-export const Holidays: Story = {
+export const Holidays = meta.story({
   args: {
     isDateUnavailable: (date) =>
       isWeekend(date, 'en-US') || (date.month === 1 && date.day === 1),
@@ -247,19 +243,19 @@ export const Holidays: Story = {
       'aria-disabled',
     );
   },
-};
+});
 
 // Children that render nothing leave the layout in place.
-export const EmptyChildren: Story = {
+export const EmptyChildren = meta.story({
   args: { children: <>{false}</> },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole('grid')).toBeVisible();
   },
-};
+});
 
 // React Aria throws on zero, negative or fractional months, so the count is
 // rounded down to a whole month, at least one.
-export const WholeMonths: Story = {
+export const WholeMonths = meta.story({
   play: async ({ canvasElement }) => {
     const grids = (index: number) =>
       within(canvasElement)
@@ -282,10 +278,10 @@ export const WholeMonths: Story = {
       </div>
     </>
   ),
-};
+});
 
 // The year picked is the one chosen, not the list's last, and the month stays.
-export const YearChoice: Story = {
+export const YearChoice = meta.story({
   args: {
     heading: <CalendarMonthYearSelect />,
     maxValue: new CalendarDate(2027, 12, 31),
@@ -303,10 +299,10 @@ export const YearChoice: Story = {
       canvas.getByRole('button', { name: /month/iu }),
     ).toHaveTextContent('Jan');
   },
-};
+});
 
 // A slotted SelectContext disables the month picker alone.
-export const MonthPickerDisabled: Story = {
+export const MonthPickerDisabled = meta.story({
   args: {
     heading: (
       <SelectContext
@@ -322,10 +318,10 @@ export const MonthPickerDisabled: Story = {
     ).toBeDisabled();
     await expect(canvas.getByRole('button', { name: /year/iu })).toBeEnabled();
   },
-};
+});
 
 // The year list opens alone, up to maxValue's year, beside the closed month.
-export const YearListOpen: Story = {
+export const YearListOpen = meta.story({
   args: {
     heading: (
       <SelectContext
@@ -351,11 +347,11 @@ export const YearListOpen: Story = {
       within(canvasElement).getByRole('button', { name: /month/iu }),
     ).toHaveTextContent('Jan');
   },
-};
+});
 
 // The year count is rounded down to a whole number, at least one; React Aria
 // lists twenty for zero and none for a negative count.
-export const YearCounts: Story = {
+export const YearCounts = meta.story({
   play: async ({ canvasElement }) => {
     for (const [index, count] of [1, 1, 2].entries()) {
       await userEvent.click(
@@ -381,4 +377,4 @@ export const YearCounts: Story = {
       ))}
     </>
   ),
-};
+});

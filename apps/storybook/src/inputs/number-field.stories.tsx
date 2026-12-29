@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ComponentProps } from 'react';
 
 import { NumberField } from '@oakoss/ui/components/ui/inputs/number-field';
 import { expect, fn, userEvent } from 'storybook/test';
@@ -7,25 +7,23 @@ import { whilePressed } from '#/helpers/press';
 import { setState } from '#/helpers/state';
 import { atViewportWidth } from '#/helpers/viewport';
 
+import preview from '../../.storybook/preview';
+
 const onChange = fn<(value: number) => void>();
 
-const meta = {
+const meta = preview.meta({
   args: { className: 'w-48', defaultValue: 2, label: 'Quantity', onChange },
   beforeEach: () => {
     onChange.mockClear();
   },
   component: NumberField,
   title: 'Inputs/Number Field',
-} satisfies Meta<typeof NumberField>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The steppers sit either side of the value, named by React Aria and kept
 // out of the tab order; the arrow keys step instead. Digits keep their width
 // as the value changes.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('textbox', { name: 'Quantity' });
     const minus = canvas.getByRole('button', { name: 'Decrease Quantity' });
@@ -47,28 +45,28 @@ export const Default: Story = {
     await userEvent.tab();
     await expect(input).not.toHaveFocus();
   },
-};
+});
 
 // Each layout puts the steppers where it says, with a divider between each
 // stepper and the value.
-export const Steppers: Story = {
+export const Steppers = meta.story({
   play: async () => {
     await checkLayouts(false);
   },
   render: () => <StepperLayouts />,
-};
+});
 
 // Right to left, every layout mirrors.
-export const SteppersRightToLeft: Story = {
+export const SteppersRightToLeft = meta.story({
   globals: { locale: 'ar-EG' },
   play: async () => {
     await checkLayouts(true);
   },
   render: () => <StepperLayouts />,
-};
+});
 
 // Steppers are square at every size, and 44px wide at phone widths.
-export const Sizes: Story = {
+export const Sizes = meta.story({
   play: async ({ canvas }) => {
     for (const [name, size] of [
       ['Small', 32],
@@ -97,11 +95,11 @@ export const Sizes: Story = {
       <NumberField defaultValue={1} label="Large" size="lg" />
     </div>
   ),
-};
+});
 
 // Hovering a stepper tints it and darkens its icon. The story ends hovered,
 // so axe checks that state.
-export const Hover: Story = {
+export const Hover = meta.story({
   play: async ({ canvas }) => {
     const plus = canvas.getByRole('button', { name: 'Increase Quantity' });
     await setState(plus, 'resting');
@@ -113,10 +111,10 @@ export const Hover: Story = {
     await expect(hovered.color).not.toBe(rest[1]);
   },
   tags: ['dark'],
-};
+});
 
 // Holding a stepper keeps stepping.
-export const PressAndHold: Story = {
+export const PressAndHold = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('textbox', { name: 'Quantity' });
     await whilePressed(
@@ -126,11 +124,11 @@ export const PressAndHold: Story = {
     if (!(input instanceof HTMLInputElement)) throw new TypeError('No input');
     await expect(Number(input.value)).toBeGreaterThan(4);
   },
-};
+});
 
 // formatOptions formats the value for the locale, and the steppers name the
 // field by its label.
-export const Currency: Story = {
+export const Currency = meta.story({
   args: {
     defaultValue: 1234.5,
     formatOptions: { currency: 'USD', style: 'currency' },
@@ -144,17 +142,17 @@ export const Currency: Story = {
       canvas.getByRole('button', { name: 'Increase Price' }),
     ).toBeVisible();
   },
+});
+
+const unreadable: Pick<ComponentProps<typeof NumberField>, 'formatOptions'> = {
+  // @ts-expect-error a caller without types can still pass it
+  formatOptions: { notation: 'compact', numberingSystem: 'thai' },
 };
 
 // A notation or digits React Aria can't read back show the whole number in the
 // locale's digits instead, so stepping keeps it.
-export const WholeNumber: Story = {
-  args: {
-    defaultValue: 2_500_000,
-    // @ts-expect-error a caller without types can still pass it
-    formatOptions: { notation: 'compact', numberingSystem: 'thai' },
-    label: 'Users',
-  },
+export const WholeNumber = meta.story({
+  args: { ...unreadable, defaultValue: 2_500_000, label: 'Users' },
   play: async ({ canvas }) => {
     const input = canvas.getByRole('textbox', { name: 'Users' });
     await expect(input).toHaveValue('2,500,000');
@@ -163,7 +161,7 @@ export const WholeNumber: Story = {
     );
     await expect(input).toHaveValue('2,500,001');
   },
-};
+});
 
 // Fields are in StepperLayouts' order. Names are translated right to left,
 // so the steppers are found by slot.

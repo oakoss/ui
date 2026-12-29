@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   FieldDescription,
   FieldLabel,
@@ -13,27 +11,25 @@ import { expect, fn, userEvent } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
 
+import preview from '../../.storybook/preview';
+
 const onChange = fn<(value: number) => void>();
 
 // Storybook reads props from a component, not a generic one.
 const SingleSlider = Slider<number>;
 
-const meta = {
+const meta = preview.meta({
   args: { className: 'w-80', defaultValue: 40, label: 'Volume', onChange },
   beforeEach: () => {
     onChange.mockClear();
   },
   component: SingleSlider,
   title: 'Inputs/Slider',
-} satisfies Meta<typeof SingleSlider>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The label names the thumb and the output shows its value; arrow keys step
 // it.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const thumb = canvas.getByRole('slider', { name: 'Volume' });
     await expect(part('slider-output')).toHaveTextContent('40');
@@ -44,10 +40,10 @@ export const Default: Story = {
     await expect(part('slider-output')).toHaveTextContent('41');
     await expect(onChange).toHaveBeenLastCalledWith(41);
   },
-};
+});
 
 // The output formats the value for the locale.
-export const Formatted: Story = {
+export const Formatted = meta.story({
   args: {
     defaultValue: 0.4,
     formatOptions: { style: 'percent' },
@@ -61,11 +57,11 @@ export const Formatted: Story = {
       '40%',
     );
   },
-};
+});
 
 // Each thumb of a range is named by the label and its own thumb label, and
 // the output shows the range.
-export const Range: Story = {
+export const Range = meta.story({
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('slider', { name: 'Minimum Price' }),
@@ -86,10 +82,10 @@ export const Range: Story = {
       thumbLabels={['Minimum', 'Maximum']}
     />
   ),
-};
+});
 
 // Children replace the layout; the parts still wire up.
-export const Composed: Story = {
+export const Composed = meta.story({
   play: async ({ canvas }) => {
     const thumb = canvas.getByRole('slider', { name: 'Minimum Price' });
     await expect(thumb).toHaveAccessibleDescription('Before tax.');
@@ -109,10 +105,10 @@ export const Composed: Story = {
       <FieldDescription>Before tax.</FieldDescription>
     </Slider>
   ),
-};
+});
 
 // Children that render nothing fall back to the layout, so a track remains.
-export const EmptyChildren: Story = {
+export const EmptyChildren = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('slider', { name: 'Volume' })).toBeVisible();
   },
@@ -121,11 +117,11 @@ export const EmptyChildren: Story = {
       {''}
     </Slider>
   ),
-};
+});
 
 // Named by aria-label alone, the slider shows only its track, and an enabled
 // group isn't marked disabled.
-export const NoVisibleLabel: Story = {
+export const NoVisibleLabel = meta.story({
   args: { 'aria-label': 'Volume', label: undefined },
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole('slider', { name: 'Volume' })).toBeVisible();
@@ -136,11 +132,11 @@ export const NoVisibleLabel: Story = {
       'aria-disabled',
     );
   },
-};
+});
 
 // The track takes presses 20px off the rail, inside its 44px band, and moves
 // the thumb to the point pressed.
-export const PressTrack: Story = {
+export const PressTrack = meta.story({
   play: async ({ canvas }) => {
     const rail = part('slider-rail').getBoundingClientRect();
     const x = rail.left + rail.width * 0.75;
@@ -160,11 +156,11 @@ export const PressTrack: Story = {
     });
     await expect(canvas.getByRole('slider')).toHaveValue('75');
   },
-};
+});
 
 // The group is marked disabled too, so axe treats the faded label and value
 // as inactive text, which WCAG exempts from its contrast minimum.
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { isDisabled: true },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('slider')).toBeDisabled();
@@ -178,4 +174,4 @@ export const Disabled: Story = {
     }
     await expect(getComputedStyle(part('slider')).opacity).toBe('1');
   },
-};
+});

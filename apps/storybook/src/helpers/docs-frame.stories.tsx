@@ -1,13 +1,12 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { useState } from 'react';
 import { expect, fireEvent, fn, userEvent, waitFor } from 'storybook/test';
 
 import { withDocsFrame } from '#/components/docs-frame';
 
+import preview from '../../.storybook/preview';
 import { tokenColor } from './color';
 
-const meta = {
+const meta = preview.meta({
   // Storybook paints a docs story frame with one generated class, from a
   // stylesheet that loads after app.css; this sheet stands in for it.
   beforeEach: () => {
@@ -24,27 +23,23 @@ const meta = {
   },
   render: () => <div className="sbdocs sbdocs-preview" data-testid="frame" />,
   title: 'Internal/Docs frame',
-} satisfies Meta;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // A docs frame takes the theme's colors, so dark-theme text doesn't land
 // on Storybook's white.
-export const ThemeColors: Story = {
+export const ThemeColors = meta.story({
   play: async ({ canvas }) => {
     const frame = getComputedStyle(canvas.getByTestId('frame'));
     await expect(frame.backgroundColor).toBe(tokenColor('--color-background'));
     await expect(frame.color).toBe(tokenColor('--color-foreground'));
   },
-};
+});
 
 const initialArgs = { defaultOpen: true, label: 'one' };
 
 // A framed story as a Docs page draws it, far enough down that its lazy frame
 // never loads, so the play function can stand in for the preview inside.
-export const FollowsControls: Story = {
+export const FollowsControls = meta.story({
   play: async ({ canvas }) => {
     const frame = canvas.getByTitle<HTMLIFrameElement>('Follows Controls');
     const search = new URL(frame.src).searchParams;
@@ -99,10 +94,10 @@ export const FollowsControls: Story = {
       </>
     );
   },
-};
+});
 
 // The parameter wins over args that say whether the story starts open.
-export const ParameterWins: Story = {
+export const ParameterWins = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByTitle('Parameter Wins')).toBeVisible();
     await expect(canvas.getByText(/Inline/u)).toHaveTextContent('Inline false');
@@ -126,4 +121,4 @@ export const ParameterWins: Story = {
       ))}
     </div>
   ),
-};
+});

@@ -1,12 +1,12 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   ToggleGroup,
   ToggleGroupItem,
 } from '@oakoss/ui/components/ui/inputs/toggle-group';
 import { expect, userEvent } from 'storybook/test';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   args: { 'aria-label': 'Alignment' },
   component: ToggleGroup,
   render: (args) => (
@@ -17,11 +17,7 @@ const meta = {
     </ToggleGroup>
   ),
   title: 'Inputs/Toggle Group',
-} satisfies Meta<typeof ToggleGroup>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The items, whichever role the selection mode gives them.
 function controls() {
@@ -40,7 +36,7 @@ function styles() {
 
 // Single selection is a radio group with one Tab stop; arrows move focus
 // without selecting.
-export const Single: Story = {
+export const Single = meta.story({
   args: { selectionMode: 'single' },
   play: async ({ canvas }) => {
     const group = canvas.getByRole('radiogroup', { name: 'Alignment' });
@@ -51,20 +47,20 @@ export const Single: Story = {
     await expect(canvas.getByRole('radio', { name: 'End' })).toHaveFocus();
     await expect(canvas.getByRole('radio', { name: 'End' })).not.toBeChecked();
   },
-};
+});
 
 // Pressing the selected item again clears it, as in React Aria, unless
 // disallowEmptySelection is set.
-export const Deselect: Story = {
+export const Deselect = meta.story({
   args: { defaultSelectedKeys: ['center'], selectionMode: 'single' },
   play: async ({ canvas }) => {
     const center = canvas.getByRole('radio', { name: 'Center' });
     await userEvent.click(center);
     await expect(center).not.toBeChecked();
   },
-};
+});
 
-export const DisallowEmptySelection: Story = {
+export const DisallowEmptySelection = meta.story({
   args: {
     defaultSelectedKeys: ['center'],
     disallowEmptySelection: true,
@@ -75,10 +71,10 @@ export const DisallowEmptySelection: Story = {
     await userEvent.click(center);
     await expect(center).toBeChecked();
   },
-};
+});
 
 // Multiple selection is a toolbar of pressed buttons.
-export const Multiple: Story = {
+export const Multiple = meta.story({
   args: { 'aria-label': 'Text style', selectionMode: 'multiple' },
   play: async ({ canvas }) => {
     await expect(
@@ -93,10 +89,10 @@ export const Multiple: Story = {
       );
     }
   },
-};
+});
 
 // Items take the group's size and variant, unless they set their own.
-export const SizeAndVariant: Story = {
+export const SizeAndVariant = meta.story({
   play: async () => {
     const [start, center] = controls();
     await expect(start).toHaveAttribute('data-size', 'sm');
@@ -118,11 +114,11 @@ export const SizeAndVariant: Story = {
       </ToggleGroupItem>
     </ToggleGroup>
   ),
-};
+});
 
 // Items sit 8px apart, and a consumer's style keeps that gap. Their 44px hit
 // areas would overlap there, so they're off.
-export const Spacing: Story = {
+export const Spacing = meta.story({
   args: { style: { color: 'inherit' } },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('radiogroup').style.color).toBe('inherit');
@@ -133,10 +129,10 @@ export const Spacing: Story = {
     if (!first) throw new Error('No items');
     await expect(getComputedStyle(first, '::after').minWidth).not.toBe('44px');
   },
-};
+});
 
 // The group and its items take a consumer's className.
-export const ConsumerClassName: Story = {
+export const ConsumerClassName = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('radiogroup')).toHaveClass('p-1');
     const [start] = controls();
@@ -151,10 +147,10 @@ export const ConsumerClassName: Story = {
       <ToggleGroupItem id="center">Center</ToggleGroupItem>
     </ToggleGroup>
   ),
-};
+});
 
 // Joined items share their borders and keep only the outer corners.
-export const Joined: Story = {
+export const Joined = meta.story({
   args: { joined: true, variant: 'outline' },
   play: async () => {
     const [start, center, end] = items();
@@ -166,11 +162,11 @@ export const Joined: Story = {
     await expect(middle?.borderTopLeftRadius).toBe('0px');
     await expect(last?.borderTopRightRadius).not.toBe('0px');
   },
-};
+});
 
 // A pressed joined item keeps its size, so it doesn't pull away from its
 // neighbors.
-export const JoinedPress: Story = {
+export const JoinedPress = meta.story({
   args: { joined: true, variant: 'outline' },
   play: async () => {
     const center = document.querySelectorAll<HTMLElement>(
@@ -182,10 +178,10 @@ export const JoinedPress: Story = {
     await Promise.all(center.getAnimations().map((a) => a.finished));
     await expect(center.getBoundingClientRect().width).toBe(rest);
   },
-};
+});
 
 // Right to left, the first item's rounded corners are on the right.
-export const JoinedRightToLeft: Story = {
+export const JoinedRightToLeft = meta.story({
   args: { joined: true, variant: 'outline' },
   globals: { locale: 'ar-EG' },
   play: async () => {
@@ -193,9 +189,9 @@ export const JoinedRightToLeft: Story = {
     await expect(first?.borderTopRightRadius).not.toBe('0px');
     await expect(first?.borderTopLeftRadius).toBe('0px');
   },
-};
+});
 
-export const JoinedVertical: Story = {
+export const JoinedVertical = meta.story({
   args: { joined: true, orientation: 'vertical', variant: 'outline' },
   play: async () => {
     const [start, center] = items();
@@ -208,10 +204,10 @@ export const JoinedVertical: Story = {
     await expect(last?.borderTopLeftRadius).toBe('0px');
     await expect(last?.borderBottomLeftRadius).not.toBe('0px');
   },
-};
+});
 
 // The focused item rises over its joined neighbors, so its outline shows.
-export const JoinedFocus: Story = {
+export const JoinedFocus = meta.story({
   args: { joined: true, variant: 'outline' },
   play: async () => {
     await userEvent.tab();
@@ -220,9 +216,9 @@ export const JoinedFocus: Story = {
     await expect(first).toHaveFocus();
     await expect(getComputedStyle(first).zIndex).toBe('10');
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { isDisabled: true, selectionMode: 'single' },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('radiogroup')).toHaveAttribute(
@@ -233,4 +229,4 @@ export const Disabled: Story = {
       await expect(radio).toBeDisabled();
     }
   },
-};
+});

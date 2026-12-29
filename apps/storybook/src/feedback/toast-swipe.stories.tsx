@@ -1,10 +1,10 @@
 import type { ToastCloseReason } from '@oakoss/ui/components/ui/feedback/toast/toast';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { expect, fn, screen, userEvent, waitFor } from 'storybook/test';
 
 import { finished } from '#/overlays/overlay-test';
 
+import preview from '../../.storybook/preview';
 import { Demo, demoStore, findToast, gone, resetDemoStore } from './toast-demo';
 
 function pointer(
@@ -91,19 +91,15 @@ async function swipe(
   pointer(end, target, x + dx, y + dy, pointerType);
 }
 
-const meta = {
+const meta = preview.meta({
   beforeEach: resetDemoStore,
   component: Demo,
   title: 'Feedback/Toast/Swipe',
-} satisfies Meta<typeof Demo>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The toast follows the finger toward the stack's side, and past 45px it
 // leaves that way, closed by the user.
-export const SwipeCloses: Story = {
+export const SwipeCloses = meta.story({
   play: async () => {
     const { onClose, toast } = await showOne();
     const box = toast.getBoundingClientRect();
@@ -123,10 +119,10 @@ export const SwipeCloses: Story = {
     await gone('Saved');
     await expect(onClose).toHaveBeenCalledWith('user');
   },
-};
+});
 
 // Toward the edge the stack is aligned to.
-export const SwipeTowardAlignedEdge: Story = {
+export const SwipeTowardAlignedEdge = meta.story({
   play: async () => {
     const { toast } = await showOne();
     await swipe(toast, [60, 0]);
@@ -135,9 +131,9 @@ export const SwipeTowardAlignedEdge: Story = {
     );
     await gone('Saved');
   },
-};
+});
 
-export const StartAligned: Story = {
+export const StartAligned = meta.story({
   args: { placement: 'bottom start' },
   play: async () => {
     const { toast } = await showOne();
@@ -146,10 +142,10 @@ export const StartAligned: Story = {
     await swipe(toast, [-60, 0]);
     await gone('Saved');
   },
-};
+});
 
 // In a right-to-left locale, start is the right edge.
-export const StartAlignedRightToLeft: Story = {
+export const StartAlignedRightToLeft = meta.story({
   args: { placement: 'bottom start' },
   globals: { locale: 'ar-EG' },
   play: async () => {
@@ -159,9 +155,9 @@ export const StartAlignedRightToLeft: Story = {
     await swipe(toast, [60, 0]);
     await gone('Saved');
   },
-};
+});
 
-export const TopSwipesUp: Story = {
+export const TopSwipesUp = meta.story({
   args: { placement: 'top end' },
   play: async () => {
     const { toast } = await showOne();
@@ -170,10 +166,10 @@ export const TopSwipesUp: Story = {
     await swipe(toast, [0, -60]);
     await gone('Saved');
   },
-};
+});
 
 // A centered stack has no near inline edge, so it swipes only toward its side.
-export const CenteredSwipesOnlyToSide: Story = {
+export const CenteredSwipesOnlyToSide = meta.story({
   args: { placement: 'bottom center' },
   play: async () => {
     const { toast } = await showOne();
@@ -184,10 +180,10 @@ export const CenteredSwipesOnlyToSide: Story = {
     await swipe(toast, [0, 60]);
     await gone('Saved');
   },
-};
+});
 
 // A pull away from the edges springs back, however hard.
-export const AwayFromEdgesStays: Story = {
+export const AwayFromEdgesStays = meta.story({
   play: async () => {
     const { onClose, toast } = await showOne();
     await swipe(toast, [0, -150], { ms: 10 });
@@ -196,10 +192,10 @@ export const AwayFromEdgesStays: Story = {
     await sprangBack(toast);
     await expect(onClose).not.toHaveBeenCalled();
   },
-};
+});
 
 // Short of 45px, a slow swipe springs back and a quick flick closes.
-export const FlickCloses: Story = {
+export const FlickCloses = meta.story({
   play: async () => {
     const { toast } = await showOne();
     await swipe(toast, [0, 30], { ms: 400 });
@@ -207,30 +203,30 @@ export const FlickCloses: Story = {
     await swipe(toast, [0, 30]);
     await gone('Saved');
   },
-};
+});
 
 // A cancelled pointer, as when the browser takes over a gesture, springs back.
-export const CancelSpringsBack: Story = {
+export const CancelSpringsBack = meta.story({
   play: async () => {
     const { toast } = await showOne();
     await swipe(toast, [0, 100], { end: 'pointercancel' });
     await sprangBack(toast);
   },
-};
+});
 
 // A mouse drag selects text rather than swiping.
-export const MouseDoesNotSwipe: Story = {
+export const MouseDoesNotSwipe = meta.story({
   play: async () => {
     const { toast } = await showOne();
     await swipe(toast, [0, 100], { pointerType: 'mouse' });
     await expect(toast).not.toHaveAttribute('data-swiping');
     await sprangBack(toast);
   },
-};
+});
 
 // A swipe that starts on a control leaves the toast in place, even on a
 // pending button, which lets pointer events through.
-export const ControlDoesNotSwipe: Story = {
+export const ControlDoesNotSwipe = meta.story({
   play: async () => {
     const { onClose, toast } = await showOne({ hasAction: true });
     const undo = screen.getByRole('button', { name: 'Undo' });
@@ -244,10 +240,10 @@ export const ControlDoesNotSwipe: Story = {
     await expect(getComputedStyle(toast).transform).toBe('none');
     await expect(onClose).not.toHaveBeenCalledWith('user');
   },
-};
+});
 
 // The toast swipes again after springing back.
-export const SwipesAgain: Story = {
+export const SwipesAgain = meta.story({
   play: async () => {
     const { toast } = await showOne();
     await swipe(toast, [0, 20], { ms: 400 });
@@ -257,11 +253,11 @@ export const SwipesAgain: Story = {
       await expect(toast).toHaveAttribute('data-exiting');
     });
   },
-};
+});
 
 // Only the finger that started the swipe moves the toast; a second one, or
 // another touch landing, does nothing.
-export const OtherPointersIgnored: Story = {
+export const OtherPointersIgnored = meta.story({
   play: async () => {
     const { onClose, toast } = await showOne();
     const box = toast.getBoundingClientRect();
@@ -291,10 +287,10 @@ export const OtherPointersIgnored: Story = {
     await sprangBack(toast);
     await expect(onClose).not.toHaveBeenCalled();
   },
-};
+});
 
 // A toast pushed out of sight mid-swipe springs back and stays.
-export const HiddenMidSwipe: Story = {
+export const HiddenMidSwipe = meta.story({
   args: { visible: 1 },
   play: async () => {
     const { onClose, toast } = await showOne();
@@ -312,10 +308,10 @@ export const HiddenMidSwipe: Story = {
     await expect(toast).not.toHaveAttribute('data-exiting');
     await expect(onClose).not.toHaveBeenCalled();
   },
-};
+});
 
 // A toast closed mid-swipe still fades out.
-export const ClosedMidSwipe: Story = {
+export const ClosedMidSwipe = meta.story({
   play: async () => {
     const { toast } = await showOne();
     const box = toast.getBoundingClientRect();
@@ -342,4 +338,4 @@ export const ClosedMidSwipe: Story = {
     pointer('pointerup', toast, box.left + 10, box.top + 60, 'touch');
     await gone('Saved');
   },
-};
+});

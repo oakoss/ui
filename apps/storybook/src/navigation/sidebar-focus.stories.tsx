@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { Sidebar } from '@oakoss/ui/components/ui/navigation/sidebar';
 import {
@@ -13,6 +11,7 @@ import { expect, screen, userEvent, waitFor } from 'storybook/test';
 
 import { atViewportWidth } from '#/helpers/viewport';
 
+import preview from '../../.storybook/preview';
 import {
   settle,
   SidebarDemo,
@@ -20,15 +19,13 @@ import {
   sidebarTrigger,
 } from './sidebar-demo';
 
-const meta = {
-  parameters: { layout: 'fullscreen' },
-  render: (args) => <SidebarDemo {...args} />,
-  title: 'Navigation/Sidebar/Focus',
-} satisfies Meta<SidebarDemoProps>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview
+  .type<{ args: SidebarDemoProps }>()
+  .meta({
+    parameters: { layout: 'fullscreen' },
+    render: (args) => <SidebarDemo {...args} />,
+    title: 'Navigation/Sidebar/Focus',
+  });
 
 function ControlledDemo() {
   const [isOpen, setIsOpen] = useState(true);
@@ -80,7 +77,7 @@ function TriggerInside() {
 
 // Focus a part took as it mounted still hands off when the window narrows.
 // The trigger's name comes from label, whatever aria-label says.
-export const MountFocusMovesOnPhoneWidth: Story = {
+export const MountFocusMovesOnPhoneWidth = meta.story({
   parameters: { docsFrame: true },
   play: async () => {
     const search = screen.getByRole('textbox', { name: 'Search' });
@@ -94,10 +91,10 @@ export const MountFocusMovesOnPhoneWidth: Story = {
     });
   },
   render: () => <MountedWithFocus />,
-};
+});
 
 // A sidebar that starts collapsed to icons keeps focus a part took on mount.
-export const IconModeMountKeepsFocus: Story = {
+export const IconModeMountKeepsFocus = meta.story({
   parameters: { docsFrame: true },
   play: async () => {
     const search = screen.getByRole('textbox', { name: 'Search' });
@@ -105,10 +102,10 @@ export const IconModeMountKeepsFocus: Story = {
     await expect(search).toHaveFocus();
   },
   render: () => <MountedWithFocus collapsible="icon" defaultOpen={false} />,
-};
+});
 
 // Collapsed to icons, the sidebar stays on screen, so focus stays put.
-export const IconModeKeepsFocus: Story = {
+export const IconModeKeepsFocus = meta.story({
   args: { collapsible: 'icon' },
   play: async () => {
     const home = screen.getByRole('link', { name: 'Home' });
@@ -117,10 +114,10 @@ export const IconModeKeepsFocus: Story = {
     await expect(sidebarTrigger()).toHaveAttribute('aria-expanded', 'false');
     await expect(home).toHaveFocus();
   },
-};
+});
 
 // A parent closing a controlled sidebar moves focus out, like the trigger does.
-export const ControlledCloseMovesFocus: Story = {
+export const ControlledCloseMovesFocus = meta.story({
   play: async () => {
     const home = screen.getByRole('link', { name: 'Home' });
     home.focus();
@@ -130,10 +127,10 @@ export const ControlledCloseMovesFocus: Story = {
     });
   },
   render: () => <ControlledDemo />,
-};
+});
 
 // Narrowing to a phone unmounts the desktop panel; focus goes to the trigger.
-export const PhoneWidthMovesFocus: Story = {
+export const PhoneWidthMovesFocus = meta.story({
   play: async () => {
     const home = screen.getByRole('link', { name: 'Home' });
     home.focus();
@@ -144,11 +141,11 @@ export const PhoneWidthMovesFocus: Story = {
       sidebarTrigger().blur();
     });
   },
-};
+});
 
 // With no trigger outside it, collapsing leaves focus on the page rather than
 // on a control that's about to hide.
-export const TriggerOnlyInside: Story = {
+export const TriggerOnlyInside = meta.story({
   play: async () => {
     const trigger = screen.getByRole('button', { name: 'Toggle sidebar' });
     trigger.focus();
@@ -158,4 +155,4 @@ export const TriggerOnlyInside: Story = {
     await expect(document.activeElement).toBe(document.body);
   },
   render: () => <TriggerInside />,
-};
+});

@@ -1,17 +1,18 @@
 import '../src/styles/app.css';
 
-import type { Decorator, Preview } from '@storybook/react-vite';
-
 import { axes, families, primaryHues } from '@oakoss/tokens';
 import {
   type IconProps,
   type IconResolver,
   IconResolverContext,
 } from '@oakoss/ui/components/icon-placeholder';
+import addonA11y from '@storybook/addon-a11y';
+import addonDocs from '@storybook/addon-docs';
 import {
   DocsContainer,
   type DocsContainerProps,
 } from '@storybook/addon-docs/blocks';
+import { type Decorator, definePreview } from '@storybook/react-vite';
 import * as lucide from 'lucide-react';
 import {
   type ComponentType,
@@ -212,7 +213,8 @@ const withLocale: Decorator = (Story, context) => {
   );
 };
 
-const preview: Preview = {
+export default definePreview({
+  addons: [addonA11y(), addonDocs()],
   afterEach: async (context) => {
     await checkLabelInName(context.parameters);
     await captureStory(context);
@@ -305,6 +307,4 @@ const preview: Preview = {
     viewport: { options: viewports },
   },
   tags: ['autodocs'],
-};
-
-export default preview;
+});

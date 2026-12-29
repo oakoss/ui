@@ -1,24 +1,21 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { DropdownMenuItem } from '@oakoss/ui/components/ui/overlays/dropdown-menu';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 
 import { computedColor, tokenColor } from '#/helpers/color';
 
+import preview from '../../.storybook/preview';
 import {
   DropdownMenuDemo,
   type DropdownMenuDemoProps,
 } from './dropdown-menu-demo';
 import { openedMenu, openMenu } from './menu-test';
 
-const meta = {
-  render: (args) => <DropdownMenuDemo {...args} />,
-  title: 'Overlays/DropdownMenu/Intents',
-} satisfies Meta<DropdownMenuDemoProps>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview
+  .type<{ args: DropdownMenuDemoProps }>()
+  .meta({
+    render: (args) => <DropdownMenuDemo {...args} />,
+    title: 'Overlays/DropdownMenu/Intents',
+  });
 
 const destructive = (
   <>
@@ -30,7 +27,7 @@ const destructive = (
 );
 
 // A destructive item reads in the destructive color.
-export const Destructive: Story = {
+export const Destructive = meta.story({
   args: { children: destructive, defaultOpen: true },
   play: async () => {
     const { menu } = await openedMenu();
@@ -39,10 +36,10 @@ export const Destructive: Story = {
       tokenColor('--color-destructive-text'),
     );
   },
-};
+});
 
 // A focused destructive item keeps its color on its subtle fill.
-export const DestructiveFocused: Story = {
+export const DestructiveFocused = meta.story({
   args: { children: destructive },
   play: async () => {
     const { menu } = await openMenu();
@@ -59,11 +56,11 @@ export const DestructiveFocused: Story = {
       tokenColor('--color-destructive-text'),
     );
   },
-};
+});
 
 // The focused item takes the system's selection colors in forced colors,
 // destructive or not, and a disabled one stays at full opacity in GrayText.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   args: {
     children: (
       <>
@@ -99,4 +96,4 @@ export const ForcedColors: Story = {
     );
   },
   tags: ['forced-colors'],
-};
+});

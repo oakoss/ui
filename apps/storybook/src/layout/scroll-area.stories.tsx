@@ -1,14 +1,14 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { ScrollArea } from '@oakoss/ui/components/ui/layout/scroll-area';
 import { expect, userEvent } from 'storybook/test';
 
 import { contrast, tokenColor } from '#/helpers/color';
 import { part } from '#/helpers/parts';
 
+import preview from '../../.storybook/preview';
+
 const tags = Array.from({ length: 30 }, (_, index) => `v1.${index}.0`);
 
-const meta = {
+const meta = preview.meta({
   args: {
     'aria-label': 'Tags',
     children: (
@@ -24,11 +24,7 @@ const meta = {
   },
   component: ScrollArea,
   title: 'Layout/ScrollArea',
-} satisfies Meta<typeof ScrollArea>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function nextFrame() {
   return new Promise<void>((resolve) => {
@@ -41,7 +37,7 @@ function nextFrame() {
 // Keyboard users reach the region and scroll it with the arrow keys, which
 // browsers handle once it has focus; the ring sits inside its edge, where a
 // clipping parent can't hide it.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const area = canvas.getByRole('region', { name: 'Tags' });
     await expect(area.scrollHeight).toBeGreaterThan(area.clientHeight);
@@ -52,12 +48,12 @@ export const Default: Story = {
     await expect(style.outlineStyle).toBe('solid');
     await expect(style.outlineOffset).toBe('-3px');
   },
-};
+});
 
 // Content that fits needs no scrolling, so the area is neither a tab stop nor
 // a landmark until it overflows. With no scrollbar taking space, as with
 // overlay scrollbars, overflowing doesn't resize the area.
-export const Fits: Story = {
+export const Fits = meta.story({
   args: {
     children: <p className="p-4 text-sm">v1.0.0</p>,
     style: { scrollbarWidth: 'none' },
@@ -79,11 +75,11 @@ export const Fits: Story = {
       await canvas.findByRole('region', { name: 'Tags' }),
     ).toHaveAttribute('tabindex', '0');
   },
-};
+});
 
 // A ref reaches the area's element, as it would a div's.
 const refs: (HTMLDivElement | null)[] = [];
-export const Ref: Story = {
+export const Ref = meta.story({
   args: {
     ref: (node: HTMLDivElement | null) => {
       refs.push(node);
@@ -92,22 +88,22 @@ export const Ref: Story = {
   play: async () => {
     await expect(refs.at(-1)).toBe(part('scroll-area'));
   },
-};
+});
 
 // A role the caller sets keeps their name, so a region that fits isn't an
 // unnamed landmark.
-export const OwnRole: Story = {
+export const OwnRole = meta.story({
   args: { children: <p className="p-4 text-sm">v1.0.0</p>, role: 'region' },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('region', { name: 'Tags' })).toBe(
       part('scroll-area'),
     );
   },
-};
+});
 
 // The area keeps a caller's scroll padding, which clears content scrolled
 // into view from a header of their own.
-export const ScrollPadding: Story = {
+export const ScrollPadding = meta.story({
   args: { style: { scrollPaddingTop: '12px' } },
   play: async () => {
     await nextFrame();
@@ -115,22 +111,22 @@ export const ScrollPadding: Story = {
       '12px',
     );
   },
-};
+});
 
 // Content spilling out of an area that can't scroll scrolls the page, so the
 // area doesn't take focus for it.
-export const NotScrolling: Story = {
+export const NotScrolling = meta.story({
   args: { style: { overflow: 'visible' } },
   play: async () => {
     const area = part('scroll-area');
     await expect(area.scrollHeight).toBeGreaterThan(area.clientHeight);
     await expect(area).not.toHaveAttribute('tabindex');
   },
-};
+});
 
 // A thin native scrollbar on a transparent track, its thumb the input border
 // color, which meets 3:1 against the page.
-export const Scrollbar: Story = {
+export const Scrollbar = meta.story({
   play: async ({ canvasElement }) => {
     const thumb = tokenColor('--color-input', canvasElement);
     const style = getComputedStyle(part('scroll-area'));
@@ -141,10 +137,10 @@ export const Scrollbar: Story = {
     ).toBeGreaterThan(3);
   },
   tags: ['dark'],
-};
+});
 
 // Content wider than the area scrolls only along the orientation.
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: { children: <div className="size-96" />, orientation: 'vertical' },
   play: async () => {
     const style = getComputedStyle(part('scroll-area'));
@@ -155,18 +151,18 @@ export const Vertical: Story = {
       'vertical',
     );
   },
-};
+});
 
-export const Horizontal: Story = {
+export const Horizontal = meta.story({
   args: { children: <div className="size-96" />, orientation: 'horizontal' },
   play: async () => {
     const style = getComputedStyle(part('scroll-area'));
     await expect(style.overflowX).toBe('auto');
     await expect(style.overflowY).toBe('hidden');
   },
-};
+});
 
-export const Both: Story = {
+export const Both = meta.story({
   args: { children: <div className="size-96" /> },
   play: async () => {
     const style = getComputedStyle(part('scroll-area'));
@@ -177,11 +173,11 @@ export const Both: Story = {
       'both',
     );
   },
-};
+});
 
 // Forced colors hand the scrollbar back to the system's colors and keep the
 // focus outline, repainted in a system color.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   play: async ({ canvas }) => {
     await expect(matchMedia('(forced-colors: active)').matches).toBe(true);
     await expect(getComputedStyle(part('scroll-area')).scrollbarColor).toBe(
@@ -195,4 +191,4 @@ export const ForcedColors: Story = {
     await expect(style.outlineColor).not.toBe('rgba(0, 0, 0, 0)');
   },
   tags: ['forced-colors'],
-};
+});

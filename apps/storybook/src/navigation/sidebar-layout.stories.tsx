@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { SidebarInset } from '@oakoss/ui/components/ui/navigation/sidebar';
 import {
   SidebarMenu,
@@ -14,6 +12,7 @@ import { expect, screen, userEvent } from 'storybook/test';
 import { computedColor } from '#/helpers/color';
 import { setState } from '#/helpers/state';
 
+import preview from '../../.storybook/preview';
 import {
   settle,
   sidebarContainer,
@@ -22,15 +21,13 @@ import {
   sidebarTrigger,
 } from './sidebar-demo';
 
-const meta = {
-  parameters: { layout: 'fullscreen' },
-  render: (args) => <SidebarDemo {...args} />,
-  title: 'Navigation/Sidebar/Layout',
-} satisfies Meta<SidebarDemoProps>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview
+  .type<{ args: SidebarDemoProps }>()
+  .meta({
+    parameters: { layout: 'fullscreen' },
+    render: (args) => <SidebarDemo {...args} />,
+    title: 'Navigation/Sidebar/Layout',
+  });
 
 function inset() {
   const element = document.querySelector('[data-slot=sidebar-inset]');
@@ -40,7 +37,7 @@ function inset() {
 
 // An end sidebar sits at the far edge and slides off it; the page content
 // stays before it.
-export const SideEnd: Story = {
+export const SideEnd = meta.story({
   args: { side: 'end' },
   play: async () => {
     await expect(sidebarContainer().getBoundingClientRect().right).toBe(
@@ -55,19 +52,19 @@ export const SideEnd: Story = {
       innerWidth,
     );
   },
-};
+});
 
-export const SideEndCollapsed: Story = {
+export const SideEndCollapsed = meta.story({
   args: { defaultOpen: false, side: 'end' },
   play: async () => {
     await expect(sidebarContainer().getBoundingClientRect().left).toBe(
       innerWidth,
     );
   },
-};
+});
 
 // Start and end follow the text direction.
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   globals: { locale: 'ar-EG' },
   play: async () => {
     await expect(sidebarContainer().getBoundingClientRect().right).toBe(
@@ -79,9 +76,9 @@ export const RightToLeft: Story = {
       innerWidth,
     );
   },
-};
+});
 
-export const RightToLeftCollapsed: Story = {
+export const RightToLeftCollapsed = meta.story({
   args: { defaultOpen: false },
   globals: { locale: 'ar-EG' },
   play: async () => {
@@ -89,11 +86,11 @@ export const RightToLeftCollapsed: Story = {
       innerWidth,
     );
   },
-};
+});
 
 // A floating panel is inset from the edge with a border and rounded corners,
 // and its icon rail is wider by that padding.
-export const Floating: Story = {
+export const Floating = meta.story({
   args: { collapsible: 'icon', variant: 'floating' },
   play: async () => {
     const inner = document.querySelector('[data-slot=sidebar-inner]');
@@ -106,18 +103,18 @@ export const Floating: Story = {
     await settle();
     await expect(sidebarContainer().getBoundingClientRect().width).toBe(66);
   },
-};
+});
 
-export const FloatingCollapsed: Story = {
+export const FloatingCollapsed = meta.story({
   args: { collapsible: 'icon', defaultOpen: false, variant: 'floating' },
   play: async () => {
     await expect(sidebarContainer().getBoundingClientRect().width).toBe(66);
   },
-};
+});
 
 // An inset sidebar's page content is a card beside it, flush on the sidebar's
 // side until it collapses.
-export const Inset: Story = {
+export const Inset = meta.story({
   args: { variant: 'inset' },
   play: async () => {
     const style = getComputedStyle(inset());
@@ -128,18 +125,18 @@ export const Inset: Story = {
     await settle();
     await expect(getComputedStyle(inset()).marginLeft).toBe('8px');
   },
-};
+});
 
-export const InsetCollapsed: Story = {
+export const InsetCollapsed = meta.story({
   args: { defaultOpen: false, variant: 'inset' },
   play: async () => {
     await expect(getComputedStyle(inset()).marginLeft).toBe('8px');
   },
-};
+});
 
 // Forced colors repaint the current item's fill, so it takes Highlight, and
 // sets its own focus color.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
   },
@@ -162,17 +159,17 @@ export const ForcedColors: Story = {
     );
   },
   tags: ['forced-colors'],
-};
+});
 
 // The inset is the page's main landmark, or a div inside a layout that has
 // one.
-export const InsetElement: Story = {
+export const InsetElement = meta.story({
   play: async () => {
     await expect(screen.getByRole('main')).toBe(inset());
   },
-};
+});
 
-export const InsetAsDiv: Story = {
+export const InsetAsDiv = meta.story({
   play: async () => {
     await expect(screen.queryByRole('main')).toBeNull();
     await expect(inset().tagName).toBe('DIV');
@@ -182,7 +179,7 @@ export const InsetAsDiv: Story = {
       <SidebarInset elementType="div">Content</SidebarInset>
     </SidebarProvider>
   ),
-};
+});
 
 // Each row's share of its width, by the bar's own item.
 function skeletonShares(item: string) {
@@ -204,7 +201,7 @@ function skeletonShares(item: string) {
 // Placeholder rows vary in width by their item's place in the list, without
 // an inline style, so the server and the client render the same classes and
 // rows in a submenu vary like the menu's.
-export const Skeleton: Story = {
+export const Skeleton = meta.story({
   play: async () => {
     const menu = skeletonShares('sidebar-menu-item');
     await expect(new Set(menu).size).toBeGreaterThan(1);
@@ -235,4 +232,4 @@ export const Skeleton: Story = {
       </SidebarMenu>
     </SidebarProvider>
   ),
-};
+});

@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   DataTable,
   DataTableContent,
@@ -35,6 +33,7 @@ import {
 import { useState } from 'react';
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   bodyRows,
   type Payment,
@@ -240,16 +239,12 @@ function useServerState(
   return { select, set, state };
 }
 
-const meta = {
+const meta = preview.meta({
   component: BulkPaymentsTable,
   title: 'Data/Data Table/Bulk Actions',
-} satisfies Meta<typeof BulkPaymentsTable>;
-
-export default meta;
+});
 
 type Canvas = ReturnType<typeof within>;
-
-type Story = StoryObj<typeof meta>;
 
 async function confirmDelete(canvas: Canvas, count: number) {
   await userEvent.click(canvas.getByRole('button', { name: 'Delete' }));
@@ -283,7 +278,7 @@ async function selectAllMatching(canvas: Canvas, count: number) {
 
 // A server table counts everything matching from its total, and unticking a
 // row leaves the rest.
-export const ServerAllMatching: Story = {
+export const ServerAllMatching = meta.story({
   play: async ({ canvas }) => {
     await selectAllMatching(canvas, 25);
     await userEvent.click(
@@ -291,11 +286,11 @@ export const ServerAllMatching: Story = {
     );
     await expect(canvas.getByText('24 selected')).toBeVisible();
   },
-};
+});
 
 // A filter change ends a selection of everything matching in the app's own
 // state too, not only on screen.
-export const FilterChangeTellsTheApp: Story = {
+export const FilterChangeTellsTheApp = meta.story({
   args: { onSelectionChange: fn<(selection: DataTableSelection) => void>() },
   play: async ({ args, canvas }) => {
     await selectAllMatching(canvas, 25);
@@ -306,11 +301,11 @@ export const FilterChangeTellsTheApp: Story = {
       expect(args.onSelectionChange).toHaveBeenLastCalledWith({ ids: [] }),
     );
   },
-};
+});
 
 // An app that applies the selection a moment late hears the end once, not
 // again on the render where its old selection meets the new filter.
-export const LateAppHearsTheEndOnce: Story = {
+export const LateAppHearsTheEndOnce = meta.story({
   args: {
     onSelectionChange: fn<(selection: DataTableSelection) => void>(),
     selectionCommitMs: 50,
@@ -327,11 +322,11 @@ export const LateAppHearsTheEndOnce: Story = {
     await expect(args.onSelectionChange).toHaveBeenCalledTimes(3);
     await expect(args.onSelectionChange).toHaveBeenLastCalledWith({ ids: [] });
   },
-};
+});
 
 // A restored selection made under other filters ends at mount, reported
 // once.
-export const StaleAtMountEndsOnce: Story = {
+export const StaleAtMountEndsOnce = meta.story({
   args: {
     initialSelection: { all: { filters: { status: ['paid'] } }, except: [] },
     onSelectionChange: fn<(selection: DataTableSelection) => void>(),
@@ -345,10 +340,10 @@ export const StaleAtMountEndsOnce: Story = {
     );
     await expect(args.onSelectionChange).toHaveBeenCalledTimes(1);
   },
-};
+});
 
 // Narrowing a facet already in use is a new filter too.
-export const FilterValueChangeEnds: Story = {
+export const FilterValueChangeEnds = meta.story({
   args: { onSelectionChange: fn<(selection: DataTableSelection) => void>() },
   play: async ({ args, canvas }) => {
     const list = await openFacet('Status');
@@ -366,10 +361,10 @@ export const FilterValueChangeEnds: Story = {
       expect(args.onSelectionChange).toHaveBeenLastCalledWith({ ids: [] }),
     );
   },
-};
+});
 
 // Emptying the last page brings up the one before it, as a server would.
-export const DeleteStepsBackAPage: Story = {
+export const DeleteStepsBackAPage = meta.story({
   play: async ({ canvas }) => {
     const list = await openFacet('Status');
     await userEvent.click(list.getByRole('option', { name: /Pending/u }));
@@ -381,12 +376,12 @@ export const DeleteStepsBackAPage: Story = {
     await waitFor(() => expect(canvas.getByText('Page 1 of 1')).toBeVisible());
     await expect(bodyRows(canvas)).toHaveLength(10);
   },
-};
+});
 
 // A delete under a filter acts on everything it matches, not only the
 // loaded page. The bar goes with the selection, and with no rows left focus
 // moves to Clear filters.
-export const DeleteAllMatching: Story = {
+export const DeleteAllMatching = meta.story({
   play: async ({ canvas }) => {
     const list = await openFacet('Status');
     await userEvent.click(list.getByRole('option', { name: /Pending/u }));
@@ -408,11 +403,11 @@ export const DeleteAllMatching: Story = {
       ).toHaveFocus(),
     );
   },
-};
+});
 
 // Deleting the selected rows of a page that keeps rows hands focus to the
 // page's select box.
-export const DeleteFocusesPageBox: Story = {
+export const DeleteFocusesPageBox = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(
       canvas.getByRole('checkbox', { name: 'Select PAY-002' }),
@@ -420,10 +415,10 @@ export const DeleteFocusesPageBox: Story = {
     await confirmDelete(canvas, 1);
     await waitFor(() => expect(pageBox(canvas)).toHaveFocus());
   },
-};
+});
 
 // Rows the server refuses stay selected, and the alert says why.
-export const PartialFailure: Story = {
+export const PartialFailure = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(
       canvas.getByRole('checkbox', { name: 'Select PAY-001' }),
@@ -440,7 +435,7 @@ export const PartialFailure: Story = {
       canvas.getByRole('checkbox', { name: 'Select PAY-001' }),
     ).toBeChecked();
   },
-};
+});
 
 function TaggingTable() {
   const [isTagged, setIsTagged] = useState(false);
@@ -464,7 +459,7 @@ function TaggingTable() {
 
 // An action in the bar keeps Button's own look, and focus when it disables
 // itself.
-export const ActionDisablesItself: Story = {
+export const ActionDisablesItself = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(
       canvas.getByRole('checkbox', { name: 'Select PAY-001' }),
@@ -477,4 +472,4 @@ export const ActionDisablesItself: Story = {
     await expect(tag).toHaveFocus();
   },
   render: () => <TaggingTable />,
-};
+});

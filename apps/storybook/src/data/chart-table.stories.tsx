@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   ChartContainer,
   ChartPlot,
@@ -10,6 +8,7 @@ import {
 } from '@oakoss/ui/components/ui/data/chart/chart-legend';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   browsersChart,
   browsersConfig,
@@ -20,7 +19,7 @@ import {
   visitorsConfig,
 } from './chart-demo';
 
-const meta = {
+const meta = preview.meta({
   args: {
     children: (
       <>
@@ -34,11 +33,7 @@ const meta = {
   },
   component: ChartContainer,
   title: 'Data/Chart/Table',
-} satisfies Meta<typeof ChartContainer>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function rows(table: HTMLElement) {
   return within(table)
@@ -51,7 +46,7 @@ function rows(table: HTMLElement) {
 // Closed until its button opens it; then a table named by the chart's title,
 // a row per month headed by the month, and a column per series from the
 // config, in the app's locale.
-export const Rows: Story = {
+export const Rows = meta.story({
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button', { name: 'View as table' });
     await expect(button).toHaveAttribute('aria-expanded', 'false');
@@ -68,10 +63,10 @@ export const Rows: Story = {
       within(table).getByRole('rowheader', { name: 'June' }),
     ).toBeVisible();
   },
-};
+});
 
 // Numbers format in the app's locale.
-export const Locale: Story = {
+export const Locale = meta.story({
   args: {
     children: (
       <>
@@ -85,10 +80,10 @@ export const Locale: Story = {
     const table = await canvas.findByRole('table');
     await waitFor(() => expect(rows(table)[1]).toContain('١٨٦'));
   },
-};
+});
 
 // A series the legend hides leaves the table, as it leaves the chart.
-export const HiddenSeries: Story = {
+export const HiddenSeries = meta.story({
   args: {
     children: (
       <>
@@ -107,10 +102,10 @@ export const HiddenSeries: Story = {
     await waitFor(() => expect(rows(table)[0]).toEqual(['Category', 'Mobile']));
     await expect(rows(table)[1]).toEqual(['January', '80']);
   },
-};
+});
 
 // Bars measured along x head their rows with the y value, the month.
-export const Horizontal: Story = {
+export const Horizontal = meta.story({
   args: {
     children: (
       <>
@@ -123,11 +118,11 @@ export const Horizontal: Story = {
     const table = await canvas.findByRole('table');
     await waitFor(() => expect(rows(table)).toContainEqual(['January', '186']));
   },
-};
+});
 
 // Two marks drawing one series give each month two values for it, so the
 // table takes a row per point with a series column, dropping neither.
-export const Overlaid: Story = {
+export const Overlaid = meta.story({
   args: {
     children: (
       <>
@@ -145,11 +140,11 @@ export const Overlaid: Story = {
       rows(table).filter((row) => row[1] === 'Desktop' && row[2] === '186'),
     ).toHaveLength(2);
   },
-};
+});
 
 // A chart without series takes a row per point, its categories named from
 // the config, and the labels given.
-export const NoSeries: Story = {
+export const NoSeries = meta.story({
   args: {
     children: (
       <>
@@ -179,4 +174,4 @@ export const NoSeries: Story = {
       ]),
     );
   },
-};
+});

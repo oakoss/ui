@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   toasterInset,
   toastPeek,
@@ -11,6 +9,7 @@ import { parkPointer } from '#/helpers/pointer';
 import { atViewportSize, atViewportWidth } from '#/helpers/viewport';
 import { finished, hoverFresh } from '#/overlays/overlay-test';
 
+import preview from '../../.storybook/preview';
 import { Demo, demoStore, resetDemoStore } from './toast-demo';
 
 const forever = { duration: Infinity } as const;
@@ -101,19 +100,15 @@ function toastTitled(name: string) {
   return toast;
 }
 
-const meta = {
+const meta = preview.meta({
   beforeEach: resetDemoStore,
   component: Demo,
   title: 'Feedback/Toast/Stack',
-} satisfies Meta<typeof Demo>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // Newest in front at the edge; the next two peek behind it, their content
 // hidden, until the stack opens.
-export const Collapsed: Story = {
+export const Collapsed = meta.story({
   play: async () => {
     const toasts = await showThree();
     await isCollapsed(toasts);
@@ -121,12 +116,12 @@ export const Collapsed: Story = {
     await expect(toasts[1]).toHaveAttribute('data-behind');
     await expect(toasts[2]).toHaveAttribute('data-behind');
   },
-};
+});
 
 // A tap opens it on touch screens and pauses the timers; a tap outside
 // closes it. Kept above a hover story, which fails on its first attempt if
 // hoverFresh stops outlasting React Aria's ignore-mouse-after-touch window.
-export const TapExpands: Story = {
+export const TapExpands = meta.story({
   play: async () => {
     const pause = spyOn(demoStore, 'pause');
     const resume = spyOn(demoStore, 'resume');
@@ -139,21 +134,21 @@ export const TapExpands: Story = {
     await isCollapsed(toasts);
     await expect(resume).toHaveBeenCalledWith('tap');
   },
-};
+});
 
 // A taller toast behind the front one is clipped to the front toast's height
 // until the stack opens.
-export const TallerBehind: Story = {
+export const TallerBehind = meta.story({
   play: async () => {
     const toasts = await showThree('oldest');
     await isCollapsed(toasts);
     await hoverFresh(part('toast-viewport'));
     await isExpanded(toasts);
   },
-};
+});
 
 // Hovering opens the stack, and leaving closes it.
-export const HoverExpands: Story = {
+export const HoverExpands = meta.story({
   play: async () => {
     const toasts = await showThree();
     await hoverFresh(part('toast-viewport'));
@@ -161,11 +156,11 @@ export const HoverExpands: Story = {
     await userEvent.unhover(part('toast-viewport'));
     await isCollapsed(toasts);
   },
-};
+});
 
 // Keyboard focus inside the stack opens it; Escape on the region, which F6
 // focuses, closes it again.
-export const FocusExpands: Story = {
+export const FocusExpands = meta.story({
   play: async () => {
     const toasts = await showThree();
     part('toast-viewport').focus();
@@ -174,10 +169,10 @@ export const FocusExpands: Story = {
     await isCollapsed(toasts);
     await expect(part('toast-viewport')).toHaveFocus();
   },
-};
+});
 
 // Escape closes it to the visible count even with focus still on the region.
-export const EscapeHidesPastVisible: Story = {
+export const EscapeHidesPastVisible = meta.story({
   args: { visible: 2 },
   play: async () => {
     const toasts = await showThree();
@@ -189,10 +184,10 @@ export const EscapeHidesPastVisible: Story = {
     await isCollapsed(toasts.slice(0, 2));
     await expect(toasts[2]).toHaveAttribute('inert');
   },
-};
+});
 
 // isExpanded keeps the stack open without hover or focus, and the timers run.
-export const AlwaysExpanded: Story = {
+export const AlwaysExpanded = meta.story({
   args: { isExpanded: true },
   play: async () => {
     const pause = spyOn(demoStore, 'pause');
@@ -200,13 +195,13 @@ export const AlwaysExpanded: Story = {
     await isExpanded(toasts);
     await expect(pause).not.toHaveBeenCalled();
   },
-};
+});
 
 const spies: { visible?: ReturnType<typeof spyOn> } = {};
 
 // Past `visible`, a toast waits behind the stack, out of sight and reach,
 // its timer held, and moves up when a toast in front closes.
-export const VisibleCount: Story = {
+export const VisibleCount = meta.story({
   args: { visible: 2 },
   // Spies before the Toaster mounts and hands the store its count.
   beforeEach: () => {
@@ -226,10 +221,10 @@ export const VisibleCount: Story = {
     });
     await expect(oldest).not.toHaveAttribute('inert');
   },
-};
+});
 
 // After Escape closes it, moving into a toast or hovering again reopens it.
-export const ReopensAfterEscape: Story = {
+export const ReopensAfterEscape = meta.story({
   play: async () => {
     const toasts = await showThree();
     part('toast-viewport').focus();
@@ -251,11 +246,11 @@ export const ReopensAfterEscape: Story = {
     await userEvent.hover(part('toast-viewport'));
     await isExpanded(toasts);
   },
-};
+});
 
 // Escape on a focused toast closes it, and focus moves to the next one
 // rather than falling out of the stack.
-export const CloseMovesFocus: Story = {
+export const CloseMovesFocus = meta.story({
   args: { visible: 2 },
   play: async () => {
     const toasts = await showThree();
@@ -265,10 +260,10 @@ export const CloseMovesFocus: Story = {
       await expect(document.activeElement).toBe(toasts[1]);
     });
   },
-};
+});
 
 // A toast arriving while focus is in the stack doesn't hide the focused one.
-export const FocusedStaysShown: Story = {
+export const FocusedStaysShown = meta.story({
   args: { visible: 2 },
   play: async () => {
     const toasts = await showThree();
@@ -282,11 +277,11 @@ export const FocusedStaysShown: Story = {
     await expect(toasts[1]).not.toHaveAttribute('inert');
     await expect(toasts[1]).toHaveFocus();
   },
-};
+});
 
 // A click that focuses a toast, such as on its close button, can't reach a
 // hidden one, so those stay hidden.
-export const ClickKeepsHidden: Story = {
+export const ClickKeepsHidden = meta.story({
   args: { visible: 2 },
   play: async () => {
     const toasts = await showThree();
@@ -295,10 +290,10 @@ export const ClickKeepsHidden: Story = {
     await expect(toasts[2]).toHaveAttribute('aria-hidden', 'true');
     await expect(toasts[2]).toHaveAttribute('inert');
   },
-};
+});
 
 // A toast that grows while the stack is open pushes the older ones along.
-export const GrowingToast: Story = {
+export const GrowingToast = meta.story({
   args: { isExpanded: true },
   play: async () => {
     const toasts = await showThree('oldest');
@@ -313,11 +308,11 @@ export const GrowingToast: Story = {
     });
     await isExpanded(toasts);
   },
-};
+});
 
 // A tap on a toast's button presses it without holding the stack open: the
 // button takes focus, and the stack stays open only while it has focus.
-export const TapOnButton: Story = {
+export const TapOnButton = meta.story({
   play: async () => {
     const pause = spyOn(demoStore, 'pause');
     const toasts = await showThree();
@@ -327,11 +322,11 @@ export const TapOnButton: Story = {
     await userEvent.pointer({ keys: '[TouchA]', target: close });
     await expect(pause).not.toHaveBeenCalledWith('tap');
   },
-};
+});
 
 // A tap on a pending action, which stops handling presses, still doesn't
 // hold the stack open.
-export const TapOnPendingAction: Story = {
+export const TapOnPendingAction = meta.story({
   play: async () => {
     const pause = spyOn(demoStore, 'pause');
     demoStore.show('Archiving', {
@@ -350,10 +345,10 @@ export const TapOnPendingAction: Story = {
     await userEvent.pointer({ keys: '[TouchA]', target: undo });
     await expect(pause).not.toHaveBeenCalledWith('tap');
   },
-};
+});
 
 // A tapped stack that empties releases its pause.
-export const TapReleasedOnEmpty: Story = {
+export const TapReleasedOnEmpty = meta.story({
   play: async () => {
     const resume = spyOn(demoStore, 'resume');
     const toasts = await showThree();
@@ -366,7 +361,7 @@ export const TapReleasedOnEmpty: Story = {
     });
     await expect(resume).toHaveBeenCalledWith('tap');
   },
-};
+});
 
 // Whether the toast shows whole inside the region.
 function doesFit(toast: HTMLElement | undefined) {
@@ -382,7 +377,7 @@ function region() {
 
 // Under the sm breakpoint the stack spans the screen; above it, it keeps its
 // width in its corner.
-export const FullWidthOnPhone: Story = {
+export const FullWidthOnPhone = meta.story({
   play: async () => {
     await showThree();
     await expect(region().getBoundingClientRect().width).toBe(384);
@@ -392,7 +387,7 @@ export const FullWidthOnPhone: Story = {
       });
     });
   },
-};
+});
 
 // Opens a stack taller than a 200px screen with the keyboard (F6), then
 // checks it scrolls from its newest toast to its oldest.
@@ -423,26 +418,26 @@ async function scrollsFromNewest(side: 'bottom' | 'top') {
 
 // An open stack taller than the screen scrolls, starting at the newest
 // toast, and its oldest is reachable; the region is then a tab stop.
-export const OverflowScrolls: Story = {
+export const OverflowScrolls = meta.story({
   play: async () => {
     await atViewportSize(400, 200, async () => {
       await scrollsFromNewest('bottom');
     });
   },
-};
+});
 
-export const OverflowScrollsTop: Story = {
+export const OverflowScrollsTop = meta.story({
   args: { placement: 'top end' },
   play: async () => {
     await atViewportSize(400, 200, async () => {
       await scrollsFromNewest('top');
     });
   },
-};
+});
 
 // A screen that shrinks under an open stack, as when a phone turns, makes it
 // scroll; the region follows the visible viewport's height.
-export const ShrinkAfterMountScrolls: Story = {
+export const ShrinkAfterMountScrolls = meta.story({
   play: async () => {
     await parkPointer();
     const toasts = await showThree();
@@ -463,10 +458,10 @@ export const ShrinkAfterMountScrolls: Story = {
       await expect(region().getBoundingClientRect().height).toBe(200);
     });
   },
-};
+});
 
 // Tabbing to a toast scrolls it into view.
-export const TabScrollsToToast: Story = {
+export const TabScrollsToToast = meta.story({
   play: async () => {
     await atViewportSize(400, 200, async () => {
       await parkPointer();
@@ -484,11 +479,11 @@ export const TabScrollsToToast: Story = {
       });
     });
   },
-};
+});
 
 // While the stack scrolls, a vertical drag on a toast scrolls it rather than
 // swiping; a horizontal swipe is still the toast's.
-export const ScrollingStackPansVertically: Story = {
+export const ScrollingStackPansVertically = meta.story({
   play: async () => {
     await atViewportSize(400, 200, async () => {
       await parkPointer();
@@ -515,4 +510,4 @@ export const ScrollingStackPansVertically: Story = {
       await expect(getComputedStyle(region()).overflowX).toBe('clip');
     });
   },
-};
+});

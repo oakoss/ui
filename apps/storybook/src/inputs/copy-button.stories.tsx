@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
   CopyButton,
@@ -22,9 +20,11 @@ import { expect, fn, screen, spyOn, userEvent, waitFor } from 'storybook/test';
 
 import { announced, clearAnnouncer, wait } from '#/helpers/announcer';
 
+import preview from '../../.storybook/preview';
+
 const citation = '1910 United States census, Nashville, sheet 4';
 
-const meta = {
+const meta = preview.meta({
   args: {
     children: 'Copy citation',
     onResult: fn<(result: CopyResult) => void>(),
@@ -34,20 +34,16 @@ const meta = {
   beforeEach: () => clearAnnouncer,
   component: CopyButton,
   title: 'Inputs/Copy Button',
-} satisfies Meta<typeof CopyButton>;
+});
 
-export default meta;
+export const Default = meta.story({});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-
-export const IconOnly: Story = {
+export const IconOnly = meta.story({
   args: { 'aria-label': 'Copy citation', children: undefined, size: 'icon' },
-};
+});
 
 // Only the icon changes: the name, width and focus stay as they were.
-export const Copied: Story = {
+export const Copied = meta.story({
   args: { text: () => citation },
   play: async ({ args, canvas }) => {
     const write = spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
@@ -65,10 +61,10 @@ export const Copied: Story = {
     await expect(button.getBoundingClientRect().width).toBe(width);
     await waitFor(() => expect(announced()).toEqual(['Copied']));
   },
-};
+});
 
 // A second press shows its result for the full two seconds and is read again.
-export const PressedTwice: Story = {
+export const PressedTwice = meta.story({
   play: async ({ canvas }) => {
     spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
     const button = canvas.getByRole('button');
@@ -82,10 +78,10 @@ export const PressedTwice: Story = {
       timeout: 3000,
     });
   },
-};
+});
 
 // A slow first write can settle after the second press's.
-export const OutOfOrder: Story = {
+export const OutOfOrder = meta.story({
   play: async ({ args, canvas }) => {
     const slow = Promise.withResolvers<undefined>();
     spyOn(navigator.clipboard, 'writeText')
@@ -103,12 +99,12 @@ export const OutOfOrder: Story = {
     await expect(args.onResult).toHaveBeenCalledExactlyOnceWith('copied');
     await expect(announced()).toEqual(['Copied']);
   },
-};
+});
 
 const noRecord = new Error('No record');
 
 // The app's own mistake shows as a failure and still reaches its error log.
-export const TextThrows: Story = {
+export const TextThrows = meta.story({
   args: {
     text: () => {
       throw noRecord;
@@ -123,9 +119,9 @@ export const TextThrows: Story = {
     );
     await expect(report).toHaveBeenCalledExactlyOnceWith(noRecord);
   },
-};
+});
 
-export const Refused: Story = {
+export const Refused = meta.story({
   play: async ({ args, canvas }) => {
     spyOn(navigator.clipboard, 'writeText').mockRejectedValue(
       new DOMException('Write permission denied.', 'NotAllowedError'),
@@ -139,10 +135,10 @@ export const Refused: Story = {
     await expect(button.querySelector('.lucide-triangle-alert')).toBeVisible();
     await waitFor(() => expect(announced()).toEqual(['Couldn’t copy']));
   },
-};
+});
 
 // A page that isn't secure has no clipboard at all.
-export const NoClipboard: Story = {
+export const NoClipboard = meta.story({
   play: async ({ canvas }) => {
     spyOn(navigator, 'clipboard', 'get').mockReturnValue(
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the types say it's always there
@@ -154,10 +150,10 @@ export const NoClipboard: Story = {
       expect(button).toHaveAttribute('data-result', 'failed'),
     );
   },
-};
+});
 
 // An app that shows a Toast turns the announcement off, or it's read twice.
-export const Silent: Story = {
+export const Silent = meta.story({
   args: { copiedLabel: '' },
   play: async ({ canvas }) => {
     spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
@@ -169,7 +165,7 @@ export const Silent: Story = {
     await wait(300);
     await expect(announced()).toEqual([]);
   },
-};
+});
 
 function ShareMenu() {
   const { copy } = useCopy();
@@ -186,7 +182,7 @@ function ShareMenu() {
 }
 
 // The menu closes on the press, and the result is still announced.
-export const FromMenu: Story = {
+export const FromMenu = meta.story({
   play: async ({ canvas }) => {
     const write = spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
     await userEvent.click(canvas.getByRole('button', { name: 'Share' }));
@@ -200,9 +196,9 @@ export const FromMenu: Story = {
     await waitFor(() => expect(announced()).toEqual(['Copied']));
   },
   render: () => <ShareMenu />,
-};
+});
 
-export const InInputGroup: Story = {
+export const InInputGroup = meta.story({
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button').getBoundingClientRect();
     const group = canvas
@@ -230,4 +226,4 @@ export const InInputGroup: Story = {
       </InputGroup>
     </TextField>
   ),
-};
+});

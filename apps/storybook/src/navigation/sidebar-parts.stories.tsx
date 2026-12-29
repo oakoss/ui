@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { Sidebar } from '@oakoss/ui/components/ui/navigation/sidebar';
 import {
@@ -20,16 +18,13 @@ import { expect, screen, userEvent, waitFor } from 'storybook/test';
 
 import { hoverFresh, leave, slowTimeout, wait } from '#/overlays/overlay-test';
 
+import preview from '../../.storybook/preview';
 import { settle } from './sidebar-demo';
 
-const meta = {
+const meta = preview.meta({
   parameters: { layout: 'fullscreen' },
   title: 'Navigation/Sidebar/Parts',
-} satisfies Meta;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function ChangingGroup() {
   const [items, setItems] = useState(['Current', 'Other']);
@@ -111,7 +106,7 @@ function Parts() {
 
 // A group the user closed stays closed when items are added or reordered
 // around a link that stays current.
-export const ClosedGroupStaysClosed: Story = {
+export const ClosedGroupStaysClosed = meta.story({
   play: async () => {
     const label = screen.getByRole('button', { name: 'Projects' });
     await expect(label).toHaveAttribute('aria-expanded', 'true');
@@ -130,11 +125,11 @@ export const ClosedGroupStaysClosed: Story = {
     });
   },
   render: () => <ChangingGroup />,
-};
+});
 
 // A current button takes data-current itself, and a router link that sets
 // aria-current is current without the prop; both take the current look.
-export const CurrentButtonAndRouterLink: Story = {
+export const CurrentButtonAndRouterLink = meta.story({
   play: async () => {
     const overview = screen.getByRole('button', { name: 'Overview' });
     const reports = screen.getByRole('button', { name: 'Reports' });
@@ -147,10 +142,10 @@ export const CurrentButtonAndRouterLink: Story = {
     await expect(getComputedStyle(routed).backgroundColor).not.toBe(rest);
   },
   render: () => <Parts />,
-};
+});
 
 // A group opens when a current link is added to it after it mounts.
-export const GroupOpensOnAddedCurrent: Story = {
+export const GroupOpensOnAddedCurrent = meta.story({
   play: async () => {
     const label = screen.getByRole('button', { name: 'Loaded' });
     await expect(label).toHaveAttribute('aria-expanded', 'false');
@@ -162,11 +157,11 @@ export const GroupOpensOnAddedCurrent: Story = {
     });
   },
   render: () => <Parts />,
-};
+});
 
 // A blank label falls back to the default name, and the tooltip shows no
 // shortcut for a sidebar that can't collapse.
-export const BlankLabelAndNoShortcut: Story = {
+export const BlankLabelAndNoShortcut = meta.story({
   play: async () => {
     const trigger = screen.getByRole('button', { name: 'Toggle sidebar' });
     await hoverFresh(trigger);
@@ -179,4 +174,4 @@ export const BlankLabelAndNoShortcut: Story = {
     await leave(trigger, 'tooltip');
   },
   render: () => <Parts />,
-};
+});

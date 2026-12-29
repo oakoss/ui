@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
   Combobox,
@@ -10,6 +8,7 @@ import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 import { tokenColor } from '#/helpers/color';
 import { whilePressed } from '#/helpers/press';
 
+import preview from '../../.storybook/preview';
 import { openedList, OpenList } from './combobox-test';
 
 const FruitCombobox = Combobox<object>;
@@ -24,22 +23,18 @@ const fruits = (
   </>
 );
 
-const meta = {
+const meta = preview.meta({
   args: { children: fruits, label: 'Fruit', onChange },
   beforeEach: () => {
     onChange.mockClear();
   },
   component: FruitCombobox,
   title: 'Inputs/Combobox',
-} satisfies Meta<typeof FruitCombobox>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // Typing filters the options; choosing one fills the input. With no start
 // decoration, nothing renders before the input.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('combobox', { name: 'Fruit' });
     await expect(
@@ -58,11 +53,11 @@ export const Default: Story = {
     await expect(input).toHaveValue('Apricot');
     await expect(onChange).toHaveBeenCalledWith('apricot');
   },
-};
+});
 
 // Arrows move through the options and Enter chooses one. Escape puts back the
 // chosen option's text, and deleting the text clears the choice.
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('combobox', { name: 'Fruit' });
     await userEvent.type(input, 'ap');
@@ -77,11 +72,11 @@ export const Keyboard: Story = {
     await userEvent.clear(input);
     await expect(onChange).toHaveBeenLastCalledWith(null);
   },
-};
+});
 
 // The trigger is named by React Aria, stays out of the Tab order, and doesn't
 // hold a pressed look while the list is open.
-export const Trigger: Story = {
+export const Trigger = meta.story({
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('button', { name: /Show suggestions/u });
     await expect(trigger).toHaveAttribute('tabindex', '-1');
@@ -101,11 +96,11 @@ export const Trigger: Story = {
     await expect(screen.queryByRole('listbox')).toBeNull();
     await expect(['1', 'none']).toContain(closing);
   },
-};
+});
 
 // The clear button empties the input and puts focus back in it; it isn't a
 // Tab stop.
-export const Clear: Story = {
+export const Clear = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('combobox', { name: 'Fruit' });
     await expect(canvas.queryByRole('button', { name: 'Clear' })).toBeNull();
@@ -121,10 +116,10 @@ export const Clear: Story = {
       canvas.queryByRole('button', { hidden: true, name: 'Clear' }),
     ).toBeNull();
   },
-};
+});
 
 // Clearing a chosen value clears the selection and moves focus to the input.
-export const ClearSelection: Story = {
+export const ClearSelection = meta.story({
   args: { defaultValue: 'pear' },
   play: async ({ canvas }) => {
     const input = canvas.getByRole('combobox', { name: 'Fruit' });
@@ -134,10 +129,10 @@ export const ClearSelection: Story = {
     await expect(onChange).toHaveBeenCalledWith(null);
     await expect(input).toHaveFocus();
   },
-};
+});
 
 // With nothing matching, the list says so instead of closing.
-export const Empty: Story = {
+export const Empty = meta.story({
   args: {
     defaultInputValue: 'zz',
     emptyLabel: 'No fruit found',
@@ -154,19 +149,19 @@ export const Empty: Story = {
     await expect(style.paddingInline).toBe('8px');
     await expect(style.paddingBlock).toBe('6px');
   },
-};
+});
 
-export const WithDescription: Story = {
+export const WithDescription = meta.story({
   args: { description: 'Fresh this week.' },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('combobox', { name: 'Fruit' }),
     ).toHaveAccessibleDescription('Fresh this week.');
   },
-};
+});
 
 // The error describes the input, and the group's border turns destructive.
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: { errors: ['Choose a fruit.'], isInvalid: true },
   play: async ({ canvas }) => {
     const input = canvas.getByRole('combobox', { name: 'Fruit' });
@@ -178,24 +173,24 @@ export const Invalid: Story = {
       tokenColor('--color-destructive-text'),
     );
   },
-};
+});
 
 // Text decorations describe the input after the description.
-export const Decorations: Story = {
+export const Decorations = meta.story({
   args: { description: 'Pick one.', start: 'Fruit:' },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('combobox', { name: 'Fruit' }),
     ).toHaveAccessibleDescription('Pick one. Fruit:');
   },
-};
+});
 
 const onFilters = fn<() => void>();
 const onScope = fn<() => void>();
 
 // A button in a decoration keeps its own name, tab stop and action rather
 // than the trigger's: pressing it doesn't open the list.
-export const ButtonDecorations: Story = {
+export const ButtonDecorations = meta.story({
   args: {
     end: (
       <Button onPress={onFilters} variant="ghost">
@@ -228,12 +223,12 @@ export const ButtonDecorations: Story = {
       canvas.getByRole('button', { name: /Show suggestions/u }),
     ).toBeInTheDocument();
   },
-};
+});
 
 // Tab reaches each decoration button, and Enter presses it without opening
 // the list.
-export const ButtonDecorationsKeyboard: Story = {
-  ...ButtonDecorations,
+export const ButtonDecorationsKeyboard = meta.story({
+  ...ButtonDecorations.input,
   play: async ({ canvas }) => {
     await userEvent.tab();
     await expect(canvas.getByRole('button', { name: 'Scope' })).toHaveFocus();
@@ -247,11 +242,11 @@ export const ButtonDecorationsKeyboard: Story = {
     await expect(onFilters).toHaveBeenCalledOnce();
     await expect(screen.queryByRole('listbox')).toBeNull();
   },
-};
+});
 
 // A full-width field's list stays inside React Aria's 12px viewport padding,
 // or scrolling an option into view scrolls the page and closes the list.
-export const FullWidthList: Story = {
+export const FullWidthList = meta.story({
   args: { end: <OpenList /> },
   parameters: { docsFrame: true },
   play: async ({ canvas }) => {
@@ -265,11 +260,11 @@ export const FullWidthList: Story = {
       viewport - 12,
     );
   },
-};
+});
 
 // className sizes the field, and the list is at least as wide as the input
 // and buttons together.
-export const ListWidth: Story = {
+export const ListWidth = meta.story({
   args: { className: 'w-96', end: <OpenList /> },
   parameters: { docsFrame: true },
   play: async ({ canvas }) => {
@@ -282,4 +277,4 @@ export const ListWidth: Story = {
       group.getBoundingClientRect().width,
     );
   },
-};
+});

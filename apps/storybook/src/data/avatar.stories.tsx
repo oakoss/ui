@@ -1,23 +1,20 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Link } from 'react-aria-components';
 import { expect, waitFor } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
 
+import preview from '../../.storybook/preview';
 import { AvatarDemo, type AvatarDemoProps, photo } from './avatar-demo';
 
-const meta = {
-  args: { src: photo },
-  render: (args) => <AvatarDemo {...args} />,
-  title: 'Data/Avatar',
-} satisfies Meta<AvatarDemoProps>;
+const meta = preview
+  .type<{ args: AvatarDemoProps }>()
+  .meta({
+    args: { src: photo },
+    render: (args) => <AvatarDemo {...args} />,
+    title: 'Data/Avatar',
+  });
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Sizes: Story = {
+export const Sizes = meta.story({
   play: async ({ canvasElement }) => {
     const sizes = [
       ...canvasElement.querySelectorAll<HTMLElement>('[data-slot=avatar]'),
@@ -39,11 +36,11 @@ export const Sizes: Story = {
       <AvatarDemo size="lg" />
     </div>
   ),
-};
+});
 
 // Inline in a block of text, an avatar adds no space below itself: on the
 // text baseline it measured 37px here.
-export const InlineHeight: Story = {
+export const InlineHeight = meta.story({
   play: async ({ canvasElement }) => {
     const block = canvasElement.querySelector('[data-testid=block]');
     if (!block) throw new Error('No block');
@@ -60,22 +57,22 @@ export const InlineHeight: Story = {
       <AvatarDemo src={photo} />
     </div>
   ),
-};
+});
 
 // An avatar on its own names its person: role="img" with a label, so the
 // image and initials inside aren't read separately.
-export const Named: Story = {
+export const Named = meta.story({
   args: { 'aria-label': 'Ada Lovelace', role: 'img', src: undefined },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('img', { name: 'Ada Lovelace' })).toBe(
       part('avatar'),
     );
   },
-};
+});
 
 // Spans throughout, so an avatar fits inside a link. Once the image loads,
 // the hidden initials drop out of the link's name.
-export const InLink: Story = {
+export const InLink = meta.story({
   play: async ({ canvas }) => {
     const link = await canvas.findByRole('link', { name: 'Ada Lovelace' });
     await expect(link).toContainElement(part('avatar'));
@@ -89,4 +86,4 @@ export const InLink: Story = {
       Ada Lovelace
     </Link>
   ),
-};
+});

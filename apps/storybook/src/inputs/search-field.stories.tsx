@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { SearchField } from '@oakoss/ui/components/ui/inputs/search-field';
 import { expect, fn, userEvent } from 'storybook/test';
@@ -8,28 +6,26 @@ import { isPseudoHidden } from '#/helpers/pseudo';
 import { setState } from '#/helpers/state';
 import { atViewportWidth } from '#/helpers/viewport';
 
+import preview from '../../.storybook/preview';
+
 const onClear = fn<() => void>();
 const onFilters = fn<() => void>();
 const onSubmit = fn<(value: string) => void>();
 
-const meta = {
+const meta = preview.meta({
   args: { className: 'w-80', label: 'Recipes', onClear, onSubmit },
   beforeEach: () => {
     for (const mock of [onClear, onFilters, onSubmit]) mock.mockClear();
   },
   component: SearchField,
   title: 'Inputs/Search Field',
-} satisfies Meta<typeof SearchField>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // A search box named by its label, with the Search key on phones. The clear
 // button appears once there's text, named by React Aria and out of the tab
 // order; pressing it clears and keeps focus in the input. WebKit's own clear
 // button stays hidden.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('searchbox', { name: 'Recipes' });
     await expect(input).toHaveAttribute('enterkeyhint', 'search');
@@ -47,10 +43,10 @@ export const Default: Story = {
     await expect(onClear).toHaveBeenCalledTimes(1);
     await expect(canvas.queryByRole('button')).toBeNull();
   },
-};
+});
 
 // Escape clears what's typed; Enter submits it.
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('searchbox', { name: 'Recipes' });
     await userEvent.type(input, 'soup{Enter}');
@@ -59,14 +55,14 @@ export const Keyboard: Story = {
     await expect(input).toHaveValue('');
     await expect(onClear).toHaveBeenCalledTimes(1);
   },
-};
+});
 
 // The icon leads, then start, the input, end and the clear button last. A
 // button in a decoration keeps its own name, tab stop and action rather than
 // the clear button's. The clear button is a square at the control height,
 // 44px wide on phones, and tints on hover; the story ends hovered, so axe
 // checks that state.
-export const Decorated: Story = {
+export const Decorated = meta.story({
   args: {
     defaultValue: 'soup',
     end: (
@@ -108,11 +104,11 @@ export const Decorated: Story = {
     await setState(clear, 'hovered');
     await expect(getComputedStyle(clear).backgroundImage).not.toBe(resting);
   },
-};
+});
 
 // A read-only field shows no clear button, though it has text; nor does the
 // field fade for the disabled button inside it.
-export const ReadOnly: Story = {
+export const ReadOnly = meta.story({
   args: { defaultValue: 'soup', isReadOnly: true },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole('button')).toBeNull();
@@ -122,11 +118,11 @@ export const ReadOnly: Story = {
     if (!group) throw new Error('No group');
     await expect(getComputedStyle(group).opacity).toBe('1');
   },
-};
+});
 
 // Right to left, the icon leads on the right and the clear button ends on
 // the left.
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   args: { defaultValue: 'soup', label: 'وصفات' },
   globals: { locale: 'ar-EG' },
   play: async ({ canvas }) => {
@@ -134,10 +130,10 @@ export const RightToLeft: Story = {
     const clear = canvas.getByRole('button').getBoundingClientRect();
     await expect(clear.right).toBeLessThanOrEqual(input.left + 1);
   },
-};
+});
 
 // The description and error describe the input.
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: {
     description: 'Search by name or ingredient.',
     errorMessage: 'Enter at least two letters.',
@@ -150,4 +146,4 @@ export const Invalid: Story = {
       'Search by name or ingredient. Enter at least two letters.',
     );
   },
-};
+});

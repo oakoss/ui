@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Progress } from '@oakoss/ui/components/ui/feedback/progress';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { useState } from 'react';
@@ -8,20 +6,18 @@ import { expect, userEvent, waitFor } from 'storybook/test';
 import { withReducedMotion } from '#/helpers/motion';
 import { part } from '#/helpers/parts';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   args: { className: 'w-80', isIndeterminate: true, label: 'Uploading' },
   component: Progress,
   title: 'Feedback/Progress/Indeterminate',
-} satisfies Meta<typeof Progress>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // Without a value the bar has no aria-valuenow and shows no value, and a
 // short fill keeps sliding across the track from the start of the line to
 // past its end.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const bar = canvas.getByRole('progressbar', { name: 'Uploading' });
     await expect(bar).not.toHaveAttribute('aria-valuenow');
@@ -41,10 +37,10 @@ export const Default: Story = {
     await expect(start.right).toBe(track.left);
     await expect(end.left).toBeCloseTo(track.right, 0);
   },
-};
+});
 
 // In a right-to-left locale the fill slides from the right.
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   globals: { locale: 'ar-EG' },
   play: async () => {
     const track = part('progress-track').getBoundingClientRect();
@@ -52,11 +48,11 @@ export const RightToLeft: Story = {
     await expect(start.left).toBe(track.right);
     await expect(end.right).toBeCloseTo(track.left, 0);
   },
-};
+});
 
 // With reduced motion the fill doesn't slide: it rests as a short bar in the
 // middle of the track, which doesn't read as a value.
-export const ReducedMotion: Story = {
+export const ReducedMotion = meta.story({
   play: async () => {
     await withReducedMotion(async () => {
       await expect(matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(
@@ -78,7 +74,7 @@ export const ReducedMotion: Story = {
       false,
     );
   },
-};
+});
 
 // A button outside the bar reports a value while the story runs.
 function Switching() {
@@ -100,7 +96,7 @@ function Switching() {
 
 // When a value arrives the fill starts at it, rather than shrinking from the
 // indeterminate bar's width, which would look like progress going backwards.
-export const ToDeterminate: Story = {
+export const ToDeterminate = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(
       canvas.getByRole('button', { name: 'Report progress' }),
@@ -120,7 +116,7 @@ export const ToDeterminate: Story = {
     ).toBeCloseTo(0.1);
   },
   render: () => <Switching />,
-};
+});
 
 // The fill's box at the first and last frames of its slide.
 function slide(fill: HTMLElement) {

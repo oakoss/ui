@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   Item,
   ItemContent,
@@ -12,7 +10,9 @@ import { expect, userEvent } from 'storybook/test';
 import { tokenColor } from '#/helpers/color';
 import { part } from '#/helpers/parts';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   args: { href: '#billing' },
   component: Item,
   render: (args) => (
@@ -23,11 +23,7 @@ const meta = {
     </Item>
   ),
   title: 'Data/Item/States',
-} satisfies Meta<typeof Item>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 const forcedColors = {
   a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
@@ -55,7 +51,7 @@ async function settle() {
 
 // Hovering anywhere on a linked row hovers its title link, which tints the
 // row; the story ends hovered so axe checks that state.
-export const Hover: Story = {
+export const Hover = meta.story({
   play: async ({ canvas }) => {
     const row = part('item');
     const link = canvas.getByRole('link', { name: 'Billing updated' });
@@ -66,10 +62,10 @@ export const Hover: Story = {
     await settle();
     await expect(getComputedStyle(row).backgroundColor).not.toBe(rest);
   },
-};
+});
 
 // Keyboard focus on the title link outlines the whole row, not the title.
-export const FocusRing: Story = {
+export const FocusRing = meta.story({
   play: async ({ canvas }) => {
     const row = part('item');
     await expect(getComputedStyle(row).outlineStyle).toBe('none');
@@ -83,10 +79,10 @@ export const FocusRing: Story = {
     await expect(style.outlineColor).toBe(tokenColor('--ring'));
     await expect(getComputedStyle(link).outlineStyle).toBe('none');
   },
-};
+});
 
 // Only the group's own Items are its list items: an Item nested in one isn't.
-export const NestedInGroup: Story = {
+export const NestedInGroup = meta.story({
   args: { href: undefined },
   play: async ({ canvas }) => {
     await expect(canvas.getAllByRole('listitem')).toHaveLength(1);
@@ -105,19 +101,19 @@ export const NestedInGroup: Story = {
       </Item>
     </ItemGroup>
   ),
-};
+});
 
 // Outside a group, a consumer's role stands.
-export const ConsumerRole: Story = {
+export const ConsumerRole = meta.story({
   args: { href: undefined, role: 'article' },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('article')).toBeVisible();
   },
-};
+});
 
 // The outline look has a visible border and the muted one a fill; each Item
 // reports its look and size.
-export const Looks: Story = {
+export const Looks = meta.story({
   args: { href: undefined },
   play: async () => {
     const [plain, outline, muted] = [
@@ -137,11 +133,11 @@ export const Looks: Story = {
     ).not.toBe(clear);
   },
   render: () => <AllLooks />,
-};
+});
 
 // Image media shrinks with the Item's size, and is named by aria-labelledby
 // as well as aria-label.
-export const ImageMedia: Story = {
+export const ImageMedia = meta.story({
   args: { href: undefined },
   play: async ({ canvas }) => {
     const widths = [
@@ -164,12 +160,12 @@ export const ImageMedia: Story = {
       ))}
     </div>
   ),
-};
+});
 
 // In forced colors the default look stays borderless, so a list doesn't
 // become a stack of boxes, while outline and muted rows keep a visible
 // border.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   args: { href: undefined },
   parameters: forcedColors,
   play: async () => {
@@ -184,10 +180,10 @@ export const ForcedColors: Story = {
   },
   render: () => <AllLooks />,
   tags: ['forced-colors'],
-};
+});
 
 // The row's focus outline shows in forced colors too.
-export const ForcedColorsFocus: Story = {
+export const ForcedColorsFocus = meta.story({
   parameters: forcedColors,
   play: async () => {
     await userEvent.tab();
@@ -198,4 +194,4 @@ export const ForcedColorsFocus: Story = {
     );
   },
   tags: ['forced-colors'],
-};
+});

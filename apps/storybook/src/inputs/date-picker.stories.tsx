@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { type CalendarDate, parseDate } from '@internationalized/date';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { CalendarMonthYearSelect } from '@oakoss/ui/components/ui/inputs/calendar-month-year-select';
@@ -10,11 +8,13 @@ import { tokenColor } from '#/helpers/color';
 import { freezeDate } from '#/helpers/date';
 import { settled, wait } from '#/overlays/overlay-test';
 
+import preview from '../../.storybook/preview';
+
 const SingleDatePicker = DatePicker<CalendarDate>;
 const onChange = fn<(value: CalendarDate | null) => void>();
 const onReset = fn<() => void>();
 
-const meta = {
+const meta = preview.meta({
   args: {
     className: 'w-64',
     defaultValue: parseDate('2026-03-14'),
@@ -28,16 +28,12 @@ const meta = {
   },
   component: SingleDatePicker,
   title: 'Inputs/Date Picker',
-} satisfies Meta<typeof SingleDatePicker>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The input, its decorations and the trigger form one group named by the
 // label. React Aria names the trigger and the calendar dialog, after the
 // field; picking a day closes it and puts focus back on the trigger.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const group = canvas.getByRole('group', { name: 'Due date' });
     await expect(group).toHaveAttribute('data-slot', 'input-group');
@@ -54,11 +50,11 @@ export const Default: Story = {
     await expect(group).toHaveTextContent('3/20/2026');
     await waitFor(() => expect(trigger).toHaveFocus());
   },
-};
+});
 
 // Alt+↓ in a segment opens the calendar on the current value, and Escape
 // closes it.
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('spinbutton', { name: /^day/u }));
     await userEvent.keyboard('{Alt>}{ArrowDown}{/Alt}');
@@ -70,11 +66,11 @@ export const Keyboard: Story = {
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
   },
-};
+});
 
 // The popover sits under the whole field, from its start edge, not under
 // the trigger.
-export const Placement: Story = {
+export const Placement = meta.story({
   args: { defaultOpen: true },
   play: async ({ canvas }) => {
     const group = canvas.getByRole('group', { name: 'Due date' });
@@ -91,10 +87,10 @@ export const Placement: Story = {
       <SingleDatePicker {...args} />
     </div>
   ),
-};
+});
 
 // A date alone gets no time field.
-export const DateOnly: Story = {
+export const DateOnly = meta.story({
   args: { defaultOpen: true },
   play: async () => {
     const dialog = await screen.findByRole('dialog');
@@ -103,10 +99,10 @@ export const DateOnly: Story = {
       within(dialog).queryByRole('spinbutton', { name: /^hour/u }),
     ).toBeNull();
   },
-};
+});
 
 // The popover grows to fit two months side by side.
-export const CalendarProps: Story = {
+export const CalendarProps = meta.story({
   args: {
     calendarProps: {
       footer: <Button onPress={() => onChange(null)}>Clear</Button>,
@@ -121,12 +117,12 @@ export const CalendarProps: Story = {
       .map((grid) => grid.getBoundingClientRect().top);
     await expect(second).toBe(first);
   },
-};
+});
 
 // A footer Button doesn't toggle the popover, since React Aria clears the
 // trigger's button context inside.
-export const CalendarPropsFooter: Story = {
-  args: CalendarProps.args,
+export const CalendarPropsFooter = meta.story({
+  args: CalendarProps.input.args,
   play: async () => {
     const dialog = await screen.findByRole('dialog');
     await settled(dialog);
@@ -135,10 +131,10 @@ export const CalendarPropsFooter: Story = {
     await wait(300);
     await expect(dialog).toBeInTheDocument();
   },
-};
+});
 
 // The month and year dropdowns sit in the popover's heading.
-export const MonthYearSelect: Story = {
+export const MonthYearSelect = meta.story({
   args: {
     calendarProps: { heading: <CalendarMonthYearSelect /> },
     defaultOpen: true,
@@ -153,11 +149,11 @@ export const MonthYearSelect: Story = {
       within(dialog).getByRole('button', { name: /year/u }),
     ).toHaveTextContent('2026');
   },
-};
+});
 
 // Picking a year keeps the popover open and returns focus to the dropdown.
-export const MonthYearSelectPicks: Story = {
-  args: MonthYearSelect.args,
+export const MonthYearSelectPicks = meta.story({
+  args: MonthYearSelect.input.args,
   play: async () => {
     const dialog = await screen.findByRole('dialog');
     await settled(dialog);
@@ -168,11 +164,11 @@ export const MonthYearSelectPicks: Story = {
     await expect(dialog).toBeInTheDocument();
     await expect(year).toHaveTextContent('2028');
   },
-};
+});
 
 // Decorations keep their own buttons: one in end keeps its name and press
 // rather than taking the trigger's, which stays last.
-export const Decorations: Story = {
+export const Decorations = meta.story({
   args: {
     end: (
       <Button aria-label="Info" onPress={() => onChange(null)}>
@@ -192,10 +188,10 @@ export const Decorations: Story = {
     const buttons = canvas.getAllByRole('button');
     await expect(buttons.at(-1)).toHaveAccessibleName(/^Calendar/u);
   },
-};
+});
 
 // The form gets the ISO date from a hidden input named by `name`.
-export const FormValue: Story = {
+export const FormValue = meta.story({
   args: { name: 'due' },
   play: async ({ canvasElement }) => {
     const form = canvasElement.querySelector('form');
@@ -207,11 +203,11 @@ export const FormValue: Story = {
       <SingleDatePicker {...args} />
     </form>
   ),
-};
+});
 
 // The picker's group takes React Aria's invalid state, so its border turns
 // to the 3:1 invalid token, and the error joins the description.
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: { errorMessage: 'Pick a weekday.', isInvalid: true },
   play: async ({ canvas }) => {
     const group = canvas.getByRole('group', { name: 'Due date' });
@@ -222,10 +218,10 @@ export const Invalid: Story = {
       canvas.getByRole('spinbutton', { name: /^month/u }),
     ).toHaveAccessibleDescription(/Pick a weekday\.$/u);
   },
-};
+});
 
 // A disabled picker disables its trigger and fades like a disabled field.
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { isDisabled: true },
   play: async ({ canvas }) => {
     await expect(
@@ -234,10 +230,10 @@ export const Disabled: Story = {
     const group = canvas.getByRole('group', { name: 'Due date' });
     await expect(getComputedStyle(group).opacity).toBe('0.5');
   },
-};
+});
 
 // isDateUnavailable strikes days through in the popover.
-export const UnavailableDates: Story = {
+export const UnavailableDates = meta.story({
   args: {
     defaultOpen: true,
     isDateUnavailable: (date) => date.day === 20,
@@ -249,11 +245,11 @@ export const UnavailableDates: Story = {
       screen.getByRole('button', { name: /March 20,/u }),
     ).toHaveAttribute('aria-disabled', 'true');
   },
-};
+});
 
 // A typed date isDateUnavailable rejects marks the field invalid once focus
 // leaves the field.
-export const UnavailableTyped: Story = {
+export const UnavailableTyped = meta.story({
   args: {
     isDateUnavailable: (date) => date.day === 20,
     validationBehavior: 'aria',
@@ -267,10 +263,10 @@ export const UnavailableTyped: Story = {
     await userEvent.click(group.ownerDocument.body);
     await expect(group).toHaveAttribute('data-invalid', 'true');
   },
-};
+});
 
 // The trigger sits at the end edge in a right-to-left locale.
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   globals: { locale: 'ar-EG' },
   play: async ({ canvas }) => {
     const group = canvas.getByRole('group', { name: 'Due date' });
@@ -282,10 +278,10 @@ export const RightToLeft: Story = {
       (field?.left ?? 0) + (field?.width ?? 0) / 2,
     );
   },
-};
+});
 
 // A Button in start keeps its own press rather than the trigger's.
-export const StartButton: Story = {
+export const StartButton = meta.story({
   args: {
     start: (
       <Button aria-label="Reset" onPress={onReset}>
@@ -298,11 +294,11 @@ export const StartButton: Story = {
     await expect(onReset).toHaveBeenCalledOnce();
     await expect(screen.queryByRole('dialog')).toBeNull();
   },
-};
+});
 
 // React Aria keeps the trigger pressed while the calendar is open, which
 // mustn't hold the ghost button's pressed tint.
-export const TriggerWhileOpen: Story = {
+export const TriggerWhileOpen = meta.story({
   args: { defaultOpen: true },
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('button', { name: /^Calendar/u });
@@ -316,10 +312,10 @@ export const TriggerWhileOpen: Story = {
       /^linear-gradient\(.*rgba\(0, 0, 0, 0\) 0%, rgba\(0, 0, 0, 0\) 100%\)$/u,
     );
   },
-};
+});
 
 // calendarProps reach the calendar beyond the heading and footer.
-export const CalendarLoading: Story = {
+export const CalendarLoading = meta.story({
   args: {
     calendarProps: { isLoading: true, loadingLabel: 'Fetching' },
     defaultOpen: true,
@@ -332,9 +328,9 @@ export const CalendarLoading: Story = {
       screen.getByRole('progressbar', { name: 'Fetching' }),
     ).toBeVisible();
   },
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   play: async ({ canvas }) => {
     const heights = ['Small', 'Large'].map(
       (name) =>
@@ -348,4 +344,4 @@ export const Sizes: Story = {
       <SingleDatePicker label="Large" size="lg" />
     </div>
   ),
-};
+});

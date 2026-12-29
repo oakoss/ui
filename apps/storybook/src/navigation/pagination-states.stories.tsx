@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   Pagination,
   PaginationContent,
@@ -11,7 +9,9 @@ import { expect, userEvent } from 'storybook/test';
 import { contrast, flatBackground } from '#/helpers/color';
 import { paintedColor } from '#/helpers/paint';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   component: Pagination,
   render: (args) => (
     <Pagination {...args}>
@@ -31,11 +31,7 @@ const meta = {
     </Pagination>
   ),
   title: 'Navigation/Pagination/States',
-} satisfies Meta<typeof Pagination>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 const forcedColors = {
   a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
@@ -60,7 +56,7 @@ async function settle() {
 
 // The current page is marked by weight and a border that meets 3:1, not by
 // color alone.
-export const CurrentPage: Story = {
+export const CurrentPage = meta.story({
   play: async () => {
     await settle();
     const [other, current] = links().map((link) => getComputedStyle(link));
@@ -72,10 +68,10 @@ export const CurrentPage: Story = {
     ).toBeGreaterThanOrEqual(3);
   },
   tags: ['dark'],
-};
+});
 
 // Page links have 44px hit areas, a 44px pitch apart, so each stays its own.
-export const TargetSize: Story = {
+export const TargetSize = meta.story({
   play: async () => {
     const [first, second] = links();
     if (!first || !second) throw new Error('No links');
@@ -88,11 +84,11 @@ export const TargetSize: Story = {
     });
     await expect(Math.abs((b ?? 0) - (a ?? 0))).toBeGreaterThanOrEqual(44);
   },
-};
+});
 
 // A hovered page link tints with the state layer; the story ends hovered so
 // axe checks that state.
-export const Hover: Story = {
+export const Hover = meta.story({
   play: async () => {
     await settle();
     const [first] = links();
@@ -103,9 +99,9 @@ export const Hover: Story = {
     await expect(hovered).toContain('linear-gradient');
     await expect(hovered).not.toBe(rest);
   },
-};
+});
 
-export const FocusRing: Story = {
+export const FocusRing = meta.story({
   play: async () => {
     await userEvent.tab();
     const [first] = links();
@@ -114,11 +110,11 @@ export const FocusRing: Story = {
     await settle();
     await expect(getComputedStyle(first).outlineStyle).toBe('solid');
   },
-};
+});
 
 // Forced colors give the current page the system's selection colors, with
 // its number painted over them rather than behind the text backplate.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   parameters: forcedColors,
   play: async ({ canvas }) => {
     await expect(matchMedia('(forced-colors: active)').matches).toBe(true);
@@ -134,11 +130,11 @@ export const ForcedColors: Story = {
     );
   },
   tags: ['forced-colors'],
-};
+});
 
 // The hover layer would wash over the selection fill, so the current page
 // drops it in forced colors.
-export const ForcedColorsHover: Story = {
+export const ForcedColorsHover = meta.story({
   parameters: forcedColors,
   play: async ({ canvas }) => {
     await settle();
@@ -147,11 +143,11 @@ export const ForcedColorsHover: Story = {
     await expect(getComputedStyle(current).backgroundImage).toBe('none');
   },
   tags: ['forced-colors'],
-};
+});
 
 // Opted out of forced colors, the current page sets its focus outline to the
 // system's selection color itself.
-export const ForcedColorsFocus: Story = {
+export const ForcedColorsFocus = meta.story({
   parameters: forcedColors,
   play: async ({ canvas }) => {
     await userEvent.tab();
@@ -163,4 +159,4 @@ export const ForcedColorsFocus: Story = {
     await expect(style.outlineColor).toBe(style.backgroundColor);
   },
   tags: ['forced-colors'],
-};
+});

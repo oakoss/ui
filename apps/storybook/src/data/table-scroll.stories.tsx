@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   Table,
   TableBody,
@@ -13,17 +11,14 @@ import { expect, waitFor } from 'storybook/test';
 import { tokenColor } from '#/helpers/color';
 import { part } from '#/helpers/parts';
 
+import preview from '../../.storybook/preview';
 import { cellOf, cue, InvoiceTable } from './table-demo';
 
-const meta = {
+const meta = preview.meta({
   args: { containerClassName: 'w-72' },
   component: InvoiceTable,
   title: 'Data/Table/Scroll',
-} satisfies Meta<typeof InvoiceTable>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 async function scrollTo(options: ScrollToOptions) {
   const container = part('table-container');
@@ -38,7 +33,7 @@ async function scrollTo(options: ScrollToOptions) {
 
 // A table wider than its space scrolls, so it becomes a tab stop and a region
 // named by its caption.
-export const Overflowing: Story = {
+export const Overflowing = meta.story({
   play: async ({ canvas }) => {
     const region = await canvas.findByRole('region', {
       name: 'Recent invoices',
@@ -46,30 +41,30 @@ export const Overflowing: Story = {
     await expect(region).toHaveAttribute('tabindex', '0');
     await expect(region).toBe(part('table-container'));
   },
-};
+});
 
 // The table's own label names the region over its caption.
-export const LabelledRegion: Story = {
+export const LabelledRegion = meta.story({
   args: { 'aria-label': 'Invoices this month' },
   play: async ({ canvas }) => {
     await expect(
       await canvas.findByRole('region', { name: 'Invoices this month' }),
     ).toBe(part('table-container'));
   },
-};
+});
 
 // Without a name it stays focusable to scroll, but isn't a landmark.
-export const UnnamedRegion: Story = {
+export const UnnamedRegion = meta.story({
   args: { caption: '' },
   play: async () => {
     const container = part('table-container');
     await waitFor(() => expect(container).toHaveAttribute('tabindex', '0'));
     await expect(container).not.toHaveAttribute('role');
   },
-};
+});
 
 // Growing past its space makes the table a tab stop without a remount.
-export const BecomesScrollable: Story = {
+export const BecomesScrollable = meta.story({
   args: { containerClassName: 'w-[60rem]' },
   play: async () => {
     const container = part('table-container');
@@ -77,11 +72,11 @@ export const BecomesScrollable: Story = {
     container.style.width = '18rem';
     await waitFor(() => expect(container).toHaveAttribute('tabindex', '0'));
   },
-};
+});
 
 // The header stays at the top while rows scroll under it, with a shadow
 // below it once they have.
-export const StickyHeader: Story = {
+export const StickyHeader = meta.story({
   args: { containerClassName: 'h-48', rows: 12, stickyHeader: true },
   play: async ({ canvas }) => {
     const header = canvas.getByRole('columnheader', { name: 'Status' });
@@ -91,11 +86,11 @@ export const StickyHeader: Story = {
     await expect(header.getBoundingClientRect().top).toBe(top);
     await waitFor(() => expect(cue(header, '::after')).toBe(1));
   },
-};
+});
 
 // The first column stays put while the rest scrolls under it, with a shadow
 // at its edge once they have.
-export const StickyColumn: Story = {
+export const StickyColumn = meta.story({
   args: { stickyColumn: true },
   play: async () => {
     const first = cellOf('INV001', 0);
@@ -108,10 +103,10 @@ export const StickyColumn: Story = {
     );
     await waitFor(() => expect(cue(first, '::before')).toBe(1));
   },
-};
+});
 
 // Right to left, the first column sticks to the right edge.
-export const StickyColumnRTL: Story = {
+export const StickyColumnRTL = meta.story({
   args: { stickyColumn: true },
   globals: { locale: 'ar-EG' },
   play: async () => {
@@ -125,10 +120,10 @@ export const StickyColumnRTL: Story = {
     await expect(first.getBoundingClientRect().right).toBeCloseTo(end, 1);
     await waitFor(() => expect(cue(first, '::before')).toBe(1));
   },
-};
+});
 
 // Sticky cells paint --table-bg, so content can't show through them.
-export const OnASurface: Story = {
+export const OnASurface = meta.story({
   args: { stickyColumn: true },
   // Set once on the surface, so every table inside it matches.
   play: async () => {
@@ -144,20 +139,20 @@ export const OnASurface: Story = {
     </div>
   ),
   tags: ['dark'],
-};
+});
 
 // Without a surface set, sticky cells paint the page color.
-export const DefaultSurface: Story = {
+export const DefaultSurface = meta.story({
   args: { stickyColumn: true },
   play: async () => {
     await expect(getComputedStyle(cellOf('INV001', 0)).backgroundColor).toBe(
       tokenColor('--color-background'),
     );
   },
-};
+});
 
 // aria-labelledby names the region over aria-label and the caption.
-export const LabelledbyWins: Story = {
+export const LabelledbyWins = meta.story({
   args: { 'aria-label': 'Ignored label', 'aria-labelledby': 'heading' },
   play: async ({ canvas }) => {
     await expect(
@@ -170,34 +165,34 @@ export const LabelledbyWins: Story = {
       <InvoiceTable {...args} />
     </>
   ),
-};
+});
 
 // A blank label isn't a name, so the caption names the region.
-export const BlankLabel: Story = {
+export const BlankLabel = meta.story({
   args: { 'aria-label': ' ' },
   play: async ({ canvas }) => {
     await expect(
       await canvas.findByRole('region', { name: 'Recent invoices' }),
     ).toBe(part('table-container'));
   },
-};
+});
 
 // A blank aria-labelledby isn't a name either.
-export const BlankLabelledby: Story = {
+export const BlankLabelledby = meta.story({
   args: { 'aria-labelledby': ' ' },
   play: BlankLabel.play,
-};
+});
 
 // An untyped caller's non-string label names nothing instead of throwing.
-export const NonStringLabel: Story = {
+export const NonStringLabel = meta.story({
   play: BlankLabel.play,
   render: (args) => (
     <InvoiceTable {...args} {...Object.fromEntries([['aria-label', 5]])} />
   ),
-};
+});
 
 // The same holds for aria-labelledby.
-export const NonStringLabelledby: Story = {
+export const NonStringLabelledby = meta.story({
   play: BlankLabel.play,
   render: (args) => (
     <InvoiceTable
@@ -205,10 +200,10 @@ export const NonStringLabelledby: Story = {
       {...Object.fromEntries([['aria-labelledby', ['caption']]])}
     />
   ),
-};
+});
 
 // A blank caption names nothing, so the table scrolls without a region.
-export const BlankCaption: Story = {
+export const BlankCaption = meta.story({
   args: { caption: ' ' },
   play: async () => {
     const container = part('table-container');
@@ -216,7 +211,7 @@ export const BlankCaption: Story = {
     await expect(container).not.toHaveAttribute('role');
     await expect(container).not.toHaveAttribute('aria-labelledby');
   },
-};
+});
 
 function WideTable({ caption }: { caption: ReactNode }) {
   return (
@@ -234,7 +229,7 @@ function WideTable({ caption }: { caption: ReactNode }) {
 }
 
 // A caption whose children render no text names nothing either.
-export const EmptyCaptionChildren: Story = {
+export const EmptyCaptionChildren = meta.story({
   play: BlankCaption.play,
   render: () => (
     <WideTable
@@ -246,7 +241,7 @@ export const EmptyCaptionChildren: Story = {
       }
     />
   ),
-};
+});
 
 // Lets a play function change the table's content after mount.
 const controls = {
@@ -270,7 +265,7 @@ function CaptionToggle() {
 }
 
 // Removing the caption after mount takes the region's name and role with it.
-export const CaptionRemoved: Story = {
+export const CaptionRemoved = meta.story({
   play: async ({ canvas }) => {
     await canvas.findByRole('region', { name: 'Recent invoices' });
     controls.setIsShown?.(false);
@@ -280,7 +275,7 @@ export const CaptionRemoved: Story = {
     await expect(container).toHaveAttribute('tabindex', '0');
   },
   render: () => <CaptionToggle />,
-};
+});
 
 function SwappedCaption() {
   const [isLoading, setIsLoading] = useState(true);
@@ -300,7 +295,7 @@ function SwappedCaption() {
 }
 
 // One caption replacing another in the same render names the region.
-export const Swapped: Story = {
+export const Swapped = meta.story({
   play: async ({ canvas }) => {
     await canvas.findByRole('region', { name: 'Loading invoices' });
     controls.setIsLoading?.(false);
@@ -309,7 +304,7 @@ export const Swapped: Story = {
     );
   },
   render: () => <SwappedCaption />,
-};
+});
 
 function LateText() {
   const [text, setText] = useState('');
@@ -321,7 +316,7 @@ function LateText() {
 
 // Text a caption's child renders later, without the caption rendering again,
 // names the region once it appears.
-export const TextAfterMount: Story = {
+export const TextAfterMount = meta.story({
   play: async ({ canvas }) => {
     const container = part('table-container');
     await waitFor(() => expect(container).toHaveAttribute('tabindex', '0'));
@@ -340,7 +335,7 @@ export const TextAfterMount: Story = {
       }
     />
   ),
-};
+});
 
 function nextFrame() {
   return new Promise<void>((resolve) => {
@@ -375,7 +370,7 @@ function GrowingTable() {
 
 // A consumer's ref reaches the table, and the container still notices the
 // table growing past it without resizing itself.
-export const RefAndGrowth: Story = {
+export const RefAndGrowth = meta.story({
   play: async () => {
     await expect(tableRef.current).toBe(part('table'));
     const container = part('table-container');
@@ -391,4 +386,4 @@ export const RefAndGrowth: Story = {
     await waitFor(() => expect(container).toHaveAttribute('tabindex', '0'));
   },
   render: () => <GrowingTable />,
-};
+});

@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { ActionGroup } from '@oakoss/ui/components/ui/inputs/action-group';
 import { Button, buttonStyles } from '@oakoss/ui/components/ui/inputs/button';
 import { useState } from 'react';
@@ -9,14 +7,12 @@ import { expect, userEvent, waitFor } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   component: ActionGroup,
   title: 'Inputs/ActionGroup',
-} satisfies Meta<typeof ActionGroup>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function boxes() {
   return [...part('action-group').children].map((child) =>
@@ -59,7 +55,7 @@ async function shows(layout: 'row' | 'stack') {
 
 // An unnamed group only lays its buttons out: equal widths, no wider than the
 // widest label needs.
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     children: [
       <Button key="save">Save</Button>,
@@ -74,17 +70,17 @@ export const Default: Story = {
     const widest = canvas.getByRole('button', { name: 'Preview edition' });
     await expect(widest.offsetWidth).toBeLessThan(140);
   },
-};
+});
 
-export const Named: Story = {
-  args: { ...Default.args, 'aria-label': 'Edition' },
+export const Named = meta.story({
+  args: { ...Default.input.args, 'aria-label': 'Edition' },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('group', { name: 'Edition' })).toBeVisible();
   },
-};
+});
 
 // Stacked, every label wraps inside its button, a link's too.
-export const LongLabels: Story = {
+export const LongLabels = meta.story({
   play: async () => {
     await isStack();
     const group = part('action-group');
@@ -103,13 +99,13 @@ export const LongLabels: Story = {
       </ActionGroup>
     </div>
   ),
-};
+});
 
 // The row comes first: a title beside it wraps before the buttons stack, and
 // they stack before the page overflows. A card in a grid doesn't grow to fit
 // them, one that fits its content does, and something else that overflows
 // doesn't stack them.
-export const BesideTitle: Story = {
+export const BesideTitle = meta.story({
   play: async ({ canvasElement }) => {
     const [wide, narrow, grid, fitted, scroller] =
       canvasElement.querySelectorAll('[data-slot=box]');
@@ -160,11 +156,11 @@ export const BesideTitle: Story = {
       </div>
     </div>
   ),
-};
+});
 
 // A server can't measure, so its buttons wrap until React loads, a long label
 // too.
-export const ServerRendered: Story = {
+export const ServerRendered = meta.story({
   play: async ({ canvasElement }) => {
     const box = part('box', canvasElement);
     box.innerHTML = renderToString(
@@ -190,11 +186,11 @@ export const ServerRendered: Story = {
     await expect(cancel?.top).toBe(save?.top);
   },
   render: () => <div className="w-60" data-slot="box" />,
-};
+});
 
 // It measures again when its space changes, in a flex row too, where a stack
 // keeps its width, and when it's first shown. Focus stays on the same button.
-export const SpaceChanges: Story = {
+export const SpaceChanges = meta.story({
   args: {
     children: [
       <Button key="save">Save</Button>,
@@ -250,12 +246,12 @@ export const SpaceChanges: Story = {
       </ActionGroup>
     </div>
   ),
-};
+});
 
 // And when a label, a button or a font changes, which can leave the group's
 // own size as it was.
-export const ContentChanges: Story = {
-  ...SpaceChanges,
+export const ContentChanges = meta.story({
+  ...SpaceChanges.input,
   play: async ({ canvas, canvasElement }) => {
     const label = canvas.getByText('Cancel');
     await shows('row');
@@ -276,11 +272,11 @@ export const ContentChanges: Story = {
     document.fonts.dispatchEvent(new Event('loadingdone'));
     await shows('row');
   },
-};
+});
 
 // Pairs fill the width, an odd first button gets its own line, and all stack
 // when a pair doesn't fit, in a flex row too.
-export const FullWidth: Story = {
+export const FullWidth = meta.story({
   play: async ({ canvasElement }) => {
     const layouts = [...canvasElement.querySelectorAll('[data-slot=box]')].map(
       (box) =>
@@ -338,11 +334,11 @@ export const FullWidth: Story = {
       </div>
     </div>
   ),
-};
+});
 
 // Pairs can fit where a row of all the buttons didn't, so turning `fullWidth`
 // on measures a stacked group again.
-export const FullWidthTurnedOn: Story = {
+export const FullWidthTurnedOn = meta.story({
   play: async ({ canvas }) => {
     await shows('stack');
     await userEvent.click(canvas.getByRole('button', { name: 'Fill' }));
@@ -367,11 +363,11 @@ export const FullWidthTurnedOn: Story = {
       </div>
     );
   },
-};
+});
 
 // `size` reaches the Buttons, and `align` follows the reading direction. A
 // stack fills the width whatever its alignment.
-export const AlignAndSize: Story = {
+export const AlignAndSize = meta.story({
   play: async ({ canvasElement }) => {
     const [center, end, rtl] = [
       ...canvasElement.querySelectorAll('[data-slot=box]'),
@@ -411,4 +407,4 @@ export const AlignAndSize: Story = {
       </div>
     </div>
   ),
-};
+});

@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   NativeSelect,
   NativeSelectOptGroup,
@@ -8,6 +6,8 @@ import {
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { tokenColor } from '#/helpers/color';
+
+import preview from '../../.storybook/preview';
 
 const onChange = fn<() => void>();
 
@@ -19,40 +19,36 @@ const fruits = (
   </>
 );
 
-const meta = {
+const meta = preview.meta({
   args: { children: fruits, label: 'Fruit', onChange },
   beforeEach: () => {
     onChange.mockClear();
   },
   component: NativeSelect,
   title: 'Inputs/NativeSelect',
-} satisfies Meta<typeof NativeSelect>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The label names the select, and choosing an option fires onChange.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const select = canvas.getByRole('combobox', { name: 'Fruit' });
     await userEvent.selectOptions(select, 'pear');
     await expect(select).toHaveValue('pear');
     await expect(onChange).toHaveBeenCalledOnce();
   },
-};
+});
 
-export const WithDescription: Story = {
+export const WithDescription = meta.story({
   args: { description: 'Picked fresh daily.' },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('combobox', { name: 'Fruit' }),
     ).toHaveAccessibleDescription('Picked fresh daily.');
   },
-};
+});
 
 // The error follows the description, and the border turns destructive.
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: {
     description: 'Picked fresh daily.',
     errors: ['Choose a fruit.'],
@@ -68,19 +64,19 @@ export const Invalid: Story = {
       tokenColor('--color-destructive-text'),
     );
   },
-};
+});
 
 // A valid field shows no error and adds nothing to the description.
-export const Valid: Story = {
+export const Valid = meta.story({
   args: { errors: ['Choose a fruit.'] },
   play: async ({ canvas }) => {
     const select = canvas.getByRole('combobox', { name: 'Fruit' });
     await expect(select).not.toHaveAttribute('aria-describedby');
     await expect(canvas.queryByText('Choose a fruit.')).toBeNull();
   },
-};
+});
 
-export const Required: Story = {
+export const Required = meta.story({
   args: { required: true },
   play: async ({ canvas }) => {
     await expect(
@@ -88,19 +84,19 @@ export const Required: Story = {
     ).toBeRequired();
     await expect(canvas.getByText('*')).toBeVisible();
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabled: true },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('combobox', { name: 'Fruit' }),
     ).toBeDisabled();
   },
-};
+});
 
 // A list box shows its options, so it has no chevron.
-export const Multiple: Story = {
+export const Multiple = meta.story({
   args: { multiple: true },
   play: async ({ canvas }) => {
     const list = canvas.getByRole('listbox', { name: 'Fruit' });
@@ -109,9 +105,9 @@ export const Multiple: Story = {
       fieldOf(list).querySelector('[data-slot=native-select-icon]'),
     ).toBeNull();
   },
-};
+});
 
-export const Groups: Story = {
+export const Groups = meta.story({
   args: {
     children: (
       <>
@@ -131,10 +127,10 @@ export const Groups: Story = {
     await userEvent.selectOptions(select, 'carrot');
     await expect(select).toHaveValue('carrot');
   },
-};
+});
 
 // Heights match Input's sizes.
-export const Sizes: Story = {
+export const Sizes = meta.story({
   play: async ({ canvas }) => {
     const heights = ['Small', 'Medium', 'Large'].map(
       (name) =>
@@ -153,20 +149,20 @@ export const Sizes: Story = {
       </NativeSelect>
     </div>
   ),
-};
+});
 
-export const FocusRing: Story = {
+export const FocusRing = meta.story({
   play: async ({ canvas }) => {
     const select = canvas.getByRole('combobox', { name: 'Fruit' });
     await userEvent.tab();
     await expect(select).toHaveFocus();
     await expect(getComputedStyle(select).outlineStyle).toBe('solid');
   },
-};
+});
 
 // The chevron sits at the end of the reading direction, and the select's
 // padding keeps the chosen text clear of it.
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   args: { label: 'فاكهة' },
   globals: { locale: 'ar-EG' },
   play: async ({ canvas }) => {
@@ -180,7 +176,7 @@ export const RightToLeft: Story = {
     );
     await expect(getComputedStyle(select).paddingLeft).toBe('32px');
   },
-};
+});
 
 function fieldOf(element: HTMLElement) {
   const field = element.closest<HTMLElement>('[data-slot=native-select-field]');

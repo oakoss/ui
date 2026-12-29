@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Input } from '@oakoss/ui/components/ui/inputs/input';
 import {
   Accordion,
@@ -11,7 +9,9 @@ import { expect, userEvent } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   component: Accordion,
   render: (args) => (
     <Accordion {...args} className="w-96">
@@ -32,11 +32,7 @@ const meta = {
     </Accordion>
   ),
   title: 'Layout/Accordion',
-} satisfies Meta<typeof Accordion>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The chevron is an SVG, which part() doesn't return.
 function chevron() {
@@ -53,7 +49,7 @@ async function settle() {
 
 // Each trigger is a button in a level-3 heading, and opening it shows its
 // panel.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const shipping = canvas.getByRole('button', { name: 'Shipping' });
     await expect(
@@ -67,9 +63,9 @@ export const Default: Story = {
       canvas.getByText('Orders ship within two days.'),
     ).toBeVisible();
   },
-};
+});
 
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   play: async ({ canvas }) => {
     await userEvent.tab();
     await userEvent.keyboard('{Enter}');
@@ -77,10 +73,10 @@ export const Keyboard: Story = {
       canvas.getByRole('button', { name: 'Shipping' }),
     ).toHaveAttribute('aria-expanded', 'true');
   },
-};
+});
 
 // One item is open at a time by default.
-export const Single: Story = {
+export const Single = meta.story({
   args: { defaultExpandedKeys: ['shipping'] },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Returns' }));
@@ -88,9 +84,9 @@ export const Single: Story = {
       canvas.getByRole('button', { name: 'Shipping' }),
     ).toHaveAttribute('aria-expanded', 'false');
   },
-};
+});
 
-export const Multiple: Story = {
+export const Multiple = meta.story({
   args: { allowsMultipleExpanded: true, defaultExpandedKeys: ['shipping'] },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Returns' }));
@@ -101,9 +97,9 @@ export const Multiple: Story = {
       );
     }
   },
-};
+});
 
-export const HeadingLevel: Story = {
+export const HeadingLevel = meta.story({
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('heading', { level: 2, name: 'Shipping' }),
@@ -117,10 +113,10 @@ export const HeadingLevel: Story = {
       </AccordionItem>
     </Accordion>
   ),
-};
+});
 
 // The chevron is decorative and turns over when its item opens.
-export const Chevron: Story = {
+export const Chevron = meta.story({
   args: { defaultExpandedKeys: ['shipping'] },
   play: async () => {
     await settle();
@@ -133,10 +129,10 @@ export const Chevron: Story = {
       '180deg',
     );
   },
-};
+});
 
 // A trigger is a 44px target and shows the focus outline.
-export const TargetAndFocus: Story = {
+export const TargetAndFocus = meta.story({
   play: async () => {
     await expect(
       part('accordion-trigger').getBoundingClientRect().height,
@@ -146,11 +142,11 @@ export const TargetAndFocus: Story = {
       'solid',
     );
   },
-};
+});
 
 // Right to left, the label starts at the right and the chevron sits at the
 // row's other end.
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   globals: { locale: 'ar-EG' },
   play: async () => {
     const button = part('accordion-trigger');
@@ -159,11 +155,11 @@ export const RightToLeft: Story = {
     const icon = chevron().getBoundingClientRect();
     await expect(Math.round(icon.left - row.left)).toBeLessThanOrEqual(1);
   },
-};
+});
 
 // The panel animates its height, then is hidden until found, so the
 // browser's find-in-page can still open it.
-export const Collapse: Story = {
+export const Collapse = meta.story({
   args: { defaultExpandedKeys: ['shipping'] },
   play: async ({ canvas }) => {
     const panel = part('accordion-content');
@@ -187,11 +183,11 @@ export const Collapse: Story = {
       canvas.getByRole('button', { name: 'Shipping' }),
     ).toHaveAttribute('aria-expanded', 'true');
   },
-};
+});
 
 // Once open, the panel stops clipping, so a control at its edge shows its
 // whole focus outline, however it was focused.
-export const ContentFocus: Story = {
+export const ContentFocus = meta.story({
   args: { defaultExpandedKeys: ['shipping'] },
   play: async ({ canvas }) => {
     const field = canvas.getByRole('textbox', { name: 'Order number' });
@@ -211,4 +207,4 @@ export const ContentFocus: Story = {
       </AccordionItem>
     </Accordion>
   ),
-};
+});

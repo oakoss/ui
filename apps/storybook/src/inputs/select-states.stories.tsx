@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Select, SelectItem } from '@oakoss/ui/components/ui/inputs/select';
 import { setInteractionModality } from 'react-aria-components';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
@@ -7,6 +5,8 @@ import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import { wait } from '#/helpers/announcer';
 import { computedColor, tokenColor } from '#/helpers/color';
 import { atViewportSize } from '#/helpers/viewport';
+
+import preview from '../../.storybook/preview';
 
 const SingleSelect = Select<object>;
 
@@ -20,22 +20,18 @@ const fruits = (
   </>
 );
 
-const meta = {
+const meta = preview.meta({
   args: { children: fruits, label: 'Fruit' },
   component: SingleSelect,
   title: 'Inputs/Select/States',
-} satisfies Meta<typeof SingleSelect>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function trigger(canvas: { getByRole: typeof screen.getByRole }) {
   return canvas.getByRole('button', { name: /Fruit/u });
 }
 
 // The trigger matches Input's heights.
-export const Sizes: Story = {
+export const Sizes = meta.story({
   play: async ({ canvas }) => {
     const heights = ['Small', 'Medium', 'Large'].map(
       (name) =>
@@ -56,10 +52,10 @@ export const Sizes: Story = {
       </SingleSelect>
     </div>
   ),
-};
+});
 
 // A button shows the focus outline on keyboard focus only.
-export const FocusRing: Story = {
+export const FocusRing = meta.story({
   play: async ({ canvas }) => {
     const button = trigger(canvas);
     setInteractionModality('pointer');
@@ -76,11 +72,11 @@ export const FocusRing: Story = {
     await expect(button).toHaveFocus();
     await expect(getComputedStyle(button).outlineStyle).toBe('solid');
   },
-};
+});
 
 // A disabled option fades, and takes the system's disabled color in forced
 // colors.
-export const DisabledItem: Story = {
+export const DisabledItem = meta.story({
   args: { defaultOpen: true, disabledKeys: ['banana'] },
   play: async () => {
     const list = await screen.findByRole('listbox');
@@ -88,9 +84,9 @@ export const DisabledItem: Story = {
     await expect(banana).toHaveAttribute('aria-disabled', 'true');
     await expect(getComputedStyle(banana).opacity).toBe('0.5');
   },
-};
+});
 
-export const DisabledItemForcedColors: Story = {
+export const DisabledItemForcedColors = meta.story({
   args: { defaultOpen: true, disabledKeys: ['banana'] },
   play: async () => {
     const list = await screen.findByRole('listbox');
@@ -100,11 +96,11 @@ export const DisabledItemForcedColors: Story = {
     );
   },
   tags: ['forced-colors'],
-};
+});
 
 // The focused option takes the accent fill, and its description follows the
 // option's text color.
-export const FocusedOption: Story = {
+export const FocusedOption = meta.story({
   args: {
     children: (
       <>
@@ -129,19 +125,19 @@ export const FocusedOption: Story = {
       getComputedStyle(apple).color,
     );
   },
-};
+});
 
 // The trigger keeps its height, with a 44px hit area around it.
-export const HitArea: Story = {
+export const HitArea = meta.story({
   play: async ({ canvas }) => {
     const button = trigger(canvas);
     await expect(button.getBoundingClientRect().height).toBe(36);
     await expect(getComputedStyle(button, '::after').minHeight).toBe('44px');
   },
-};
+});
 
 // A list taller than the space scrolls inside the popover.
-export const LongList: Story = {
+export const LongList = meta.story({
   args: {
     children: Array.from({ length: 60 }, (_, index) => (
       <SelectItem id={`item-${index}`} key={index}>
@@ -155,11 +151,11 @@ export const LongList: Story = {
     await expect(getComputedStyle(list).overflowY).toBe('auto');
     await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
   },
-};
+});
 
 // Placing the list again, as a resize does, keeps it scrolled to its end.
-export const ResizedLongList: Story = {
-  ...LongList,
+export const ResizedLongList = meta.story({
+  ...LongList.input,
   play: async () => {
     const list = await screen.findByRole('listbox');
     list.scrollTop = list.scrollHeight;
@@ -183,9 +179,9 @@ export const ResizedLongList: Story = {
     }
     await expect(Math.abs(list.scrollTop - focusedAt)).toBeLessThan(2);
   },
-};
+});
 
-export const Placeholder: Story = {
+export const Placeholder = meta.story({
   args: { placeholder: 'Pick a fruit' },
   play: async ({ canvas }) => {
     const value = canvas.getByText('Pick a fruit');
@@ -194,18 +190,18 @@ export const Placeholder: Story = {
       tokenColor('--color-muted-foreground'),
     );
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { isDisabled: true },
   play: async ({ canvas }) => {
     await expect(trigger(canvas)).toBeDisabled();
     await expect(getComputedStyle(trigger(canvas)).opacity).toBe('0.5');
   },
-};
+});
 
 // The chevron sits at the trigger's end, on the left right to left.
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   args: { label: 'فاكهة' },
   globals: { locale: 'ar-EG' },
   play: async ({ canvas }) => {
@@ -216,7 +212,7 @@ export const RightToLeft: Story = {
       button.getBoundingClientRect().left + 24,
     );
   },
-};
+});
 
 async function listRight() {
   const list = await screen.findByRole('listbox');
@@ -228,17 +224,17 @@ async function listRight() {
 
 // A full-width trigger's list stays inside React Aria's 12px viewport padding
 // rather than widening the page.
-export const FullWidthList: Story = {
+export const FullWidthList = meta.story({
   args: { defaultOpen: true },
   play: async ({ canvas }) => {
     const viewport = document.documentElement.clientWidth;
     await expect(trigger(canvas).getBoundingClientRect().width).toBe(viewport);
     await expect(await listRight()).toBeLessThanOrEqual(viewport - 12);
   },
-};
+});
 
 // A long option widens the list up to the same padding, then wraps.
-export const LongOptionList: Story = {
+export const LongOptionList = meta.story({
   args: {
     children: (
       <SelectItem id="long">
@@ -253,11 +249,11 @@ export const LongOptionList: Story = {
       document.documentElement.clientWidth - 12,
     );
   },
-};
+});
 
 // Several picks show as a list in the user's language, and the list stays
 // open between picks.
-export const Multiple: Story = {
+export const Multiple = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(trigger(canvas));
     const list = await screen.findByRole('listbox');
@@ -275,10 +271,10 @@ export const Multiple: Story = {
       {fruits}
     </MultipleSelect>
   ),
-};
+});
 
 // The open list checks each pick, and the trigger lists them.
-export const MultipleSelected: Story = {
+export const MultipleSelected = meta.story({
   parameters: { docsFrame: true },
   play: async ({ canvas }) => {
     const list = await screen.findByRole('listbox');
@@ -309,10 +305,10 @@ export const MultipleSelected: Story = {
       {fruits}
     </MultipleSelect>
   ),
-};
+});
 
 // The focused option takes the system's selection colors in forced colors.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   play: async ({ canvas }) => {
     trigger(canvas).focus();
     await userEvent.keyboard('{ArrowDown}');
@@ -329,4 +325,4 @@ export const ForcedColors: Story = {
     );
   },
   tags: ['forced-colors'],
-};
+});

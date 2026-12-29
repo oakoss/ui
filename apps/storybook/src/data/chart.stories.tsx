@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   ChartContainer,
   ChartPlot,
@@ -17,6 +15,7 @@ import { flatBackground, tokenColor } from '#/helpers/color';
 import { paintedColor } from '#/helpers/paint';
 import { part } from '#/helpers/parts';
 
+import preview from '../../.storybook/preview';
 import {
   browsersChart,
   browsersConfig,
@@ -31,7 +30,7 @@ function DesktopIcon() {
   return <svg aria-hidden="true" data-testid="desktop-icon" />;
 }
 
-const meta = {
+const meta = preview.meta({
   args: {
     children: <ChartPlot definition={visitorsChart} />,
     config: visitorsConfig,
@@ -40,11 +39,7 @@ const meta = {
   },
   component: ChartContainer,
   title: 'Data/Chart',
-} satisfies Meta<typeof ChartContainer>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // Focuses the chart, which shows the first x value's tooltip.
 async function focusTooltip() {
@@ -55,7 +50,7 @@ async function focusTooltip() {
 
 // The figure is named and described by its visible caption, and the chart
 // inside carries the same name and description.
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     children: (
       <>
@@ -77,11 +72,11 @@ export const Default: Story = {
       'Desktop and mobile visitors from January to June.',
     );
   },
-};
+});
 
 // TanStack's five default series colors are the theme's chart colors, and its
 // sixth is the muted gray.
-export const SeriesColors: Story = {
+export const SeriesColors = meta.story({
   play: async () => {
     const host = document.querySelector('.ts-chart-host');
     if (!host) throw new Error('No chart');
@@ -94,11 +89,11 @@ export const SeriesColors: Story = {
       tokenColor('--color-muted-foreground'),
     );
   },
-};
+});
 
 // Focus shows the first month's values, one row per series, named from the
 // config.
-export const TooltipOnFocus: Story = {
+export const TooltipOnFocus = meta.story({
   play: async ({ canvas }) => {
     const tooltip = await focusTooltip();
     await expect(
@@ -108,11 +103,11 @@ export const TooltipOnFocus: Story = {
     await expect(tooltip).toHaveTextContent('Desktop186');
     await expect(tooltip).toHaveTextContent('Mobile80');
   },
-};
+});
 
 // A horizontal bar is headed by its category, the y value, and reports its
 // length, the x value.
-export const Horizontal: Story = {
+export const Horizontal = meta.story({
   args: { children: <ChartPlot definition={horizontalVisitorsChart} /> },
   play: async () => {
     // Keyboard focus starts at the shortest bar.
@@ -124,10 +119,10 @@ export const Horizontal: Story = {
       part('chart-tooltip-item').contains(part('chart-tooltip-label')),
     ).toBe(false);
   },
-};
+});
 
 // A category named in the config heads the tooltip with its label.
-export const ConfigLabel: Story = {
+export const ConfigLabel = meta.story({
   args: {
     children: <ChartPlot definition={browsersChart} />,
     config: browsersConfig,
@@ -137,21 +132,21 @@ export const ConfigLabel: Story = {
     await expect(part('chart-tooltip-label').textContent).toBe('Chrome');
     await expect(tooltip).toHaveTextContent('Visitors275');
   },
-};
+});
 
 // A histogram bin is headed by its range, and its bar by the count, as
 // TanStack's own tooltip reports a rect.
-export const Range: Story = {
+export const Range = meta.story({
   args: { children: <ChartPlot definition={histogramChart} />, config: {} },
   play: async () => {
     await focusTooltip();
     await expect(part('chart-tooltip-label').textContent).toBe('0–10');
     await expect(part('chart-tooltip-item')).toHaveTextContent('0–12');
   },
-};
+});
 
 // hideLabel and hideIndicator leave only the rows' names and values.
-export const HiddenParts: Story = {
+export const HiddenParts = meta.story({
   play: async () => {
     const tooltip = await focusTooltip();
     await expect(
@@ -172,10 +167,10 @@ export const HiddenParts: Story = {
       />
     </ChartContainer>
   ),
-};
+});
 
 // A series with an icon in the config shows it in place of the indicator.
-export const ConfigIcon: Story = {
+export const ConfigIcon = meta.story({
   args: {
     config: {
       ...visitorsConfig,
@@ -197,10 +192,10 @@ export const ConfigIcon: Story = {
       mobile?.querySelector('[data-slot=chart-tooltip-indicator]'),
     ).not.toBeNull();
   },
-};
+});
 
 // shadcn's line indicator: a bar beside each value.
-export const LineIndicator: Story = {
+export const LineIndicator = meta.story({
   play: async () => {
     const tooltip = await focusTooltip();
     const indicator = part('chart-tooltip-indicator');
@@ -221,10 +216,10 @@ export const LineIndicator: Story = {
       />
     </ChartContainer>
   ),
-};
+});
 
 // One series nests its heading beside the dashed indicator.
-export const DashedIndicator: Story = {
+export const DashedIndicator = meta.story({
   play: async () => {
     await focusTooltip();
     const indicator = part('chart-tooltip-indicator');
@@ -243,10 +238,10 @@ export const DashedIndicator: Story = {
       />
     </ChartContainer>
   ),
-};
+});
 
 // Formatters replace the heading and the values.
-export const Formatters: Story = {
+export const Formatters = meta.story({
   play: async () => {
     const tooltip = await focusTooltip();
     await expect(part('chart-tooltip-label').textContent).toBe('Jan');
@@ -266,11 +261,11 @@ export const Formatters: Story = {
       />
     </ChartContainer>
   ),
-};
+});
 
 // Forced colors repaint backgrounds as the page color, so the indicator
 // opts out to keep its series color.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
   },
@@ -283,11 +278,11 @@ export const ForcedColors: Story = {
     );
   },
   tags: ['forced-colors'],
-};
+});
 
 // Values and categories format in the app's locale, not the browser's, and so
 // do the ticks of a numeric axis that sets no format.
-export const Locale: Story = {
+export const Locale = meta.story({
   globals: { locale: 'ar-EG' },
   play: async () => {
     await waitFor(() => expect(tickLabels()).toContain('٣٠٠'));
@@ -295,10 +290,10 @@ export const Locale: Story = {
     const tooltip = await focusTooltip();
     await expect(tooltip).toHaveTextContent('Desktop١٨٦');
   },
-};
+});
 
 // The container's number format reaches the ticks, the tooltip and the table.
-export const Currency: Story = {
+export const Currency = meta.story({
   args: {
     children: (
       <>
@@ -318,7 +313,7 @@ export const Currency: Story = {
     const tooltip = await focusTooltip();
     await expect(tooltip).toHaveTextContent('Desktop$186');
   },
-};
+});
 
 // Dust counts in grams: every tick sits below Intl's default three decimals.
 const dustChart = defineChart({
@@ -335,14 +330,14 @@ const dustChart = defineChart({
 });
 
 // Ticks keep the decimals their values need, so tiny values don't all read 0.
-export const SmallValues: Story = {
+export const SmallValues = meta.story({
   args: { children: <ChartPlot definition={dustChart} /> },
   play: async () => {
     await waitFor(() => expect(tickLabels()).toContain('0.00003'));
     const ticks = tickLabels().filter((label) => label.startsWith('0.'));
     await expect(new Set(ticks).size).toBe(ticks.length);
   },
-};
+});
 
 // The formatters each render of the container handed its parts.
 const seenFormats = new Set<unknown>();
@@ -379,7 +374,7 @@ function RerenderedChart() {
 
 // An inline format, a new object on each render, keeps one formatter, so the
 // plots don't rebuild their definitions.
-export const InlineFormat: Story = {
+export const InlineFormat = meta.story({
   play: async ({ canvas }) => {
     seenFormats.clear();
     const button = canvas.getByRole('button', { name: 'Render again' });
@@ -391,4 +386,4 @@ export const InlineFormat: Story = {
     await expect(seenFormats.size).toBe(2);
   },
   render: () => <RerenderedChart />,
-};
+});

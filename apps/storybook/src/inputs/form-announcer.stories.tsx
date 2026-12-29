@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { parseDate } from '@internationalized/date';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { Checkbox } from '@oakoss/ui/components/ui/inputs/checkbox';
@@ -26,13 +24,10 @@ import { expect, screen, userEvent, waitFor } from 'storybook/test';
 
 import { clickReal } from '#/helpers/pointer';
 
+import preview from '../../.storybook/preview';
 import { Ticker } from './form-demo';
 
-const meta = { title: 'Inputs/Form announcer' } satisfies Meta;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview.meta({ title: 'Inputs/Form announcer' });
 
 const preventSubmit = (event: { preventDefault: () => void }) => {
   event.preventDefault();
@@ -58,7 +53,7 @@ const linesOf = (region: Element) =>
 // Form announces an error that shows once focus has left its field, with the
 // field's label and without its asterisk; one a submit shows, or one shown while
 // the field has focus, it doesn't.
-export const Announced: Story = {
+export const Announced = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const region = regionOf(canvasElement);
     await expect(region).toHaveAttribute('aria-live', 'polite');
@@ -91,11 +86,11 @@ export const Announced: Story = {
       <Button type="submit">Save</Button>
     </Form>
   ),
-};
+});
 
 // A field that turns invalid after a submit, while focus is elsewhere, is
 // announced again once the user has pressed something.
-export const AfterSubmit: Story = {
+export const AfterSubmit = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const region = regionOf(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
@@ -121,12 +116,12 @@ export const AfterSubmit: Story = {
       <Button type="submit">Save</Button>
     </Form>
   ),
-};
+});
 
 // Without focusInvalid, a submit announces an error already showing before it,
 // and one that arrives later from the server, while the page changes every
 // frame.
-export const WithoutFocusShownOrLate: Story = {
+export const WithoutFocusShownOrLate = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const region = regionOf(canvasElement);
     await userEvent.type(canvas.getByRole('textbox', { name: 'Code' }), 'a');
@@ -168,11 +163,11 @@ export const WithoutFocusShownOrLate: Story = {
       </Form>
     );
   },
-};
+});
 
 // Without focusInvalid, a submit announces one error: the first shown, in page
 // order, and not a server's that arrives after it.
-export const WithoutFocusOnce: Story = {
+export const WithoutFocusOnce = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const region = regionOf(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
@@ -207,7 +202,7 @@ export const WithoutFocusOnce: Story = {
       </Form>
     );
   },
-};
+});
 
 const validation = { isInvalid: true, validationBehavior: 'aria' } as const;
 
@@ -263,7 +258,7 @@ const named: Record<string, ReactNode> = {
   ),
 };
 
-export const WithoutFocusNames: Story = {
+export const WithoutFocusNames = meta.story({
   play: async ({ canvas, canvasElement }) => {
     for (const name of Object.keys(named)) {
       await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
@@ -291,11 +286,11 @@ export const WithoutFocusNames: Story = {
       </>
     );
   },
-};
+});
 
 // With focusInvalid={false} nothing takes focus after a submit, so the first
 // error it shows is announced, and no other before it.
-export const WithoutFocus: Story = {
+export const WithoutFocus = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const region = regionOf(canvasElement);
     const heard: string[][] = [];
@@ -321,4 +316,4 @@ export const WithoutFocus: Story = {
       <Button type="submit">Save</Button>
     </Form>
   ),
-};
+});

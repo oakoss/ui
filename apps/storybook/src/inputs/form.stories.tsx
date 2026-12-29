@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { DateField } from '@oakoss/ui/components/ui/inputs/date-field';
 import {
@@ -18,13 +16,9 @@ import { useState } from 'react';
 import { Form as AriaForm } from 'react-aria-components';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
-const meta = { component: Form, title: 'Inputs/Form' } satisfies Meta<
-  typeof Form
->;
+import preview from '../../.storybook/preview';
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview.meta({ component: Form, title: 'Inputs/Form' });
 
 const preventSubmit = (event: { preventDefault: () => void }) => {
   event.preventDefault();
@@ -42,7 +36,7 @@ const settle = async () => {
   await nextFrame();
 };
 
-export const Layout: Story = {
+export const Layout = meta.story({
   render: () => (
     <Form className="w-96" onSubmit={preventSubmit}>
       <FieldSet>
@@ -58,11 +52,11 @@ export const Layout: Story = {
       </FormActions>
     </Form>
   ),
-};
+});
 
 // Under aria validation the submit goes through, and the first invalid field
 // takes focus with a visible ring, the trigger for a Select.
-export const FocusesFirstInvalid: Story = {
+export const FocusesFirstInvalid = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
     const trigger = canvas.getByRole('button', { name: /Fruit/u });
@@ -81,10 +75,10 @@ export const FocusesFirstInvalid: Story = {
       <Button type="submit">Save</Button>
     </Form>
   ),
-};
+});
 
 // A field off screen scrolls into view with its label as well as its control.
-export const ScrollsIntoView: Story = {
+export const ScrollsIntoView = meta.story({
   play: async ({ canvas, canvasElement }) => {
     window.scrollTo(0, document.body.scrollHeight);
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
@@ -105,11 +99,11 @@ export const ScrollsIntoView: Story = {
       <Button type="submit">Save</Button>
     </Form>
   ),
-};
+});
 
 // A date takes focus at its first empty segment, and a radio group at its
 // checked radio.
-export const FocusTargets: Story = {
+export const FocusTargets = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const [month, day] = canvasElement.querySelectorAll('[role="spinbutton"]');
     if (!month || !day) throw new Error('No segments');
@@ -152,11 +146,11 @@ export const FocusTargets: Story = {
       </Form>
     );
   },
-};
+});
 
 // A hidden, inert or invisible invalid field and another form's are skipped, and a field joined to
 // the form by id counts in document order.
-export const HiddenAndOwned: Story = {
+export const HiddenAndOwned = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
     await waitFor(async () => {
@@ -198,10 +192,10 @@ export const HiddenAndOwned: Story = {
       </Select>
     </div>
   ),
-};
+});
 
 // Neither a Save draft submit nor a form with focusInvalid off moves focus.
-export const NoFocus: Story = {
+export const NoFocus = meta.story({
   play: async ({ canvas }) => {
     for (const name of ['Save draft', 'Save unfocused']) {
       const button = canvas.getByRole('button', { name });
@@ -228,13 +222,13 @@ export const NoFocus: Story = {
       </Form>
     </div>
   ),
-};
+});
 
 const unrelated = { submits: 0 };
 
 // A pending control that didn't submit the form blocks nothing, in Form or in
 // any other form: the submit goes through and is an attempt.
-export const UnrelatedPending: Story = {
+export const UnrelatedPending = meta.story({
   play: async ({ canvas, canvasElement }) => {
     unrelated.submits = 0;
     const [ours, other] = canvasElement.querySelectorAll(
@@ -279,4 +273,4 @@ export const UnrelatedPending: Story = {
       </AriaForm>
     </div>
   ),
-};
+});

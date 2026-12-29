@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Dialog, DialogTitle } from '@oakoss/ui/components/ui/overlays/dialog';
 import {
   HoverCard,
@@ -8,6 +6,7 @@ import {
 import { Link } from 'react-aria-components';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   HoverCardDemo,
   type HoverCardDemoProps,
@@ -22,18 +21,16 @@ import {
   slowTimeout,
 } from './overlay-test';
 
-const meta = {
-  render: (args) => <HoverCardDemo {...args} />,
-  title: 'Overlays/HoverCard',
-} satisfies Meta<HoverCardDemoProps>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview
+  .type<{ args: HoverCardDemoProps }>()
+  .meta({
+    render: (args) => <HoverCardDemo {...args} />,
+    title: 'Overlays/HoverCard',
+  });
 
 // The card is a named dialog 8px below the trigger, on the popover layer, and
 // describes the trigger while open.
-export const Default: Story = {
+export const Default = meta.story({
   args: { defaultOpen: true },
   play: async () => {
     const { box, card, trigger, triggerBox } = await settledCard();
@@ -51,11 +48,11 @@ export const Default: Story = {
     await expect(style.paddingTop).toBe('16px');
     await expect(style.rowGap).toBe('16px');
   },
-};
+});
 
 // Keyboard focus opens the card after the delay; Tab moves into it, and Escape
 // closes it and returns focus to the trigger.
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   play: async () => {
     await userEvent.tab();
     const trigger = screen.getByRole('link', { name: '@ada' });
@@ -71,10 +68,10 @@ export const Keyboard: Story = {
       await expect(trigger).toHaveFocus();
     });
   },
-};
+});
 
 // Hover keeps React Aria's 600ms open and 200ms close delays.
-export const HoverDelays: Story = {
+export const HoverDelays = meta.story({
   play: async () => {
     const trigger = screen.getByRole('link', { name: '@ada' });
     const hovered = await hoverFresh(trigger);
@@ -88,9 +85,9 @@ export const HoverDelays: Story = {
     await expectAfter(left, 200, () => exitStarted(card));
     await leave(trigger, 'dialog');
   },
-};
+});
 
-export const Arrow: Story = {
+export const Arrow = meta.story({
   args: { defaultOpen: true, showArrow: true },
   play: async () => {
     const { box, triggerBox } = await settledCard();
@@ -99,20 +96,20 @@ export const Arrow: Story = {
     if (!(svg instanceof SVGElement)) throw new TypeError('No arrow');
     await expect(getComputedStyle(svg).rotate).toBe('180deg');
   },
-};
+});
 
-export const ZIndexOverride: Story = {
+export const ZIndexOverride = meta.story({
   args: { className: 'z-(--z-toast)', defaultOpen: true },
   play: async () => {
     const { card } = await settledCard();
     await expect(getComputedStyle(card).zIndex).toBe('1350');
   },
-};
+});
 
 // A card open as the dialog opens stays out of the content React Aria makes
 // inert, so its link stays reachable. It placed itself while the dialog
 // scaled in, so a resize moves it to the settled trigger before the capture.
-export const InsideDialog: Story = {
+export const InsideDialog = meta.story({
   parameters: { docsFrame: true },
   play: async () => {
     const card = await screen.findByRole('dialog', { name: 'Grace Hopper' });
@@ -143,10 +140,10 @@ export const InsideDialog: Story = {
       </HoverCardTrigger>
     </Dialog>
   ),
-};
+});
 
 // Windows High Contrast keeps the card's border.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   args: { defaultOpen: true },
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
@@ -157,4 +154,4 @@ export const ForcedColors: Story = {
     await expect(getComputedStyle(card).borderTopWidth).toBe('1px');
   },
   tags: ['forced-colors'],
-};
+});

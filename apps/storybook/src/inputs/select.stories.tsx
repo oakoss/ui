@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import * as Icon from '@oakoss/ui/components/icons';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { FieldLabel } from '@oakoss/ui/components/ui/inputs/field';
@@ -22,6 +20,7 @@ import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 
 import { tokenColor } from '#/helpers/color';
 
+import preview from '../../.storybook/preview';
 import { expectIdle } from '../overlays/overlay-test';
 
 const SingleSelect = Select<object>;
@@ -36,26 +35,22 @@ const fruits = (
   </>
 );
 
-const meta = {
+const meta = preview.meta({
   args: { children: fruits, label: 'Fruit', onChange },
   beforeEach: () => {
     onChange.mockClear();
   },
   component: SingleSelect,
   title: 'Inputs/Select',
-} satisfies Meta<typeof SingleSelect>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // React Aria renders a closed Select's options out of sight to read them, and
 // that copy doesn't watch the trigger as an open popup does.
-export const ClosedIsIdle: Story = {
+export const ClosedIsIdle = meta.story({
   play: async () => {
     await expectIdle();
   },
-};
+});
 
 async function open(trigger: HTMLElement) {
   await userEvent.click(trigger);
@@ -66,7 +61,7 @@ const opened = () => screen.findByRole('listbox');
 
 // The trigger is named by its value and the label; choosing an option shows
 // it in the trigger.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('button', { name: /Fruit/u });
     await expect(trigger).toHaveAttribute('data-slot', 'select-trigger');
@@ -76,9 +71,9 @@ export const Default: Story = {
     await expect(trigger).toHaveTextContent('Apple');
     await expect(onChange).toHaveBeenCalledWith('apple');
   },
-};
+});
 
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('button', { name: /Fruit/u });
     trigger.focus();
@@ -90,7 +85,7 @@ export const Keyboard: Story = {
     await expect(onChange).toHaveBeenCalledOnce();
     await waitFor(() => expect(trigger).toHaveFocus());
   },
-};
+});
 
 const textItems = (
   <>
@@ -102,37 +97,37 @@ const textItems = (
 );
 
 // Typeahead reads an interpolated label as one string.
-export const TypeaheadInterpolated: Story = {
+export const TypeaheadInterpolated = meta.story({
   args: { children: textItems },
   play: async ({ canvas }) => {
     canvas.getByRole('button', { name: /Fruit/u }).focus();
     await userEvent.keyboard('d');
     await expect(onChange).toHaveBeenLastCalledWith('delete');
   },
-};
+});
 
 // A blank textValue falls back to the label for typeahead.
-export const TypeaheadBlankTextValue: Story = {
+export const TypeaheadBlankTextValue = meta.story({
   args: { children: textItems },
   play: async ({ canvas }) => {
     canvas.getByRole('button', { name: /Fruit/u }).focus();
     await userEvent.keyboard('c');
     await expect(onChange).toHaveBeenLastCalledWith('copy');
   },
-};
+});
 
-export const WithDescription: Story = {
+export const WithDescription = meta.story({
   args: { description: 'Picked fresh daily.' },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('button', { name: /Fruit/u }),
     ).toHaveAccessibleDescription('Picked fresh daily.');
   },
-};
+});
 
 // Text inside the trigger joins its name, after the label, before or after a
 // pick; an element is decoration.
-export const Text: Story = {
+export const Text = meta.story({
   args: { description: 'Ships tomorrow.', end: 'incl. tax', start: 'Ship to:' },
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button', { name: /Fruit/u });
@@ -160,9 +155,9 @@ export const Text: Story = {
       </SingleSelect>
     </div>
   ),
-};
+});
 
-export const TextWithAriaLabel: Story = {
+export const TextWithAriaLabel = meta.story({
   args: {
     'aria-label': 'Fruit',
     end: 'incl. tax',
@@ -174,10 +169,10 @@ export const TextWithAriaLabel: Story = {
       'Fruit Ship to Select an item incl. tax',
     );
   },
-};
+});
 
 // The error describes the trigger, and its border turns destructive.
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: { errors: ['Choose a fruit.'], isInvalid: true },
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('button', { name: /Fruit/u });
@@ -187,18 +182,18 @@ export const Invalid: Story = {
       tokenColor('--color-destructive-text'),
     );
   },
-};
+});
 
-export const Required: Story = {
+export const Required = meta.story({
   args: { isRequired: true },
   play: async ({ canvas }) => {
     await expect(canvas.getByText('*')).toBeVisible();
   },
-};
+});
 
 // An option's description describes it in the list but stays out of the
 // trigger, which shows the label alone.
-export const ItemDescription: Story = {
+export const ItemDescription = meta.story({
   args: {
     children: (
       <>
@@ -226,10 +221,10 @@ export const ItemDescription: Story = {
     await expect(trigger).toHaveAccessibleName(/Team/u);
     await expect(trigger).not.toHaveAccessibleName(/Up to 5 seats/u);
   },
-};
+});
 
 // The list is at least the trigger's width, and long options aren't cut off.
-export const ListWidth: Story = {
+export const ListWidth = meta.story({
   args: {
     children: (
       <>
@@ -254,9 +249,9 @@ export const ListWidth: Story = {
     );
     await expect(option.scrollWidth).toBeLessThanOrEqual(option.clientWidth);
   },
-};
+});
 
-export const Sections: Story = {
+export const Sections = meta.story({
   args: {
     children: (
       <>
@@ -282,11 +277,11 @@ export const Sections: Story = {
         .borderTopWidth,
     ).toBe('0px');
   },
-};
+});
 
 // A custom layout still turns the trigger's
 // border destructive when invalid.
-export const InvalidCustomLayout: Story = {
+export const InvalidCustomLayout = meta.story({
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button', { name: /Country/u });
     for (const animation of button.getAnimations()) animation.finish();
@@ -305,11 +300,11 @@ export const InvalidCustomLayout: Story = {
       </SelectContent>
     </SelectRoot>
   ),
-};
+});
 
 // A valid Select inside an invalid group keeps its normal border: the trigger
 // reads its own Select's validation, not any invalid ancestor.
-export const ValidInsideInvalidGroup: Story = {
+export const ValidInsideInvalidGroup = meta.story({
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button', { name: /Which one/u });
     for (const animation of button.getAnimations()) animation.finish();
@@ -326,7 +321,7 @@ export const ValidInsideInvalidGroup: Story = {
       </SingleSelect>
     </RadioGroup>
   ),
-};
+});
 
 type Fruit = { id: string; name: string };
 
@@ -339,7 +334,7 @@ const fruitItems: Fruit[] = [
 
 // Options built from items re-render when outside state they read changes,
 // through dependencies.
-export const Dependencies: Story = {
+export const Dependencies = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Shout' }));
     await userEvent.click(canvas.getByRole('button', { name: /Fruit/u }));
@@ -365,10 +360,10 @@ export const Dependencies: Story = {
       </div>
     );
   },
-};
+});
 
 // The selected option is marked, and the list is a single-select listbox.
-export const Selected: Story = {
+export const Selected = meta.story({
   args: { defaultOpen: true, defaultValue: 'pear' },
   play: async () => {
     const list = await opened();
@@ -380,4 +375,4 @@ export const Selected: Story = {
     // Options leave room at the end for the check, so a label can't run under it.
     await expect(getComputedStyle(pear).paddingInlineEnd).toBe('32px');
   },
-};
+});

@@ -1,7 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { expect, screen, userEvent } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   DrawerDemo,
   type DrawerDemoProps,
@@ -10,29 +9,27 @@ import {
   openedDrawer,
 } from './drawer-demo';
 
-const meta = {
-  args: { defaultOpen: true, rows: 20 },
-  render: (args) => <DrawerDemo {...args} />,
-  title: 'Overlays/Drawer/Heights',
-} satisfies Meta<DrawerDemoProps>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview
+  .type<{ args: DrawerDemoProps }>()
+  .meta({
+    args: { defaultOpen: true, rows: 20 },
+    render: (args) => <DrawerDemo {...args} />,
+    title: 'Overlays/Drawer/Heights',
+  });
 
 // Opens at the first height with the page already dimmed in full.
-export const Opening: Story = {
+export const Opening = meta.story({
   args: { snapPoints: [200] },
   play: async () => {
     const { dialog } = await openedDrawer();
     await expectShown(dialog, 200);
     await expect(getComputedStyle(drawerPart('backdrop')).opacity).toBe('1');
   },
-};
+});
 
 // One snap point is two heights: itself and the whole drawer. Heights count the
 // panel's own padding, here 40px above the dialog.
-export const OneSnapPoint: Story = {
+export const OneSnapPoint = meta.story({
   args: { className: 'pt-10', handleLabel: 'Resize', snapPoints: [200] },
   play: async () => {
     const { dialog } = await openedDrawer();
@@ -43,11 +40,11 @@ export const OneSnapPoint: Story = {
     await userEvent.click(handle);
     await expectShown(dialog, 160);
   },
-};
+});
 
 // The keyboard reaches every height in order, however they're listed, and
 // focus stays on the handle. The page behind doesn't scroll.
-export const KeyboardSteps: Story = {
+export const KeyboardSteps = meta.story({
   args: { defaultOpen: false, snapPoints: ['60%', 150] },
   play: async () => {
     scrollTo({ behavior: 'instant', top: 500 });
@@ -73,11 +70,11 @@ export const KeyboardSteps: Story = {
       <div className="h-1000" />
     </>
   ),
-};
+});
 
 // A snap point taller than the drawer counts as its full height, so the
 // handle doesn't get stuck on it.
-export const TallerThanDrawer: Story = {
+export const TallerThanDrawer = meta.story({
   args: { rows: 3, snapPoints: [150, 5000] },
   play: async () => {
     const { dialog } = await openedDrawer();
@@ -88,11 +85,11 @@ export const TallerThanDrawer: Story = {
       await expectShown(dialog, height);
     }
   },
-};
+});
 
 // Content shorter than every height leaves the handle nothing to change, so
 // it's a button only once the content outgrows one. The page still dims in full.
-export const ShorterThanHeights: Story = {
+export const ShorterThanHeights = meta.story({
   args: { rows: 1, snapPoints: [400] },
   play: async () => {
     await openedDrawer();
@@ -102,10 +99,10 @@ export const ShorterThanHeights: Story = {
     drawerPart('body').style.minHeight = '500px';
     await expect(await screen.findByRole('button', name)).toBeVisible();
   },
-};
+});
 
 // Focus moving to a control below the visible part brings it on screen.
-export const FocusReveals: Story = {
+export const FocusReveals = meta.story({
   args: { rows: 3, snapPoints: [150] },
   play: async () => {
     const { dialog } = await openedDrawer();
@@ -117,4 +114,4 @@ export const FocusReveals: Story = {
     await expect(done).toHaveFocus();
     await expectShown(dialog, full);
   },
-};
+});

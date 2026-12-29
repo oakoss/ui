@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import * as Icon from '@oakoss/ui/components/icons';
 import { FieldLabel } from '@oakoss/ui/components/ui/inputs/field';
 import { Input } from '@oakoss/ui/components/ui/inputs/input';
@@ -16,14 +14,12 @@ import { expect, userEvent } from 'storybook/test';
 import { tokenColor } from '#/helpers/color';
 import { part } from '#/helpers/parts';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   component: InputGroup,
   title: 'Inputs/Input Group',
-} satisfies Meta<typeof InputGroup>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function hide(event: Event) {
   event.stopImmediatePropagation();
@@ -50,17 +46,17 @@ function Website({ isInvalid = false }: { isInvalid?: boolean }) {
 
 // Inside a field the group adds nothing for screen readers; the input keeps
 // the field's name.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('textbox', { name: 'Website' });
     await expect(input.parentElement).toBe(part('input-group'));
     await expect(part('input-group')).toHaveAttribute('role', 'presentation');
   },
   render: () => <Website />,
-};
+});
 
 // A named group is announced; an unnamed one isn't.
-export const Named: Story = {
+export const Named = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('group', { name: 'Search' })).toBeVisible();
   },
@@ -72,11 +68,11 @@ export const Named: Story = {
       <Input aria-label="Query" />
     </InputGroup>
   ),
-};
+});
 
 // The group draws one border and one focus outline around the addons and the
 // input, which drops its own.
-export const FocusRing: Story = {
+export const FocusRing = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('textbox', { name: 'Website' });
     const group = input.parentElement;
@@ -88,11 +84,11 @@ export const FocusRing: Story = {
     await expect(getComputedStyle(input).borderTopWidth).toBe('0px');
   },
   render: () => <Website />,
-};
+});
 
 // Safari on iPhone seems to drop :focus while React Aria still counts the input
 // as focused, and the input drew its own square outline instead of the group's.
-export const FocusRingWithoutFocus: Story = {
+export const FocusRingWithoutFocus = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('textbox', { name: 'Website' });
     const group = input.parentElement;
@@ -110,11 +106,11 @@ export const FocusRingWithoutFocus: Story = {
     await expect(getComputedStyle(input).outlineStyle).toBe('none');
   },
   render: () => <Website />,
-};
+});
 
 // A plain input has :focus but none of React Aria's state, as Command's input
 // has while an arrow key highlights an item.
-export const FocusRingPlainInput: Story = {
+export const FocusRingPlainInput = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('textbox', { name: 'Plain' });
     const group = input.parentElement;
@@ -128,10 +124,10 @@ export const FocusRingPlainInput: Story = {
       <input aria-label="Plain" />
     </InputGroup>
   ),
-};
+});
 
 // A focused addon button shows its own outline, not the group's too.
-export const ButtonFocus: Story = {
+export const ButtonFocus = meta.story({
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button', { name: 'Copy' });
     const group = button.closest<HTMLElement>('[data-slot=input-group]');
@@ -142,10 +138,10 @@ export const ButtonFocus: Story = {
     await expect(getComputedStyle(group).outlineStyle).not.toBe('solid');
   },
   render: () => <Website />,
-};
+});
 
 // Clicking an addon's text focuses the input; clicking its button doesn't.
-export const AddonClick: Story = {
+export const AddonClick = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('textbox', { name: 'Website' });
     await userEvent.click(canvas.getByText('https://'));
@@ -154,10 +150,10 @@ export const AddonClick: Story = {
     await expect(input).not.toHaveFocus();
   },
   render: () => <Website />,
-};
+});
 
 // An onClick that prevents the default stops the addon focusing the input.
-export const AddonClickPrevented: Story = {
+export const AddonClickPrevented = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByText('$'));
     await expect(
@@ -176,10 +172,10 @@ export const AddonClickPrevented: Story = {
       <Input aria-label="Price" />
     </InputGroup>
   ),
-};
+});
 
 // A native control in an addon keeps the focus a click gives it.
-export const AddonSelect: Story = {
+export const AddonSelect = meta.story({
   play: async ({ canvas }) => {
     const currency = canvas.getByRole('combobox', { name: 'Currency' });
     await userEvent.click(currency);
@@ -196,10 +192,10 @@ export const AddonSelect: Story = {
       </InputGroupAddon>
     </InputGroup>
   ),
-};
+});
 
 // Addon buttons are small with no 44px hit area, which would cover the input.
-export const AddonButton: Story = {
+export const AddonButton = meta.story({
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button', { name: 'Copy' });
     await expect(button).toHaveAttribute('data-variant', 'ghost');
@@ -207,10 +203,10 @@ export const AddonButton: Story = {
     await expect(getComputedStyle(button, '::after').minHeight).toBe('0px');
   },
   render: () => <Website />,
-};
+});
 
 // One control height, whatever sits inside: the group is the control.
-export const Sizes: Story = {
+export const Sizes = meta.story({
   play: async ({ canvas }) => {
     const heights = ['sm', 'md', 'lg'].map(
       (size) =>
@@ -233,9 +229,9 @@ export const Sizes: Story = {
       ))}
     </div>
   ),
-};
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
   play: async ({ canvas }) => {
     const group = canvas
       .getByRole('textbox', { name: 'Website' })
@@ -248,10 +244,10 @@ export const Invalid: Story = {
     );
   },
   render: () => <Website isInvalid />,
-};
+});
 
 // The group fades once; the input inside isn't faded a second time.
-export const Disabled: Story = {
+export const Disabled = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('textbox', { name: 'Notes' });
     const group = input.closest<HTMLElement>('[data-slot=input-group]');
@@ -270,11 +266,11 @@ export const Disabled: Story = {
       </InputGroup>
     </TextField>
   ),
-};
+});
 
 // A textarea grows the group, and a block addon sits below it; clicking the
 // addon focuses the textarea.
-export const WithTextarea: Story = {
+export const WithTextarea = meta.story({
   play: async ({ canvas }) => {
     const textarea = canvas.getByRole('textbox', { name: 'Message' });
     const group = textarea.closest<HTMLElement>('[data-slot=input-group]');
@@ -296,10 +292,10 @@ export const WithTextarea: Story = {
       </InputGroup>
     </TextField>
   ),
-};
+});
 
 // The start addon sits at the right right to left.
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   globals: { locale: 'ar-EG' },
   play: async ({ canvas }) => {
     const input = canvas.getByRole('textbox', { name: 'Website' });
@@ -309,10 +305,10 @@ export const RightToLeft: Story = {
     );
   },
   render: () => <Website />,
-};
+});
 
 // The border stays visible in forced colors, matching a native input's.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   play: async ({ canvas }) => {
     const group = canvas
       .getByRole('textbox', { name: 'Website' })
@@ -331,4 +327,4 @@ export const ForcedColors: Story = {
     </div>
   ),
   tags: ['forced-colors'],
-};
+});

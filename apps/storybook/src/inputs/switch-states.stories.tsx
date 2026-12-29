@@ -1,20 +1,16 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Switch } from '@oakoss/ui/components/ui/inputs/switch';
 import { expect, userEvent } from 'storybook/test';
 
 import { computedColor, contrast } from '#/helpers/color';
 import { part } from '#/helpers/parts';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   args: { children: 'Airplane mode' },
   component: Switch,
   title: 'Inputs/Switch/States',
-} satisfies Meta<typeof Switch>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function page() {
   return getComputedStyle(document.body).backgroundColor;
@@ -35,7 +31,7 @@ function style(slot: string) {
 }
 
 // The off track meets 3:1 against the page, so it reads as a control.
-export const Track: Story = {
+export const Track = meta.story({
   play: async () => {
     const fill = style('switch-track').backgroundColor;
     await expect(contrast(fill, page())).toBeGreaterThan(3);
@@ -43,19 +39,19 @@ export const Track: Story = {
     await expect(rect('switch-track').height).toBe(20);
   },
   tags: ['dark'],
-};
+});
 
-export const Small: Story = {
+export const Small = meta.story({
   args: { size: 'sm' },
   play: async () => {
     await expect(rect('switch-track').width).toBe(28);
     await expect(rect('switch-thumb').width).toBe(12);
   },
-};
+});
 
 // On, the thumb travels to the track's far end and stays inside it, in
 // either direction.
-export const Thumb: Story = {
+export const Thumb = meta.story({
   play: async () => {
     const off = rect('switch-thumb');
     await expect(Math.round(off.left - rect('switch-track').left)).toBe(3);
@@ -65,9 +61,9 @@ export const Thumb: Story = {
     const on = rect('switch-thumb');
     await expect(Math.round(track.right - on.right)).toBe(3);
   },
-};
+});
 
-export const ThumbRightToLeft: Story = {
+export const ThumbRightToLeft = meta.story({
   globals: { locale: 'ar-EG' },
   play: async () => {
     await userEvent.click(part('switch'));
@@ -77,44 +73,44 @@ export const ThumbRightToLeft: Story = {
     await expect(Math.round(on.left - track.left)).toBe(3);
     await expect(on.left).toBeGreaterThanOrEqual(track.left);
   },
-};
+});
 
-export const ThumbSmall: Story = {
+export const ThumbSmall = meta.story({
   args: { defaultSelected: true, size: 'sm' },
   play: async () => {
     const track = rect('switch-track');
     await expect(Math.round(track.right - rect('switch-thumb').right)).toBe(3);
   },
-};
+});
 
-export const FocusRing: Story = {
+export const FocusRing = meta.story({
   play: async () => {
     await userEvent.tab();
     await expect(getComputedStyle(part('switch-track')).outlineStyle).toBe(
       'solid',
     );
   },
-};
+});
 
-export const TargetSize: Story = {
+export const TargetSize = meta.story({
   play: async () => {
     const area = getComputedStyle(part('switch-track'), '::after');
     await expect(area.minWidth).toBe('44px');
   },
-};
+});
 
-export const TargetSizeOff: Story = {
+export const TargetSizeOff = meta.story({
   args: { targetSize: false },
   play: async () => {
     const area = getComputedStyle(part('switch-track'), '::after');
     await expect(area.minWidth).not.toBe('44px');
     await expect(rect('switch').height).toBeGreaterThanOrEqual(24);
   },
-};
+});
 
 // Forced colors keep the track outlined and the thumb visible against it,
 // off and on.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
   },
@@ -134,12 +130,12 @@ export const ForcedColors: Story = {
     );
   },
   tags: ['forced-colors'],
-};
+});
 
 // A disabled switch turns its outline and thumb GrayText, as a native
 // disabled control does; forced colors alone would draw them in the page's
 // text color.
-export const ForcedColorsDisabled: Story = {
+export const ForcedColorsDisabled = meta.story({
   args: { isDisabled: true },
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
@@ -150,11 +146,11 @@ export const ForcedColorsDisabled: Story = {
     await expect(style('switch-thumb').backgroundColor).toBe(gray);
   },
   tags: ['forced-colors'],
-};
+});
 
 // On and disabled, the track fills GrayText under a thumb that stands out on
 // it, so it doesn't read as an enabled switch.
-export const ForcedColorsOnDisabled: Story = {
+export const ForcedColorsOnDisabled = meta.story({
   args: { defaultSelected: true, isDisabled: true },
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
@@ -168,4 +164,4 @@ export const ForcedColorsOnDisabled: Story = {
     ).toBeGreaterThan(3);
   },
   tags: ['forced-colors'],
-};
+});

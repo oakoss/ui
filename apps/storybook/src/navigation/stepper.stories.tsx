@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   Stepper,
   type StepperStep,
@@ -8,6 +6,8 @@ import { RouterProvider } from 'react-aria-components';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
+
+import preview from '../../.storybook/preview';
 
 const importSteps: StepperStep[] = [
   { href: '#map', id: 'map', label: 'Map fields' },
@@ -22,15 +22,11 @@ const importSteps: StepperStep[] = [
   { href: '#commit', id: 'commit', label: 'Commit' },
 ];
 
-const meta = {
+const meta = preview.meta({
   args: { 'aria-label': 'Import', currentStep: 'review', steps: importSteps },
   component: Stepper<string>,
   title: 'Navigation/Stepper',
-} satisfies Meta<typeof Stepper<string>>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function item(id: string) {
   const found = [...part('stepper-list').children].find((child) =>
@@ -41,7 +37,7 @@ function item(id: string) {
 }
 
 // Each step says where it stands in words, and only the current one is marked.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('group', { name: 'Import' })).toBeVisible();
     await expect(canvas.getAllByRole('listitem')).toHaveLength(5);
@@ -56,14 +52,14 @@ export const Default: Story = {
     await expect(preview).toHaveAccessibleDescription('412 people found');
     await expect(part('stepper-compact')).not.toBeVisible();
   },
-};
+});
 
 const navigate = fn<(path: string) => void>();
 const onPress = fn<() => void>();
 
 // The current step is never a link, and a step with onPress is a button, or a
 // link that runs it too.
-export const Pressable: Story = {
+export const Pressable = meta.story({
   args: {
     currentStep: 'preview',
     steps: importSteps.map((step) =>
@@ -96,11 +92,11 @@ export const Pressable: Story = {
       <Stepper {...args} />
     </RouterProvider>
   ),
-};
+});
 
 // A step's own status beats the one its place implies, the current step's
 // included, so an import can stop, fail or be reopened part way.
-export const Statuses: Story = {
+export const Statuses = meta.story({
   args: {
     currentStep: 'preview',
     steps: [
@@ -120,9 +116,9 @@ export const Statuses: Story = {
     await expect(item('Commit')).toHaveTextContent('In progress: Commit');
   },
   tags: ['forced-colors'],
-};
+});
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: { orientation: 'vertical' },
   play: async ({ canvasElement }) => {
     await expect(
@@ -138,19 +134,19 @@ export const Vertical: Story = {
       <Stepper {...args} />
     </div>
   ),
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   globals: { locale: 'ar-EG' },
   play: async () => {
     await expect(item('Preview').getBoundingClientRect().right).toBe(
       item('Map').getBoundingClientRect().left,
     );
   },
-};
+});
 
 // Its own width decides, not the screen's: a sidebar can be narrow anywhere.
-export const Narrow: Story = {
+export const Narrow = meta.story({
   args: {
     steps: importSteps.map((step) =>
       step.id === 'review' ? { ...step, status: 'error' } : step,
@@ -168,10 +164,10 @@ export const Narrow: Story = {
       <Stepper {...args} />
     </div>
   ),
-};
+});
 
 // With no current step, only the steps the app calls complete count.
-export const Finished: Story = {
+export const Finished = meta.story({
   args: {
     currentStep: null,
     steps: importSteps.map((step) =>
@@ -191,11 +187,11 @@ export const Finished: Story = {
       <Stepper {...args} />
     </div>
   ),
-};
+});
 
 // Each count of steps lists them from the width it needs, and shows one form
 // at a time. A label too long for its step breaks inside it.
-export const Fits: Story = {
+export const Fits = meta.story({
   play: async ({ canvas }) => {
     const listed = canvas.getAllByRole('group', { name: /list/u });
     for (const group of listed) {
@@ -226,7 +222,7 @@ export const Fits: Story = {
       <Counted className="w-4xl" count={8} form="short" />
     </>
   ),
-};
+});
 
 function Counted({
   className,
@@ -253,7 +249,7 @@ function Counted({
 
 // A parent that shrinks to fit its content would otherwise give it no width,
 // or, given a fixed one, scroll a narrow phone sideways.
-export const InShrinkingParent: Story = {
+export const InShrinkingParent = meta.story({
   play: async ({ canvas }) => {
     const [roomy, narrow] = canvas.getAllByRole('group');
     await expect(roomy?.offsetWidth).toBe(320);
@@ -271,4 +267,4 @@ export const InShrinkingParent: Story = {
       </div>
     </>
   ),
-};
+});

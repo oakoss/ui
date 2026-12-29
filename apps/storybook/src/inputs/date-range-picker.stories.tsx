@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { type CalendarDate, parseDate } from '@internationalized/date';
 import { DateRangePicker } from '@oakoss/ui/components/ui/inputs/date-range-picker';
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
@@ -8,12 +6,14 @@ import { computedColor, tokenColor } from '#/helpers/color';
 import { freezeDate } from '#/helpers/date';
 import { settled } from '#/overlays/overlay-test';
 
+import preview from '../../.storybook/preview';
+
 type Range = { end: CalendarDate; start: CalendarDate };
 
 const DayRangePicker = DateRangePicker<CalendarDate>;
 const onChange = fn<(value: null | Range) => void>();
 
-const meta = {
+const meta = preview.meta({
   args: {
     className: 'w-80',
     defaultValue: {
@@ -29,17 +29,13 @@ const meta = {
   },
   component: DayRangePicker,
   title: 'Inputs/Date Range Picker',
-} satisfies Meta<typeof DayRangePicker>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The two inputs and the trigger, at the end edge, form one group named by
 // the label, and React Aria names each input's segments. Picking two days in
 // the range calendar sets both ends, closes it and puts focus back on the
 // trigger.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const group = canvas.getByRole('group', { name: 'Stay' });
     await expect(group).toHaveAttribute('data-slot', 'input-group');
@@ -66,10 +62,10 @@ export const Default: Story = {
     });
     await waitFor(() => expect(trigger).toHaveFocus());
   },
-};
+});
 
 // Typing moves from the start input's last segment into the end input.
-export const Typing: Story = {
+export const Typing = meta.story({
   args: { defaultValue: undefined },
   play: async ({ canvas }) => {
     await userEvent.click(
@@ -81,10 +77,10 @@ export const Typing: Story = {
       start: parseDate('2026-03-14'),
     });
   },
-};
+});
 
 // Two months sit side by side in a popover that grows to fit them.
-export const TwoMonths: Story = {
+export const TwoMonths = meta.story({
   args: { calendarProps: { visibleMonths: 2 }, defaultOpen: true },
   play: async () => {
     await settled(await screen.findByRole('dialog'));
@@ -93,11 +89,11 @@ export const TwoMonths: Story = {
       .map((grid) => grid.getBoundingClientRect().top);
     await expect(second).toBe(first);
   },
-};
+});
 
 // The form gets each end's ISO date from a hidden input named by startName
 // and endName.
-export const FormValue: Story = {
+export const FormValue = meta.story({
   args: { endName: 'checkOut', startName: 'checkIn' },
   play: async ({ canvasElement }) => {
     const form = canvasElement.querySelector('form');
@@ -111,12 +107,12 @@ export const FormValue: Story = {
       <DayRangePicker {...args} />
     </form>
   ),
-};
+});
 
 const field = { name: 'Stay' };
 
 // Focus in either input outlines the whole field, as in a single picker.
-export const Focus: Story = {
+export const Focus = meta.story({
   play: async ({ canvas }) => {
     const group = canvas.getByRole('group', field);
     await expect(getComputedStyle(group).outlineStyle).toBe('none');
@@ -129,11 +125,11 @@ export const Focus: Story = {
       tokenColor('--ring', group),
     );
   },
-};
+});
 
 // Clicking a text decoration focuses the start input's first segment, and
 // the inputs keep their gap from it.
-export const AddonClick: Story = {
+export const AddonClick = meta.story({
   args: { start: 'From' },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByText('From'));
@@ -145,11 +141,11 @@ export const AddonClick: Story = {
     if (!inputs) throw new Error('No range input');
     await expect(getComputedStyle(inputs).paddingInlineStart).toBe('8px');
   },
-};
+});
 
 // The two inputs scroll together in a narrow field, so the trigger stays
 // inside the border.
-export const Narrow: Story = {
+export const Narrow = meta.story({
   args: { className: 'w-44' },
   play: async ({ canvas }) => {
     const group = canvas.getByRole('group', field);
@@ -166,11 +162,11 @@ export const Narrow: Story = {
     await expect(inputs.scrollLeft).toBeGreaterThan(0);
     await expect(group.getBoundingClientRect().height).toBe(36);
   },
-};
+});
 
 // The border turns to the 3:1 invalid token, and the error joins both
 // inputs' description.
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: { errorMessage: 'Pick a later checkout.', isInvalid: true },
   play: async ({ canvas }) => {
     await expect(
@@ -183,10 +179,10 @@ export const Invalid: Story = {
       );
     }
   },
-};
+});
 
 // A disabled picker disables its trigger and fades like a disabled field.
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { isDisabled: true },
   play: async ({ canvas }) => {
     await expect(
@@ -196,11 +192,11 @@ export const Disabled: Story = {
       getComputedStyle(canvas.getByRole('group', field)).opacity,
     ).toBe('0.5');
   },
-};
+});
 
 // Windows High Contrast keeps a disabled picker at full opacity and paints
 // its decorations GrayText, as a disabled single picker does.
-export const ForcedColorsDisabled: Story = {
+export const ForcedColorsDisabled = meta.story({
   args: { isDisabled: true, start: 'From' },
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
@@ -215,4 +211,4 @@ export const ForcedColorsDisabled: Story = {
     );
   },
   tags: ['forced-colors'],
-};
+});

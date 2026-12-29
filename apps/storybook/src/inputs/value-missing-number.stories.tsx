@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { FieldError, FieldLabel } from '@oakoss/ui/components/ui/inputs/field';
 import { Form } from '@oakoss/ui/components/ui/inputs/form';
@@ -8,11 +6,9 @@ import { NumberField } from '@oakoss/ui/components/ui/inputs/number-field';
 import { useState } from 'react';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
 
-const meta = { title: 'Inputs/Value missing/Number' } satisfies Meta;
+import preview from '../../.storybook/preview';
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview.meta({ title: 'Inputs/Value missing/Number' });
 
 const preventSubmit = (event: { preventDefault: () => void }) => {
   event.preventDefault();
@@ -30,7 +26,7 @@ const fieldsIn = (canvasElement: HTMLElement) => [
 
 // A NumberField is judged on what's typed, as the form submits it, even when a
 // keyboard shortcut submits before a blur or Enter commits the value.
-export const Uncommitted: Story = {
+export const Uncommitted = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const [age, count, rooms] = fieldsIn(canvasElement);
     if (!age || !count || !rooms) throw new Error('No fields');
@@ -62,11 +58,11 @@ export const Uncommitted: Story = {
       <NumberField isRequired label="Rooms" />
     </Form>
   ),
-};
+});
 
 // Once flagged, a NumberField clears as soon as a value commits, from a
 // stepper, an arrow key or the app setting it.
-export const CommitClears: Story = {
+export const CommitClears = meta.story({
   play: async ({ canvas, canvasElement }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
     const [stepped, keyed, set] = fieldsIn(canvasElement);
@@ -106,12 +102,12 @@ export const CommitClears: Story = {
       </Form>
     );
   },
-};
+});
 
 // A keyboard-shortcut submit commits only a field that holds no number, and only
 // on an attempt: a typed number is sent as shown, unclamped, and a draft submit
 // leaves the field as typed.
-export const SubmitKeepsTyped: Story = {
+export const SubmitKeepsTyped = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const form = canvasElement.querySelector('form');
     const draft = canvas.getByRole('button', { name: 'Save draft' });
@@ -174,11 +170,11 @@ export const SubmitKeepsTyped: Story = {
       </Form>
     );
   },
-};
+});
 
 // React Aria's own range check, under commitBehavior="validate", keeps
 // reporting beside the missing-value check, required or not.
-export const Range: Story = {
+export const Range = meta.story({
   play: async ({ canvas, canvasElement }) => {
     for (const name of ['Required', 'Optional']) {
       await userEvent.type(canvas.getByRole('textbox', { name }), '500');
@@ -202,7 +198,7 @@ export const Range: Story = {
       <Button type="submit">Save</Button>
     </Form>
   ),
-};
+});
 
 const onSubmit = fn(preventSubmit);
 
@@ -222,7 +218,7 @@ const quantity = (canvasElement: HTMLElement) => {
 
 // The browser takes "-" for a value, so a shortcut's submit would send an empty
 // one. The field empties, says it's required, and lets a number through.
-export const NativePartial: Story = {
+export const NativePartial = meta.story({
   beforeEach: () => {
     onSubmit.mockClear();
   },
@@ -256,11 +252,11 @@ export const NativePartial: Story = {
       <NumberField label="Tip" name="tip" />
     </Form>
   ),
-};
+});
 
 // An app that holds the value may empty the field a moment later; the error
 // waits for it.
-export const NativePartialHeld: Story = {
+export const NativePartialHeld = meta.story({
   beforeEach: () => {
     onSubmit.mockClear();
   },
@@ -292,11 +288,11 @@ export const NativePartialHeld: Story = {
       </Form>
     );
   },
-};
+});
 
 // An app that puts its own number in place of a partial entry leaves nothing to
 // report, then or once a later submit empties the field.
-export const NativePartialReplaced: Story = {
+export const NativePartialReplaced = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const { form, input } = quantity(canvasElement);
     await userEvent.clear(input);
@@ -332,10 +328,10 @@ export const NativePartialReplaced: Story = {
       </Form>
     );
   },
-};
+});
 
 // A field outside the form it names blocks its submit, as one inside does.
-export const FormOwner: Story = {
+export const FormOwner = meta.story({
   beforeEach: () => {
     onSubmit.mockClear();
   },
@@ -366,4 +362,4 @@ export const FormOwner: Story = {
       />
     </>
   ),
-};
+});

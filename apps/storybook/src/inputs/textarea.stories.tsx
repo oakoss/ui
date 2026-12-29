@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CSSProperties } from 'react';
 
 import { FieldLabel } from '@oakoss/ui/components/ui/inputs/field';
@@ -9,17 +8,15 @@ import { expect, userEvent } from 'storybook/test';
 
 import { tokenColor } from '#/helpers/color';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   args: { label: 'Bio', placeholder: 'A few words about you' },
   component: TextareaField,
   title: 'Inputs/Textarea',
-} satisfies Meta<typeof TextareaField>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const textarea = canvas.getByRole('textbox', { name: 'Bio' });
     await expect(textarea.tagName).toBe('TEXTAREA');
@@ -33,18 +30,18 @@ export const Default: Story = {
     await userEvent.type(textarea, 'Hello{Enter}there');
     await expect(textarea).toHaveValue('Hello\nthere');
   },
-};
+});
 
-export const WithDescription: Story = {
+export const WithDescription = meta.story({
   args: { description: 'Shown on your profile.' },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('textbox', { name: 'Bio' }),
     ).toHaveAccessibleDescription('Shown on your profile.');
   },
-};
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: { errors: ['Keep it under 200 characters.'], isInvalid: true },
   play: async ({ canvas }) => {
     const textarea = canvas.getByRole('textbox', { name: 'Bio' });
@@ -56,16 +53,16 @@ export const Invalid: Story = {
       tokenColor('--color-destructive-text'),
     );
   },
-};
+});
 
 // The asterisk follows React Aria's required state and stays out of the name.
-export const Required: Story = {
+export const Required = meta.story({
   args: { isRequired: true },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('textbox', { name: 'Bio' })).toBeRequired();
     await expect(canvas.getByText('*')).toBeVisible();
   },
-};
+});
 
 const mark: CSSProperties & Record<'--story-mark', string> = {
   '--story-mark': '1',
@@ -73,7 +70,7 @@ const mark: CSSProperties & Record<'--story-mark', string> = {
 
 // A consumer's style merges with the row counts rather than replacing them,
 // and their className wins over a conflicting base class.
-export const StyleMerges: Story = {
+export const StyleMerges = meta.story({
   play: async ({ canvas }) => {
     const textarea = canvas.getByRole('textbox', { name: 'Notes' });
     await expect(textarea.style.getPropertyValue('--story-mark')).toBe('1');
@@ -86,10 +83,10 @@ export const StyleMerges: Story = {
       <Textarea className="px-4" minRows={5} style={mark} />
     </AriaTextField>
   ),
-};
+});
 
 // A consumer's className merges onto the root, not the textarea.
-export const ClassNameOverride: Story = {
+export const ClassNameOverride = meta.story({
   args: { className: 'gap-8' },
   play: async ({ canvas }) => {
     const root = canvas
@@ -98,18 +95,18 @@ export const ClassNameOverride: Story = {
     await expect(root).toHaveClass('gap-8');
     await expect(root).not.toHaveClass('gap-2');
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { isDisabled: true },
   play: async ({ canvas }) => {
     const textarea = canvas.getByRole('textbox', { name: 'Bio' });
     await expect(textarea).toBeDisabled();
     await expect(getComputedStyle(textarea).opacity).toBe('0.5');
   },
-};
+});
 
-export const FocusRing: Story = {
+export const FocusRing = meta.story({
   play: async ({ canvas }) => {
     const textarea = canvas.getByRole('textbox', { name: 'Bio' });
     await userEvent.click(textarea);
@@ -117,10 +114,10 @@ export const FocusRing: Story = {
     await expect(style.outlineStyle).toBe('solid');
     await expect(style.outlineOffset).toBe('2px');
   },
-};
+});
 
 // Children replace the layout, as with TextField.
-export const CustomLayout: Story = {
+export const CustomLayout = meta.story({
   args: { children: undefined, label: undefined, placeholder: undefined },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('textbox', { name: 'Notes' })).toBeVisible();
@@ -131,21 +128,21 @@ export const CustomLayout: Story = {
       <Textarea minRows={2} />
     </TextareaField>
   ),
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   args: { label: 'نبذة', placeholder: 'بضع كلمات عنك' },
   globals: { locale: 'ar-EG' },
   play: async ({ canvas }) => {
     const textarea = canvas.getByRole('textbox', { name: 'نبذة' });
     await expect(getComputedStyle(textarea).direction).toBe('rtl');
   },
-};
+});
 
 // The utilities behind these values appear only in packages/ui, so this fails
 // if Tailwind stops scanning the package. Keep their class names out of
 // stories.
-export const CssCheck: Story = {
+export const CssCheck = meta.story({
   play: async ({ canvas }) => {
     const style = getComputedStyle(
       canvas.getByRole('textbox', { name: 'Bio' }),
@@ -153,10 +150,10 @@ export const CssCheck: Story = {
     await expect(style.fieldSizing).toBe('content');
     await expect(style.minHeight).toBe('76px');
   },
-};
+});
 
 // The border stays visible in forced colors, where it identifies the control.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   play: async ({ canvas }) => {
     const textarea = canvas.getByRole('textbox', { name: 'Bio' });
     const native = canvas.getByRole('textbox', { name: 'Native' });
@@ -175,7 +172,7 @@ export const ForcedColors: Story = {
     </div>
   ),
   tags: ['forced-colors'],
-};
+});
 
 function borderColor(element: HTMLElement): string {
   for (const animation of element.getAnimations()) animation.finish();

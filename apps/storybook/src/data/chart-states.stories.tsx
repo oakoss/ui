@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   ChartContainer,
   ChartPlot,
@@ -11,6 +9,7 @@ import { expect, userEvent, waitFor } from 'storybook/test';
 import { tabReal } from '#/helpers/keyboard';
 import { part } from '#/helpers/parts';
 
+import preview from '../../.storybook/preview';
 import {
   emptyVisitorsChart,
   visitorsBarsChart,
@@ -18,7 +17,7 @@ import {
   visitorsConfig,
 } from './chart-demo';
 
-const meta = {
+const meta = preview.meta({
   args: {
     children: <ChartPlot definition={visitorsChart} status="loading" />,
     config: visitorsConfig,
@@ -27,15 +26,11 @@ const meta = {
   },
   component: ChartContainer,
   title: 'Data/Chart/States',
-} satisfies Meta<typeof ChartContainer>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // A skeleton the plot's size, busy, with text a screen reader reads; the
 // caption stays.
-export const Loading: Story = {
+export const Loading = meta.story({
   args: {
     children: (
       <ChartPlot aspectRatio={2} definition={visitorsChart} status="loading" />
@@ -52,10 +47,10 @@ export const Loading: Story = {
       'Visitors by month',
     );
   },
-};
+});
 
 // A plot given its size keeps it in every state.
-export const Sized: Story = {
+export const Sized = meta.story({
   args: {
     children: (
       <ChartPlot
@@ -70,10 +65,10 @@ export const Sized: Story = {
     const { height, width } = part('chart-plot').getBoundingClientRect();
     await expect([width, height]).toEqual([300, 200]);
   },
-};
+});
 
 // An alert in place of the plot.
-export const Failed: Story = {
+export const Failed = meta.story({
   args: {
     children: (
       <>
@@ -92,10 +87,10 @@ export const Failed: Story = {
     await expect(second).toHaveTextContent('Visitors couldn’t load');
     await expect(part('chart-plot')).not.toHaveAttribute('aria-busy');
   },
-};
+});
 
 // A plot the app knows is empty says so in place of the plot.
-export const EmptyStatus: Story = {
+export const EmptyStatus = meta.story({
   args: {
     children: (
       <ChartPlot
@@ -109,10 +104,10 @@ export const EmptyStatus: Story = {
     await expect(part('chart-plot')).toHaveTextContent('No visitors yet');
     await expect(canvas.queryByRole('img')).toBeNull();
   },
-};
+});
 
 // The labels and fallback replace the default text.
-export const Fallback: Story = {
+export const Fallback = meta.story({
   args: {
     children: (
       <>
@@ -134,11 +129,11 @@ export const Fallback: Story = {
     await expect(canvas.getByRole('button', { name: 'Retry' })).toBeVisible();
     await expect(canvas.queryByRole('alert')).toBeNull();
   },
-};
+});
 
 // A plot with no rows keeps its axes and says so over them, even with no
 // series in the config to call hidden.
-export const Empty: Story = {
+export const Empty = meta.story({
   args: { children: <ChartPlot definition={emptyVisitorsChart} />, config: {} },
   play: async ({ canvas }) => {
     await waitFor(() =>
@@ -146,9 +141,9 @@ export const Empty: Story = {
     );
     await expect(canvas.getByRole('img')).toBeInTheDocument();
   },
-};
+});
 
-export const EmptyLabel: Story = {
+export const EmptyLabel = meta.story({
   args: {
     children: (
       <ChartPlot definition={emptyVisitorsChart} emptyLabel="No visitors yet" />
@@ -159,11 +154,11 @@ export const EmptyLabel: Story = {
       expect(part('chart-empty')).toHaveTextContent('No visitors yet'),
     );
   },
-};
+});
 
 // Hiding every series says so, not that there's no data, and the legend
 // stays usable to bring one back.
-export const AllHidden: Story = {
+export const AllHidden = meta.story({
   args: {
     children: (
       <>
@@ -193,4 +188,4 @@ export const AllHidden: Story = {
       expect(document.querySelector('[data-slot=chart-empty]')).toBeNull(),
     );
   },
-};
+});

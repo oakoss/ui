@@ -1,22 +1,18 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { TextField } from '@oakoss/ui/components/ui/inputs/text-field';
 import { TextFieldContext } from 'react-aria-components';
 import { expect, userEvent } from 'storybook/test';
 
 import { tokenColor } from '#/helpers/color';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   args: { label: 'Email', placeholder: 'you@example.com' },
   component: TextField,
   title: 'Inputs/Text Field',
-} satisfies Meta<typeof TextField>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('textbox', { name: 'Email' });
     await expect(input.closest('[data-slot=text-field]')).not.toBeNull();
@@ -27,20 +23,20 @@ export const Default: Story = {
     await userEvent.type(input, 'hello@oakoss.dev');
     await expect(input).toHaveValue('hello@oakoss.dev');
   },
-};
+});
 
-export const WithDescription: Story = {
+export const WithDescription = meta.story({
   args: { description: 'We never share your address.' },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('textbox', { name: 'Email' }),
     ).toHaveAccessibleDescription('We never share your address.');
   },
-};
+});
 
 // Inputs share Button's control heights, so a small input sits beside a
 // small button.
-export const Sizes: Story = {
+export const Sizes = meta.story({
   play: async ({ canvas }) => {
     const heights = ['Small', 'Medium', 'Large'].map(
       (name) =>
@@ -55,12 +51,12 @@ export const Sizes: Story = {
       <TextField label="Large" size="lg" />
     </div>
   ),
-};
+});
 
 // The utilities behind these values appear only in packages/ui, so this fails
 // if Tailwind stops scanning the package. Keep their class names out of
 // stories, comments included.
-export const CssCheck: Story = {
+export const CssCheck = meta.story({
   play: async ({ canvas }) => {
     const style = getComputedStyle(
       canvas.getByRole('textbox', { name: 'Email' }),
@@ -68,11 +64,11 @@ export const CssCheck: Story = {
     await expect(style.backgroundColor).toBe(tokenColor('--color-field'));
     await expect(style.fontSize).toBe('14px');
   },
-};
+});
 
 // The border identifies the control, so it uses the 3:1 tokens: `input` at
 // rest, `destructive-text` when invalid.
-export const Borders: Story = {
+export const Borders = meta.story({
   play: async ({ canvas }) => {
     const valid = canvas.getByRole('textbox', { name: 'Email' });
     const invalid = canvas.getByRole('textbox', { name: 'Work email' });
@@ -87,11 +83,11 @@ export const Borders: Story = {
       <TextField isInvalid label="Work email" />
     </div>
   ),
-};
+});
 
 // A single field's description and error sit below the input, unlike a
 // group's.
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: {
     description: 'We never share your address.',
     errorMessage: 'Enter a valid email.',
@@ -111,29 +107,29 @@ export const Invalid: Story = {
       ),
     ).toEqual(['field-label', 'input', 'field-description', 'field-error']);
   },
-};
+});
 
 // errorMessage as a function resolves through FieldError's render-prop
 // children.
-export const InvalidWithFunctionMessage: Story = {
+export const InvalidWithFunctionMessage = meta.story({
   args: { errorMessage: () => 'Computed error.', isInvalid: true },
   play: async ({ canvas }) => {
     await expect(canvas.getByText('Computed error.')).toBeVisible();
   },
-};
+});
 
-export const Errors: Story = {
+export const Errors = meta.story({
   args: { errors: ['Enter a valid email.'], isInvalid: true },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('textbox', { name: 'Email' }),
     ).toHaveAccessibleDescription('Enter a valid email.');
   },
-};
+});
 
 // Values that render nothing (`''`, `show && 'Email'`) count as absent: no
 // empty label or description for the input to point at.
-export const EmptyLabelAndDescription: Story = {
+export const EmptyLabelAndDescription = meta.story({
   args: { 'aria-label': 'Search', description: '', label: false },
   play: async ({ canvasElement }) => {
     for (const slot of ['field-label', 'field-description']) {
@@ -142,9 +138,9 @@ export const EmptyLabelAndDescription: Story = {
       ).toBeNull();
     }
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { isDisabled: true },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('textbox', { name: 'Email' })).toBeDisabled();
@@ -152,22 +148,22 @@ export const Disabled: Story = {
       '0.5',
     );
   },
-};
+});
 
 // The asterisk is visual: React Aria already exposes the field as required,
 // so it stays out of the accessible name.
-export const Required: Story = {
+export const Required = meta.story({
   args: { isRequired: true },
   play: async ({ canvas }) => {
     const input = canvas.getByRole('textbox', { name: 'Email' });
     await expect(input).toBeRequired();
     await expect(canvas.getByText('*')).toBeVisible();
   },
-};
+});
 
 // Required through context, as a parent can set it: the asterisk follows
 // React Aria's merged state, not only the props passed to TextField.
-export const RequiredFromContext: Story = {
+export const RequiredFromContext = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('textbox', { name: 'Email' })).toBeRequired();
     await expect(canvas.getByText('*')).toBeVisible();
@@ -177,9 +173,9 @@ export const RequiredFromContext: Story = {
       <TextField label="Email" />
     </TextFieldContext>
   ),
-};
+});
 
-export const NoLabel: Story = {
+export const NoLabel = meta.story({
   args: { 'aria-label': 'Search', label: undefined },
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole('textbox', { name: 'Search' })).toBeVisible();
@@ -187,10 +183,10 @@ export const NoLabel: Story = {
       canvasElement.querySelector('[data-slot=field-label]'),
     ).toBeNull();
   },
-};
+});
 
 // A consumer's className merges onto the root, not the input.
-export const ClassNameOverride: Story = {
+export const ClassNameOverride = meta.story({
   args: { className: 'gap-8' },
   play: async ({ canvas }) => {
     const root = canvas
@@ -199,9 +195,9 @@ export const ClassNameOverride: Story = {
     await expect(root).toHaveClass('gap-8');
     await expect(root).not.toHaveClass('gap-2');
   },
-};
+});
 
-export const RenderPropClassName: Story = {
+export const RenderPropClassName = meta.story({
   args: { className: () => 'gap-8' },
   play: async ({ canvas }) => {
     const root = canvas
@@ -210,9 +206,9 @@ export const RenderPropClassName: Story = {
     await expect(root).toHaveClass('gap-8');
     await expect(root).not.toHaveClass('gap-2');
   },
-};
+});
 
-export const FocusRing: Story = {
+export const FocusRing = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('textbox', { name: 'Email' });
     await userEvent.click(input);
@@ -220,9 +216,9 @@ export const FocusRing: Story = {
     await expect(style.outlineStyle).toBe('solid');
     await expect(style.outlineWidth).toBe('3px');
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   args: {
     description: 'سنرسل لك رسالة تأكيد',
     label: 'البريد الإلكتروني',
@@ -233,7 +229,7 @@ export const RightToLeft: Story = {
     const input = canvas.getByRole('textbox', { name: 'البريد الإلكتروني' });
     await expect(getComputedStyle(input).direction).toBe('rtl');
   },
-};
+});
 
 // Skip the color transition so the read is the settled border.
 function borderColor(element: HTMLElement): string {

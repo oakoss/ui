@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { IconResolverContext } from '@oakoss/ui/components/icon-placeholder';
 import * as icons from '@oakoss/ui/components/icons';
 import { expect } from 'storybook/test';
+
+import preview from '../../.storybook/preview';
 
 function IconGallery() {
   return (
@@ -17,17 +17,13 @@ function IconGallery() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   component: IconGallery,
   title: 'Foundations/Icons',
-} satisfies Meta<typeof IconGallery>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The preview's resolver renders Lucide, keeping each icon's props.
-export const Gallery: Story = {
+export const Gallery = meta.story({
   play: async ({ canvasElement }) => {
     const items = [...canvasElement.querySelectorAll('li')];
     await expect(items).toHaveLength(Object.keys(icons).length);
@@ -37,10 +33,10 @@ export const Gallery: Story = {
     );
     await expect(unresolved).toEqual([]);
   },
-};
+});
 
 // What an install sees if shadcn didn't swap the icons: a hidden square.
-export const Fallback: Story = {
+export const Fallback = meta.story({
   decorators: [
     (Story) => (
       <IconResolverContext value={undefined}>
@@ -59,4 +55,4 @@ export const Fallback: Story = {
     );
     await expect(wrong).toEqual([]);
   },
-};
+});

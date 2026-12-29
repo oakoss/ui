@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
   Dialog,
@@ -13,6 +11,7 @@ import { expect, screen, userEvent, waitFor } from 'storybook/test';
 
 import { phoneViewport } from '#/helpers/viewport';
 
+import preview from '../../.storybook/preview';
 import {
   closed,
   Demo,
@@ -24,18 +23,13 @@ import {
 } from './dialog-demo';
 import { settled } from './overlay-test';
 
-const meta = {
-  render: (args) => <Demo {...args} />,
-  title: 'Overlays/Dialog',
-} satisfies Meta<DemoProps>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview
+  .type<{ args: DemoProps }>()
+  .meta({ render: (args) => <Demo {...args} />, title: 'Overlays/Dialog' });
 
 // React Aria links the description only for alert dialogs (see AlertRole), so
 // a long dialog isn't read out in full on open.
-export const Default: Story = {
+export const Default = meta.story({
   play: async () => {
     const dialog = await openDialog();
     await expect(
@@ -47,9 +41,9 @@ export const Default: Story = {
       'dialog-close',
     );
   },
-};
+});
 
-export const EscapeClosesAndRestoresFocus: Story = {
+export const EscapeClosesAndRestoresFocus = meta.story({
   play: async () => {
     await openDialog();
     await userEvent.keyboard('{Escape}');
@@ -60,9 +54,9 @@ export const EscapeClosesAndRestoresFocus: Story = {
       ).toHaveFocus();
     });
   },
-};
+});
 
-export const FocusContained: Story = {
+export const FocusContained = meta.story({
   play: async ({ canvasElement }) => {
     const dialog = await openDialog();
     await waitFor(async () => {
@@ -78,9 +72,9 @@ export const FocusContained: Story = {
       canvasElement.closest('[inert], [aria-hidden=true]'),
     ).not.toBeNull();
   },
-};
+});
 
-export const CloseButtons: Story = {
+export const CloseButtons = meta.story({
   play: async () => {
     await openDialog();
     await userEvent.click(screen.getByRole('button', { name: 'Close' }));
@@ -89,17 +83,17 @@ export const CloseButtons: Story = {
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     await closed();
   },
-};
+});
 
-export const OutsideClickDismisses: Story = {
+export const OutsideClickDismisses = meta.story({
   play: async () => {
     const { overlay } = dialogParts(await openDialog());
     await userEvent.click(overlay, { skipHover: true });
     await closed();
   },
-};
+});
 
-export const NotDismissable: Story = {
+export const NotDismissable = meta.story({
   args: { isDismissable: false },
   play: async () => {
     const { overlay } = dialogParts(await openDialog());
@@ -108,25 +102,25 @@ export const NotDismissable: Story = {
     await userEvent.keyboard('{Escape}');
     await closed();
   },
-};
+});
 
-export const CloseLabel: Story = {
+export const CloseLabel = meta.story({
   args: { closeLabel: 'Fermer' },
   play: async () => {
     await openDialog();
     await visible(screen.getByRole('button', { name: 'Fermer' }));
   },
-};
+});
 
-export const WithoutCloseButton: Story = {
+export const WithoutCloseButton = meta.story({
   args: { showCloseButton: false },
   play: async () => {
     await openDialog();
     await expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
   },
-};
+});
 
-export const FooterCloseButton: Story = {
+export const FooterCloseButton = meta.story({
   parameters: { docsFrame: true },
   play: async () => {
     const dialog = await screen.findByRole('dialog');
@@ -147,12 +141,12 @@ export const FooterCloseButton: Story = {
       </Dialog>
     </DialogTrigger>
   ),
-};
+});
 
 // On a phone the buttons fill the footer, side by side while they fit and
 // stacked when they don't, always in the order focus reaches them. A label too
 // long for the footer wraps inside its button.
-export const FooterOnPhone: Story = {
+export const FooterOnPhone = meta.story({
   globals: phoneViewport,
   parameters: { docsFrame: true },
   play: async () => {
@@ -182,9 +176,9 @@ export const FooterOnPhone: Story = {
     await expect(longest?.height).toBeGreaterThan(first?.height ?? 0);
   },
   render: () => <Demo defaultOpen />,
-};
+});
 
-export const AlertRole: Story = {
+export const AlertRole = meta.story({
   args: { role: 'alertdialog' },
   play: async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Open editor' }));
@@ -192,11 +186,11 @@ export const AlertRole: Story = {
       await screen.findByRole('alertdialog', { name: 'Edit profile' }),
     ).toHaveAccessibleDescription('Changes save when you press Save.');
   },
-};
+});
 
 // Controlled through isOpen and onOpenChange, without a trigger to fall back
 // on for a name.
-export const Controlled: Story = {
+export const Controlled = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Open' }));
     await visible(await screen.findByRole('dialog', { name: 'Controlled' }));
@@ -216,11 +210,11 @@ export const Controlled: Story = {
       </>
     );
   },
-};
+});
 
 // A dialog with no title takes its name from aria-label, on the dialog element
 // rather than the overlay.
-export const LabelWithoutTitle: Story = {
+export const LabelWithoutTitle = meta.story({
   parameters: { docsFrame: true },
   play: async () => {
     const dialog = await screen.findByRole('dialog', { name: 'Settings' });
@@ -231,10 +225,10 @@ export const LabelWithoutTitle: Story = {
       <p>Choose your preferences.</p>
     </Dialog>
   ),
-};
+});
 
 // Ids from elements outside the dialog name and describe it.
-export const LabelledByAndDescribedBy: Story = {
+export const LabelledByAndDescribedBy = meta.story({
   parameters: { docsFrame: true },
   play: async () => {
     const dialog = await screen.findByRole('dialog');
@@ -254,4 +248,4 @@ export const LabelledByAndDescribedBy: Story = {
       </Dialog>
     </>
   ),
-};
+});

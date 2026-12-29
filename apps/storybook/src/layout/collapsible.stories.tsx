@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { buttonStyles } from '@oakoss/ui/components/ui/inputs/button';
 import { Input } from '@oakoss/ui/components/ui/inputs/input';
 import {
@@ -11,7 +9,9 @@ import { expect, userEvent } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   component: Collapsible,
   render: (args) => (
     <Collapsible {...args} className="w-80">
@@ -24,11 +24,7 @@ const meta = {
     </Collapsible>
   ),
   title: 'Layout/Collapsible',
-} satisfies Meta<typeof Collapsible>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 async function settle() {
   await Promise.all(
@@ -37,7 +33,7 @@ async function settle() {
 }
 
 // The trigger takes any look and opens the panel, which animates its height.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('button', { name: 'Order details' });
     await expect(getComputedStyle(trigger).borderTopWidth).toBe('1px');
@@ -58,11 +54,11 @@ export const Default: Story = {
     await settle();
     await expect(canvas.getByText('Ships in two days.')).toBeVisible();
   },
-};
+});
 
 // Once open, the panel stops clipping, so a control at its edge shows its
 // whole focus outline, however it was focused.
-export const ContentFocus: Story = {
+export const ContentFocus = meta.story({
   args: { defaultExpanded: true },
   play: async ({ canvas }) => {
     const field = canvas.getByRole('textbox', { name: 'Order number' });
@@ -80,26 +76,26 @@ export const ContentFocus: Story = {
       </CollapsibleContent>
     </Collapsible>
   ),
-};
+});
 
-export const ContentClassName: Story = {
+export const ContentClassName = meta.story({
   play: async () => {
     await expect(part('collapsible-content')).toHaveClass('italic');
   },
-  render: ContentFocus.render,
-};
+  render: ContentFocus.input.render,
+});
 
 // Closed, the panel takes no space and is hidden until found.
-export const Closed: Story = {
+export const Closed = meta.story({
   play: async () => {
     const panel = part('collapsible-content');
     await expect(panel).toHaveAttribute('hidden', 'until-found');
     await expect(panel.getBoundingClientRect().height).toBe(0);
   },
-};
+});
 
 // Without a look of its own, the trigger still shows the focus outline.
-export const FocusRing: Story = {
+export const FocusRing = meta.story({
   play: async ({ canvas }) => {
     await userEvent.tab();
     await expect(
@@ -113,4 +109,4 @@ export const FocusRing: Story = {
       <CollapsibleContent>Hidden text.</CollapsibleContent>
     </Collapsible>
   ),
-};
+});

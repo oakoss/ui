@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   Avatar,
   AvatarBadge,
@@ -12,16 +10,15 @@ import { expect, waitFor } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
 
+import preview from '../../.storybook/preview';
 import { AvatarDemo, type AvatarDemoProps, broken, photo } from './avatar-demo';
 
-const meta = {
-  render: (args) => <AvatarDemo {...args} />,
-  title: 'Data/Avatar/Layout',
-} satisfies Meta<AvatarDemoProps>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview
+  .type<{ args: AvatarDemoProps }>()
+  .meta({
+    render: (args) => <AvatarDemo {...args} />,
+    title: 'Data/Avatar/Layout',
+  });
 
 function badged(args: AvatarDemoProps) {
   return (
@@ -32,7 +29,7 @@ function badged(args: AvatarDemoProps) {
 }
 
 // The badge sits on the avatar's end edge, at the bottom.
-export const Badge: Story = {
+export const Badge = meta.story({
   play: async () => {
     const avatar = part('avatar').getBoundingClientRect();
     const badge = part('avatar-badge').getBoundingClientRect();
@@ -41,9 +38,9 @@ export const Badge: Story = {
     await expect(badge.width).toBe(10);
   },
   render: badged,
-};
+});
 
-export const BadgeRightToLeft: Story = {
+export const BadgeRightToLeft = meta.story({
   globals: { locale: 'ar-EG' },
   play: async () => {
     const avatar = part('avatar').getBoundingClientRect();
@@ -51,11 +48,11 @@ export const BadgeRightToLeft: Story = {
     await expect(Math.round(badge.left)).toBe(Math.round(avatar.left));
   },
   render: badged,
-};
+});
 
 // A group is a named group of overlapping avatars, and its count matches
 // their size.
-export const Group: Story = {
+export const Group = meta.story({
   play: async ({ canvas }) => {
     const group = canvas.getByRole('group', { name: 'Editors' });
     const [first, second] = group.querySelectorAll('[data-slot=avatar]');
@@ -74,11 +71,11 @@ export const Group: Story = {
       <AvatarGroupCount>+3</AvatarGroupCount>
     </AvatarGroup>
   ),
-};
+});
 
 // A loaded image hides only its own avatar's initials, in either direction
 // when one avatar sits inside another.
-export const Nested: Story = {
+export const Nested = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const images = [
       ...canvasElement.querySelectorAll<HTMLElement>(
@@ -123,11 +120,11 @@ export const Nested: Story = {
       </Avatar>
     </div>
   ),
-};
+});
 
 // Forced colors turn the fallback's fill into the page color; the border
 // overlay keeps the circle visible.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   play: async () => {
     await expect(matchMedia('(forced-colors: active)').matches).toBe(true);
     const ring = getComputedStyle(part('avatar'), '::after');
@@ -135,4 +132,4 @@ export const ForcedColors: Story = {
     await expect(ring.borderTopColor).not.toBe('rgba(0, 0, 0, 0)');
   },
   tags: ['forced-colors'],
-};
+});

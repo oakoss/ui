@@ -1,16 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Separator } from '@oakoss/ui/components/ui/layout/separator';
 import { SeparatorContext } from 'react-aria-components';
 import { expect } from 'storybook/test';
 
-const meta = { component: Separator, title: 'Layout/Separator' } satisfies Meta<
-  typeof Separator
->;
+import preview from '../../.storybook/preview';
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview.meta({ component: Separator, title: 'Layout/Separator' });
 
 function separator() {
   const element = document.querySelector('[data-slot=separator]');
@@ -20,7 +14,7 @@ function separator() {
 
 // One line high, the border color, and as wide as a centering flex column,
 // where a block's automatic width would collapse to nothing.
-export const Horizontal: Story = {
+export const Horizontal = meta.story({
   play: async ({ canvas }) => {
     const element = canvas.getByRole('separator');
     await expect(element.tagName).toBe('HR');
@@ -37,11 +31,11 @@ export const Horizontal: Story = {
     </div>
   ),
   tags: ['dark'],
-};
+});
 
 // React Aria leaves aria-orientation off a horizontal separator, so the line
 // must not depend on it.
-export const HorizontalDiv: Story = {
+export const HorizontalDiv = meta.story({
   args: { elementType: 'div' },
   play: async ({ canvas }) => {
     const element = canvas.getByRole('separator');
@@ -50,10 +44,10 @@ export const HorizontalDiv: Story = {
     await expect(element).toHaveAttribute('data-orientation', 'horizontal');
     await expect(element.getBoundingClientRect().height).toBe(1);
   },
-};
+});
 
 // A vertical separator stretches to its row and draws only its start edge.
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: { orientation: 'vertical' },
   play: async ({ canvas }) => {
     const element = canvas.getByRole('separator');
@@ -72,10 +66,10 @@ export const Vertical: Story = {
       Source
     </div>
   ),
-};
+});
 
 // The orientation a container provides applies when the prop is unset.
-export const ContextOrientation: Story = {
+export const ContextOrientation = meta.story({
   play: async ({ canvas }) => {
     const element = canvas.getByRole('separator');
     await expect(element).toHaveAttribute('aria-orientation', 'vertical');
@@ -91,10 +85,10 @@ export const ContextOrientation: Story = {
       </div>
     </SeparatorContext>
   ),
-};
+});
 
 // A consumer's class wins over the base class it conflicts with.
-export const ClassName: Story = {
+export const ClassName = meta.story({
   args: { className: 'w-1/2' },
   play: async () => {
     await expect(separator().getBoundingClientRect().width).toBe(100);
@@ -104,11 +98,11 @@ export const ClassName: Story = {
       <Separator {...args} />
     </div>
   ),
-};
+});
 
 // Forced colors repaint a border, so both lines stay visible; a div, unlike
 // an <hr>, has no border of its own.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   play: async () => {
     await expect(matchMedia('(forced-colors: active)').matches).toBe(true);
     const [horizontal, vertical] = document.querySelectorAll(
@@ -135,4 +129,4 @@ export const ForcedColors: Story = {
     </div>
   ),
   tags: ['forced-colors'],
-};
+});

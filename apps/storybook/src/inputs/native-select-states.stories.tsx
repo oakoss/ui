@@ -1,11 +1,11 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   NativeSelect,
   NativeSelectOption,
 } from '@oakoss/ui/components/ui/inputs/native-select';
 import { Form } from 'react-aria-components';
 import { expect, userEvent } from 'storybook/test';
+
+import preview from '../../.storybook/preview';
 
 const fruits = (
   <>
@@ -15,15 +15,11 @@ const fruits = (
   </>
 );
 
-const meta = {
+const meta = preview.meta({
   args: { children: fruits, label: 'Fruit' },
   component: NativeSelect,
   title: 'Inputs/NativeSelect/States',
-} satisfies Meta<typeof NativeSelect>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function fieldOf(element: HTMLElement) {
   const field = element.closest<HTMLElement>('[data-slot=native-select-field]');
@@ -33,7 +29,7 @@ function fieldOf(element: HTMLElement) {
 
 // A caller's id, aria-describedby and className reach the select and field;
 // the caller's description comes first.
-export const CallerProps: Story = {
+export const CallerProps = meta.story({
   args: {
     'aria-describedby': 'hint',
     className: 'w-40',
@@ -59,21 +55,21 @@ export const CallerProps: Story = {
       <NativeSelect {...args} />
     </div>
   ),
-};
+});
 
 // isInvalid with no message adds nothing to the description: there's no error
 // element to point at.
-export const InvalidWithoutMessage: Story = {
+export const InvalidWithoutMessage = meta.story({
   args: { isInvalid: true },
   play: async ({ canvas }) => {
     const select = canvas.getByRole('combobox', { name: 'Fruit' });
     await expect(select).toHaveAttribute('aria-invalid', 'true');
     await expect(select).not.toHaveAttribute('aria-describedby');
   },
-};
+});
 
 // A React Aria Form's validationErrors reach the select by its name.
-export const FormErrors: Story = {
+export const FormErrors = meta.story({
   args: { name: 'fruit' },
   play: async ({ canvas }) => {
     const select = canvas.getByRole('combobox', { name: 'Fruit' });
@@ -85,10 +81,10 @@ export const FormErrors: Story = {
       <NativeSelect {...args} />
     </Form>
   ),
-};
+});
 
 // An errorMessage render function receives the Form's errors.
-export const FormErrorRenderFunction: Story = {
+export const FormErrorRenderFunction = meta.story({
   args: {
     errorMessage: ({ validationErrors }) => validationErrors.join(' '),
     name: 'fruit',
@@ -103,10 +99,10 @@ export const FormErrorRenderFunction: Story = {
       <NativeSelect {...args} />
     </Form>
   ),
-};
+});
 
 // Choosing an option clears the Form's error, as on React Aria's own fields.
-export const FormErrorClears: Story = {
+export const FormErrorClears = meta.story({
   args: { name: 'fruit' },
   play: async ({ canvas }) => {
     const select = canvas.getByRole('combobox', { name: 'Fruit' });
@@ -120,10 +116,10 @@ export const FormErrorClears: Story = {
       <NativeSelect {...args} />
     </Form>
   ),
-};
+});
 
 // An empty Form error is no error, so nothing points at a missing message.
-export const FormEmptyError: Story = {
+export const FormEmptyError = meta.story({
   args: { name: 'fruit' },
   play: async ({ canvas }) => {
     const select = canvas.getByRole('combobox', { name: 'Fruit' });
@@ -135,20 +131,20 @@ export const FormEmptyError: Story = {
       <NativeSelect {...args} />
     </Form>
   ),
-};
+});
 
 // Errors that are only whitespace, from the caller or a Form, show nothing,
 // so nothing points at the empty error.
-export const BlankErrors: Story = {
+export const BlankErrors = meta.story({
   args: { errors: ['', '  '], isInvalid: true },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('combobox', { name: 'Fruit' }),
     ).not.toHaveAttribute('aria-describedby');
   },
-};
+});
 
-export const FormBlankArrayError: Story = {
+export const FormBlankArrayError = meta.story({
   args: { name: 'fruit' },
   play: async ({ canvas }) => {
     const select = canvas.getByRole('combobox', { name: 'Fruit' });
@@ -160,10 +156,10 @@ export const FormBlankArrayError: Story = {
       <NativeSelect {...args} />
     </Form>
   ),
-};
+});
 
 // A disabled field dims its label and the chevron with the select.
-export const DisabledLook: Story = {
+export const DisabledLook = meta.story({
   args: { disabled: true },
   play: async ({ canvas }) => {
     const select = canvas.getByRole('combobox', { name: 'Fruit' });
@@ -176,20 +172,20 @@ export const DisabledLook: Story = {
     if (!chevron) throw new Error('No chevron');
     await expect(getComputedStyle(chevron).opacity).toBe('0.3');
   },
-};
+});
 
 // A list box grows to show its options instead of the control height.
-export const MultipleHeight: Story = {
+export const MultipleHeight = meta.story({
   args: { multiple: true },
   play: async ({ canvas }) => {
     const list = canvas.getByRole('listbox', { name: 'Fruit' });
     await expect(list.getBoundingClientRect().height).toBeGreaterThan(40);
   },
-};
+});
 
 // In Windows High Contrast a disabled select keeps the system's disabled
 // color without our fade, and focus still draws an outline.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   play: async ({ canvas }) => {
     await expect(
       getComputedStyle(canvas.getByRole('combobox', { name: 'Disabled' }))
@@ -209,4 +205,4 @@ export const ForcedColors: Story = {
     </div>
   ),
   tags: ['forced-colors'],
-};
+});

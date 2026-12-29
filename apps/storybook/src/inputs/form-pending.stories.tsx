@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { Form } from '@oakoss/ui/components/ui/inputs/form';
 import { TextField } from '@oakoss/ui/components/ui/inputs/text-field';
@@ -9,13 +7,9 @@ import {
 } from '@oakoss/ui/components/ui/overlays/popover';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 
-const meta = { component: Form, title: 'Inputs/Form/Pending' } satisfies Meta<
-  typeof Form
->;
+import preview from '../../.storybook/preview';
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview.meta({ component: Form, title: 'Inputs/Form/Pending' });
 
 const nextFrame = () =>
   new Promise((resolve) => {
@@ -25,7 +19,7 @@ const nextFrame = () =>
 const mounted = { submits: 0 };
 
 // A form that mounts pending blocks a submit from the start.
-export const MountsPending: Story = {
+export const MountsPending = meta.story({
   play: async ({ canvas }) => {
     mounted.submits = 0;
     await userEvent.click(canvas.getByRole('textbox', { name: 'Name' }));
@@ -45,7 +39,7 @@ export const MountsPending: Story = {
       <Button type="submit">Save</Button>
     </Form>
   ),
-};
+});
 
 const overlay: { finish?: () => void; innerSubmits: number } = {
   innerSubmits: 0,
@@ -54,7 +48,7 @@ const overlay: { finish?: () => void; innerSubmits: number } = {
 // While a form's action runs, the forms in an overlay opened from inside it
 // stay their own: a plain form's submit Button and a nested Form are idle, and
 // the nested Form submits.
-export const OverlayFormsStayTheirOwn: Story = {
+export const OverlayFormsStayTheirOwn = meta.story({
   parameters: { docsFrame: true },
   play: async ({ canvasElement }) => {
     overlay.innerSubmits = 0;
@@ -105,4 +99,4 @@ export const OverlayFormsStayTheirOwn: Story = {
       <Button type="submit">Save outer</Button>
     </Form>
   ),
-};
+});

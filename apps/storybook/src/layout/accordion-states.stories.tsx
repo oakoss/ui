@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   Accordion,
   AccordionContent,
@@ -16,7 +14,9 @@ import { expect, userEvent } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   args: { className: 'w-96' },
   component: Accordion,
   render: (args) => (
@@ -28,14 +28,10 @@ const meta = {
     </Accordion>
   ),
   title: 'Layout/Accordion/States',
-} satisfies Meta<typeof Accordion>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // Links in the content are underlined, so they don't rely on color.
-export const ContentLinks: Story = {
+export const ContentLinks = meta.story({
   args: { defaultExpandedKeys: ['shipping'] },
   play: async ({ canvas }) => {
     await expect(
@@ -53,11 +49,11 @@ export const ContentLinks: Story = {
       </AccordionItem>
     </Accordion>
   ),
-};
+});
 
 // A Collapsible inside a section opens on its own, without joining the
 // accordion and closing the section it sits in.
-export const NestedCollapsible: Story = {
+export const NestedCollapsible = meta.story({
   args: { defaultExpandedKeys: ['shipping'] },
   play: async ({ canvas }) => {
     const more = canvas.getByRole('button', { name: 'More detail' });
@@ -80,11 +76,11 @@ export const NestedCollapsible: Story = {
       </AccordionItem>
     </Accordion>
   ),
-};
+});
 
 // Hovered, a trigger underlines its label. Ends hovered so axe checks that
 // state.
-export const Hover: Story = {
+export const Hover = meta.story({
   play: async () => {
     const trigger = part('accordion-trigger');
     trigger.dataset.hovered = 'true';
@@ -92,9 +88,9 @@ export const Hover: Story = {
       'underline',
     );
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('button', { name: 'Shipping' });
     await expect(trigger).toBeDisabled();
@@ -108,10 +104,10 @@ export const Disabled: Story = {
       </AccordionItem>
     </Accordion>
   ),
-};
+});
 
 // Every part takes a consumer's className; the panel's can be a function.
-export const ClassNames: Story = {
+export const ClassNames = meta.story({
   play: async () => {
     await expect(part('accordion')).toHaveClass('w-96');
     await expect(part('accordion-item')).toHaveClass('px-2');
@@ -132,11 +128,11 @@ export const ClassNames: Story = {
       </AccordionItem>
     </Accordion>
   ),
-};
+});
 
 // Forced colors draw the chevron in the trigger's text color, not a fixed
 // gray.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   // In High Contrast the user's system colors set contrast, and axe's rule
   // misreads the forced colors.
   parameters: {
@@ -153,4 +149,4 @@ export const ForcedColors: Story = {
     );
   },
   tags: ['forced-colors'],
-};
+});

@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   Dialog,
   DialogDescription,
@@ -10,6 +8,7 @@ import { expect, screen } from 'storybook/test';
 
 import { tokenColor } from '#/helpers/color';
 
+import preview from '../../.storybook/preview';
 import {
   closePosition,
   Demo,
@@ -18,19 +17,17 @@ import {
 } from './dialog-demo';
 import { inState, settled } from './overlay-test';
 
-const meta = {
-  args: { defaultOpen: true },
-  render: (args) => <Demo {...args} />,
-  title: 'Overlays/Dialog/Layout',
-} satisfies Meta<DemoProps>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview
+  .type<{ args: DemoProps }>()
+  .meta({
+    args: { defaultOpen: true },
+    render: (args) => <Demo {...args} />,
+    title: 'Overlays/Dialog/Layout',
+  });
 
 // Open on render so axe checks the dialog in every theme. The panel and
 // overlay fade on React Aria's entering and exiting states.
-export const Open: Story = {
+export const Open = meta.story({
   play: async () => {
     const dialog = await screen.findByRole('dialog');
     const { content, overlay } = dialogParts(dialog);
@@ -45,11 +42,11 @@ export const Open: Story = {
     const close = closePosition(dialog);
     await expect(close).toMatchObject({ left: false, right: true, top: true });
   },
-};
+});
 
 // The panel enters from, and exits toward, transparent at 95%, and the
 // overlay fades with it.
-export const Motion: Story = {
+export const Motion = meta.story({
   play: async () => {
     const { content, overlay } = dialogParts(await screen.findByRole('dialog'));
     await settled(content);
@@ -60,19 +57,19 @@ export const Motion: Story = {
       await expect(backdrop.opacity).toBe('0');
     }
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   globals: { locale: 'ar-EG' },
   play: async () => {
     const close = closePosition(await screen.findByRole('dialog'));
     await expect(close).toMatchObject({ left: true, right: false, top: true });
   },
-};
+});
 
 // A dialog taller than the viewport scrolls inside the panel, so its title and
 // actions stay reachable while React Aria locks the page's scroll.
-export const TallContent: Story = {
+export const TallContent = meta.story({
   play: async () => {
     const dialog = await screen.findByRole('dialog', { name: 'Terms' });
     const done = screen.getByRole('button', { name: 'Done' });
@@ -93,11 +90,11 @@ export const TallContent: Story = {
       <DialogFooter closeLabel="Done" showCloseButton />
     </Dialog>
   ),
-};
+});
 
 // A link in the description is underlined, even nested in other text, so it
 // doesn't rely on color.
-export const DescriptionLinks: Story = {
+export const DescriptionLinks = meta.story({
   play: async () => {
     await screen.findByRole('dialog', { name: 'Delete project' });
     for (const name of ['Learn more', 'backups']) {
@@ -118,31 +115,31 @@ export const DescriptionLinks: Story = {
       </DialogDescription>
     </Dialog>
   ),
-};
+});
 
-export const ClassName: Story = {
+export const ClassName = meta.story({
   args: { className: 'p-2' },
   play: async () => {
     const { content } = dialogParts(await screen.findByRole('dialog'));
     await expect(getComputedStyle(content).paddingTop).toBe('8px');
   },
-};
+});
 
 // The utilities behind these values appear only in packages/ui, so this fails
 // if Tailwind stops scanning the package. Keep their class names out of
 // stories, comments included.
-export const CssCheck: Story = {
+export const CssCheck = meta.story({
   play: async () => {
     const { content } = dialogParts(await screen.findByRole('dialog'));
     const style = getComputedStyle(content);
     await expect(style.backgroundColor).toBe(tokenColor('--color-popover'));
     await expect(style.overflowY).toBe('auto');
   },
-};
+});
 
 // Windows High Contrast drops the shadow and ring, so the edge is a transparent
 // border it repaints in a system color.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
   },
@@ -154,7 +151,7 @@ export const ForcedColors: Story = {
     await expect(style.borderTopColor).not.toBe('rgba(0, 0, 0, 0)');
   },
   tags: ['forced-colors'],
-};
+});
 
 function motion(element: HTMLElement) {
   const { opacity, scale } = getComputedStyle(element);

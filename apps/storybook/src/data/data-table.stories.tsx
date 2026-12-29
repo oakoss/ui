@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { linkColumn } from '@oakoss/ui/components/ui/data/data-table/data-table-cells';
 import { RouterProvider } from 'react-aria-components';
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
@@ -7,6 +5,7 @@ import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 import { clickReal } from '#/helpers/pointer';
 import { phoneViewport } from '#/helpers/viewport';
 
+import preview from '../../.storybook/preview';
 import {
   bodyRows,
   pageLabel,
@@ -19,14 +18,10 @@ import {
 
 const navigate = fn<(path: string) => void>();
 
-const meta = {
+const meta = preview.meta({
   component: PaymentsTable,
   title: 'Data/Data Table',
-} satisfies Meta<typeof PaymentsTable>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function sortButton(canvas: ReturnType<typeof within>, name: string) {
   const header = canvas.getByRole('columnheader', {
@@ -37,7 +32,7 @@ function sortButton(canvas: ReturnType<typeof within>, name: string) {
 
 // Columns outside a group span the group row with one header, at its foot,
 // so no header cell is empty; sorting works from the spanned header.
-export const GroupedHeaders: Story = {
+export const GroupedHeaders = meta.story({
   args: {
     columns: [
       ...paymentColumns.slice(0, 2),
@@ -72,11 +67,11 @@ export const GroupedHeaders: Story = {
     await userEvent.click(button);
     await expect(amount).toHaveAttribute('aria-sort', 'ascending');
   },
-};
+});
 
 // The first page of ten, each row headed by its payment. Row counts place
 // the page in the whole result: 25 rows plus the header row.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const table = canvas.getByRole('table', { name: 'Payments' });
     await expect(bodyRows(canvas)).toHaveLength(10);
@@ -89,10 +84,10 @@ export const Default: Story = {
     ).toBeVisible();
     await expect(canvas.getByText('Page 1 of 3')).toBeVisible();
   },
-};
+});
 
 // A table that shows every row has no counts to give.
-export const AllRowsShown: Story = {
+export const AllRowsShown = meta.story({
   args: { defaultState: { pagination: { pageIndex: 0, pageSize: 50 } } },
   play: async ({ canvas }) => {
     await expect(bodyRows(canvas)).toHaveLength(25);
@@ -101,20 +96,20 @@ export const AllRowsShown: Story = {
     );
     await expect(bodyRows(canvas)[0]).not.toHaveAttribute('aria-rowindex');
   },
-};
+});
 
 // Page two's rows continue the count from page one.
-export const RowIndexOnLaterPages: Story = {
+export const RowIndexOnLaterPages = meta.story({
   args: { defaultState: { pagination: { pageIndex: 1, pageSize: 10 } } },
   play: async ({ canvas }) => {
     await expect(bodyRows(canvas)[0]).toHaveAttribute('aria-rowindex', '12');
     await expect(bodyRows(canvas)[1]).toHaveAttribute('aria-rowindex', '13');
     await expect(rowHeaders(canvas)[0]).toBe('PAY-011');
   },
-};
+});
 
 // A negative page, from a bad link or app state, steps up to the first.
-export const NegativePage: Story = {
+export const NegativePage = meta.story({
   args: { defaultState: { pagination: { pageIndex: -1, pageSize: 10 } } },
   play: async ({ canvas }) => {
     await waitFor(() =>
@@ -122,10 +117,10 @@ export const NegativePage: Story = {
     );
     await expect(rowHeaders(canvas)[0]).toBe('PAY-001');
   },
-};
+});
 
 // A header press sorts ascending, then descending, then clears.
-export const SortCycle: Story = {
+export const SortCycle = meta.story({
   play: async ({ canvas }) => {
     const { button, header } = sortButton(canvas, 'Amount');
     await userEvent.click(button);
@@ -138,11 +133,11 @@ export const SortCycle: Story = {
     await expect(header).not.toHaveAttribute('aria-sort');
     await expect(rowHeaders(canvas)[0]).toBe('PAY-001');
   },
-};
+});
 
 // Shift adds a column to the order. Only the first carries aria-sort, which
 // ARIA allows on one header; each shows its place in the order.
-export const MultiSort: Story = {
+export const MultiSort = meta.story({
   play: async ({ canvas }) => {
     const status = sortButton(canvas, 'Status');
     const amount = sortButton(canvas, 'Amount');
@@ -160,9 +155,9 @@ export const MultiSort: Story = {
       'PAY-024',
     ]);
   },
-};
+});
 
-export const MultiSorted: Story = {
+export const MultiSorted = meta.story({
   args: {
     defaultState: {
       sorting: [
@@ -179,21 +174,21 @@ export const MultiSorted: Story = {
       'PAY-024',
     ]);
   },
-};
+});
 
 // A new order starts at its first page, where its top rows are.
-export const SortShowsFirstPage: Story = {
+export const SortShowsFirstPage = meta.story({
   args: { defaultState: { pagination: { pageIndex: 2, pageSize: 10 } } },
   play: async ({ canvas }) => {
     await expect(canvas.getByText('Page 3 of 3')).toBeVisible();
     await userEvent.click(sortButton(canvas, 'Amount').button);
     await expect(canvas.getByText('Page 1 of 3')).toBeVisible();
   },
-};
+});
 
 // Sorting, paging and selecting change the table without moving focus, so a
 // polite status region says what changed.
-export const Announcements: Story = {
+export const Announcements = meta.story({
   play: async ({ canvas }) => {
     const status = canvas.getByRole('status');
     await expect(status).toBeEmptyDOMElement();
@@ -211,7 +206,7 @@ export const Announcements: Story = {
     await userEvent.click(amount);
     await waitFor(() => expect(status).toHaveTextContent('Sorting cleared'));
   },
-};
+});
 
 function columnHeaders(canvas: ReturnType<typeof within>) {
   return canvas
@@ -221,7 +216,7 @@ function columnHeaders(canvas: ReturnType<typeof within>) {
 
 // The menu lists the data columns, not selection or actions, and stays open
 // so several can change at once.
-export const HideColumns: Story = {
+export const HideColumns = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Columns' }));
     const menu = await screen.findByRole('menu');
@@ -245,12 +240,12 @@ export const HideColumns: Story = {
       within(menu).getByRole('menuitemcheckbox', { name: 'Email' }),
     ).toHaveAttribute('aria-checked', 'false');
   },
-};
+});
 
 const nonBreakingSpace = '\u{A0}';
 
 // Numbers, currency and dates follow the app's locale.
-export const LocaleFormats: Story = {
+export const LocaleFormats = meta.story({
   globals: { locale: 'de-DE' },
   play: async ({ canvas }) => {
     const [row] = bodyRows(canvas);
@@ -259,11 +254,11 @@ export const LocaleFormats: Story = {
     await expect(texts).toContain(`100,00${nonBreakingSpace}$`);
     await expect(texts).toContain('10.01.2026');
   },
-};
+});
 
 // A bare day keeps its day in every time zone, rather than shifting to the
 // day before west of UTC.
-export const BareDay: Story = {
+export const BareDay = meta.story({
   args: {
     data: payments.map((payment) => ({ ...payment, createdAt: '2026-03-01' })),
   },
@@ -272,11 +267,11 @@ export const BareDay: Story = {
     const time = within(row ?? document.body).getByText('Mar 1, 2026');
     await expect(time).toHaveAttribute('datetime', '2026-03-01');
   },
-};
+});
 
 // Decimal columns that arrive as strings format as numbers; an empty string
 // stays empty rather than reading as zero.
-export const NumericStrings: Story = {
+export const NumericStrings = meta.story({
   args: {
     data: payments.map((payment, index) => ({
       ...payment,
@@ -291,11 +286,11 @@ export const NumericStrings: Story = {
     ).toBeVisible();
     await expect(second).not.toHaveTextContent('$');
   },
-};
+});
 
 // Presets sort by the value they show: amounts sent as strings by number,
 // dates by instant whatever their offset.
-export const SortsShownValues: Story = {
+export const SortsShownValues = meta.story({
   args: {
     data: [
       ['-3', '2025-12-31T20:00:00-05:00'],
@@ -332,10 +327,10 @@ export const SortsShownValues: Story = {
       'PAY-001',
     ]);
   },
-};
+});
 
 // Amounts align to the end of their column, under their header.
-export const NumbersAlignEnd: Story = {
+export const NumbersAlignEnd = meta.story({
   play: async ({ canvas }) => {
     const header = canvas.getByRole('columnheader', { name: /Amount/u });
     const [row] = bodyRows(canvas);
@@ -343,15 +338,15 @@ export const NumbersAlignEnd: Story = {
     await expect(getComputedStyle(header).textAlign).toBe('end');
     await expect(getComputedStyle(amount).textAlign).toBe('end');
   },
-};
+});
 
 // The actions column has a name for screen readers but no visible header.
-export const ActionsHeader: Story = {
+export const ActionsHeader = meta.story({
   play: async ({ canvas }) => {
     const header = canvas.getByRole('columnheader', { name: 'Actions' });
     await expect(within(header).getByText('Actions')).toHaveClass('sr-only');
   },
-};
+});
 
 const linkedColumns = [
   ...paymentColumns.slice(0, 1),
@@ -364,7 +359,7 @@ const linkedColumns = [
 
 // A link in each row's header cell stretches over the row, so a click
 // anywhere opens it, while the row's own controls keep their clicks.
-export const RowLink: Story = {
+export const RowLink = meta.story({
   args: { columns: linkedColumns },
   decorators: [
     (Story) => (
@@ -389,14 +384,14 @@ export const RowLink: Story = {
     await expect(cells.getByRole('checkbox')).toBeChecked();
     await expect(navigate).not.toHaveBeenCalled();
   },
-};
+});
 
 function step(canvas: ReturnType<typeof within>, name: string) {
   return canvas.getByRole('button', { name });
 }
 
 // Page buttons step through the result and disable at its ends.
-export const Steps: Story = {
+export const Steps = meta.story({
   play: async ({ canvas }) => {
     await expect(step(canvas, 'First page')).toBeDisabled();
     await expect(step(canvas, 'Previous page')).toBeDisabled();
@@ -410,10 +405,10 @@ export const Steps: Story = {
     await userEvent.click(step(canvas, 'First page'));
     await expect(rowHeaders(canvas)[0]).toBe('PAY-001');
   },
-};
+});
 
 // A larger page keeps the reader's top row on screen.
-export const PageSize: Story = {
+export const PageSize = meta.story({
   args: { defaultState: { pagination: { pageIndex: 1, pageSize: 10 } } },
   play: async ({ canvas }) => {
     const size = canvas.getByRole('button', { name: /Rows per page/u });
@@ -425,18 +420,18 @@ export const PageSize: Story = {
     await expect(rowHeaders(canvas)).toContain('PAY-011');
     await expect(pageLabel(canvas)).toHaveTextContent('Page 1 of 2');
   },
-};
+});
 
-export const LargerPageSize: Story = {
+export const LargerPageSize = meta.story({
   args: { defaultState: { pagination: { pageIndex: 0, pageSize: 20 } } },
   play: async ({ canvas }) => {
     await expect(bodyRows(canvas)).toHaveLength(20);
     await expect(pageLabel(canvas)).toHaveTextContent('Page 1 of 2');
   },
-};
+});
 
 // A linked row on a later page opens the table on that page, marked.
-export const LinkedRowOnLaterPage: Story = {
+export const LinkedRowOnLaterPage = meta.story({
   args: { linkedRowId: 'PAY-015' },
   parameters: { docsFrame: true },
   play: async ({ canvas }) => {
@@ -451,20 +446,20 @@ export const LinkedRowOnLaterPage: Story = {
     await waitFor(() => expect(head).toHaveFocus());
     await expect(head.matches(':focus-visible')).toBe(true);
   },
-};
+});
 
 // The pager's arrows point the reading direction's way.
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   globals: { locale: 'ar-EG' },
   play: async ({ canvas }) => {
     const icon = step(canvas, 'Next page').querySelector('svg');
     await expect(getComputedStyle(icon ?? document.body).rotate).toBe('180deg');
   },
-};
+});
 
 // On a phone the pager drops first and last, keeping one step each way, and a
 // column as narrow as its heading still lines the two up.
-export const Phone: Story = {
+export const Phone = meta.story({
   globals: phoneViewport,
   play: async ({ canvas }) => {
     const names = canvas
@@ -481,7 +476,7 @@ export const Phone: Story = {
     const gap = textStart(heading) - textStart(cell);
     await expect(Math.abs(gap)).toBeLessThan(2);
   },
-};
+});
 
 function textStart(element: HTMLElement) {
   const range = document.createRange();

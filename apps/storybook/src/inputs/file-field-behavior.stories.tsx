@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { StringsProvider } from '@oakoss/ui/components/strings-provider';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
@@ -12,12 +10,13 @@ import { Form } from '@oakoss/ui/components/ui/inputs/form';
 import { Input } from '@oakoss/ui/components/ui/inputs/input';
 import { useState } from 'react';
 import { DropZone, Text, useDrag } from 'react-aria-components';
-import { expect, fn, userEvent, waitFor } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, type within } from 'storybook/test';
 
 import { announced, clearAnnouncer, wait } from '#/helpers/announcer';
 import { part } from '#/helpers/parts';
 import { clickReal } from '#/helpers/pointer';
 
+import preview from '../../.storybook/preview';
 import { names, shows } from '../foundations/strings-names';
 import {
   broken,
@@ -28,7 +27,7 @@ import {
   tree,
 } from './file-field-demo';
 
-const meta = {
+const meta = preview.meta({
   args: {
     className: 'max-w-md',
     label: 'Photos',
@@ -38,13 +37,9 @@ const meta = {
   beforeEach: () => clearAnnouncer,
   component: FileField,
   title: 'Inputs/File Field/Behavior',
-} satisfies Meta<typeof FileField>;
+});
 
-export default meta;
-
-type Canvas = Parameters<NonNullable<Story['play']>>[0]['canvas'];
-
-type Story = StoryObj<typeof meta>;
+type Canvas = ReturnType<typeof within>;
 
 function Draggable() {
   const { dragProps } = useDrag({ getItems: () => [{ 'text/plain': 'Bell' }] });
@@ -58,7 +53,7 @@ function Draggable() {
 function rows(canvas: Canvas) {
   return canvas
     .queryAllByRole('listitem')
-    .map((row) => row.querySelector('.font-medium')?.textContent);
+    .map((row: HTMLElement) => row.querySelector('.font-medium')?.textContent);
 }
 
 // The names of the files the story's form would send.
@@ -78,7 +73,7 @@ function sentSizes() {
     .map((value) => (value instanceof File ? value.size : value));
 }
 
-const inForm: Story['render'] = (args) => (
+const inForm = (args: FileFieldProps) => (
   <Form
     onSubmit={(event) => event.preventDefault()}
     validationBehavior={args.validationBehavior ?? 'aria'}
@@ -91,7 +86,7 @@ const inForm: Story['render'] = (args) => (
   </Form>
 );
 
-export const One: Story = {
+export const One = meta.story({
   play: async ({ args, canvas }) => {
     pickFiles(tree);
     await waitFor(() => expect(rows(canvas)).toEqual(['bell-family.ged']));
@@ -101,10 +96,10 @@ export const One: Story = {
     await expect(sent()).toEqual(['thomas-bell.png']);
   },
   render: inForm,
-};
+});
 
 // Files from the picker, a drop and a paste add up, in the list and the form.
-export const Several: Story = {
+export const Several = meta.story({
   args: { allowsMultiple: true },
   play: async ({ canvas }) => {
     pickFiles(tree);
@@ -133,9 +128,9 @@ export const Several: Story = {
     );
   },
   render: inForm,
-};
+});
 
-export const Refused: Story = {
+export const Refused = meta.story({
   args: {
     acceptedFileTypes: ['image/*'],
     allowsMultiple: true,
@@ -178,10 +173,10 @@ export const Refused: Story = {
       expect(canvas.queryByText(/larger than/u)).not.toBeInTheDocument(),
     );
   },
-};
+});
 
 // Focus goes to the next file's button, then the one before, then the field's.
-export const Removing: Story = {
+export const Removing = meta.story({
   args: { allowsMultiple: true, defaultValue: [photo, broken, tree] },
   play: async ({ canvas }) => {
     const remove = (name: string) =>
@@ -211,18 +206,18 @@ export const Removing: Story = {
     await waitFor(() => expect(rows(canvas)).toEqual(['thomas-bell.png']));
   },
   render: inForm,
-};
+});
 
-export const LabelFocusesButton: Story = {
+export const LabelFocusesButton = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByText('Photos'));
     await expect(
       canvas.getByRole('button', { name: 'Photos Choose file' }),
     ).toHaveFocus();
   },
-};
+});
 
-const missing: Story['play'] = async ({ canvas }) => {
+const missing = async ({ canvas }: { canvas: Canvas }) => {
   const button = canvas.getByRole('button', { name: 'Photos Choose file' });
   await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(canvas.getByText('Choose a file.')).toBeVisible());
@@ -234,21 +229,21 @@ const missing: Story['play'] = async ({ canvas }) => {
   );
 };
 
-export const RequiredByForm: Story = {
+export const RequiredByForm = meta.story({
   args: { isRequired: true },
   play: missing,
   render: inForm,
-};
+});
 
-export const RequiredByBrowser: Story = {
+export const RequiredByBrowser = meta.story({
   args: { isRequired: true, validationBehavior: 'native' },
   play: missing,
   render: inForm,
-};
+});
 
 // A real click, since the browser empties file inputs after the reset event,
 // once React has already rendered.
-export const ResetWithForm: Story = {
+export const ResetWithForm = meta.story({
   args: { allowsMultiple: true, defaultValue: [tree] },
   play: async ({ canvas }) => {
     pickFiles(photo);
@@ -264,10 +259,10 @@ export const ResetWithForm: Story = {
       <Button type="reset">Reset</Button>
     </Form>
   ),
-};
+});
 
 // A corrected scan often keeps its name, so names can't tell files apart.
-export const SameName: Story = {
+export const SameName = meta.story({
   args: { defaultValue: [photo] },
   play: async ({ canvas }) => {
     await expect(canvas.getByText('Too blurry.')).toBeVisible();
@@ -288,7 +283,7 @@ export const SameName: Story = {
       <Button type="reset">Reset</Button>
     </Form>
   ),
-};
+});
 
 function Refusing(props: FileFieldProps) {
   const [errors, setErrors] = useState({});
@@ -308,7 +303,7 @@ function Refusing(props: FileFieldProps) {
 }
 
 // Two choices in a row still leave room for the server's answer.
-export const ServerErrorAfterTwoPicks: Story = {
+export const ServerErrorAfterTwoPicks = meta.story({
   play: async ({ canvas }) => {
     pickFiles(tree);
     await waitFor(() => expect(rows(canvas)).toEqual(['bell-family.ged']));
@@ -318,10 +313,10 @@ export const ServerErrorAfterTwoPicks: Story = {
     await waitFor(() => expect(canvas.getByText('Too blurry.')).toBeVisible());
   },
   render: (args) => <Refusing {...args} />,
-};
+});
 
 // A reset clears what was refused, and asks for nothing yet.
-export const ResetWhenRequired: Story = {
+export const ResetWhenRequired = meta.story({
   args: {
     acceptedFileTypes: ['image/*'],
     isRequired: true,
@@ -345,11 +340,11 @@ export const ResetWhenRequired: Story = {
     await expect(canvas.queryByText('Choose a file.')).not.toBeInTheDocument();
   },
   render: inForm,
-};
+});
 
 // An app that keeps its value has turned the file down, so it doesn't come
 // back with the next one, and a reset leaves the form with the app's files.
-export const TurnedDown: Story = {
+export const TurnedDown = meta.story({
   args: { allowsMultiple: true, value: [tree] },
   play: async ({ args, canvas }) => {
     pickFiles(broken);
@@ -363,10 +358,10 @@ export const TurnedDown: Story = {
     await expect(sent()).toEqual(['bell-family.ged']);
   },
   render: inForm,
-};
+});
 
 // A keyboard drag visits each target it could drop on, and carries no files.
-export const KeyboardDrag: Story = {
+export const KeyboardDrag = meta.story({
   // A drag left going swallows the next story's clicks. It takes keys from
   // the frame after it starts.
   beforeEach: () => async () => {
@@ -394,10 +389,10 @@ export const KeyboardDrag: Story = {
       </DropZone>
     </>
   ),
-};
+});
 
 // An app's own input in a row isn't the field's.
-export const CaptionInRow: Story = {
+export const CaptionInRow = meta.story({
   args: {
     defaultValue: [photo],
     renderItem: (item) => (
@@ -413,10 +408,10 @@ export const CaptionInRow: Story = {
     await expect(caption).toHaveValue('Bell');
     await expect(rows(canvas)).toEqual(['thomas-bell.png']);
   },
-};
+});
 
 // Every string of the field's own reaches its part.
-export const OwnWords: Story = {
+export const OwnWords = meta.story({
   play: async ({ canvas }) => {
     await shows([
       'fileField.chooseLabel',
@@ -457,4 +452,4 @@ export const OwnWords: Story = {
       <FileField allowsMultiple label="Several" />
     </StringsProvider>
   ),
-};
+});

@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   ChartContainer,
   ChartPlot,
@@ -14,6 +12,7 @@ import { tabReal } from '#/helpers/keyboard';
 import { paintedColor } from '#/helpers/paint';
 import { hoverReal, parkPointer } from '#/helpers/pointer';
 
+import preview from '../../.storybook/preview';
 import {
   horizontalVisitorsChart,
   tickLabels,
@@ -36,7 +35,7 @@ function PairedPlots() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   args: {
     children: (
       <>
@@ -50,11 +49,7 @@ const meta = {
   },
   component: ChartContainer,
   title: 'Data/Chart/Legend',
-} satisfies Meta<typeof ChartContainer>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function line(series: keyof typeof visitorsConfig) {
   return document.querySelector(
@@ -79,18 +74,18 @@ function lineOpacity(series: keyof typeof visitorsConfig) {
 
 // Each item is a toggle named by its series, pressed while the series shows,
 // in one toolbar named for screen readers.
-export const Names: Story = {
+export const Names = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('toolbar', { name: 'Series' })).toBeVisible();
     const desktop = canvas.getByRole('button', { name: 'Desktop' });
     await expect(desktop).toHaveAttribute('aria-pressed', 'true');
     await expect(canvas.getByRole('button', { name: 'Mobile' })).toBeVisible();
   },
-};
+});
 
 // Hiding a series removes its line and keeps the axes: hiding Desktop, the
 // tallest series, would otherwise rescale y to Mobile's values.
-export const Hide: Story = {
+export const Hide = meta.story({
   play: async ({ canvas }) => {
     const ticks = tickLabels();
     await expect(line('desktop')).not.toBeNull();
@@ -101,11 +96,11 @@ export const Hide: Story = {
     await expect(line('mobile')).not.toBeNull();
     await expect(tickLabels()).toEqual(ticks);
   },
-};
+});
 
 // Focusing an item dims the other series, and leaving restores them. The
 // definition sets no states: ChartPlot adds the dimming to its lines.
-export const HighlightOnFocus: Story = {
+export const HighlightOnFocus = meta.story({
   play: async ({ canvas }) => {
     canvas.getByRole('button', { name: 'Desktop' }).focus();
     await waitFor(() => expect(lineOpacity('mobile')).toBe(0.25));
@@ -118,10 +113,10 @@ export const HighlightOnFocus: Story = {
     await waitFor(() => expect(lineOpacity('desktop')).toBe(1));
     await expect(lineOpacity('mobile')).toBe(1);
   },
-};
+});
 
 // Hovering an item dims the other series until the pointer leaves.
-export const HighlightOnHover: Story = {
+export const HighlightOnHover = meta.story({
   play: async ({ canvas }) => {
     await hoverReal(canvas.getByRole('button', { name: 'Mobile' }));
     await waitFor(() => expect(lineOpacity('desktop')).toBe(0.25));
@@ -129,11 +124,11 @@ export const HighlightOnHover: Story = {
     await parkPointer();
     await waitFor(() => expect(lineOpacity('desktop')).toBe(1));
   },
-};
+});
 
 // The pointer's series wins while it hovers, and the focused item's comes
 // back when it leaves.
-export const HoverOverFocus: Story = {
+export const HoverOverFocus = meta.story({
   play: async ({ canvas }) => {
     canvas.getByRole('button', { name: 'Desktop' }).focus();
     await waitFor(() => expect(lineOpacity('mobile')).toBe(0.25));
@@ -143,10 +138,10 @@ export const HoverOverFocus: Story = {
     await waitFor(() => expect(lineOpacity('mobile')).toBe(0.25));
     await expect(lineOpacity('desktop')).toBe(1);
   },
-};
+});
 
 // A hidden series can't be highlighted, so focusing it dims nothing.
-export const HiddenNoHighlight: Story = {
+export const HiddenNoHighlight = meta.story({
   args: { defaultHiddenSeries: ['mobile'] },
   play: async ({ canvas }) => {
     const mobile = canvas.getByRole('button', { name: 'Mobile' });
@@ -155,10 +150,10 @@ export const HiddenNoHighlight: Story = {
     await expect(mobile).toHaveFocus();
     await expect(lineOpacity('desktop')).toBe(1);
   },
-};
+});
 
 // The legend is one tab stop, and each item is at least 24px square.
-export const TabStopAndTarget: Story = {
+export const TabStopAndTarget = meta.story({
   play: async ({ canvas }) => {
     const [desktop, mobile] = canvas.getAllByRole('button');
     if (!desktop || !mobile) throw new Error('No items');
@@ -172,11 +167,11 @@ export const TabStopAndTarget: Story = {
       await expect(width).toBeGreaterThanOrEqual(24);
     }
   },
-};
+});
 
 // One legend highlights every plot in its container; removing one plot leaves
 // the other highlighting, and a plot mounted again joins in.
-export const TwoPlots: Story = {
+export const TwoPlots = meta.story({
   args: { children: <PairedPlots /> },
   play: async ({ canvas }) => {
     const desktop = canvas.getByRole('button', { name: 'Desktop' });
@@ -191,11 +186,11 @@ export const TwoPlots: Story = {
     desktop.focus();
     await waitFor(() => expect(lineOpacities('mobile')).toEqual([0.25, 0.25]));
   },
-};
+});
 
 // A hidden series' swatch is hollow and its label struck through, so the
 // state shows without color.
-export const HiddenLook: Story = {
+export const HiddenLook = meta.story({
   args: { defaultHiddenSeries: ['mobile'] },
   play: async ({ canvas }) => {
     const [desktop, mobile] = canvas
@@ -213,11 +208,11 @@ export const HiddenLook: Story = {
         .textDecorationLine,
     ).toBe('line-through');
   },
-};
+});
 
 // Forced colors repaint backgrounds as the page color, so the swatch opts out
 // to keep its series color.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
   },
@@ -237,9 +232,9 @@ export const ForcedColors: Story = {
     await expect(await paintedColor(swatch)).toBe(series);
   },
   tags: ['forced-colors'],
-};
+});
 
-export const Static: Story = {
+export const Static = meta.story({
   args: {
     children: (
       <>
@@ -253,12 +248,12 @@ export const Static: Story = {
     await expect(canvas.getAllByRole('listitem')).toHaveLength(2);
     await expect(canvas.getByRole('list')).toHaveTextContent('DesktopMobile');
   },
-};
+});
 
 const desktopConfig = { desktop: visitorsConfig.desktop };
 
 // One series has nothing to compare or hide, so its legend is a list.
-export const SingleSeries: Story = {
+export const SingleSeries = meta.story({
   args: {
     children: (
       <>
@@ -274,7 +269,7 @@ export const SingleSeries: Story = {
     await expect(canvas.queryByRole('toolbar')).toBeNull();
     await expect(canvas.getByRole('list')).toHaveTextContent('Desktop');
   },
-};
+});
 
 function ControlledLegendChart() {
   const [hidden, setHidden] = useState(() => new Set(['mobile']));
@@ -301,7 +296,7 @@ function ControlledLegendChart() {
 
 // Given `hiddenSeries` and `onHiddenSeriesChange`, the container reports each
 // toggle and shows what the app passes back.
-export const Controlled: Story = {
+export const Controlled = meta.story({
   play: async ({ canvas }) => {
     const desktop = canvas.getByRole('button', { name: 'Desktop' });
     const mobile = canvas.getByRole('button', { name: 'Mobile' });
@@ -324,4 +319,4 @@ export const Controlled: Story = {
     await expect(desktop).toHaveAttribute('aria-pressed', 'true');
   },
   render: () => <ControlledLegendChart />,
-};
+});

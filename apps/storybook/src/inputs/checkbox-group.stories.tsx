@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { Checkbox } from '@oakoss/ui/components/ui/inputs/checkbox';
 import {
@@ -12,9 +10,11 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 import { part } from '#/helpers/parts';
 import { atViewportWidth } from '#/helpers/viewport';
 
+import preview from '../../.storybook/preview';
+
 const onChange = fn<(value: string[]) => void>();
 
-const meta = {
+const meta = preview.meta({
   args: {
     children: <Toppings />,
     description: 'Select all that apply.',
@@ -26,15 +26,11 @@ const meta = {
   },
   component: CheckboxGroup,
   title: 'Inputs/Checkbox Group',
-} satisfies Meta<typeof CheckboxGroup>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The group is named by its label, and its description sits above the
 // options, so it's read before them; it also describes each option.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const group = canvas.getByRole('group', { name: 'Toppings' });
     await expect(group).toHaveAccessibleDescription('Select all that apply.');
@@ -58,10 +54,10 @@ export const Default: Story = {
     await userEvent.click(canvas.getByRole('checkbox', { name: 'Olives' }));
     await expect(onChange.mock.lastCall).toEqual([['cheese', 'olives']]);
   },
-};
+});
 
 // Horizontal lays the options in a row, wrapping on a narrow screen.
-export const Horizontal: Story = {
+export const Horizontal = meta.story({
   args: {
     children: (
       <>
@@ -87,12 +83,12 @@ export const Horizontal: Story = {
       <CheckboxGroup {...args} />
     </div>
   ),
-};
+});
 
 // A required group needs one option checked. Its error says so, rather than
 // the browser's message about a single box, and submitting focuses the first
 // option.
-export const Required: Story = {
+export const Required = meta.story({
   args: { isRequired: true, name: 'toppings' },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Order' }));
@@ -117,11 +113,11 @@ export const Required: Story = {
       <Button type="submit">Order</Button>
     </form>
   ),
-};
+});
 
 // A card makes the whole option the click target and draws the focus ring
 // around itself.
-export const Cards: Story = {
+export const Cards = meta.story({
   args: { variant: 'card' },
   play: async ({ canvas }) => {
     // What a pointer over the description hits: the label stretched over
@@ -150,11 +146,11 @@ export const Cards: Story = {
       getComputedStyle(part('checkbox-indicator', card)).outlineStyle,
     ).toBe('none');
   },
-};
+});
 
 // A select-all checkbox sits outside the group and follows its value: mixed
 // while only some are checked, checking all or none when pressed.
-export const SelectAll: Story = {
+export const SelectAll = meta.story({
   play: async ({ canvas }) => {
     const all = canvas.getByRole('checkbox', { name: 'All toppings' });
     const group = canvas.getByRole('group', { name: 'Toppings' });
@@ -180,10 +176,10 @@ export const SelectAll: Story = {
     }
   },
   render: () => <SelectAllDemo />,
-};
+});
 
 // A disabled option can't be checked; the rest still can.
-export const DisabledItem: Story = {
+export const DisabledItem = meta.story({
   args: {
     children: (
       <>
@@ -202,7 +198,7 @@ export const DisabledItem: Story = {
       canvas.getByRole('checkbox', { name: 'Cheese' }),
     ).toBeEnabled();
   },
-};
+});
 
 // Two options and nothing else to space them.
 const plain = {
@@ -217,7 +213,7 @@ const plain = {
 
 // Each box's hit area grows to 44px, and stacked options sit far enough
 // apart that two boxes' areas only meet.
-export const TargetSize: Story = {
+export const TargetSize = meta.story({
   args: plain,
   play: async () => {
     const area = getComputedStyle(part('checkbox-indicator'), '::after');
@@ -229,11 +225,11 @@ export const TargetSize: Story = {
       44,
     );
   },
-};
+});
 
 // An invalid group with no message renders no empty error element, which
 // would push the options down.
-export const InvalidNoMessage: Story = {
+export const InvalidNoMessage = meta.story({
   args: { ...plain, isInvalid: true },
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole('group')).toHaveAttribute(
@@ -244,10 +240,10 @@ export const InvalidNoMessage: Story = {
       canvasElement.querySelector('[data-slot="field-error"]'),
     ).toBeNull();
   },
-};
+});
 
 // In a row too, the last pixel of a label still belongs to its own option.
-export const TargetSpacingHorizontal: Story = {
+export const TargetSpacingHorizontal = meta.story({
   args: { ...plain, orientation: 'horizontal' },
   play: async () => {
     const [first] = [
@@ -261,20 +257,20 @@ export const TargetSpacingHorizontal: Story = {
       first,
     );
   },
-};
+});
 
-export const TargetSizeOff: Story = {
+export const TargetSizeOff = meta.story({
   args: { ...plain, targetSize: false },
   play: async () => {
     const area = getComputedStyle(part('checkbox-indicator'), '::after');
     await expect(area.minWidth).not.toBe('44px');
   },
-};
+});
 
 const onTerms = fn<() => void>();
 
 // A link in a card's description stays a link, above the stretched label.
-export const CardLink: Story = {
+export const CardLink = meta.story({
   args: {
     children: (
       <CheckboxGroupItem
@@ -317,10 +313,10 @@ export const CardLink: Story = {
       canvas.getByRole('checkbox', { name: 'Backups' }),
     ).not.toBeChecked();
   },
-};
+});
 
 // A disabled option fades, and a disabled card fades once, at the card.
-export const Disabled: Story = {
+export const Disabled = meta.story({
   play: async ({ canvas }) => {
     const [option, card] = canvas.getAllByRole('checkbox', { name: 'Truffle' });
     const label = option?.closest<HTMLElement>(
@@ -351,11 +347,11 @@ export const Disabled: Story = {
       </CheckboxGroup>
     </div>
   ),
-};
+});
 
 // Right to left, a horizontal group starts on the right, and a
 // description lines up under its label text.
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   args: {
     children: (
       <>
@@ -382,10 +378,10 @@ export const RightToLeft: Story = {
       Math.round((first?.right ?? 0) - 24),
     );
   },
-};
+});
 
 // Forced colors outline a selected card in the system's highlight color.
-export const ForcedColorsCard: Story = {
+export const ForcedColorsCard = meta.story({
   args: {
     children: (
       <>
@@ -411,7 +407,7 @@ export const ForcedColorsCard: Story = {
     await expect(support?.borderTopColor).not.toBe(backups?.borderTopColor);
   },
   tags: ['forced-colors'],
-};
+});
 
 function SelectAllDemo() {
   const options = ['cheese', 'mushrooms', 'olives'];

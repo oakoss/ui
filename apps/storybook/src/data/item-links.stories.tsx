@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   Item,
   ItemContent,
@@ -8,7 +6,9 @@ import {
 } from '@oakoss/ui/components/ui/data/item';
 import { expect } from 'storybook/test';
 
-const meta = {
+import preview from '../../.storybook/preview';
+
+const meta = preview.meta({
   args: { href: '#billing' },
   component: Item,
   render: (args) => (
@@ -19,15 +19,11 @@ const meta = {
     </Item>
   ),
   title: 'Data/Item/Links',
-} satisfies Meta<typeof Item>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // Each row's stretched link stays inside its own row, so in a list a click
 // lands on the row it's on.
-export const ContainedInRow: Story = {
+export const ContainedInRow = meta.story({
   play: async ({ canvas }) => {
     const [first] = document.querySelectorAll('[data-slot=item]');
     const box = first?.getBoundingClientRect();
@@ -50,10 +46,10 @@ export const ContainedInRow: Story = {
       </Item>
     </ItemGroup>
   ),
-};
+});
 
 // A heading title still carries the link, and only the link takes the slot.
-export const LinkedHeading: Story = {
+export const LinkedHeading = meta.story({
   play: async ({ canvas }) => {
     const heading = canvas.getByRole('heading', { level: 3 });
     await expect(heading).toContainElement(
@@ -70,10 +66,10 @@ export const LinkedHeading: Story = {
       </ItemContent>
     </Item>
   ),
-};
+});
 
 // The Item's link props reach the title link.
-export const LinkProps: Story = {
+export const LinkProps = meta.story({
   args: { rel: 'noreferrer', target: '_blank' },
   play: async ({ canvas }) => {
     const link = canvas.getByRole('link', { name: 'Billing updated' });
@@ -83,10 +79,10 @@ export const LinkProps: Story = {
       document.querySelectorAll('[data-slot=item-title]'),
     ).toHaveLength(1);
   },
-};
+});
 
 // `render` hands the title link to a router's own link component.
-export const RouterLink: Story = {
+export const RouterLink = meta.story({
   args: {
     render: ({ children, ...props }) =>
       'href' in props ? (
@@ -102,4 +98,4 @@ export const RouterLink: Story = {
       canvas.getByRole('link', { name: 'Billing updated' }),
     ).toHaveAttribute('data-router', 'true');
   },
-};
+});

@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   Button,
   type ButtonStyleProps,
@@ -7,6 +5,8 @@ import {
 import { expect } from 'storybook/test';
 
 import { tokenColor } from '#/helpers/color';
+
+import preview from '../../.storybook/preview';
 
 const variants = [
   'solid',
@@ -42,14 +42,10 @@ function Matrix() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   component: Matrix,
   title: 'Inputs/Button/Variants',
-} satisfies Meta<typeof Matrix>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 const stateNames = ['hovered', 'pressed'] as const;
 
@@ -92,7 +88,7 @@ function settled(element: HTMLElement) {
 
 // Every look × intent, so axe checks each combination's contrast in light and
 // dark (the test projects); the palette stories repeat it in other themes.
-export const AllVariants: Story = {
+export const AllVariants = meta.story({
   play: async ({ canvas }) => {
     const buttons = canvas.getAllByRole('button');
     await expect(buttons).toHaveLength(variants.length * intents.length);
@@ -114,9 +110,9 @@ export const AllVariants: Story = {
     await expect(wrongBorder).toEqual([]);
   },
   tags: ['dark'],
-};
+});
 
-export const HoverAndPress: Story = {
+export const HoverAndPress = meta.story({
   play: async ({ canvas }) => {
     const unchanged: string[] = [];
     for (const button of canvas.getAllByRole('button')) {
@@ -139,10 +135,10 @@ export const HoverAndPress: Story = {
     await expect(unchanged).toEqual([]);
   },
   tags: ['dark'],
-};
+});
 
 // Touch and keyboard press without hovering.
-export const PressWithoutHover: Story = {
+export const PressWithoutHover = meta.story({
   play: async ({ canvas }) => {
     const unchanged: string[] = [];
     for (const button of canvas.getAllByRole('button')) {
@@ -158,10 +154,10 @@ export const PressWithoutHover: Story = {
     await expect(unchanged).toEqual([]);
   },
   tags: ['dark'],
-};
+});
 
 // Recoloring through the variables also moves hover, neutral included.
-export const CustomColors: Story = {
+export const CustomColors = meta.story({
   play: async ({ canvas }) => {
     const solids = canvas
       .getAllByRole('button')
@@ -178,7 +174,7 @@ export const CustomColors: Story = {
     }
     await expect(wrong).toEqual([]);
   },
-};
+});
 
 async function inPalette(family: string, primary: string) {
   const root = document.documentElement;
@@ -186,37 +182,37 @@ async function inPalette(family: string, primary: string) {
   await expect(root).toHaveAttribute('data-primary', primary);
 }
 
-export const StoneYellow: Story = {
+export const StoneYellow = meta.story({
   globals: { family: 'stone', primary: 'yellow' },
   play: async (context) => {
     await inPalette('stone', 'yellow');
-    await AllVariants.play?.(context);
+    await AllVariants.play(context);
   },
-};
+});
 
-export const MauveBlue: Story = {
+export const MauveBlue = meta.story({
   globals: { family: 'mauve', primary: 'blue' },
   play: async (context) => {
     await inPalette('mauve', 'blue');
-    await AllVariants.play?.(context);
+    await AllVariants.play(context);
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   globals: { locale: 'ar-EG' },
   play: async (context) => {
     const ltr = context.canvas
       .getAllByRole('button')
       .filter((button) => getComputedStyle(button).direction !== 'rtl');
     await expect(ltr).toEqual([]);
-    await AllVariants.play?.(context);
+    await AllVariants.play(context);
   },
   tags: ['dark'],
-};
+});
 
 // Windows High Contrast removes backgrounds, so every look needs a border; a
 // transparent one is repainted in a system color.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   // In High Contrast the user's system colors set contrast, and axe's rule
   // misreads the forced colors.
   parameters: {
@@ -234,4 +230,4 @@ export const ForcedColors: Story = {
     await expect(borderless).toEqual([]);
   },
   tags: ['forced-colors'],
-};
+});

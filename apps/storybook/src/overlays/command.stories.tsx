@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
   Command,
@@ -16,6 +14,7 @@ import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 import { computedColor, tokenColor } from '#/helpers/color';
 import { isPseudoHidden } from '#/helpers/pseudo';
 
+import preview from '../../.storybook/preview';
 import { settled } from './overlay-test';
 
 const onAction = fn<(key: unknown) => void>();
@@ -43,7 +42,7 @@ function Palette({ defaultInputValue }: { defaultInputValue?: string }) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   beforeEach: () => {
     onAction.mockClear();
   },
@@ -56,15 +55,11 @@ const meta = {
     ),
   ],
   title: 'Overlays/Command',
-} satisfies Meta<typeof Palette>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // Typing filters the list, ignoring case; the arrow keys move a highlight
 // while focus stays in the input, and Enter runs the highlighted command.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('searchbox', { name: 'Search' });
     await expect(input).toHaveAttribute('placeholder', 'Type a command');
@@ -93,11 +88,11 @@ export const Default: Story = {
     await userEvent.keyboard('{Enter}');
     await expect(onAction.mock.lastCall?.[0]).toBe('open');
   },
-};
+});
 
 // Keywords find an item without appearing in it, and accents and case don't
 // matter.
-export const Keywords: Story = {
+export const Keywords = meta.story({
   play: async ({ canvas }) => {
     await userEvent.type(canvas.getByRole('searchbox'), 'DÁRK');
     const menu = canvas.getByRole('menu');
@@ -108,31 +103,31 @@ export const Keywords: Story = {
     await expect(theme).toHaveTextContent('Toggle theme');
     await expect(theme).not.toHaveTextContent(/dark/iu);
   },
-};
+});
 
 // A search shows only the commands that hold every word of it, in any order.
-export const Filtered: Story = {
+export const Filtered = meta.story({
   args: { defaultInputValue: 'file  n ' },
   play: async ({ canvas }) => {
     await expect(
       within(canvas.getByRole('menu')).getAllByRole('menuitem'),
     ).toHaveLength(2);
   },
-};
+});
 
 // The empty label sits centered when nothing matches.
-export const NoResults: Story = {
+export const NoResults = meta.story({
   args: { defaultInputValue: 'zzz' },
   play: async ({ canvas }) => {
     const empty = await canvas.findByText('No results');
     await expect(getComputedStyle(empty).textAlign).toBe('center');
     await expect(getComputedStyle(empty).paddingBlock).toBe('24px');
   },
-};
+});
 
 // The empty label shows only when nothing matches, and Escape clears the
 // search.
-export const Empty: Story = {
+export const Empty = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('searchbox');
     await userEvent.type(input, 'zzz');
@@ -145,11 +140,11 @@ export const Empty: Story = {
     await expect(input).toHaveValue('');
     await expect(canvas.getAllByRole('menuitem')).toHaveLength(3);
   },
-};
+});
 
 // Groups are named by their header and divide themselves; a shortcut
 // describes its item.
-export const Groups: Story = {
+export const Groups = meta.story({
   play: async ({ canvas }) => {
     const files = canvas.getByRole('group', { name: 'Files' });
     const view = canvas.getByRole('group', { name: 'View' });
@@ -164,11 +159,11 @@ export const Groups: Story = {
       canvas.getByRole('menuitem', { name: 'New file' }),
     ).toHaveAccessibleDescription('⌘N');
   },
-};
+});
 
 // The dialog is named by its title and focuses the input; Escape first
 // clears the search, then closes the dialog and returns focus.
-export const InDialog: Story = {
+export const InDialog = meta.story({
   decorators: [(Story) => <Story />],
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('button', { name: 'Open palette' });
@@ -206,10 +201,10 @@ export const InDialog: Story = {
       </CommandDialog>
     </DialogTrigger>
   ),
-};
+});
 
 // The open palette has its search focused and no close button.
-export const DialogOpen: Story = {
+export const DialogOpen = meta.story({
   decorators: [(Story) => <Story />],
   parameters: { docsFrame: true },
   play: async () => {
@@ -234,10 +229,10 @@ export const DialogOpen: Story = {
       </CommandDialog>
     </DialogTrigger>
   ),
-};
+});
 
 // In forced colors the highlighted item takes the system's selection colors.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   play: async ({ canvas }) => {
     await userEvent.type(canvas.getByRole('searchbox'), 'file');
     await userEvent.keyboard('{ArrowDown}');
@@ -250,4 +245,4 @@ export const ForcedColors: Story = {
     );
   },
   tags: ['forced-colors'],
-};
+});

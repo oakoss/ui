@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   Toaster,
   type ToasterProps,
@@ -27,6 +25,7 @@ import {
 import { part } from '#/helpers/parts';
 import { hoverFresh, settled } from '#/overlays/overlay-test';
 
+import preview from '../../.storybook/preview';
 import { stayedOpen } from '../overlays/dialog-demo';
 import {
   Demo,
@@ -60,19 +59,15 @@ function KeyboardDemo(props: Omit<ToasterProps, 'store'>) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   beforeEach: resetDemoStore,
   component: Demo,
   title: 'Feedback/Toast/Behavior',
-} satisfies Meta<typeof Demo>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // An action that returns a promise stays pending until it settles, then
 // closes the toast.
-export const PendingAction: Story = {
+export const PendingAction = meta.story({
   play: async () => {
     const work = Promise.withResolvers<undefined>();
     demoStore.show('Message archived', {
@@ -88,10 +83,10 @@ export const PendingAction: Story = {
     work.resolve(undefined);
     await gone('Message archived');
   },
-};
+});
 
 // closeOnAction={false} keeps the toast after its action runs.
-export const ActionKeepsOpen: Story = {
+export const ActionKeepsOpen = meta.story({
   play: async () => {
     let presses = 0;
     demoStore.show('Draft restored', {
@@ -108,10 +103,10 @@ export const ActionKeepsOpen: Story = {
     await expect(presses).toBe(1);
     await stayedOpen(toast);
   },
-};
+});
 
 // A failing action goes to its onError and leaves the toast open.
-export const FailingAction: Story = {
+export const FailingAction = meta.story({
   play: async () => {
     const failure = new Error('Offline');
     const onError = fn<(error: unknown) => void>();
@@ -134,11 +129,11 @@ export const FailingAction: Story = {
     });
     await stayedOpen(toast);
   },
-};
+});
 
 // An action that settles after its toast was replaced by id leaves the
 // replacement open.
-export const StaleAction: Story = {
+export const StaleAction = meta.story({
   play: async () => {
     const work = Promise.withResolvers<undefined>();
     demoStore.show('Archiving', {
@@ -152,10 +147,10 @@ export const StaleAction: Story = {
     work.resolve(undefined);
     await stayedOpen(replacement);
   },
-};
+});
 
 // A replacement's action starts ready, not pending on the old one's work.
-export const ReplacedActionReady: Story = {
+export const ReplacedActionReady = meta.story({
   play: async () => {
     demoStore.show('Archiving', {
       action: { label: 'Undo', onPress: () => Promise.withResolvers().promise },
@@ -176,11 +171,11 @@ export const ReplacedActionReady: Story = {
       within(replacement).getByRole('button', { name: 'Undo' }),
     ).not.toHaveAttribute('data-pending');
   },
-};
+});
 
 // A toast shown again under an id whose last toast is still leaving is a new
 // toast, announced again.
-export const ReshownWhileExiting: Story = {
+export const ReshownWhileExiting = meta.story({
   play: async () => {
     const key = demoStore.show('Saved', { duration: Infinity, id: 'save' });
     await findToast('Saved');
@@ -194,10 +189,10 @@ export const ReshownWhileExiting: Story = {
     });
     await stayedOpen(await findToast('Saved'));
   },
-};
+});
 
 // Escape on the last toast sends focus back where it was.
-export const FocusRestores: Story = {
+export const FocusRestores = meta.story({
   play: async ({ canvas }) => {
     const save = canvas.getByRole('button', { name: 'Save' });
     await userEvent.click(save);
@@ -207,10 +202,10 @@ export const FocusRestores: Story = {
     await gone('Changes saved');
     await expect(save).toHaveFocus();
   },
-};
+});
 
 // Timers pause while the page is hidden.
-export const HiddenPagePauses: Story = {
+export const HiddenPagePauses = meta.story({
   play: async () => {
     const pause = spyOn(demoStore, 'pause');
     const resume = spyOn(demoStore, 'resume');
@@ -224,10 +219,10 @@ export const HiddenPagePauses: Story = {
     document.dispatchEvent(new Event('visibilitychange'));
     await expect(resume).toHaveBeenCalledWith('hidden');
   },
-};
+});
 
 // A region that unmounts while hovered releases its pause.
-export const UnmountResumes: Story = {
+export const UnmountResumes = meta.story({
   play: async () => {
     const key = demoStore.show('Changes saved', { duration: Infinity });
     const toast = await findToast('Changes saved');
@@ -237,11 +232,11 @@ export const UnmountResumes: Story = {
     await gone('Changes saved');
     await expect(resumeAll).toHaveBeenCalled();
   },
-};
+});
 
 // The region sits above an open modal and stays in the accessibility tree,
 // and pressing a toast's button leaves the modal open.
-export const AboveModal: Story = {
+export const AboveModal = meta.story({
   play: async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Open editor' }));
     const dialog = await screen.findByRole('dialog', { name: 'Edit profile' });
@@ -279,10 +274,10 @@ export const AboveModal: Story = {
       <Demo {...args} />
     </>
   ),
-};
+});
 
 // top start sits in the top-left corner in a left-to-right page.
-export const TopStart: Story = {
+export const TopStart = meta.story({
   args: { placement: 'top start' },
   play: async () => {
     demoStore.show('Changes saved', { duration: Infinity });
@@ -291,11 +286,11 @@ export const TopStart: Story = {
     await expect(box.top).toBe(0);
     await expect(box.left).toBe(0);
   },
-};
+});
 
 // end follows the locale: the left edge in Arabic, with React Aria's
 // translated close label.
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   globals: { locale: 'ar-EG' },
   play: async () => {
     demoStore.show('تم الحفظ', { duration: Infinity });
@@ -306,11 +301,11 @@ export const RightToLeft: Story = {
       within(toast).getByRole('button', { name: 'إغلاق' }),
     ).toBeInTheDocument();
   },
-};
+});
 
 // Forced colors repaint the panel's fill as the page color, so its border
 // keeps the edge.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
   },
@@ -321,7 +316,7 @@ export const ForcedColors: Story = {
     await expect(getComputedStyle(toast).borderTopWidth).toBe('1px');
   },
   tags: ['forced-colors'],
-};
+});
 
 function showArchive(title: string, work?: Promise<undefined>) {
   return demoStore.show(title, {
@@ -332,7 +327,7 @@ function showArchive(title: string, work?: Promise<undefined>) {
 }
 
 // An update in place keeps the action button, so keyboard focus stays on it.
-export const UpdateKeepsFocus: Story = {
+export const UpdateKeepsFocus = meta.story({
   play: async () => {
     showArchive('Archived');
     const toast = await findToast('Archived');
@@ -345,11 +340,11 @@ export const UpdateKeepsFocus: Story = {
       'toast-action',
     );
   },
-};
+});
 
 // An old action settling after an update in place leaves the newer action's
 // pending state alone.
-export const OldActionKeepsNewPending: Story = {
+export const OldActionKeepsNewPending = meta.story({
   play: async () => {
     const first = Promise.withResolvers<undefined>();
     const second = Promise.withResolvers<undefined>();
@@ -375,11 +370,11 @@ export const OldActionKeepsNewPending: Story = {
       await expect(undo).not.toHaveAttribute('data-pending');
     });
   },
-};
+});
 
 // A toast whose exit never settles, here under an endless animation, still
 // leaves.
-export const ExitWithoutEnd: Story = {
+export const ExitWithoutEnd = meta.story({
   play: async () => {
     const key = demoStore.show('Saved', { duration: Infinity });
     const toast = await findToast('Saved');
@@ -395,11 +390,11 @@ export const ExitWithoutEnd: Story = {
       { timeout: 3000 },
     );
   },
-};
+});
 
 // For a hand check on a phone: focus the field, then send. The field keeps
 // focus, so the keyboard stays up under the toast.
-export const KeyboardBottomStack: Story = {
+export const KeyboardBottomStack = meta.story({
   play: async ({ canvas }) => {
     const field = canvas.getByRole('textbox', { name: 'Message' });
     await userEvent.type(field, 'Hello{Enter}');
@@ -407,13 +402,13 @@ export const KeyboardBottomStack: Story = {
     await expect(field).toHaveFocus();
   },
   render: (args) => <KeyboardDemo {...args} />,
-};
+});
 
-export const KeyboardTopStack: Story = {
-  ...KeyboardBottomStack,
+export const KeyboardTopStack = meta.story({
+  ...KeyboardBottomStack.input,
   args: { placement: 'top center' },
   play: async (context) => {
-    await KeyboardBottomStack.play?.(context);
+    await KeyboardBottomStack.play(context);
     await expect(part('toast-viewport').getBoundingClientRect().top).toBe(0);
   },
-};
+});

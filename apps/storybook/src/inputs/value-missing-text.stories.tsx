@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { Checkbox } from '@oakoss/ui/components/ui/inputs/checkbox';
 import { FieldError, FieldLabel } from '@oakoss/ui/components/ui/inputs/field';
@@ -17,11 +15,9 @@ import { useState } from 'react';
 import { TextFieldContext } from 'react-aria-components';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
-const meta = { title: 'Inputs/Value missing/Text and toggles' } satisfies Meta;
+import preview from '../../.storybook/preview';
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview.meta({ title: 'Inputs/Value missing/Text and toggles' });
 
 const preventSubmit = (event: { preventDefault: () => void }) => {
   event.preventDefault();
@@ -48,7 +44,7 @@ const errorOf = (root: Element) =>
 
 // Each reports a missing value once a submit finds it empty, not before; the
 // submit still goes through, and Form focuses the first.
-export const RequiredAria: Story = {
+export const RequiredAria = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const roots = fields.map(([slot]) => rootOf(canvasElement, slot));
     for (const root of roots) {
@@ -91,10 +87,10 @@ export const RequiredAria: Story = {
       </Form>
     );
   },
-};
+});
 
 // A field's own validate, from its prop or context, wins over the missing value.
-export const ComposesValidate: Story = {
+export const ComposesValidate = meta.story({
   play: async ({ canvas, canvasElement }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
     const [own, fromContext, plain, listed, none] = [
@@ -136,11 +132,11 @@ export const ComposesValidate: Story = {
       <Button type="submit">Save</Button>
     </Form>
   ),
-};
+});
 
 // An uncontrolled field emptied by the user counts, as does one beside a filled
 // decoration input; disabled and read-only fields don't.
-export const UncontrolledAndSkipped: Story = {
+export const UncontrolledAndSkipped = meta.story({
   play: async ({ canvas, canvasElement }) => {
     await userEvent.clear(canvas.getByRole('textbox', { name: 'City' }));
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
@@ -172,11 +168,11 @@ export const UncontrolledAndSkipped: Story = {
       <Button type="submit">Save</Button>
     </Form>
   ),
-};
+});
 
 // The browser blocks the submit; requiredLabel words the error, and without
 // one the browser's translated message stays.
-export const RequiredNative: Story = {
+export const RequiredNative = meta.story({
   play: async ({ canvas, canvasElement }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
     const [named, plain] = [
@@ -224,4 +220,4 @@ export const RequiredNative: Story = {
       </Form>
     );
   },
-};
+});

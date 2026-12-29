@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import * as Icon from '@oakoss/ui/components/icons';
 import { StringsProvider } from '@oakoss/ui/components/strings-provider';
 import {
@@ -33,6 +31,7 @@ import { announced, clearAnnouncer, wait } from '#/helpers/announcer';
 import { part } from '#/helpers/parts';
 import { phoneViewport } from '#/helpers/viewport';
 
+import preview from '../../.storybook/preview';
 import { names, shows } from '../foundations/strings-names';
 
 const sources = [
@@ -114,13 +113,7 @@ function Sources({
   );
 }
 
-const meta = { component: Sources, title: 'Data/Item List' } satisfies Meta<
-  typeof Sources
->;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview.meta({ component: Sources, title: 'Data/Item List' });
 
 const onSelectionChange = fn<(keys: Set<string>) => void>();
 
@@ -146,7 +139,7 @@ function rowAt(index: number) {
 }
 
 // Each row's link covers it, and there's nothing to select.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('list', { name: 'Sources' })).toBeVisible();
     await expect(canvas.getAllByRole('listitem')).toHaveLength(3);
@@ -155,11 +148,11 @@ export const Default: Story = {
       canvas.getByRole('link', { name: 'City directory, 1904' }),
     );
   },
-};
+});
 
 // The row toggles its checkbox, named by the title, instead of opening, and
 // draws its focus ring.
-export const Multiple: Story = {
+export const Multiple = meta.story({
   args: { onSelectionChange, selectionMode: 'multiple' },
   play: async ({ canvas }) => {
     onSelectionChange.mockClear();
@@ -179,11 +172,11 @@ export const Multiple: Story = {
       null,
     );
   },
-};
+});
 
 // A choice past the limit is turned down and the reason announced; clearing
 // one makes room.
-export const Limit: Story = {
+export const Limit = meta.story({
   args: { maxSelected: 2, onSelectionChange, selectionMode: 'multiple' },
   play: async ({ canvas }) => {
     clearAnnouncer();
@@ -214,7 +207,7 @@ export const Limit: Story = {
       new Set(['letter', 'register']),
     );
   },
-};
+});
 
 function Compare() {
   const [isComparing, setIsComparing] = useState(false);
@@ -233,7 +226,7 @@ function Compare() {
 }
 
 // Turning selection on keeps each row's element, so nothing inside restarts.
-export const SwitchMode: Story = {
+export const SwitchMode = meta.story({
   play: async ({ canvas }) => {
     const row = rowAt(0);
     await userEvent.click(canvas.getByRole('button', { name: 'Compare' }));
@@ -241,11 +234,11 @@ export const SwitchMode: Story = {
     await expect(rowAt(0)).toBe(row);
   },
   render: () => <Compare />,
-};
+});
 
 // Deleting a row from its menu moves focus to the next one, then the one
 // before, then the list.
-export const FocusAfterDelete: Story = {
+export const FocusAfterDelete = meta.story({
   play: async ({ canvas }) => {
     await deleteRow('Letter to Anna');
     await waitFor(async () => {
@@ -264,7 +257,7 @@ export const FocusAfterDelete: Story = {
       await expect(part('item-list-items')).toHaveFocus();
     });
   },
-};
+});
 
 function Removals() {
   const [rows, setRows] = useState(sources);
@@ -302,7 +295,7 @@ async function removeLetter(remove: () => void) {
 
 // The row goes while its dialog still waits for the delete, which leaves the
 // page inert for a moment.
-export const FocusAfterSlowDelete: Story = {
+export const FocusAfterSlowDelete = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(
       canvas.getByRole('button', { name: 'Delete Letter to Anna' }),
@@ -317,10 +310,10 @@ export const FocusAfterSlowDelete: Story = {
     });
   },
   render: () => <Removals />,
-};
+});
 
 // A row removed by something else leaves focus where it is, on nothing too.
-export const FocusLeftAlone: Story = {
+export const FocusLeftAlone = meta.story({
   play: async ({ canvas }) => {
     const link = canvas.getByRole('link', { name: 'Letter to Anna' });
     link.focus();
@@ -333,10 +326,10 @@ export const FocusLeftAlone: Story = {
     await expect(document.body).toHaveFocus();
   },
   render: () => <Removals />,
-};
+});
 
 // Cards sit side by side with the image across the top, over the checkbox.
-export const Cards: Story = {
+export const Cards = meta.story({
   args: {
     initialKeys: ['letter'],
     layout: 'grid',
@@ -354,14 +347,14 @@ export const Cards: Story = {
     await expect(media.bottom).toBeLessThanOrEqual(checkbox.top);
     await expect(media.width).toBeGreaterThan(200);
   },
-};
+});
 
-export const CardsOnPhone: Story = {
+export const CardsOnPhone = meta.story({
   args: { layout: 'grid' },
   globals: phoneViewport,
-};
+});
 
-export const Strings: Story = {
+export const Strings = meta.story({
   args: { initialKeys: ['letter'], maxSelected: 1, selectionMode: 'multiple' },
   play: () => shows(['itemList.countLabel 1 1 itemList.limitLabel 1']),
   render: (args) => (
@@ -369,10 +362,10 @@ export const Strings: Story = {
       <Sources {...args} />
     </StringsProvider>
   ),
-};
+});
 
 // A selected row keeps a border of its own in forced colors.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   args: { initialKeys: ['letter'], selectionMode: 'multiple' },
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
@@ -383,4 +376,4 @@ export const ForcedColors: Story = {
     );
   },
   tags: ['forced-colors'],
-};
+});

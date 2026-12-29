@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   Dialog,
   DialogBody,
@@ -9,18 +7,17 @@ import {
 } from '@oakoss/ui/components/ui/overlays/dialog';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { Demo, type DemoProps, dialogParts } from './dialog-demo';
 import { settled } from './overlay-test';
 
-const meta = {
-  args: { defaultOpen: true },
-  render: (args) => <Demo {...args} />,
-  title: 'Overlays/Dialog/Sizes',
-} satisfies Meta<DemoProps>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview
+  .type<{ args: DemoProps }>()
+  .meta({
+    args: { defaultOpen: true },
+    render: (args) => <Demo {...args} />,
+    title: 'Overlays/Dialog/Sizes',
+  });
 
 // Measured after the enter transition, which scales the panel from 95%.
 async function contentBox() {
@@ -37,17 +34,17 @@ function tallBlock() {
 }
 
 // From `sm` up, each size caps the panel's width.
-export const Small: Story = {
+export const Small = meta.story({
   args: { size: 'sm' },
   play: async () => {
     const { box, content } = await contentBox();
     await expect(box.width).toBe(384);
     await expect(content).toHaveAttribute('data-size', 'sm');
   },
-};
+});
 
 // From `sm` up the panel is centered, with every corner rounded.
-export const Medium: Story = {
+export const Medium = meta.story({
   play: async () => {
     const { box, content } = await contentBox();
     await expect(box.width).toBe(448);
@@ -59,17 +56,17 @@ export const Medium: Story = {
       '0px',
     );
   },
-};
+});
 
-export const Large: Story = {
+export const Large = meta.story({
   args: { size: 'lg' },
   play: async () => {
     const { box } = await contentBox();
     await expect(box.width).toBe(672);
   },
-};
+});
 
-export const Full: Story = {
+export const Full = meta.story({
   args: { size: 'full' },
   play: async () => {
     const { box, content } = await contentBox();
@@ -79,21 +76,21 @@ export const Full: Story = {
     const { overlay } = dialogParts(await screen.findByRole('dialog'));
     await expect(overlay).toHaveAttribute('data-size', 'full');
   },
-};
+});
 
 // The overlay follows React Aria's --visual-viewport-height, which shrinks when
 // a phone's on-screen keyboard opens.
-export const VisualViewportHeight: Story = {
+export const VisualViewportHeight = meta.story({
   play: async () => {
     const { overlay } = dialogParts(await screen.findByRole('dialog'));
     overlay.style.setProperty('--visual-viewport-height', '400px');
     await expect(overlay.getBoundingClientRect().height).toBe(400);
   },
-};
+});
 
 // A form around the body and footer takes `contents`, so the body still
 // scrolls between them.
-export const FormWrappedBody: Story = {
+export const FormWrappedBody = meta.story({
   play: async () => {
     const dialog = await screen.findByRole('dialog', { name: 'Terms' });
     const body = dialog.querySelector('[data-slot=dialog-body]');
@@ -118,11 +115,11 @@ export const FormWrappedBody: Story = {
       </form>
     </Dialog>
   ),
-};
+});
 
 // A body that fits isn't a tab stop, and neither is one on a short screen,
 // where it stops scrolling and the panel scrolls instead.
-export const BodyTabStop: Story = {
+export const BodyTabStop = meta.story({
   play: async () => {
     const dialog = await screen.findByRole('dialog', { name: 'Terms' });
     const body = dialog.querySelector('[data-slot=dialog-body]');
@@ -146,10 +143,10 @@ export const BodyTabStop: Story = {
       <DialogFooter closeLabel="Done" showCloseButton />
     </Dialog>
   ),
-};
+});
 
 // The body scrolls between the header and footer, which stay in view.
-export const ScrollingBody: Story = {
+export const ScrollingBody = meta.story({
   play: async () => {
     const dialog = await screen.findByRole('dialog', { name: 'Terms' });
     const heading = screen.getByRole('heading', { name: 'Terms' });
@@ -184,4 +181,4 @@ export const ScrollingBody: Story = {
       <DialogFooter closeLabel="Done" showCloseButton />
     </Dialog>
   ),
-};
+});

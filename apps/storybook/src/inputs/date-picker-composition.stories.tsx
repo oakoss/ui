@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   type CalendarDate,
   getLocalTimeZone,
@@ -26,17 +24,15 @@ import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import { freezeDate } from '#/helpers/date';
 import { settled } from '#/overlays/overlay-test';
 
+import preview from '../../.storybook/preview';
+
 const SingleDatePicker = DatePicker<CalendarDate>;
 
-const meta = {
+const meta = preview.meta({
   beforeEach: () => freezeDate(new Date(2026, 2, 10, 12)),
   component: SingleDatePicker,
   title: 'Inputs/Date Picker/Composition',
-} satisfies Meta<typeof SingleDatePicker>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The date as the trigger's text and name, as the WAI-ARIA date picker
 // dialog names its button after the date it holds.
@@ -86,7 +82,7 @@ function PresetButtons() {
 }
 
 // The open popover shows the presets in the calendar's footer.
-export const PresetsOpen: Story = {
+export const PresetsOpen = meta.story({
   parameters: { docsFrame: true },
   play: async () => {
     const dialog = await screen.findByRole('dialog');
@@ -106,11 +102,11 @@ export const PresetsOpen: Story = {
       label="Due date"
     />
   ),
-};
+});
 
 // Presets in the calendar's footer set the value from today, read when
 // pressed, and close the popover as picking a day does.
-export const Presets: Story = {
+export const Presets = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: /^Calendar/u }));
     const dialog = await screen.findByRole('dialog');
@@ -128,11 +124,11 @@ export const Presets: Story = {
       label="Due date"
     />
   ),
-};
+});
 
 // A button that shows the date in place of the segments: named for the date
 // and the field, it opens the calendar, and picking a day renames it.
-export const ButtonTrigger: Story = {
+export const ButtonTrigger = meta.story({
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('button', {
       name: 'March 14, 2026 Check-in',
@@ -157,4 +153,4 @@ export const ButtonTrigger: Story = {
       </DatePickerContent>
     </SingleDatePicker>
   ),
-};
+});

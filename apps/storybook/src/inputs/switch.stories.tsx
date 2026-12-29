@@ -1,28 +1,24 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Switch } from '@oakoss/ui/components/ui/inputs/switch';
 import { expect, fn, userEvent } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
 
+import preview from '../../.storybook/preview';
+
 const onChange = fn<(isSelected: boolean) => void>();
 
-const meta = {
+const meta = preview.meta({
   args: { children: 'Airplane mode', onChange },
   beforeEach: () => {
     onChange.mockClear();
   },
   component: Switch,
   title: 'Inputs/Switch',
-} satisfies Meta<typeof Switch>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // A switch named by its label, which is also its click target; Space
 // toggles it.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const control = canvas.getByRole('switch', { name: 'Airplane mode' });
     await userEvent.click(canvas.getByText('Airplane mode'));
@@ -31,9 +27,9 @@ export const Default: Story = {
     await expect(control).not.toBeChecked();
     await expect(onChange.mock.calls).toEqual([[true], [false]]);
   },
-};
+});
 
-export const Validation: Story = {
+export const Validation = meta.story({
   args: {
     description: 'Turns off wireless connections.',
     errorMessage: 'Not allowed during a call.',
@@ -46,10 +42,10 @@ export const Validation: Story = {
     );
     await expect(control).toBeInvalid();
   },
-};
+});
 
 // The description lines up under the label, past the track, at either size.
-export const DescriptionIndent: Story = {
+export const DescriptionIndent = meta.story({
   args: { description: 'Turns off wireless connections.' },
   play: async () => {
     const description = part('field-description').getBoundingClientRect();
@@ -58,16 +54,16 @@ export const DescriptionIndent: Story = {
       Math.round(track.right + 8),
     );
   },
-};
+});
 
-export const DescriptionIndentSmall: Story = {
-  ...DescriptionIndent,
+export const DescriptionIndentSmall = meta.story({
+  ...DescriptionIndent.input,
   args: { description: 'Turns off wireless connections.', size: 'sm' },
-};
+});
 
 // labelPlacement="start" puts the label first and the switch at the row's
 // end, with the description under the label.
-export const LabelStart: Story = {
+export const LabelStart = meta.story({
   args: {
     className: 'w-80',
     description: 'Turns off wireless connections.',
@@ -83,9 +79,9 @@ export const LabelStart: Story = {
       Math.round(part('field-description').getBoundingClientRect().left),
     ).toBe(Math.round(row.left));
   },
-};
+});
 
-export const LabelStartRightToLeft: Story = {
+export const LabelStartRightToLeft = meta.story({
   args: { className: 'w-80', labelPlacement: 'start' },
   globals: { locale: 'ar-EG' },
   play: async ({ canvas }) => {
@@ -95,10 +91,10 @@ export const LabelStartRightToLeft: Story = {
     await expect(Math.round(track.left)).toBe(Math.round(row.left));
     await expect(label.right).toBeGreaterThan(track.right);
   },
-};
+});
 
 // A required switch shows the asterisk after its label, hidden from the name.
-export const Required: Story = {
+export const Required = meta.story({
   args: { isRequired: true, labelPlacement: 'start' },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('switch')).toHaveAccessibleName(
@@ -117,10 +113,10 @@ export const Required: Story = {
     await expect(markBox.left).toBeGreaterThanOrEqual(label.right);
     await expect(markBox.left - label.right).toBeLessThan(8);
   },
-};
+});
 
 // Named by aria-label alone, the switch is only as wide as its track.
-export const NoVisibleLabel: Story = {
+export const NoVisibleLabel = meta.story({
   args: { 'aria-label': 'Airplane mode', children: undefined },
   play: async ({ canvas }) => {
     await expect(
@@ -130,15 +126,15 @@ export const NoVisibleLabel: Story = {
       part('switch-track').getBoundingClientRect().width,
     );
   },
-};
+});
 
 // Children that render nothing count as no label, fragments included.
-export const EmptyFragmentLabel: Story = {
-  ...NoVisibleLabel,
+export const EmptyFragmentLabel = meta.story({
+  ...NoVisibleLabel.input,
   args: { 'aria-label': 'Airplane mode', children: <>{false}</> },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { isDisabled: true },
   play: async ({ canvas }) => {
     const control = canvas.getByRole('switch');
@@ -148,13 +144,13 @@ export const Disabled: Story = {
     });
     await expect(control).not.toBeChecked();
   },
-};
+});
 
-export const ReadOnly: Story = {
+export const ReadOnly = meta.story({
   args: { defaultSelected: true, isReadOnly: true },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByText('Airplane mode'));
     await expect(canvas.getByRole('switch')).toBeChecked();
     await expect(onChange).not.toHaveBeenCalled();
   },
-};
+});

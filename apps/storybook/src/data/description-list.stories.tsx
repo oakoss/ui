@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   DescriptionList,
   DescriptionListDetails,
@@ -7,13 +5,15 @@ import {
   DescriptionListTerm,
 } from '@oakoss/ui/components/ui/data/description-list';
 import { ContextualHelp } from '@oakoss/ui/components/ui/overlays/contextual-help';
-import { expect } from 'storybook/test';
+import { expect, type within } from 'storybook/test';
 
 import { phoneViewport } from '#/helpers/viewport';
 
+import preview from '../../.storybook/preview';
+
 const reference = 'T624149601183392746551'.repeat(4);
 
-const meta = {
+const meta = preview.meta({
   component: DescriptionList,
   render: (args) => (
     <DescriptionList {...args} className="max-w-md">
@@ -49,13 +49,9 @@ const meta = {
     </DescriptionList>
   ),
   title: 'Data/Description List',
-} satisfies Meta<typeof DescriptionList>;
+});
 
-export default meta;
-
-type Canvas = Parameters<NonNullable<Story['play']>>[0]['canvas'];
-
-type Story = StoryObj<typeof meta>;
+type Canvas = ReturnType<typeof within>;
 
 function boxes(canvas: Canvas) {
   const box = (text: string) => canvas.getByText(text).getBoundingClientRect();
@@ -84,7 +80,7 @@ function textBox(element: HTMLElement) {
 }
 
 // Each value sits under its label, and a long one wraps inside the list.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const { clerk, manager, occupations } = boxes(canvas);
     await expect(clerk.top).toBeGreaterThanOrEqual(occupations.bottom);
@@ -94,11 +90,11 @@ export const Default: Story = {
     await expect(canvas.getAllByRole('term')).toHaveLength(5);
     await expect(canvas.getAllByRole('definition')).toHaveLength(7);
   },
-};
+});
 
 // Labels share one column, and a label's values line up under each other, also
 // when the label wraps. One holding a help button stays on its value's line.
-export const Horizontal: Story = {
+export const Horizontal = meta.story({
   args: { orientation: 'horizontal' },
   play: async ({ canvas }) => {
     const { clerk, manager, occupations, place, town } = boxes(canvas);
@@ -116,11 +112,11 @@ export const Horizontal: Story = {
     await expect(informant.bottom).toBeCloseTo(named.bottom, 0);
     await staysInside(canvas.getByText(reference));
   },
-};
+});
 
 // Two labels share a value from the first one's line, a hidden item stays
 // hidden, and neither a row gap nor a pair without an item stretches the list.
-export const HorizontalCombinations: Story = {
+export const HorizontalCombinations = meta.story({
   args: { orientation: 'horizontal' },
   play: async ({ canvas }) => {
     const box = (text: string) =>
@@ -157,9 +153,9 @@ export const HorizontalCombinations: Story = {
       </DescriptionList>
     </div>
   ),
-};
+});
 
-export const HorizontalOnPhone: Story = {
+export const HorizontalOnPhone = meta.story({
   args: { orientation: 'horizontal' },
   globals: phoneViewport,
   play: async ({ canvas }) => {
@@ -167,13 +163,13 @@ export const HorizontalOnPhone: Story = {
     await expect(clerk.top).toBeGreaterThanOrEqual(occupations.bottom);
     await expect(clerk.left).toBe(occupations.left);
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   args: { orientation: 'horizontal' },
   globals: { locale: 'ar-EG' },
   play: async ({ canvas }) => {
     const { clerk, occupations } = boxes(canvas);
     await expect(clerk.right).toBeLessThan(occupations.left);
   },
-};
+});

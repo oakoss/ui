@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
   AlertDialog,
@@ -13,17 +11,16 @@ import {
 } from '@oakoss/ui/components/ui/overlays/alert-dialog';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { AlertDemo, type AlertDemoProps, openAlert } from './alert-dialog-demo';
 import { closed, dialogParts, stayedOpen } from './dialog-demo';
 
-const meta = {
-  render: (args) => <AlertDemo {...args} />,
-  title: 'Overlays/Alert Dialog',
-} satisfies Meta<AlertDemoProps>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+const meta = preview
+  .type<{ args: AlertDemoProps }>()
+  .meta({
+    render: (args) => <AlertDemo {...args} />,
+    title: 'Overlays/Alert Dialog',
+  });
 
 function slotOf(dialog: HTMLElement, slot: string) {
   const element = dialog.querySelector(`[data-slot=${CSS.escape(slot)}]`);
@@ -33,7 +30,7 @@ function slotOf(dialog: HTMLElement, slot: string) {
 
 // The description is linked, focus starts on Cancel (the least destructive
 // choice), and there's no close button.
-export const Default: Story = {
+export const Default = meta.story({
   play: async () => {
     const dialog = await openAlert();
     await expect(dialog).toHaveAccessibleDescription(
@@ -64,11 +61,11 @@ export const Default: Story = {
       getComputedStyle(slotOf(dialog, 'alert-dialog-footer')).display,
     ).not.toBe('grid');
   },
-};
+});
 
 // autoFocus={false} leaves focus on the dialog itself. A bare action is a
 // solid primary button.
-export const WithoutCancelFocus: Story = {
+export const WithoutCancelFocus = meta.story({
   play: async () => {
     const dialog = await openAlert();
     await waitFor(async () => {
@@ -90,10 +87,10 @@ export const WithoutCancelFocus: Story = {
       </AlertDialog>
     </AlertDialogTrigger>
   ),
-};
+});
 
 // A click outside doesn't dismiss it; Escape does.
-export const Dismissal: Story = {
+export const Dismissal = meta.story({
   play: async () => {
     const { overlay } = dialogParts(await openAlert(), 'alert-dialog');
     await userEvent.click(overlay, { skipHover: true });
@@ -101,18 +98,18 @@ export const Dismissal: Story = {
     await userEvent.keyboard('{Escape}');
     await closed('alertdialog');
   },
-};
+});
 
-export const CancelCloses: Story = {
+export const CancelCloses = meta.story({
   play: async () => {
     await openAlert();
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     await closed('alertdialog');
   },
-};
+});
 
 // The small size lays the two buttons out side by side at every width.
-export const Small: Story = {
+export const Small = meta.story({
   args: { size: 'sm' },
   play: async () => {
     const dialog = await openAlert();
@@ -120,10 +117,10 @@ export const Small: Story = {
     await expect(footer.display).toBe('grid');
     await expect(footer.gridTemplateColumns.split(' ')).toHaveLength(2);
   },
-};
+});
 
 // Media holds an icon above the title, sized up when the icon has no size.
-export const Media: Story = {
+export const Media = meta.story({
   parameters: { docsFrame: true },
   play: async () => {
     const dialog = await screen.findByRole('alertdialog');
@@ -152,4 +149,4 @@ export const Media: Story = {
       </AlertDialog>
     </AlertDialogTrigger>
   ),
-};
+});

@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   type PartialStrings,
   StringsProvider,
@@ -49,16 +47,13 @@ import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { expect, fn, screen, userEvent, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { Demo, demoStore, resetDemoStore } from '../feedback/toast-demo';
 
-const meta = {
+const meta = preview.meta({
   component: StringsProvider,
   title: 'Foundations/Strings provider',
-} satisfies Meta<typeof StringsProvider>;
-
-export default meta;
-
-type Story = StoryObj;
+});
 
 const french = {
   dialog: { closeLabel: 'Fermer' },
@@ -78,7 +73,7 @@ const errorsIn = (root: HTMLElement) =>
 
 // A prop, then the nearest provider, then English; an undefined or
 // blank string words nothing.
-export const Precedence: Story = {
+export const Precedence = meta.story({
   play: async ({ canvas }) => {
     await expect(
       canvas.getAllByRole('button').map((button) => button.textContent),
@@ -111,7 +106,7 @@ export const Precedence: Story = {
       </StringsProvider>
     </>
   ),
-};
+});
 
 // As a fetched dictionary may be typed: text where a function goes.
 const untyped: Record<string, Record<string, string>> = {
@@ -122,7 +117,7 @@ const untyped: Record<string, Record<string, string>> = {
 const blankPage = { pagination: { pageLabel: () => '' } };
 
 // A function that returns nothing, or isn't one, leaves the outer words.
-export const UnusableFunctions: Story = {
+export const UnusableFunctions = meta.story({
   play: async ({ canvas }) => {
     await expect(
       canvas
@@ -144,10 +139,10 @@ export const UnusableFunctions: Story = {
       </>
     );
   },
-};
+});
 
 // Toast has no English of its own, so React Aria words the region.
-export const UnusableToastRegion: Story = {
+export const UnusableToastRegion = meta.story({
   beforeEach: resetDemoStore,
   play: async () => {
     demoStore.show('Saved', { duration: Infinity });
@@ -160,16 +155,16 @@ export const UnusableToastRegion: Story = {
       <Demo />
     </StringsProvider>
   ),
-};
+});
 
-const closeInFrench: Story['play'] = async () => {
+const closeInFrench = async () => {
   await expect(
     await screen.findByRole('button', { name: 'Fermer' }),
   ).toBeInTheDocument();
 };
 
 // The close button's only name; Sheet and Drawer share Dialog's.
-export const DialogCloseButton: Story = {
+export const DialogCloseButton = meta.story({
   parameters: { docsFrame: true },
   play: closeInFrench,
   render: () => (
@@ -180,9 +175,9 @@ export const DialogCloseButton: Story = {
       </DialogTrigger>
     </StringsProvider>
   ),
-};
+});
 
-export const SheetCloseButton: Story = {
+export const SheetCloseButton = meta.story({
   parameters: { docsFrame: true },
   play: closeInFrench,
   render: () => (
@@ -193,9 +188,9 @@ export const SheetCloseButton: Story = {
       </SheetTrigger>
     </StringsProvider>
   ),
-};
+});
 
-export const DrawerCloseButton: Story = {
+export const DrawerCloseButton = meta.story({
   parameters: { docsFrame: true },
   play: closeInFrench,
   render: () => (
@@ -206,9 +201,9 @@ export const DrawerCloseButton: Story = {
       </DrawerTrigger>
     </StringsProvider>
   ),
-};
+});
 
-export const ServerRendered: Story = {
+export const ServerRendered = meta.story({
   play: async ({ canvasElement }) => {
     const app = (
       <StringsProvider strings={french}>
@@ -232,11 +227,11 @@ export const ServerRendered: Story = {
     container.remove();
   },
   render: () => <></>,
-};
+});
 
 // A nested provider words only what it names, a blank string words nothing,
 // and errors already showing follow the app's language.
-export const RequiredAria: Story = {
+export const RequiredAria = meta.story({
   play: async ({ canvas, canvasElement }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
     await expect(errorsIn(canvasElement)).toEqual([
@@ -292,7 +287,7 @@ export const RequiredAria: Story = {
       </StringsProvider>
     );
   },
-};
+});
 
 const ownNames = {
   checkbox: 'checkbox',
@@ -313,7 +308,7 @@ const ownNames = {
 
 // Several fields share an English message, so only distinct ones show which
 // string each reads.
-export const RequiredOwnString: Story = {
+export const RequiredOwnString = meta.story({
   play: async ({ canvas, canvasElement }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
     await expect(errorsIn(canvasElement)).toEqual([
@@ -353,10 +348,10 @@ export const RequiredOwnString: Story = {
       </Form>
     </StringsProvider>
   ),
-};
+});
 
 // The browser words a native message until the app does.
-export const RequiredNative: Story = {
+export const RequiredNative = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const name = canvas.getByRole<HTMLInputElement>('textbox', {
       name: 'Name',
@@ -378,4 +373,4 @@ export const RequiredNative: Story = {
       <Button type="submit">Save</Button>
     </Form>
   ),
-};
+});

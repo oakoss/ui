@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { FieldLabel } from '@oakoss/ui/components/ui/inputs/field';
 import { Input } from '@oakoss/ui/components/ui/inputs/input';
@@ -15,10 +13,12 @@ import {
 } from '@oakoss/ui/components/ui/overlays/dialog';
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
+
 const onFormSubmit = fn<() => void>();
 const onSubmit = fn<(value: string) => void>();
 
-const meta = {
+const meta = preview.meta({
   args: { className: 'w-72', label: 'Recipes', onSubmit },
   beforeEach: () => {
     onFormSubmit.mockClear();
@@ -26,17 +26,13 @@ const meta = {
   },
   component: SearchField,
   title: 'Inputs/Search Field/States',
-} satisfies Meta<typeof SearchField>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // Without a name of its own, a field is named Search; a blank label or
 // aria-label counts as none. A name of its own, from aria-label,
 // aria-labelledby or a layout's label, replaces Search rather than adding to
 // it.
-export const Names: Story = {
+export const Names = meta.story({
   play: async ({ canvas }) => {
     const names = [
       'Search',
@@ -66,11 +62,11 @@ export const Names: Story = {
       </SearchField>
     </div>
   ),
-};
+});
 
 // Children replace the layout, and SearchFieldClear brings the clear button
 // to it: hidden while the field is empty, then clearing it.
-export const CustomLayout: Story = {
+export const CustomLayout = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('searchbox', { name: 'Recipes' });
     await expect(canvas.queryByRole('button')).toBeNull();
@@ -87,10 +83,10 @@ export const CustomLayout: Story = {
       </InputGroup>
     </SearchField>
   ),
-};
+});
 
 // With onSubmit, Enter doesn't also submit the form around the field.
-export const InForm: Story = {
+export const InForm = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('searchbox', { name: 'Recipes' });
     await userEvent.type(input, 'soup{Enter}');
@@ -107,11 +103,11 @@ export const InForm: Story = {
       <SearchField {...args} />
     </form>
   ),
-};
+});
 
 // In a dialog, Escape first clears what's typed, then, with the field
 // empty, passes through and closes the dialog.
-export const InDialog: Story = {
+export const InDialog = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Find' }));
     const dialog = await screen.findByRole('dialog', { name: 'Find' });
@@ -134,4 +130,4 @@ export const InDialog: Story = {
       </Dialog>
     </DialogTrigger>
   ),
-};
+});

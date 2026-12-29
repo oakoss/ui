@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { type CalendarDate, parseDate } from '@internationalized/date';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
@@ -12,21 +10,19 @@ import { expect, userEvent } from 'storybook/test';
 
 import { computedColor, tokenColor } from '#/helpers/color';
 
+import preview from '../../.storybook/preview';
+
 const SingleDateField = DateField<CalendarDate>;
 
-const meta = {
+const meta = preview.meta({
   args: { className: 'w-72', label: 'Due date' },
   component: SingleDateField,
   title: 'Inputs/Date Field',
-} satisfies Meta<typeof SingleDateField>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // One group named by the label, a spinbutton per unit, and a presentation-only
 // border, so the group isn't announced twice. Digits keep one width.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const group = canvas.getByRole('group', { name: 'Due date' });
     await expect(group).toHaveAttribute('data-slot', 'date-input');
@@ -46,11 +42,11 @@ export const Default: Story = {
     if (!separator) throw new Error('No separator');
     await expect(getComputedStyle(separator).paddingInlineStart).toBe('0px');
   },
-};
+});
 
 // Unfilled segments are muted until typed; the field reads at full color
 // once it has a value.
-export const Placeholder: Story = {
+export const Placeholder = meta.story({
   play: async ({ canvas }) => {
     const month = canvas.getByRole('spinbutton', { name: /^month/u });
     await expect(month).toHaveAttribute('data-placeholder', 'true');
@@ -67,10 +63,10 @@ export const Placeholder: Story = {
       tokenColor('--color-foreground'),
     );
   },
-};
+});
 
 // The field shares the control heights.
-export const Sizes: Story = {
+export const Sizes = meta.story({
   play: async ({ canvas }) => {
     const heights = ['Small', 'Medium', 'Large'].map(
       (name) =>
@@ -88,11 +84,11 @@ export const Sizes: Story = {
       <SingleDateField label="Large" size="lg" />
     </div>
   ),
-};
+});
 
 // Text in start or end describes the field. Clicking an addon focuses the
 // first segment, and a button there keeps its own name and press.
-export const Decorations: Story = {
+export const Decorations = meta.story({
   args: { end: <Button aria-label="Clear">×</Button>, start: 'Due' },
   play: async ({ canvas }) => {
     const month = canvas.getByRole('spinbutton', { name: /^month/u });
@@ -104,10 +100,10 @@ export const Decorations: Story = {
     await expect(month).toHaveFocus();
     await expect(canvas.getByRole('button', { name: 'Clear' })).toBeVisible();
   },
-};
+});
 
 // The form gets the ISO date from a hidden input named by `name`.
-export const FormValue: Story = {
+export const FormValue = meta.story({
   args: { defaultValue: parseDate('2026-03-14'), name: 'due' },
   play: async ({ canvasElement }) => {
     const form = canvasElement.querySelector('form');
@@ -119,20 +115,20 @@ export const FormValue: Story = {
       <SingleDateField {...args} />
     </form>
   ),
-};
+});
 
 // Segment order and digits follow the locale.
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   args: { defaultValue: parseDate('2026-03-14') },
   globals: { locale: 'ar-EG' },
   play: async ({ canvas }) => {
     const group = canvas.getByRole('group', { name: 'Due date' });
     await expect(group).toHaveTextContent('١٤‏/٣‏/٢٠٢٦');
   },
-};
+});
 
 // A non-Gregorian calendar shows its own era and years: 2026 is Reiwa 8.
-export const JapaneseCalendar: Story = {
+export const JapaneseCalendar = meta.story({
   args: { defaultValue: parseDate('2026-03-14') },
   globals: { locale: 'ja-JP-u-ca-japanese' },
   play: async ({ canvas }) => {
@@ -140,11 +136,11 @@ export const JapaneseCalendar: Story = {
       canvas.getByRole('group', { name: 'Due date' }),
     ).toHaveTextContent(/R8\/0?3\/14/u);
   },
-};
+});
 
 // Segments that outgrow a narrow field scroll inside it rather than
 // overflowing it, with no scrollbar.
-export const NarrowField: Story = {
+export const NarrowField = meta.story({
   args: { className: 'w-20', defaultValue: parseDate('2026-03-14') },
   play: async ({ canvas }) => {
     const group = canvas.getByRole('group', { name: 'Due date' });
@@ -152,11 +148,11 @@ export const NarrowField: Story = {
     await expect(getComputedStyle(group).overflowX).toBe('auto');
     await expect(getComputedStyle(group).scrollbarWidth).toBe('none');
   },
-};
+});
 
 // Children replace the layout, built from the same parts, which take a
 // className.
-export const Composition: Story = {
+export const Composition = meta.story({
   args: { children: undefined, label: undefined },
   play: async ({ canvas }) => {
     const group = canvas.getByRole('group', { name: 'Due date' });
@@ -171,23 +167,23 @@ export const Composition: Story = {
       </DateFieldGroup>
     </SingleDateField>
   ),
-};
+});
 
 // The utilities behind these values appear only in packages/ui, so this fails
 // if Tailwind stops scanning the package. Keep their class names out of
 // stories, comments included.
-export const CssCheck: Story = {
+export const CssCheck = meta.story({
   play: async ({ canvas }) => {
     const group = canvas.getByRole('group', { name: 'Due date' });
     await expect(getComputedStyle(group).overflowX).toBe('auto');
     await expect(getComputedStyle(group).cursor).toBe('text');
   },
-};
+});
 
 // Focus inside the segments outlines the whole field, as a focused Input's
 // group does, and fills the focused segment. An invalid field's focused
 // segment fills red instead.
-export const Focus: Story = {
+export const Focus = meta.story({
   args: { defaultValue: parseDate('2026-03-14') },
   play: async ({ canvas }) => {
     const day = canvas.getByRole('spinbutton', { name: /^day, Due date/u });
@@ -227,11 +223,11 @@ export const Focus: Story = {
       />
     </div>
   ),
-};
+});
 
 // The error joins the description, and the border turns to the 3:1 invalid
 // token.
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: {
     description: 'Within the next year.',
     errorMessage: 'Pick a later date.',
@@ -248,12 +244,12 @@ export const Invalid: Story = {
       tokenColor('--color-destructive-text'),
     );
   },
-};
+});
 
 // With aria validation and errorTiming="change", minValue marks the field
 // invalid as soon as the value breaks it, with React Aria's own message when
 // no errorMessage is given.
-export const MinValue: Story = {
+export const MinValue = meta.story({
   args: {
     defaultValue: parseDate('2026-01-01'),
     errorTiming: 'change',
@@ -265,10 +261,10 @@ export const MinValue: Story = {
     await expect(group).toHaveAttribute('data-invalid', 'true');
     await expect(canvas.getByText(/3\/1\/2026 or later/u)).toBeVisible();
   },
-};
+});
 
 // The field fades as a disabled TextField does.
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { defaultValue: parseDate('2026-03-14'), isDisabled: true },
   play: async ({ canvas }) => {
     const month = canvas.getByRole('spinbutton', { name: /^month/u });
@@ -280,9 +276,9 @@ export const Disabled: Story = {
       getComputedStyle(canvas.getByRole('group', { name: 'Due date' })).cursor,
     ).toBe('default');
   },
-};
+});
 
-export const Required: Story = {
+export const Required = meta.story({
   args: { isRequired: true },
   play: async ({ canvas }) => {
     await expect(canvas.getByText('*')).toHaveAttribute('aria-hidden', 'true');
@@ -290,12 +286,12 @@ export const Required: Story = {
       canvas.getByRole('spinbutton', { name: /^month/u }),
     ).toHaveAttribute('aria-required', 'true');
   },
-};
+});
 
 // Windows High Contrast fills the focused segment with Highlight, opted out
 // of the backplate that would cover its text. A disabled field paints its
 // segments and addons GrayText at full opacity, like native disabled text.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
   },
@@ -331,4 +327,4 @@ export const ForcedColors: Story = {
     </div>
   ),
   tags: ['forced-colors'],
-};
+});

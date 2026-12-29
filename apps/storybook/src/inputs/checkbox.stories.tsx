@@ -1,29 +1,25 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { Checkbox } from '@oakoss/ui/components/ui/inputs/checkbox';
 import { expect, fn, userEvent } from 'storybook/test';
 
 import { computedColor, contrast, tokenColor } from '#/helpers/color';
 import { part } from '#/helpers/parts';
 
+import preview from '../../.storybook/preview';
+
 const onChange = fn<(isSelected: boolean) => void>();
 
-const meta = {
+const meta = preview.meta({
   args: { children: 'Sync folders', onChange },
   beforeEach: () => {
     onChange.mockClear();
   },
   component: Checkbox,
   title: 'Inputs/Checkbox',
-} satisfies Meta<typeof Checkbox>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The label is the checkbox's name and its click target, and Space toggles
 // it from the keyboard.
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const checkbox = canvas.getByRole('checkbox', { name: 'Sync folders' });
     await userEvent.click(canvas.getByText('Sync folders'));
@@ -32,11 +28,11 @@ export const Default: Story = {
     await expect(checkbox).not.toBeChecked();
     await expect(onChange.mock.calls).toEqual([[true], [false]]);
   },
-};
+});
 
 // The description and error describe the checkbox with no ids to wire, and
 // the required mark is hidden from the name.
-export const Validation: Story = {
+export const Validation = meta.story({
   args: {
     description: 'Synced with iCloud Drive.',
     errorMessage: 'Turn on sync to continue.',
@@ -51,11 +47,11 @@ export const Validation: Story = {
     await expect(checkbox).toBeInvalid();
     await expect(checkbox).toBeRequired();
   },
-};
+});
 
 // The description lines up under the label, past the box, in either
 // direction.
-export const DescriptionRightToLeft: Story = {
+export const DescriptionRightToLeft = meta.story({
   args: { description: 'Synced with iCloud Drive.' },
   globals: { locale: 'ar-EG' },
   play: async () => {
@@ -65,7 +61,7 @@ export const DescriptionRightToLeft: Story = {
     await expect(Math.round(description.right)).toBe(Math.round(box.left - 8));
     await expect(Math.round(label.right)).toBe(Math.round(box.right));
   },
-};
+});
 
 function icon() {
   return part('checkbox-indicator').querySelector('svg')?.getAttribute('class');
@@ -73,23 +69,23 @@ function icon() {
 
 // Indeterminate shows a minus, not a check, and screen readers hear it as
 // mixed.
-export const Indeterminate: Story = {
+export const Indeterminate = meta.story({
   args: { isIndeterminate: true },
   play: async ({ canvas }) => {
     const checkbox = canvas.getByRole<HTMLInputElement>('checkbox');
     await expect(checkbox).toBePartiallyChecked();
     await expect(icon()).toContain('lucide-minus');
   },
-};
+});
 
-export const Checked: Story = {
+export const Checked = meta.story({
   args: { defaultSelected: true },
   play: async () => {
     await expect(icon()).toContain('lucide-check');
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { isDisabled: true },
   play: async ({ canvas }) => {
     const checkbox = canvas.getByRole('checkbox');
@@ -100,10 +96,10 @@ export const Disabled: Story = {
     await expect(checkbox).not.toBeChecked();
     await expect(getComputedStyle(part('checkbox')).opacity).toBe('0.5');
   },
-};
+});
 
 // Read-only reads as normal but can't be changed.
-export const ReadOnly: Story = {
+export const ReadOnly = meta.story({
   args: { defaultSelected: true, isReadOnly: true },
   play: async ({ canvas }) => {
     const checkbox = canvas.getByRole('checkbox');
@@ -113,14 +109,14 @@ export const ReadOnly: Story = {
     await expect(onChange).not.toHaveBeenCalled();
     await expect(getComputedStyle(part('checkbox')).opacity).toBe('1');
   },
-};
+});
 
 function box() {
   return getComputedStyle(part('checkbox-indicator'));
 }
 
 // The box's border meets 3:1 against the page, so it reads as a control.
-export const Border: Story = {
+export const Border = meta.story({
   play: async () => {
     await expect(
       contrast(
@@ -130,19 +126,19 @@ export const Border: Story = {
     ).toBeGreaterThan(3);
   },
   tags: ['dark'],
-};
+});
 
 // Keyboard focus draws the ring around the box.
-export const FocusRing: Story = {
+export const FocusRing = meta.story({
   play: async () => {
     await expect(box().outlineStyle).toBe('none');
     await userEvent.tab();
     await expect(box().outlineStyle).toBe('solid');
   },
-};
+});
 
 // A checked box that's invalid keeps its error border.
-export const InvalidChecked: Story = {
+export const InvalidChecked = meta.story({
   args: { defaultSelected: true, isInvalid: true },
   play: async ({ canvasElement }) => {
     await expect(box().borderTopColor).toBe(
@@ -152,19 +148,19 @@ export const InvalidChecked: Story = {
       tokenColor('--color-primary', canvasElement),
     );
   },
-};
+});
 
 // The box's hit area grows to 44px, and turns off where checkboxes sit
 // closer than that.
-export const TargetSize: Story = {
+export const TargetSize = meta.story({
   play: async () => {
     const area = getComputedStyle(part('checkbox-indicator'), '::after');
     await expect(area.minWidth).toBe('44px');
     await expect(area.minHeight).toBe('44px');
   },
-};
+});
 
-export const TargetSizeOff: Story = {
+export const TargetSizeOff = meta.story({
   args: { targetSize: false },
   play: async () => {
     await expect(
@@ -175,11 +171,11 @@ export const TargetSizeOff: Story = {
       part('checkbox').getBoundingClientRect().height,
     ).toBeGreaterThanOrEqual(24);
   },
-};
+});
 
 // Forced colors keep the box's outline and repaint a checked box in a
 // system color, with the check in another, so checked still reads.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
   },
@@ -203,11 +199,11 @@ export const ForcedColors: Story = {
     );
   },
   tags: ['forced-colors'],
-};
+});
 
 // A disabled box's outline turns GrayText, as a native disabled control's
 // does; forced colors alone would draw it in the page's text color.
-export const ForcedColorsDisabled: Story = {
+export const ForcedColorsDisabled = meta.story({
   args: { isDisabled: true },
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
@@ -216,11 +212,11 @@ export const ForcedColorsDisabled: Story = {
     await expect(box().borderTopColor).toBe(computedColor('GrayText'));
   },
   tags: ['forced-colors'],
-};
+});
 
 // Checked and disabled, the box fills GrayText with a check that stands out
 // on it, so it doesn't read as an enabled checked box.
-export const ForcedColorsCheckedDisabled: Story = {
+export const ForcedColorsCheckedDisabled = meta.story({
   args: { defaultSelected: true, isDisabled: true },
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
@@ -236,11 +232,11 @@ export const ForcedColorsCheckedDisabled: Story = {
     );
   },
   tags: ['forced-colors'],
-};
+});
 
 // An invalid box stays visible in forced colors, where the error text says
 // why.
-export const ForcedColorsInvalid: Story = {
+export const ForcedColorsInvalid = meta.story({
   args: { isInvalid: true },
   parameters: {
     a11y: { config: { rules: [{ enabled: false, id: 'color-contrast' }] } },
@@ -255,4 +251,4 @@ export const ForcedColorsInvalid: Story = {
     ).toBeGreaterThan(3);
   },
   tags: ['forced-colors'],
-};
+});
