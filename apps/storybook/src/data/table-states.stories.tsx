@@ -101,6 +101,7 @@ export const SelectedNotInteractive: Story = {
     await expect(tintColor('INV004')).not.toBe(tintColor('INV001'));
     await expect(contrast(selected, stripe)).toBeGreaterThan(1.04);
   },
+  tags: ['dark'],
 };
 
 // Stripe, hover, selected and hovered-selected tints stay apart in both
@@ -125,6 +126,7 @@ export const TintsDistinct: Story = {
       await expect(contrast(onPage(top), onPage(bottom))).toBeGreaterThan(1.04);
     }
   },
+  tags: ['dark'],
 };
 
 // Text on a striped or selected row keeps AA contrast over its tint.
@@ -140,6 +142,7 @@ export const TintContrast: Story = {
       ).toBeGreaterThan(4.5);
     }
   },
+  tags: ['dark'],
 };
 
 // Striped rows tint every other body row; hovering a striped row still

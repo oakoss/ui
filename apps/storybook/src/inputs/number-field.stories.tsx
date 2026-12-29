@@ -112,6 +112,7 @@ export const Hover: Story = {
     await expect(hovered.backgroundImage).not.toBe(rest[0]);
     await expect(hovered.color).not.toBe(rest[1]);
   },
+  tags: ['dark'],
 };
 
 // Holding a stepper keeps stepping.

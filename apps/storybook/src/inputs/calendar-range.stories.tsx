@@ -58,6 +58,7 @@ export const Selecting: Story = {
       clear,
     );
   },
+  tags: ['dark'],
 };
 
 // Moving focus after the first pick previews the range, as hovering does.
@@ -152,6 +153,7 @@ export const Invalid: Story = {
       within(canvasElement).getByText('Trips run up to four days.'),
     ).toBeVisible();
   },
+  tags: ['dark'],
 };
 
 // Outside days past maxValue stay off the band and unfilled, as in-month ones

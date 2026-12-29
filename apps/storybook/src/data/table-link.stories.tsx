@@ -50,6 +50,7 @@ export const LinkedRow: Story = {
     await expect(color).not.toBe('');
     await expect(contrast(cell.color, color)).toBeGreaterThan(4.5);
   },
+  tags: ['dark'],
 };
 
 // aria-current="false" isn't a link.

@@ -27,8 +27,9 @@ import {
 import { themes } from 'storybook/theming';
 
 import { keepScrollInFrame, withDocsFrame } from '#/components/docs-frame';
+import { checkDarkContrast } from '#/helpers/dark-contrast';
 import { checkLabelInName } from '#/helpers/label-in-name';
-import { parkPointer, resetFocusVisible } from '#/helpers/pointer';
+import { resetRealInput } from '#/helpers/pointer';
 import { withTooltipCooldown } from '#/helpers/tooltip-cooldown';
 import { viewports } from '#/helpers/viewport';
 import { captureStory, watchInput } from '#/helpers/visual';
@@ -214,11 +215,11 @@ const preview: Preview = {
   afterEach: async (context) => {
     await checkLabelInName(context.parameters);
     await captureStory(context);
+    await checkDarkContrast(context);
   },
   beforeAll: keepScrollInFrame,
   beforeEach: async () => {
-    await parkPointer();
-    await resetFocusVisible();
+    await resetRealInput();
     // React Aria keeps the last input type page-wide, and it decides whether
     // focus moved by a component draws a ring; keyboard draws one, as a fresh
     // page's unset type does.
@@ -286,7 +287,8 @@ const preview: Preview = {
       // React Aria's live announcer keeps a node labelled by a pending button's
       // id for up to 7s after the button unmounts; it isn't markup we render.
       context: { exclude: ['[data-live-announcer]'] },
-      test: 'error',
+      // The Visual workflow repeats runs that already checked.
+      test: import.meta.env.VITE_VISUAL === 'true' ? 'off' : 'error',
     },
     controls: {
       matchers: { color: /(?:background|color)$/iu, date: /Date$/iu },

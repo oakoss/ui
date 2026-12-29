@@ -129,6 +129,7 @@ export const Border: Story = {
       ),
     ).toBeGreaterThan(3);
   },
+  tags: ['dark'],
 };
 
 // Keyboard focus draws the ring around the box.

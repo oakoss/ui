@@ -151,4 +151,5 @@ export const ClassName: Story = {
     await expect(getComputedStyle(icon()).color).toBe(style.color);
     await expect(style.color).not.toBe(getComputedStyle(document.body).color);
   },
+  tags: ['dark'],
 };

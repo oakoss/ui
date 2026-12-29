@@ -59,6 +59,7 @@ export const DefaultLook: Story = {
     ).toBeGreaterThan(4.5);
     await expect(part('tabs-list').getBoundingClientRect().height).toBe(32);
   },
+  tags: ['dark'],
 };
 
 // Hovered, an unselected tab's label darkens. Ends hovered so axe checks
@@ -75,6 +76,7 @@ export const Hover: Story = {
     );
     await expect(getComputedStyle(other).color).not.toBe(rest);
   },
+  tags: ['dark'],
 };
 
 export const FocusRing: Story = {

@@ -12,6 +12,10 @@ import { expect, fn, screen, userEvent, waitFor } from 'storybook/test';
 import { stayedOpen } from './dialog-demo';
 import { hoverAt, hoverFresh, leave, slowTimeout, wait } from './overlay-test';
 
+// Shorter than React Aria's 600ms, so checking that a card stays closed waits
+// out the delay sooner.
+const delay = 100;
+
 type ToggleDemoProps = {
   controlled?: boolean;
   defaultOpen?: boolean;
@@ -58,7 +62,7 @@ function ToggleDemo({
   }
   return (
     <div className="flex min-h-80 flex-col items-center justify-center gap-6">
-      <HoverCardTrigger isDisabled={isDisabled} {...state}>
+      <HoverCardTrigger delay={delay} isDisabled={isDisabled} {...state}>
         <Link href="#ada">@ada</Link>
         <HoverCard aria-label="Ada Lovelace">
           Wrote the first program.
@@ -108,10 +112,10 @@ async function expectClosed() {
 async function focusThenEnable() {
   await userEvent.tab();
   await expect(link()).toHaveFocus();
-  await wait(800);
+  await wait(delay + 150);
   await userEvent.tab();
   await userEvent.click(screen.getByRole('button', { name: 'Enable' }));
-  await wait(800);
+  await wait(delay + 150);
   await expectClosed();
 }
 
@@ -146,7 +150,7 @@ async function openThenDisable(onOpenChange: unknown) {
   await userEvent.click(screen.getByRole('button', { name: 'Enable' }));
   // Not even for a moment.
   await expect(screen.queryByRole('dialog')).toBeNull();
-  await wait(800);
+  await wait(delay + 150);
   await expectClosed();
 }
 
@@ -161,7 +165,7 @@ export const DisableWhileHovered: Story = {
     await userEvent.click(screen.getByRole('button', { name: 'Enable' }));
     // Not even for a moment.
     await expect(screen.queryByRole('dialog')).toBeNull();
-    await wait(800);
+    await wait(delay + 150);
     await expectClosed();
     await leave(link(), 'dialog');
   },
@@ -217,7 +221,7 @@ export const MountedDisabled: Story = {
     await expectClosed();
     await userEvent.click(screen.getByRole('button', { name: 'Enable' }));
     await expect(screen.queryByRole('dialog')).toBeNull();
-    await wait(800);
+    await wait(delay + 150);
     await expectClosed();
     await expect(args.onOpenChange).not.toHaveBeenCalled();
   },
@@ -241,7 +245,7 @@ export const ControlledClosed: Story = {
   args: { fixedOpen: false },
   play: async () => {
     await hoverFresh(link());
-    await wait(1000);
+    await wait(delay + 150);
     await expectClosed();
     // The ignored hover still warmed React Aria up.
     await leave(link(), 'dialog');

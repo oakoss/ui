@@ -53,6 +53,7 @@ export const Selected: Story = {
     const off = await settled('2');
     await expect(off.backgroundColor).toBe('rgba(0, 0, 0, 0)');
   },
+  tags: ['dark'],
 };
 
 // Joined, two selected neighbors keep a page-colored line between them
@@ -70,6 +71,7 @@ export const JoinedSelectedNeighbors: Story = {
       contrast(second.borderInlineStartColor, second.backgroundColor),
     ).toBeGreaterThan(3);
   },
+  tags: ['dark'],
 };
 
 // Forced colors give a selected item the system's selection colors, and

@@ -36,6 +36,7 @@ export const Horizontal: Story = {
       <Separator {...args} />
     </div>
   ),
+  tags: ['dark'],
 };
 
 // React Aria leaves aria-orientation off a horizontal separator, so the line

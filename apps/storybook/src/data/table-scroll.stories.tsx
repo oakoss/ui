@@ -143,6 +143,7 @@ export const OnASurface: Story = {
       <InvoiceTable {...args} />
     </div>
   ),
+  tags: ['dark'],
 };
 
 // Without a surface set, sticky cells paint the page color.

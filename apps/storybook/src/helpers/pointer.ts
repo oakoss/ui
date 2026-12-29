@@ -30,11 +30,11 @@ export async function hoverReal(element: Element) {
   await browser.userEvent.hover(element);
 }
 
-// Moves the real mouse outside the viewport. Vitest's browser clicks move the
-// real pointer, and a story that renders under where it stopped starts
-// hovered, so :hover styles leak into its style reads. Loads Vitest's browser
-// module on call, since it throws outside a Vitest run, where there's no
-// pointer to park.
+// A new file's page can start under a mouse an earlier file moved.
+const mouse = { hasMoved: true };
+
+// Moves the real mouse outside the viewport. Loads Vitest's browser module on
+// call, since it throws outside a Vitest run, where there's no mouse to park.
 export async function parkPointer() {
   let browser;
   try {
@@ -45,16 +45,29 @@ export async function parkPointer() {
   await browser.commands.movePointerOffscreen();
 }
 
-// Presses Shift with the real keyboard. After a real click focuses an
-// element, Chromium matches :focus-visible on focus moved by code only
-// once the keyboard is used again, so without this an earlier story's click
-// hides a later story's ring.
-export async function resetFocusVisible() {
+// Runs before each story, since a real click or hover in an earlier one leaks
+// into it twice. The mouse stays where it stopped, so a story that renders
+// under it starts hovered. And Chromium matches :focus-visible on focus moved
+// by code only once the keyboard is used again, so its ring stays hidden.
+export async function resetRealInput() {
+  if (!mouse.hasMoved) return;
   let browser;
   try {
     browser = await import('vitest/browser');
   } catch {
     return;
   }
+  await parkPointer();
   await browser.userEvent.keyboard('{Shift}');
+  mouse.hasMoved = false;
+}
+
+for (const type of ['pointerdown', 'pointermove', 'pointerover']) {
+  addEventListener(
+    type,
+    ({ isTrusted }) => {
+      if (isTrusted) mouse.hasMoved = true;
+    },
+    { capture: true },
+  );
 }

@@ -56,6 +56,7 @@ export const Dot: Story = {
     await expect(free?.borderTopWidth).toBe('1px');
     await expect(team?.borderTopWidth).toBe('4px');
   },
+  tags: ['dark'],
 };
 
 export const FocusRing: Story = {

@@ -140,6 +140,7 @@ export const Scrollbar: Story = {
       contrast(thumb, getComputedStyle(document.body).backgroundColor),
     ).toBeGreaterThan(3);
   },
+  tags: ['dark'],
 };
 
 // Content wider than the area scrolls only along the orientation.

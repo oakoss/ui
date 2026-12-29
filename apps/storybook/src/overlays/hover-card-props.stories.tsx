@@ -36,11 +36,11 @@ function pointerOn() {
 // A consumer's delays reach PreviewTrigger. Each is longer than the default,
 // so a dropped prop or a leftover warm-up acts too soon and fails.
 export const LongOpenDelay: Story = {
-  args: { trigger: { delay: 1500 } },
+  args: { trigger: { delay: 900 } },
   play: async () => {
     const hovered = await pointerOn();
     await expect(screen.queryByRole('dialog')).toBeNull();
-    await expectAfter(hovered, 1500, () =>
+    await expectAfter(hovered, 900, () =>
       screen.findByRole('dialog', undefined, { timeout: slowTimeout }),
     );
     await leave(link(), 'dialog');
@@ -48,7 +48,7 @@ export const LongOpenDelay: Story = {
 };
 
 export const LongCloseDelay: Story = {
-  args: { trigger: { closeDelay: 1500 } },
+  args: { trigger: { closeDelay: 500 } },
   play: async () => {
     await pointerOn();
     const card = await screen.findByRole('dialog', undefined, {
@@ -57,7 +57,7 @@ export const LongCloseDelay: Story = {
     const left = performance.now();
     await userEvent.unhover(link());
     await expect(card).not.toHaveAttribute('data-exiting');
-    await expectAfter(left, 1500, () => exitStarted(card));
+    await expectAfter(left, 500, () => exitStarted(card));
     await leave(link(), 'dialog');
   },
 };
@@ -66,17 +66,18 @@ export const LongCloseDelay: Story = {
 export const Disabled: Story = {
   args: {
     trigger: {
+      delay: 100,
       isDisabled: true,
       onOpenChange: fn<(isOpen: boolean) => void>(),
     },
   },
   play: async ({ args }) => {
     await pointerOn();
-    await wait(1000);
+    await wait(250);
     await expect(screen.queryByRole('dialog')).toBeNull();
     await userEvent.tab();
     await expect(screen.getByRole('link', { name: '@ada' })).toHaveFocus();
-    await wait(1000);
+    await wait(250);
     await expect(screen.queryByRole('dialog')).toBeNull();
     await expect(args.trigger?.onOpenChange).not.toHaveBeenCalled();
     // Focus warmed React Aria up; blurring requests the close that cools it.

@@ -42,6 +42,7 @@ export const Track: Story = {
     await expect(rect('switch-track').width).toBe(36);
     await expect(rect('switch-track').height).toBe(20);
   },
+  tags: ['dark'],
 };
 
 export const Small: Story = {

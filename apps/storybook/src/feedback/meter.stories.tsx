@@ -199,6 +199,7 @@ export const Intents: Story = {
       ))}
     </div>
   ),
+  tags: ['dark'],
 };
 
 // In a right-to-left locale the fill grows from the track's right end, and
