@@ -23,6 +23,7 @@ import { TextField } from '@oakoss/ui/components/ui/inputs/text-field';
 import { useState } from 'react';
 import { expect, fireEvent, screen, userEvent, waitFor } from 'storybook/test';
 
+import { part } from '#/helpers/parts';
 import { clickReal } from '#/helpers/pointer';
 
 const meta = { title: 'Inputs/Error timing' } satisfies Meta;
@@ -225,6 +226,13 @@ export const ClickBelow: StoryObj<{ hasOwnId: boolean }> = {
         await expect(boxOf(cancel).top).toBeGreaterThan(before.top + 10);
       });
       await expect(input).toHaveAccessibleDescription('Too short.');
+      // It's read out a moment later, which a correction right away would beat.
+      if (mode === 'aria') {
+        const announcer = canvasElement.querySelector(
+          '[data-slot="form-announcer"]',
+        );
+        await waitFor(() => expect(announcer).toHaveTextContent('Too short.'));
+      }
       await userEvent.type(input, 'bc');
       await clickReal(canvas.getByRole('button', { name: `Save ${mode}` }));
       await expect(canvas.getByRole('status')).toHaveTextContent(
@@ -235,9 +243,6 @@ export const ClickBelow: StoryObj<{ hasOwnId: boolean }> = {
       });
       await expect(input).not.toHaveAttribute('aria-describedby');
     }
-    await expect(
-      canvasElement.querySelector('[data-slot="form-announcer"]'),
-    ).toHaveTextContent('Too short.');
   },
   render: function Render({ hasOwnId }) {
     const [last, setLast] = useState('');
@@ -314,7 +319,8 @@ export const SubmitFromFixedBar: Story = {
     await waitFor(async () => {
       await expect(scrollY).toBeGreaterThan(0);
     });
-    const { bottom } = canvas.getByText('Too short.').getBoundingClientRect();
+    // The form's announcer can hold the same text.
+    const { bottom } = part('field-error').getBoundingClientRect();
     await expect(Math.floor(bottom)).toBeLessThanOrEqual(innerHeight);
   },
   render: () => (
