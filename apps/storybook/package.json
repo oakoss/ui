@@ -9,7 +9,7 @@
   },
   "scripts": {
     "build-storybook": "storybook build",
-    "pretest": "playwright install chromium $([ \"$CI\" = true ] || echo webkit)",
+    "pretest": "playwright install chromium $([ \"$CI\" = true ] && echo --only-shell || echo webkit)",
     "storybook": "storybook dev -p 6006 --open",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
@@ -41,6 +41,7 @@
     "@types/react-dom": "catalog:",
     "@vitest/browser-playwright": "5.1.2",
     "@vitest/coverage-v8": "5.1.2",
+    "@vitest/ui": "5.1.2",
     "axe-core": "^4.14.1",
     "eslint": "catalog:",
     "lucide-react": "catalog:",

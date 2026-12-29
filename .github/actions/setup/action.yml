@@ -75,7 +75,8 @@ runs:
         path: .turbo/cache
         restore-keys: ${{ steps.turbo-key.outputs.prefix }}-${{ inputs.turbo-cache }}-
 
-    # The package's pretest installs Chromium for its Playwright.
+    # The package's pretest installs Chromium's headless shell for its
+    # Playwright; the browser itself is unused in CI.
     - id: playwright
       if: inputs.playwright != ''
       shell: bash
@@ -89,5 +90,5 @@ runs:
     - if: inputs.playwright != ''
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+        key: playwright-shell-${{ runner.os }}-${{ steps.playwright.outputs.version }}
         path: ~/.cache/ms-playwright

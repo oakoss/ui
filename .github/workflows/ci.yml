@@ -126,6 +126,16 @@ jobs:
 
       - run: pnpm turbo run test --filter=@oakoss/docs -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
+      # A trace of each failed first attempt, a flaky test's included.
+      - if: success() || failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-traces-${{ matrix.shard }}
+          path: apps/docs/test-results
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 7
+
       # The site for preview-docs, which waits for every shard to pass.
       - if: github.ref == 'refs/heads/main' && matrix.shard == 1
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -159,6 +169,17 @@ jobs:
           turbo-cache: storybook-${{ matrix.shard }}
 
       - run: pnpm turbo run test --filter=@oakoss/storybook -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+
+      # Vitest's report, with the page of each story that failed or needed its
+      # retry. A run replayed from turbo's cache writes none.
+      - if: success() || failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: storybook-report-${{ matrix.shard }}
+          path: apps/storybook/.vitest/index.html
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 7
 
   install:
     name: Install${{ matrix.react && format(' (React {0})', matrix.react) || '' }}

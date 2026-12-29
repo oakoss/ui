@@ -3,6 +3,7 @@ import { playwright } from '@vitest/browser-playwright';
 import { globSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import {
+  configDefaults,
   defineConfig,
   type TestProjectInlineConfiguration,
 } from 'vitest/config';
@@ -203,6 +204,10 @@ export default defineConfig({
     // Locally, half the cores leave room for the docs build and browser
     // tests, which `turbo run test` runs at the same time.
     maxWorkers: isVisual ? 2 : '50%',
+    // CI uploads the HTML report, which holds each failed story's page.
+    ...(isCI && {
+      reporters: [...configDefaults.reporters, ['html', { singleFile: true }]],
+    }),
     projects: [
       { test: { include: ['scripts/**/*.test.ts'], name: 'scripts' } },
       ...projects.map((project, index) => storyProject(project, index)),

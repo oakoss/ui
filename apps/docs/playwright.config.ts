@@ -7,6 +7,8 @@ export default defineConfig({
   forbidOnly: isCi,
   // CI's shards split by test only then; the accessibility file holds most.
   fullyParallel: true,
+  // Ends a hang in time to report and upload it, before the job's own limit.
+  globalTimeout: isCi ? 8 * 60 * 1000 : 0,
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     // The docs shell changes below md and xl, so every page is checked at a
@@ -24,7 +26,10 @@ export default defineConfig({
   reporter: isCi ? 'github' : 'list',
   retries: isCi ? 1 : 0,
   testDir: 'e2e',
-  use: { baseURL: `http://localhost:${port}` },
+  use: {
+    baseURL: `http://localhost:${port}`,
+    trace: isCi ? 'retain-on-first-failure' : 'off',
+  },
   webServer: {
     // Cloudflare's own server, for its redirects, headers and 404s.
     command: `wrangler dev --port ${port} --show-interactive-dev-session=false`,
