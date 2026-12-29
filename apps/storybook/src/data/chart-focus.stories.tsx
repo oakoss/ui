@@ -107,6 +107,7 @@ export const LineRing: Story = {
     ).toBeGreaterThanOrEqual(3);
     await expect(fill).toBe(tokenColor('--color-background'));
   },
+  tags: ['dark'],
 };
 
 // A bar takes an outline in place of the dot, for keyboard focus and hover.
@@ -133,6 +134,7 @@ export const BarOutline: Story = {
     await hoverReal(lastBar);
     await waitFor(() => expect(outlinedBars()).toHaveLength(1));
   },
+  tags: ['dark'],
 };
 
 // Escape hides an open tooltip, which TanStack leaves up unless pinned, and

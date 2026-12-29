@@ -71,6 +71,7 @@ export const CurrentPage: Story = {
       contrast(current?.borderTopColor ?? '', pageColor()),
     ).toBeGreaterThanOrEqual(3);
   },
+  tags: ['dark'],
 };
 
 // Page links have 44px hit areas, a 44px pitch apart, so each stays its own.

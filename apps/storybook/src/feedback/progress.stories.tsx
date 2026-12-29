@@ -160,6 +160,7 @@ export const Intents: Story = {
       ))}
     </div>
   ),
+  tags: ['dark'],
 };
 
 // The fill transitions only its width, so a new value slides rather than

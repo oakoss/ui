@@ -49,6 +49,7 @@ export const Rail: Story = {
     ).toBeGreaterThan(3);
     await expect(contrast(fill, page())).toBeGreaterThan(3);
   },
+  tags: ['dark'],
 };
 
 // The thumb sits on the fill's end, centered on the rail, label or not.

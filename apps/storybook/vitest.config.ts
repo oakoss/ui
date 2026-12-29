@@ -1,5 +1,6 @@
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';
+import { globSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import {
   defineConfig,
@@ -8,6 +9,7 @@ import {
 import {
   BaseSequencer,
   type BrowserCommand,
+  type BrowserConfigOptions,
   type TestSpecification,
 } from 'vitest/node';
 
@@ -22,16 +24,43 @@ const emulateReducedMotion: BrowserCommand<[isReduced: boolean]> = (
 ) =>
   page.emulateMedia({ reducedMotion: isReduced ? 'reduce' : 'no-preference' });
 
-// Vitest lists the projects in the order their file searches finish, and breaks
-// ties between a file's projects by that order when it splits a `--shard` run.
-// Jobs that disagreed would skip the file in one project and run it twice in
-// another.
-class StableShards extends BaseSequencer {
+// Vitest splits files over `--shard` jobs by count, which left the slowest job
+// about 30s behind the others. This gives the largest file left to the
+// lightest job, a file's size standing in for its time. Every job has to
+// compute the same split, so nothing here depends on the order the projects
+// finish their file searches in.
+class BalancedShards extends BaseSequencer {
   override shard(files: TestSpecification[]) {
-    return super.shard(
-      files.toSorted((a, b) => a.project.name.localeCompare(b.project.name)),
-    );
+    const { count = 1, index = 1 } = this.ctx.config.shard ?? {};
+    const jobs = Array.from({ length: count }, () => ({
+      files: [] as TestSpecification[],
+      weight: 0,
+    }));
+    const weighed = files
+      .map((file) => ({
+        file,
+        key: `${file.project.name} ${file.moduleId}`,
+        weight: weightOf(file),
+      }))
+      .toSorted((a, b) => a.key.localeCompare(b.key))
+      .toSorted((a, b) => b.weight - a.weight);
+    for (const { file, weight } of weighed) {
+      const [lightest] = jobs.toSorted((a, b) => a.weight - b.weight);
+      lightest?.files.push(file);
+      if (lightest) lightest.weight += weight;
+    }
+    return Promise.resolve(jobs[index - 1]?.files ?? []);
   }
+}
+
+// Loading any file costs about as much as running 2 kB of stories, and a
+// project that runs one tag runs a few of a file's stories.
+function weightOf({ moduleId, project }: TestSpecification) {
+  const { size } = statSync(moduleId);
+  const isTagged = projects.some(
+    ({ name, tag }) => tag !== undefined && project.name.startsWith(name),
+  );
+  return 2000 + (isTagged ? size / 5 : size);
 }
 
 // Visual runs (VITE_VISUAL) write one image per story and project.
@@ -59,6 +88,7 @@ const screenshotPath = ({
 // after the config directory, so two projects collide.
 const isPanel = process.env.VITEST_STORYBOOK === 'true';
 const isCI = process.env.CI === 'true';
+const isVisual = process.env.VITE_VISUAL === 'true';
 
 // Safari's engine runs the light stories too, on a Mac only: on CI's Linux it
 // drops secure cookies on localhost and reports scrolls late.
@@ -67,6 +97,8 @@ const hasWebKit = process.platform === 'darwin' && !isCI && !isPanel;
 type Project = {
   forcedColors?: boolean;
   name: string;
+  // Runs only the stories with this tag.
+  tag?: string;
   theme: 'dark' | 'light';
 };
 
@@ -75,10 +107,92 @@ const projects: Project[] = isPanel
   ? panelProjects
   : [
       ...panelProjects,
-      { name: 'dark', theme: 'dark' },
-      { forcedColors: true, name: 'forced-colors', theme: 'light' },
-      { forcedColors: true, name: 'forced-colors-dark', theme: 'dark' },
+      // Light stories check their contrast in dark as they end, so only those
+      // that read colors run here. Screenshots need them all.
+      { name: 'dark', theme: 'dark', ...(!isVisual && { tag: 'dark' }) },
+      {
+        forcedColors: true,
+        name: 'forced-colors',
+        tag: 'forced-colors',
+        theme: 'light',
+      },
+      {
+        forcedColors: true,
+        name: 'forced-colors-dark',
+        tag: 'forced-colors',
+        theme: 'dark',
+      },
     ];
+
+function browserOf({
+  forcedColors = false,
+  name,
+  theme,
+}: Project): BrowserConfigOptions {
+  return {
+    commands: { emulateReducedMotion, movePointerOffscreen },
+    enabled: true,
+    expect: { toMatchScreenshot: { resolveScreenshotPath: screenshotPath } },
+    headless: true,
+    instances: [
+      { browser: 'chromium' },
+      ...(hasWebKit && name === 'light'
+        ? [{ browser: 'webkit', name: 'webkit' } as const]
+        : []),
+    ],
+    // Chromium picks the forced palette from the color scheme.
+    provider: playwright(
+      forcedColors
+        ? { contextOptions: { colorScheme: theme, forcedColors: 'active' } }
+        : {},
+    ),
+  };
+}
+
+// The plugin filters stories by tag only after loading their file, so files
+// without the tag are left out here.
+function filesWithout(tag: string) {
+  return globSync('src/**/*.stories.tsx', { cwd: import.meta.dirname }).filter(
+    (file) =>
+      !readFileSync(path.join(import.meta.dirname, file), 'utf-8').includes(
+        `tags: ['${tag}']`,
+      ),
+  );
+}
+
+function storyProject(
+  project: Project,
+  index: number,
+): TestProjectInlineConfiguration {
+  const { name, tag, theme } = project;
+  return {
+    define: {
+      'import.meta.env.VITE_CHECK_DARK': JSON.stringify(
+        String(name === 'light' && !isVisual),
+      ),
+      'import.meta.env.VITE_STORY_THEME': JSON.stringify(theme),
+    },
+    plugins: [
+      storybookTest({
+        configDir: path.join(import.meta.dirname, '.storybook'),
+        tags:
+          tag === undefined
+            ? { exclude: ['forced-colors'] }
+            : { include: [tag] },
+      }),
+    ],
+    test: {
+      // Storybook's plugin blocks file writes, screenshots included, unless
+      // the project allows them.
+      api: { allowWrite: isVisual },
+      browser: browserOf(project),
+      ...(tag !== undefined && { exclude: filesWithout(tag) }),
+      name,
+      retry: isCI ? 1 : 0,
+      ...(isCI && { sequence: { groupOrder: index } }),
+    },
+  };
+}
 
 export default defineConfig({
   test: {
@@ -90,58 +204,10 @@ export default defineConfig({
     maxWorkers: '50%',
     projects: [
       { test: { include: ['scripts/**/*.test.ts'], name: 'scripts' } },
-      ...projects.map(
-        (
-          { forcedColors = false, name, theme },
-          index,
-        ): TestProjectInlineConfiguration => ({
-          define: { 'import.meta.env.VITE_STORY_THEME': JSON.stringify(theme) },
-          plugins: [
-            storybookTest({
-              configDir: path.join(import.meta.dirname, '.storybook'),
-              tags: forcedColors
-                ? { include: ['forced-colors'] }
-                : { exclude: ['forced-colors'] },
-            }),
-          ],
-          test: {
-            // Storybook's plugin blocks file writes, screenshots included,
-            // unless the project allows them.
-            api: { allowWrite: process.env.VITE_VISUAL === 'true' },
-            browser: {
-              commands: { emulateReducedMotion, movePointerOffscreen },
-              enabled: true,
-              expect: {
-                toMatchScreenshot: { resolveScreenshotPath: screenshotPath },
-              },
-              headless: true,
-              instances: [
-                { browser: 'chromium' },
-                ...(hasWebKit && name === 'light'
-                  ? [{ browser: 'webkit', name: 'webkit' } as const]
-                  : []),
-              ],
-              // Chromium picks the forced palette from the color scheme.
-              provider: playwright(
-                forcedColors
-                  ? {
-                      contextOptions: {
-                        colorScheme: theme,
-                        forcedColors: 'active',
-                      },
-                    }
-                  : {},
-              ),
-            },
-            name,
-            retry: isCI ? 1 : 0,
-            ...(isCI && { sequence: { groupOrder: index } }),
-          },
-        }),
-      ),
+      ...projects.map((project, index) => storyProject(project, index)),
     ],
     // Only CI shards, and a sequencer turns off `--sequence.shuffle.files`.
-    ...(isCI && { sequence: { sequencer: StableShards } }),
+    ...(isCI && { sequence: { sequencer: BalancedShards } }),
     // A failing story's console output reaches the CI log.
     silent: 'passed-only',
   },

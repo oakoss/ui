@@ -76,6 +76,7 @@ export const Selected: Story = {
       4.5,
     );
   },
+  tags: ['dark'],
 };
 
 // Hovered, an on toggle keeps its fill under the state layer. Ends hovered so
@@ -89,6 +90,7 @@ export const SelectedHover: Story = {
     const style = getComputedStyle(toggle);
     await expect(contrast(style.backgroundColor, page())).toBeGreaterThan(3);
   },
+  tags: ['dark'],
 };
 
 // Off and hovered, a toggle shows only the faint state layer, so hover can't
@@ -121,6 +123,7 @@ export const Outline: Story = {
     await expect(contrast(style.backgroundColor, page())).toBeGreaterThan(3);
     await expect(style.borderTopColor).toBe('rgba(0, 0, 0, 0)');
   },
+  tags: ['dark'],
 };
 
 // A consumer's classes win over the toggle's own, as a string or a function.

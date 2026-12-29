@@ -119,6 +119,7 @@ export const Selecting: Story = {
       contrast(style.color, style.backgroundColor),
     ).toBeGreaterThanOrEqual(4.5);
   },
+  tags: ['dark'],
 };
 
 // React Aria's Home and End go to the month's first and last day, not the
@@ -180,6 +181,7 @@ export const Invalid: Story = {
       contrast(style.color, style.backgroundColor),
     ).toBeGreaterThanOrEqual(4.5);
   },
+  tags: ['dark'],
 };
 
 // Layout props that render nothing mount nothing: the month keeps its heading

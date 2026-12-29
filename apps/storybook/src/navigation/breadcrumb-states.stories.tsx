@@ -78,6 +78,7 @@ export const CurrentPage: Story = {
       </Breadcrumb>
     </div>
   ),
+  tags: ['dark'],
 };
 
 // A disabled trail fades its links but not the current page, which React Aria
@@ -119,6 +120,7 @@ export const Hover: Story = {
     await settle(home);
     await expect(getComputedStyle(home).color).toBe(current);
   },
+  tags: ['dark'],
 };
 
 // Keyboard focus draws the ring: its color, width and a gap off the text.

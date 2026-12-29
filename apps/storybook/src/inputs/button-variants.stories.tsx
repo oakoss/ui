@@ -113,6 +113,7 @@ export const AllVariants: Story = {
     });
     await expect(wrongBorder).toEqual([]);
   },
+  tags: ['dark'],
 };
 
 export const HoverAndPress: Story = {
@@ -137,6 +138,7 @@ export const HoverAndPress: Story = {
     }
     await expect(unchanged).toEqual([]);
   },
+  tags: ['dark'],
 };
 
 // Touch and keyboard press without hovering.
@@ -155,6 +157,7 @@ export const PressWithoutHover: Story = {
     }
     await expect(unchanged).toEqual([]);
   },
+  tags: ['dark'],
 };
 
 // Recoloring through the variables also moves hover, neutral included.
@@ -208,6 +211,7 @@ export const RightToLeft: Story = {
     await expect(ltr).toEqual([]);
     await AllVariants.play?.(context);
   },
+  tags: ['dark'],
 };
 
 // Windows High Contrast removes backgrounds, so every look needs a border; a
