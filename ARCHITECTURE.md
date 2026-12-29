@@ -8,7 +8,7 @@ oakoss/ui is a shadcn registry: [ui.oakoss.dev](https://ui.oakoss.dev) serves ea
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `packages/ui`         | Components (`src/components/ui/<category>/`), hooks, `lib` helpers, styles, and `registry.json`, which lists every item consumers can add.             |
 | `packages/tokens`     | Theme data (families, styles, typographies) and the generator that writes the theme CSS, `cn-config.ts` and the theme items in `packages/ui`.          |
-| `apps/storybook`      | Stories, which are also the component tests: Vitest runs them in a browser in light, dark and forced-colors projects.                                  |
+| `apps/storybook`      | Stories, which are also the component tests: Vitest runs them in a browser in light, dark and forced-colors projects, and Safari's engine on a Mac.    |
 | `apps/docs`           | [ui.oakoss.dev](https://ui.oakoss.dev): Fumadocs on TanStack Start, prerendered and deployed to Cloudflare. Demos import components from `@oakoss/ui`. |
 | `tooling/*`           | Shared TypeScript, oxlint and ESLint configs.                                                                                                          |
 | `docs/best-practices` | Conventions, read by task; [AGENTS.md](AGENTS.md) says which file applies.                                                                             |

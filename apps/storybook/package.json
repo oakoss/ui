@@ -9,11 +9,9 @@
   },
   "scripts": {
     "build-storybook": "storybook build",
-    "pretest": "playwright install chromium",
-    "pretest:webkit": "playwright install webkit",
+    "pretest": "playwright install chromium $([ \"$CI\" = true ] || echo webkit)",
     "storybook": "storybook dev -p 6006 --open",
     "test": "vitest run",
-    "test:webkit": "STORY_BROWSER=webkit vitest run --project light",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
