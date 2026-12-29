@@ -154,7 +154,14 @@ export const LongList: Story = {
     const list = await screen.findByRole('listbox');
     await expect(getComputedStyle(list).overflowY).toBe('auto');
     await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
-    // Placing the list again, as a resize does, keeps it scrolled to its end.
+  },
+};
+
+// Placing the list again, as a resize does, keeps it scrolled to its end.
+export const ResizedLongList: Story = {
+  ...LongList,
+  play: async () => {
+    const list = await screen.findByRole('listbox');
     list.scrollTop = list.scrollHeight;
     const { scrollTop } = list;
     await wait(100);
