@@ -3,6 +3,7 @@ import { HomeLayout } from 'fumadocs-ui/layouts/home';
 
 import { baseOptions } from '#/components/layout';
 import { appName } from '#/lib/site';
+import { useHydratedMark } from '#/lib/use-hydrated-mark';
 
 const description =
   'Accessible React components built on React Aria and Tailwind CSS.';
@@ -15,6 +16,7 @@ export const Route = createFileRoute('/')({
 });
 
 function Home() {
+  useHydratedMark();
   return (
     <HomeLayout {...baseOptions()}>
       <div className="flex flex-1 flex-col justify-center px-4 py-8 text-center">

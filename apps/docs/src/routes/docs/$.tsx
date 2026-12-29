@@ -17,13 +17,14 @@ import {
   ViewOptionsPopover,
 } from 'fumadocs-ui/layouts/docs/page';
 import { BookOpen, Code } from 'lucide-react';
-import { Suspense, use, useEffect } from 'react';
+import { Suspense, use } from 'react';
 
 import { useMDXComponents } from '#/components/mdx';
 import { ReloadButton } from '#/components/reload-button';
 import { itemSourceUrl } from '#/lib/registry';
 import { markdownUrl, pageTitle } from '#/lib/site';
 import { docsClient, source } from '#/lib/source';
+import { useHydratedMark } from '#/lib/use-hydrated-mark';
 
 export const Route = createFileRoute('/docs/$')({
   component: Page,
@@ -86,10 +87,7 @@ function Content({
   sourceUrl,
   title,
 }: PageData) {
-  // End-to-end tests wait for this: clicks and typing before hydration are lost.
-  useEffect(() => {
-    document.documentElement.dataset.hydrated = '';
-  }, []);
+  useHydratedMark();
 
   const page = clientPage(slugs);
   if (!page) throw new Error(`unknown page: ${slugs.join('/')}`);
