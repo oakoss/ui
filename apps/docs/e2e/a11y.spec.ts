@@ -106,13 +106,16 @@ function report(violations: { id: string; nodes: { target: unknown[] }[] }[]) {
 const failuresOnly = () => ({ resultTypes: ['violations' as const] });
 
 // The theme follows the system setting. Colors are all that change with it, so
-// a page checked in light needs only its contrast checked again.
+// a page checked in light needs only axe's two color rules checked again.
 async function lowContrastInDark(page: Page) {
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(page.locator('html')).toHaveClass(/\bdark\b/u);
   await finishAnimations(page);
   const { violations } = await new AxeBuilder({ page })
-    .options({ ...failuresOnly(), runOnly: ['color-contrast'] })
+    .options({
+      ...failuresOnly(),
+      runOnly: ['color-contrast', 'link-in-text-block'],
+    })
     .analyze();
   return report(violations).map((line) => `in dark, ${line}`);
 }

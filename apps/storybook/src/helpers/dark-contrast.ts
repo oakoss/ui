@@ -10,7 +10,8 @@ type A11yParameters = {
   test?: 'error' | 'off' | 'todo';
 };
 
-const rule = 'color-contrast';
+// axe's rules that read colors.
+const colorRules = ['color-contrast', 'link-in-text-block'];
 
 const last: { id?: string } = {};
 
@@ -26,14 +27,16 @@ export async function checkDarkContrast({
   if (
     import.meta.env.VITE_CHECK_DARK !== 'true' ||
     globals.theme !== undefined ||
+    globals.a11y?.manual === true ||
     a11y.disable === true ||
-    a11y.test !== 'error' ||
-    isOff(a11y) === true
+    a11y.test !== 'error'
   ) {
     return;
   }
+  const rules = colorRules.filter((rule) => isOn(a11y, rule));
+  if (rules.length === 0) return;
   last.id = id;
-  const { violations } = await inDark(() => findLowContrast(a11y));
+  const { violations } = await inDark(() => findLowContrast(a11y, rules));
   if (violations.length > 0) throw new Error(describe(violations));
 }
 
@@ -50,7 +53,7 @@ function describe(violations: AxeResults['violations']) {
   ].join('\n\n');
 }
 
-function findLowContrast({ config, context }: A11yParameters) {
+function findLowContrast({ config, context }: A11yParameters, rules: string[]) {
   axe.reset();
   if (config) axe.configure(config);
   return axe.run(
@@ -58,7 +61,7 @@ function findLowContrast({ config, context }: A11yParameters) {
       exclude: ['.sb-wrapper', ...(context?.exclude ?? [])],
       include: document.body,
     },
-    { resultTypes: ['violations'], runOnly: [rule] },
+    { resultTypes: ['violations'], runOnly: rules },
   );
 }
 
@@ -74,10 +77,12 @@ async function inDark<T>(check: () => Promise<T>) {
   }
 }
 
-function isOff({ config, options }: A11yParameters) {
+function isOn({ config, options }: A11yParameters, rule: string) {
   return (
-    options?.rules?.[rule]?.enabled === false ||
-    config?.rules?.some(({ enabled, id }) => id === rule && enabled === false)
+    options?.rules?.[rule]?.enabled !== false &&
+    config?.rules?.some(
+      ({ enabled, id }) => id === rule && enabled === false,
+    ) !== true
   );
 }
 

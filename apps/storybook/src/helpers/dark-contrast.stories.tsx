@@ -33,6 +33,13 @@ export const Catches: Story = {
     canvasElement.append(text);
     await expect(check()).rejects.toThrow('Lost in dark');
     text.remove();
+    // A link that only its color tells from the text around it, in light.
+    const line = document.createElement('p');
+    line.innerHTML =
+      '<style>#told { color: #737373; text-decoration: none } .dark #told { color: #e0e0e0 }</style>Some text with <a href="#x" id="told">a link</a> inside.';
+    canvasElement.append(line);
+    await expect(check()).rejects.toThrow('a link');
+    line.remove();
     await expect(document.documentElement).not.toHaveClass('dark');
   },
 };

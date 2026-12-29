@@ -150,12 +150,12 @@ function browserOf({
 }
 
 // The plugin filters stories by tag only after loading their file, so files
-// without the tag are left out here.
+// that never name the tag are left out here.
 function filesWithout(tag: string) {
   return globSync('src/**/*.stories.tsx', { cwd: import.meta.dirname }).filter(
     (file) =>
-      !readFileSync(path.join(import.meta.dirname, file), 'utf-8').includes(
-        `tags: ['${tag}']`,
+      !new RegExp(`['"\`]${tag}['"\`]`, 'u').test(
+        readFileSync(path.join(import.meta.dirname, file), 'utf-8'),
       ),
   );
 }
