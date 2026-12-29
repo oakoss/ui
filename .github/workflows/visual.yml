@@ -208,58 +208,43 @@ jobs:
             if (!res.ok) throw new Error(`GET ${path}: HTTP ${res.status}`);
             return res.json();
           };
-          // Exit 1 from cat-file means the commit isn't fetched (a main push
-          // after checkout), so it can't be an ancestor; from --is-ancestor it
-          // means not an ancestor. Anything else is git failing.
-          const isAncestor = (sha, of) => {
-            try {
-              execFileSync('git', ['cat-file', '-e', sha], { stdio: 'ignore' });
-            } catch (error) {
-              if (error.status === 1) return false;
-              throw error;
-            }
-            try {
-              execFileSync('git', ['merge-base', '--is-ancestor', sha, of], { stdio: 'ignore' });
-              return true;
-            } catch (error) {
-              if (error.status === 1) return false;
-              throw error;
-            }
-          };
           const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
           const deadline = Date.now() + 8 * 60 * 1000;
           (async () => {
             const mergeBase = execFileSync('git', ['merge-base', process.env.BASE_SHA, process.env.HEAD_SHA], { encoding: 'utf8' }).trim();
-            // Every main run here is a commit that could change rendering, so a
+            // By commit, not from the list of runs, which GitHub once served a
+            // day old. reg-actions still finds this commit in that list; when it
+            // can't, collecting the changed images fails, and re-running compare
+            // fixes it. Commits that couldn't change rendering have no run, so a
             // skipped one means the chosen capture predates a rendering change.
+            const commits = execFileSync('git', ['rev-list', '--first-parent', '--max-count=100', mergeBase], { encoding: 'utf8' }).trim().split('\n');
             const skipped = [];
-            for (let page = 1; page <= 10; page++) {
-              const { workflow_runs: runs } = await api(`actions/workflows/visual.yml/runs?branch=main&event=push&per_page=100&page=${page}`);
+            for (const sha of commits) {
+              const { workflow_runs: runs } = await api(`actions/workflows/visual.yml/runs?branch=main&event=push&head_sha=${sha}`);
               if (!Array.isArray(runs)) throw new Error('the Visual runs response has no workflow_runs');
+              if (runs.length === 0) console.log(`No capture ran for ${sha}.`);
               for (let run of runs) {
-                if (!isAncestor(run.head_sha, mergeBase)) continue;
                 while (run.status !== 'completed' && Date.now() < deadline) {
-                  console.log(`Waiting for the capture of ${run.head_sha} (run ${run.id}, ${run.status}).`);
+                  console.log(`Waiting for the capture of ${sha} (run ${run.id}, ${run.status}).`);
                   await sleep(30_000);
                   run = await api(`actions/runs/${run.id}`);
                 }
                 if (run.status !== 'completed') {
-                  throw new Error(`the capture of ${run.head_sha} (run ${run.id}) is still ${run.status} after 8 minutes`);
+                  throw new Error(`the capture of ${sha} (run ${run.id}) is still ${run.status} after 8 minutes`);
                 }
                 const { artifacts } = await api(`actions/runs/${run.id}/artifacts?name=reg`);
                 const images = run.conclusion === 'success' && artifacts.some((artifact) => !artifact.expired);
                 if (!images) {
-                  skipped.push(`${run.head_sha.slice(0, 7)} (run ${run.id}, ${run.conclusion === 'success' ? 'images expired' : run.conclusion})`);
+                  skipped.push(`${sha.slice(0, 7)} (run ${run.id}, ${run.conclusion === 'success' ? 'images expired' : run.conclusion})`);
                   continue;
                 }
-                console.log(`Merge base ${mergeBase}; comparing with ${run.head_sha} (run ${run.id}).`);
+                console.log(`Merge base ${mergeBase}; comparing with ${sha} (run ${run.id}).`);
                 if (skipped.length > 0) {
-                  console.log(`::warning title=Visual base::comparing with ${run.head_sha.slice(0, 7)}, older than main's captures ${skipped.join(', ')}; their rendering changes will show as this PR's. Re-run those captures to restore the base.`);
+                  console.log(`::warning title=Visual base::comparing with ${sha.slice(0, 7)}, older than main's captures ${skipped.join(', ')}; their rendering changes will show as this PR's. Re-run those captures to restore the base.`);
                 }
-                fs.appendFileSync(process.env.GITHUB_OUTPUT, `target=${run.head_sha}\n`);
+                fs.appendFileSync(process.env.GITHUB_OUTPUT, `target=${sha}\n`);
                 return;
               }
-              if (runs.length < 100) break;
             }
             console.log(`::warning title=Visual base::no main capture with images at or before ${mergeBase}${skipped.length > 0 ? `; skipped ${skipped.join(', ')}` : ''}`);
           })().catch((error) => {

@@ -52,3 +52,9 @@ allowBuilds:
 # Our own packages; the release-age window guards against third-party compromises.
 minimumReleaseAgeExclude:
   - '@oakoss/*'
+
+# KaTeX before 0.18.2 has a security advisory, and markdownlint's math plugin
+# (micromark-extension-math 3.1.0) asks for 0.16. Remove once the plugin allows
+# a fixed version.
+overrides:
+  katex: ^0.18.2
