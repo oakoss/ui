@@ -4505,10 +4505,13 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/announce",
         "oakoss/ui/field",
         "oakoss/ui/field-validation",
         "oakoss/ui/input",
-        "oakoss/ui/input-group"
+        "oakoss/ui/input-group",
+        "oakoss/ui/read-date",
+        "oakoss/ui/strings-provider"
       ],
       "dependencies": ["@internationalized/date", "react-aria-components"],
       "files": [
@@ -4516,6 +4519,11 @@
           "path": "src/components/ui/inputs/date-field.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/date-field.tsx"
+        },
+        {
+          "path": "src/lib/pasted-date.ts",
+          "type": "registry:lib",
+          "target": "@lib/pasted-date.ts"
         }
       ]
     },

@@ -86,6 +86,7 @@ export const names = {
     pageSizeLabel: 'dataTablePagination.pageSizeLabel',
     previousLabel: 'dataTablePagination.previousLabel',
   },
+  dateField: { pasteError: 'dateField.pasteError' },
   datePicker: { timeLabel: 'datePicker.timeLabel' },
   dateRangePicker: {
     endTimeLabel: 'dateRangePicker.endTimeLabel',

@@ -34,8 +34,8 @@ an ISO string such as `2026-03-14`, and `value.toString()` writes one back.
 
 Each unit is its own segment, in the order and with the digits of the
 user's locale, so nobody has to guess whether 3/4 means March or April. Type
-digits into a segment or step it with the arrow keys; there's no free text
-to parse. For a calendar as well, use
+digits into a segment or step it with the arrow keys, or paste a whole date
+from elsewhere. For a calendar as well, use
 [Date Picker](/docs/components/date-picker), or
 [Date Range Picker](/docs/components/date-range-picker) for a start and end. When
 someone may know only the year or the month, use
@@ -53,6 +53,30 @@ someone may know only the year or the month, use
 <ComponentPreview name="date-field-granularity">
   <DateFieldGranularity />
 </ComponentPreview>
+
+### Copy and paste
+
+A copy from the keyboard, in any segment, takes the whole date as shown. A touch
+screen offers Paste but not Copy, since React Aria keeps a segment's text from
+being selected. A paste reads a date in any
+usual form, such as `3/14/2026`, `March 14, 2026` or `2026-03-14`, in the user's
+language or English, and leaves a time that's already there:
+
+- **Order:** `3/4/2026` is read in the field's own order, March 4 in American
+  English and 3 April in British.
+- **Two-digit years:** `3/14/30` takes the year within `minValue` and `maxValue`,
+  or the one nearest today, so a `maxValue` of today keeps a birthday in the past.
+- **Out of range:** the date goes in and shows its error, as a typed one does.
+- **One segment:** a number alone, like `14`, goes in the focused segment. A year
+  alone needs four digits.
+- **Anything else** changes nothing, and a screen reader is told so. That covers a
+  range, a weekday its date didn't fall on, a date written in another calendar,
+  and text with a time in it, unless it's ISO 8601 with no time zone, like
+  `2026-03-14T09:05`.
+
+A copy between these fields keeps the time and calendar, as far as the first one
+shows them. For a paste of your own, handle
+`onPasteCapture` on an element around the field and call `preventDefault()`.
 
 ### Validation
 
@@ -82,6 +106,8 @@ React Aria handles:
   <kbd>Page Down</kbd> step further, and <kbd>Home</kbd> and <kbd>End</kbd>
   go to its first and last value; <kbd>Backspace</kbd> clears digits and moves
   back from an empty segment.
+- **Paste:** the date is read out, since the segments around the focused one
+  change too.
 - **Forms:** the value as an ISO string in a hidden input when you pass
   `name`.
 - **Required:** `isRequired` with no complete date shows "Enter a date."
@@ -95,11 +121,9 @@ the field is invalid, and in Windows High Contrast with the system's
 highlight color. A disabled field fades, and its segments take the system's
 disabled color in High Contrast.
 
-Known React Aria issues: VoiceOver's own increment and decrement gestures
+A known React Aria issue: VoiceOver's own increment and decrement gestures
 don't change a segment
-([react-spectrum#8591](https://github.com/adobe/react-spectrum/issues/8591)),
-and segments don't support copy and paste
-([react-spectrum#5285](https://github.com/adobe/react-spectrum/issues/5285)).
+([react-spectrum#8591](https://github.com/adobe/react-spectrum/issues/8591)).
 
 ## API
 

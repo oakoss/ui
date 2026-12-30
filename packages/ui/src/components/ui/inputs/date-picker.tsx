@@ -21,8 +21,10 @@ import {
 import {
   type DateFieldGroupProps,
   type DateFieldLayoutProps,
+  DateHintsContext,
   DateInput,
   type GranularityOf,
+  hintsOf,
 } from '#/components/ui/inputs/date-field';
 import {
   InputGroup,
@@ -94,34 +96,36 @@ export function DatePicker<T extends DateValue = DateValue>({
     props,
   );
   return (
-    <AriaDatePicker<T>
-      {...fieldProps}
-      {...defined({ granularity })}
-      className={cx('flex flex-col gap-2', className)}
-      data-slot="date-picker"
-      ref={missing.fieldRef}
-    >
-      {({ isDisabled, isReadOnly, isRequired }) =>
-        children === undefined
-          ? withReport(
-              layout(
-                <DatePickerFields
-                  calendarProps={calendarProps}
-                  decorations={decorations}
-                  size={size}
-                  time={{
-                    ...props,
-                    isDisabled,
-                    isReadOnly,
-                    label: timeLabel ?? strings.timeLabel,
-                  }}
-                />,
-              )({ isRequired }),
-              missing.report,
-            )
-          : missing.layout(children)
-      }
-    </AriaDatePicker>
+    <DateHintsContext value={hintsOf(props)}>
+      <AriaDatePicker<T>
+        {...fieldProps}
+        {...defined({ granularity })}
+        className={cx('flex flex-col gap-2', className)}
+        data-slot="date-picker"
+        ref={missing.fieldRef}
+      >
+        {({ isDisabled, isReadOnly, isRequired }) =>
+          children === undefined
+            ? withReport(
+                layout(
+                  <DatePickerFields
+                    calendarProps={calendarProps}
+                    decorations={decorations}
+                    size={size}
+                    time={{
+                      ...props,
+                      isDisabled,
+                      isReadOnly,
+                      label: timeLabel ?? strings.timeLabel,
+                    }}
+                  />,
+                )({ isRequired }),
+                missing.report,
+              )
+            : missing.layout(children)
+        }
+      </AriaDatePicker>
+    </DateHintsContext>
   );
 }
 
