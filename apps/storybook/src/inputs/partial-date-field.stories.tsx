@@ -175,6 +175,36 @@ export const SavedChoice = meta.story({
   },
 });
 
+// Where the question and its dates don't fit on one line, the dates move below
+// it together.
+export const NarrowChoice = meta.story({
+  args: { className: 'w-60', defaultValue: choice },
+  play: async ({ canvas }) => {
+    const [march, april3] = ['March 4, 1902', 'April 3, 1902'].map((name) =>
+      canvas.getByRole('button', { name }).getBoundingClientRect(),
+    );
+    const question = canvas.getByText('Which date?').getBoundingClientRect();
+    await expect(march?.top).toBe(april3?.top);
+    await expect(march?.top).toBeGreaterThanOrEqual(question.bottom);
+  },
+});
+
+// A date longer than the field, as with large text, wraps inside its button.
+export const LongAnswer = meta.story({
+  args: {
+    className: 'w-40',
+    defaultValue: { date: null, text: 'Monday, September 24, 1902' },
+  },
+  play: async ({ canvas }) => {
+    const answer = canvas.getByRole('button', { name: /^Wednesday/u });
+    const field = answer.closest('[data-slot=partial-date-field]');
+    await expect(answer.getBoundingClientRect().right).toBeLessThanOrEqual(
+      field?.getBoundingClientRect().right ?? 0,
+    );
+    await expect(answer.scrollWidth).toBeLessThanOrEqual(answer.clientWidth);
+  },
+});
+
 // It's there while there's text, empties both parts of the value, and leaves the
 // cursor in the field. Tab goes past it.
 export const Clear = meta.story({

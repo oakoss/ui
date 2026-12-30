@@ -88,10 +88,12 @@ function DateChoice({
       <span id={questionId}>
         {date === null ? questionOf(reading, text) : format(date)}
       </span>
-      {isLocked
-        ? null
-        : answersOf(field, text).map(({ answer, label }) => (
+      {/* The dates wrap to their own line together, not one at a time. */}
+      {isLocked ? null : (
+        <span className="flex flex-wrap gap-2">
+          {answersOf(field, text).map(({ answer, label }) => (
             <Button
+              className="max-w-full whitespace-normal"
               key={label}
               onPress={() => press(answer)}
               size="sm"
@@ -100,6 +102,8 @@ function DateChoice({
               {label}
             </Button>
           ))}
+        </span>
+      )}
     </div>
   );
 }
