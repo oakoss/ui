@@ -99,13 +99,18 @@ export function wordsOf(locale: string | undefined): Words {
       .map(({ type }) => type)
       .filter((type) => type !== 'literal');
   const order = orderOf('numeric');
+  const { locale: found } = new Intl.DateTimeFormat(locale).resolvedOptions();
+  const { language } = new Intl.Locale(found);
+  // Browsers disagree on Saudi Arabia's calendar, and Hijri years are in use.
+  // One that doesn't know en-SA answers for en, so this reads the locale asked for.
+  const { calendar, region } = new Intl.Locale(locale ?? found);
+  const isHijri = calendar === undefined && region === 'SA';
   const own = new Intl.DateTimeFormat(locale, {
     timeZone: 'UTC',
     year: 'numeric',
+    ...(isHijri && { calendar: 'islamic-umalqura' }),
   });
-  const { locale: found } = own.resolvedOptions();
   const [ownYear] = /\d+/u.exec(plainText(own.format(day))) ?? ['2000'];
-  const { language } = new Intl.Locale(found);
   const [inEnglish = [], inLanguage = []] = ['en', language].map((name) =>
     dateWords.get(name),
   );
