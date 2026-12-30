@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.18.0 (2026-12-30)
+
+### Added
+
+`Calendar`, `RangeCalendar` and the date pickers' `calendarProps` take `cellDetail`, text a screen reader reads after a day's date: "Saturday, March 14, 2026, $129". Use it for anything `renderCell` shows, such as a price or a dot, which only sighted people got. `CalendarCell` takes `detail` for a grid of your own.
+
+`PartialDateField` takes a date someone may know only in part. It reads a year, a month and a year, a month and a day or a whole date typed any usual way, in the user's language or English, and shows what it understood. When two dates fit, as with `3/4/1902`, it asks instead of picking one. Its value holds the text and the date, and `read` lets an app add words of its own, such as `about`.
+
+The reader installs without the field, as `read-date`, for imports and servers.
+
+### Fixed
+
+`Combobox` on phones: the list hides while its field is behind the on-screen keyboard, where it stayed on the page alone. On any screen, the list moves to the side of the field with more room and fits it once a scroll stops, where one above its field could run off the top. It no longer jumps while you scroll.
+
+Components look right in a left-to-right part of a right-to-left page. A selected `Switch`'s thumb slid out of its track there, and the arrows in `Calendar`, `Pagination`, `Breadcrumb`, `Carousel`, menus and the data table pointed backwards.
+
+Tailwind's `rtl:` and `ltr:` now follow the nearest `dir="ltr"` or `dir="rtl"`, in your own classes too, but not `dir="auto"`. Updating any component installs this. If you define your own `rtl` or `ltr` variant, move it below ours.
+
+A long Combobox or Select list scrolled to its end no longer jumps back when the window resizes, as when a phone's keyboard opens. In Safari and Firefox, the same is fixed for a Popover, and a table row opened by `linkedRowId` shows its focus ring. In Firefox, a toast that takes keyboard focus scrolls fully into view.
+
+A press near the edge of a date or time field, or in the space before its first part, selects the month, day or other part beside it, not another one. The spaces between a date's parts show, as in `4/15/1910, 9:05 AM`. A `DateSegment`'s focus fill is now its `::before`, so a `focus:bg-*` of your own becomes `focus:before:bg-*`.
+
+A sidebar menu's action button is 24px square on wide screens, up from 20px, and it and the badge sit at the middle of a large menu button.
+
+A guide to [uncertain dates](https://ui.oakoss.dev/docs/guides/uncertain-dates) shows `PartialDateField` reading `about 1902`, `before 1900` and `between 1880 and 1885`, and how to save, search and export them.
+
 ## 0.17.0 (2026-12-28)
 
 ### Added
