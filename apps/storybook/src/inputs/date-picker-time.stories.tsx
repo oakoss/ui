@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 
 import { freezeDate } from '#/helpers/date';
-import { settled } from '#/overlays/overlay-test';
+import { settled, wait } from '#/overlays/overlay-test';
 
 import preview from '../../.storybook/preview';
 
@@ -162,4 +162,47 @@ export const ReadOnlyWhileOpen = meta.story({
     await expect(hour).toHaveAttribute('aria-readonly', 'true');
   },
   render: () => <Lockable />,
+});
+
+function Clearable() {
+  const [value, setValue] = useState<CalendarDateTime | null | ZonedDateTime>(
+    () => parseDateTime('2026-03-14T09:30'),
+  );
+  const [isOpen, setIsOpen] = useState(true);
+  return (
+    <DateTimePicker
+      calendarProps={{
+        footer: (
+          <>
+            <Button onPress={() => setValue(null)}>Clear</Button>
+            <Button onPress={() => setIsOpen(false)}>Hide</Button>
+          </>
+        ),
+      }}
+      isOpen={isOpen}
+      label="Meeting"
+      onChange={setValue}
+      onOpenChange={setIsOpen}
+      value={value}
+    />
+  );
+}
+
+// A cleared value still takes a time, so a day keeps the calendar open, and the
+// day is saved though the app closes the calendar itself.
+export const ClearedThenPicked = meta.story({
+  play: async ({ canvas }) => {
+    const { dialog } = await openedTime();
+    await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    await userEvent.click(screen.getByRole('button', { name: /March 20,/u }));
+    // Past any exit, which a closing popover is visible through.
+    await wait(300);
+    await expect(dialog).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Hide' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await expect(
+      canvas.getByRole('group', { name: 'Meeting' }),
+    ).toHaveTextContent(/3\/20\/2026, .*12:00.* AM/u);
+  },
+  render: () => <Clearable />,
 });

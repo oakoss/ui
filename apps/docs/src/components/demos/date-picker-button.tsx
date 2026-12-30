@@ -23,7 +23,7 @@ export function DatePickerButton() {
         <Group className="w-fit">
           <DateButton />
         </Group>
-        <DatePickerContent>
+        <DatePickerContent title="Check-in">
           <Calendar />
         </DatePickerContent>
       </DatePicker>

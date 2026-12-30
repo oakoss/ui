@@ -87,7 +87,10 @@ export const names = {
     previousLabel: 'dataTablePagination.previousLabel',
   },
   dateField: { pasteError: 'dateField.pasteError' },
-  datePicker: { timeLabel: 'datePicker.timeLabel' },
+  datePicker: {
+    doneLabel: 'datePicker.doneLabel',
+    timeLabel: 'datePicker.timeLabel',
+  },
   dateRangePicker: {
     endTimeLabel: 'dateRangePicker.endTimeLabel',
     startTimeLabel: 'dateRangePicker.startTimeLabel',

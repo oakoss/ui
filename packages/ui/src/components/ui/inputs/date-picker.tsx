@@ -1,11 +1,27 @@
-import { type ReactNode, type Ref, use } from 'react';
+import { Time } from '@internationalized/date';
+import {
+  type ReactNode,
+  type Ref,
+  type RefObject,
+  use,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import {
   Button as AriaButton,
   DatePicker as AriaDatePicker,
   type DatePickerProps as AriaDatePickerProps,
   ButtonContext,
   DatePickerStateContext,
+  DateRangePickerStateContext,
   type DateValue,
+  GroupContext,
+  LabelContext,
+  OverlayTriggerStateContext,
+  Provider,
+  type TimeValue,
 } from 'react-aria-components';
 
 import type { Shortcut } from '#/components/ui/inputs/field';
@@ -17,6 +33,7 @@ import { buttonStyles } from '#/components/ui/inputs/button';
 import {
   Calendar,
   type CalendarGridProps,
+  MaxMonthsContext,
 } from '#/components/ui/inputs/calendar';
 import {
   type DateFieldGroupProps,
@@ -38,7 +55,16 @@ import {
   withReport,
 } from '#/components/ui/inputs/report-value-missing';
 import { TimeField } from '#/components/ui/inputs/time-field';
+import {
+  Drawer,
+  DrawerBody,
+  DrawerClose,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from '#/components/ui/overlays/drawer';
 import { Popover, type PopoverProps } from '#/components/ui/overlays/popover';
+import { useMediaQuery } from '#/hooks/use-media-query';
 import { cn, cx, defined } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
 
@@ -51,6 +77,12 @@ export type DatePickerCalendarProps = {
   renderCell?: CalendarGridProps['renderCell'];
   visibleMonths?: number;
 };
+
+// `title` shows above the calendar in the drawer, which covers the field.
+export type DatePickerContentProps = { title?: ReactNode } & Omit<
+  PopoverProps,
+  'defaultOpen' | 'isOpen' | 'onOpenChange'
+>;
 
 export type DatePickerLayoutProps = {
   calendarProps?: DatePickerCalendarProps;
@@ -66,13 +98,26 @@ export type DatePickerProps<T extends DateValue = DateValue> = {
 } & Omit<AriaDatePickerProps<T>, 'children' | 'granularity'> &
   Shortcut<DatePickerLayoutProps>;
 
-const defaultStrings = { timeLabel: 'Time' };
+const defaultStrings = { doneLabel: 'Done', timeLabel: 'Time' };
 
 declare global {
   interface OakossUiStrings {
     datePicker: typeof defaultStrings;
   }
 }
+
+// A touch screen too narrow or too short for the calendar's popover.
+const phoneQuery =
+  '(pointer: coarse) and ((width < 40rem) or (height < 31.25rem))';
+
+// The days share the drawer's width, and are shorter on a phone on its side.
+const drawerCalendar = cn(
+  'flex flex-col gap-4 *:data-[slot=calendar]:mx-auto *:data-[slot=calendar]:w-full *:data-[slot=calendar]:max-w-lg',
+  '[&_[data-slot=calendar-cell]]:w-full [&_[data-slot=calendar-grid]]:w-full [&_[data-slot=calendar-grid]]:table-fixed [&_[data-slot=calendar-month]]:flex-1',
+  '[@media(max-height:25rem)]:[&_[data-slot=calendar-cell]]:h-9',
+);
+
+const neverChanges = () => () => null;
 
 const triggerStyles = buttonStyles({
   size: 'icon-sm',
@@ -90,6 +135,8 @@ export function DatePicker<T extends DateValue = DateValue>({
   ...rest
 }: DatePickerProps<T>) {
   const strings = useStrings('datePicker', defaultStrings);
+  const label = timeLabel ?? strings.timeLabel;
+  const closing = useClosing(rest.shouldCloseOnSelect);
   const { props, ...missing } = useValueMissing(missingFields.datePicker, rest);
   const { decorations, fieldProps, layout } = useFieldShortcut(
     missing.messages,
@@ -103,40 +150,45 @@ export function DatePicker<T extends DateValue = DateValue>({
         className={cx('flex flex-col gap-2', className)}
         data-slot="date-picker"
         ref={missing.fieldRef}
+        shouldCloseOnSelect={closing.shouldCloseOnSelect}
       >
-        {({ isDisabled, isReadOnly, isRequired }) =>
-          children === undefined
-            ? withReport(
-                layout(
-                  <DatePickerFields
-                    calendarProps={calendarProps}
-                    decorations={decorations}
-                    size={size}
-                    time={{
-                      ...props,
-                      isDisabled,
-                      isReadOnly,
-                      label: timeLabel ?? strings.timeLabel,
-                    }}
-                  />,
-                )({ isRequired }),
-                missing.report,
-              )
-            : missing.layout(children)
-        }
+        {({ isDisabled, isReadOnly, isRequired }) => (
+          <>
+            <SavePickedDay {...props} hasTimeRef={closing.hasTimeRef} />
+            {children === undefined
+              ? withReport(
+                  layout(
+                    <DatePickerFields
+                      calendarProps={calendarProps}
+                      decorations={decorations}
+                      size={size}
+                      time={{ ...props, isDisabled, isReadOnly, label }}
+                      title={rest.label}
+                    />,
+                  )({ isRequired }),
+                  missing.report,
+                )
+              : missing.layout(children)}
+          </>
+        )}
       </AriaDatePicker>
     </DateHintsContext>
   );
 }
 
-// The popover around the calendar, which React Aria names after the field
-// and places under the whole input.
+// The calendar's popover, under the whole input, or a drawer on a phone, where
+// `className` and the placement props don't apply. React Aria names both after
+// the field.
 export function DatePickerContent({
   className,
   placement = 'bottom start',
+  title,
   ...props
-}: PopoverProps) {
-  return (
+}: DatePickerContentProps) {
+  const isDrawer = useIsDrawer();
+  return isDrawer ? (
+    <PickerDrawer {...props} title={title} />
+  ) : (
     <Popover
       {...props}
       className={cn('w-auto', className)}
@@ -225,6 +277,20 @@ export function DatePickerTrigger({ className }: { className?: string }) {
   );
 }
 
+export function timeFor(value: DateValue | null | undefined): TimeValue {
+  return value && 'hour' in value ? value : new Time();
+}
+
+// Whether picking a day closes the picker: not while there's a time to set,
+// which only React Aria's state knows.
+export function useClosing(prop: (() => boolean) | boolean | undefined) {
+  const hasTimeRef = useRef(false);
+  return {
+    hasTimeRef,
+    shouldCloseOnSelect: prop ?? (() => !hasTimeRef.current),
+  };
+}
+
 function DatePickerFields({
   calendarProps,
   decorations,
@@ -237,18 +303,20 @@ function DatePickerFields({
     label,
     placeholderValue,
   },
+  title,
 }: {
   calendarProps: DatePickerCalendarProps | undefined;
   decorations: InputGroupSlots;
   size: DateFieldLayoutProps['size'];
   time: Parameters<typeof DatePickerTime>[0];
+  title: ReactNode;
 }) {
   return (
     <>
       <DatePickerGroup size={size} {...decorations}>
         <DateInput />
       </DatePickerGroup>
-      <DatePickerContent>
+      <DatePickerContent title={title}>
         <Calendar {...calendarProps} />
         <DatePickerTime
           {...defined({
@@ -263,4 +331,94 @@ function DatePickerFields({
       </DatePickerContent>
     </>
   );
+}
+
+function PickerDrawer({
+  'aria-describedby': describedBy,
+  'aria-label': label,
+  'aria-labelledby': labelledBy,
+  children,
+  title,
+}: DatePickerContentProps) {
+  const strings = useStrings('datePicker', defaultStrings);
+  const single = use(DatePickerStateContext);
+  const range = use(DateRangePickerStateContext);
+  const hasTime = (single ?? range)?.hasTime === true;
+  return (
+    // The field's own slots, which React Aria clears only for a popover.
+    <Provider
+      values={[
+        [GroupContext, null],
+        [LabelContext, null],
+      ]}
+    >
+      <Drawer
+        {...defined({
+          'aria-describedby': describedBy,
+          'aria-label': label,
+          'aria-labelledby': labelledBy,
+        })}
+      >
+        {isEmptyNode(title) ? null : (
+          <DrawerHeader className="pe-10">
+            <DrawerTitle>{title}</DrawerTitle>
+          </DrawerHeader>
+        )}
+        <DrawerBody
+          // With no title, the calendar's own buttons would sit under the X.
+          className={cn(drawerCalendar, isEmptyNode(title) && 'pt-8')}
+        >
+          <MaxMonthsContext value={1}>{children}</MaxMonthsContext>
+        </DrawerBody>
+        {hasTime ? (
+          <DrawerFooter>
+            <DrawerClose intent="primary" variant="solid">
+              {strings.doneLabel}
+            </DrawerClose>
+          </DrawerFooter>
+        ) : null}
+      </Drawer>
+    </Provider>
+  );
+}
+
+// React Stately keeps a day picked before its time to itself until there's a
+// time, and loses it if the app closes the picker. This saves it at once, with
+// the time React Stately would give it.
+function SavePickedDay({
+  defaultValue,
+  hasTimeRef,
+  placeholderValue,
+}: {
+  defaultValue?: DateValue | null | undefined;
+  hasTimeRef: RefObject<boolean>;
+  placeholderValue?: DateValue | null | undefined;
+}) {
+  const state = use(DatePickerStateContext);
+  useLayoutEffect(() => {
+    if (!state) return;
+    hasTimeRef.current = state.hasTime;
+    if (state.hasTime && !state.value && state.dateValue && !state.timeValue) {
+      state.setTimeValue(timeFor(defaultValue ?? placeholderValue));
+    }
+  });
+  return null;
+}
+
+// Keeps the surface the calendar opened in while it's open, so turning or
+// unfolding a phone doesn't lose what's in it. A server can't tell a phone, so
+// a picker it rendered open settles once hydrated.
+function useIsDrawer() {
+  const isOpen = use(OverlayTriggerStateContext)?.isOpen === true;
+  const isPhone = useMediaQuery(phoneQuery);
+  const isSSR = useSyncExternalStore(
+    neverChanges,
+    () => false,
+    () => true,
+  );
+  const [shown, setShown] = useState({ isDrawer: isPhone, isSSR });
+  if (shown.isSSR !== isSSR || (!isOpen && shown.isDrawer !== isPhone)) {
+    setShown({ isDrawer: isPhone, isSSR });
+  }
+  return shown.isDrawer;
 }

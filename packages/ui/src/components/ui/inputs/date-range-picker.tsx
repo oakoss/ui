@@ -1,4 +1,10 @@
-import { type Ref, use } from 'react';
+import {
+  type ReactNode,
+  type Ref,
+  type RefObject,
+  use,
+  useLayoutEffect,
+} from 'react';
 import {
   DateRangePicker as AriaDateRangePicker,
   type DateRangePickerProps as AriaDateRangePickerProps,
@@ -22,6 +28,8 @@ import {
   DatePickerContent,
   DatePickerGroup,
   type DatePickerLayoutProps,
+  timeFor,
+  useClosing,
 } from '#/components/ui/inputs/date-picker';
 import {
   type InputGroupSlots,
@@ -92,41 +100,42 @@ export function DateRangePicker<T extends DateValue = DateValue>({
   startTimeLabel,
   ...rest
 }: DateRangePickerProps<T>) {
-  const strings = useStrings('dateRangePicker', defaultStrings);
-  const kind = missingFields.dateRangePicker;
-  const { props, ...missing } = useValueMissing(kind, rest);
-  const { decorations, fieldProps, layout } = useFieldShortcut(
-    missing.messages,
-    props,
+  const { props, ...missing } = useValueMissing(
+    missingFields.dateRangePicker,
+    rest,
   );
-  const labels = {
-    endLabel: endTimeLabel ?? strings.endTimeLabel,
-    startLabel: startTimeLabel ?? strings.startTimeLabel,
-  };
+  const field = useFieldShortcut(missing.messages, props);
+  const labels = useTimeLabels(startTimeLabel, endTimeLabel);
+  const closing = useClosing(rest.shouldCloseOnSelect);
   return (
     <DateHintsContext value={hintsOf(props)}>
       <AriaDateRangePicker<T>
-        {...fieldProps}
+        {...field.fieldProps}
         {...defined({ granularity })}
         className={cx('flex flex-col gap-2', className)}
         data-slot="date-range-picker"
         ref={missing.fieldRef}
+        shouldCloseOnSelect={closing.shouldCloseOnSelect}
       >
-        {({ isDisabled, isReadOnly, isRequired }) =>
-          children === undefined
-            ? withReport(
-                layout(
-                  <DateRangePickerFields
-                    calendarProps={calendarProps}
-                    decorations={decorations}
-                    size={size}
-                    time={{ ...props, ...labels, isDisabled, isReadOnly }}
-                  />,
-                )({ isRequired }),
-                missing.report,
-              )
-            : missing.layout(children)
-        }
+        {({ isDisabled, isReadOnly, isRequired }) => (
+          <>
+            <SavePickedDays {...props} hasTimeRef={closing.hasTimeRef} />
+            {children === undefined
+              ? withReport(
+                  field.layout(
+                    <DateRangePickerFields
+                      calendarProps={calendarProps}
+                      decorations={field.decorations}
+                      size={size}
+                      time={{ ...props, ...labels, isDisabled, isReadOnly }}
+                      title={rest.label}
+                    />,
+                  )({ isRequired }),
+                  missing.report,
+                )
+              : missing.layout(children)}
+          </>
+        )}
       </AriaDateRangePicker>
     </DateHintsContext>
   );
@@ -198,18 +207,20 @@ function DateRangePickerFields({
     placeholderValue,
     startLabel,
   },
+  title,
 }: {
   calendarProps: DateRangePickerLayoutProps['calendarProps'];
   decorations: InputGroupSlots;
   size: DateRangePickerLayoutProps['size'];
   time: Parameters<typeof DateRangePickerTime>[0];
+  title: ReactNode;
 }) {
   return (
     <>
       <DatePickerGroup size={size} {...decorations}>
         <DateRangeInput />
       </DatePickerGroup>
-      <DatePickerContent>
+      <DatePickerContent title={title}>
         <RangeCalendar {...calendarProps} />
         <DateRangePickerTime
           {...defined({
@@ -225,4 +236,36 @@ function DateRangePickerFields({
       </DatePickerContent>
     </>
   );
+}
+
+// As DatePicker's SavePickedDay, once both days are picked.
+function SavePickedDays({
+  hasTimeRef,
+  placeholderValue,
+}: {
+  hasTimeRef: RefObject<boolean>;
+  placeholderValue?: DateValue | null | undefined;
+}) {
+  const state = use(DateRangePickerStateContext);
+  useLayoutEffect(() => {
+    if (!state) return;
+    hasTimeRef.current = state.hasTime;
+    const { dateRange, timeRange, value } = state;
+    const isSaved = value.start !== null && value.end !== null;
+    if (!isSaved && state.hasTime && dateRange?.start && dateRange.end) {
+      state.setTimeRange({
+        end: timeRange?.end ?? timeFor(placeholderValue),
+        start: timeRange?.start ?? timeFor(placeholderValue),
+      });
+    }
+  });
+  return null;
+}
+
+function useTimeLabels(start: string | undefined, end: string | undefined) {
+  const strings = useStrings('dateRangePicker', defaultStrings);
+  return {
+    endLabel: end ?? strings.endTimeLabel,
+    startLabel: start ?? strings.startTimeLabel,
+  };
 }
