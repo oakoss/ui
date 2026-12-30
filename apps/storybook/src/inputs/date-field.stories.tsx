@@ -189,12 +189,13 @@ export const CssCheck = meta.story({
 
 // React Aria gives a press that misses every segment to one of its choosing, so
 // they fill the field's height, and the first editable one its start padding,
-// past the invisible mark a time starts with. A separator that's only a space,
+// past the invisible mark a time starts with, whichever way the page around it
+// runs. A separator that's only a space,
 // as before AM, keeps its width.
 export const SegmentTargets = meta.story({
   play: async () => {
     const inputs = document.querySelectorAll('[data-slot=date-input]');
-    await expect(inputs).toHaveLength(3);
+    await expect(inputs).toHaveLength(4);
     for (const input of inputs) {
       const field = input.getBoundingClientRect();
       const segments = [...input.children].filter(
@@ -225,6 +226,9 @@ export const SegmentTargets = meta.story({
         <I18nProvider locale="ar-EG">
           <DateField defaultValue={parseDate('2026-03-14')} label="Due" />
         </I18nProvider>
+        <div dir="ltr">
+          <DateField defaultValue={parseDate('2026-03-14')} label="Ends" />
+        </div>
       </div>
     </div>
   ),

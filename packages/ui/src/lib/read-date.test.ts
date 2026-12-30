@@ -359,6 +359,10 @@ describe('readDate in other languages', () => {
     ['th-TH', '2 มกราคม 2245', 'unreadable'],
     ['th-TH', 'มีนาคม 05', 'unreadable'],
     ['fa-IR', '۱۲/۲۳', 'unreadable'],
+    ['ar-SA', '1402', 'unreadable'],
+    ['en-SA', '1402', 'unreadable'],
+    ['ar-SA', '14/3/1902', '1902-03-14'],
+    ['ar-SA-u-ca-gregory', '1402', '1402'],
     ['th-TH', '14/3/1902', '1902-03-14'],
     // The year comes first only with the month's name.
     [
