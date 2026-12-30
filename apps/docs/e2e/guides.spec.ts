@@ -243,3 +243,58 @@ test('the person picker recovers from a failed search and adds someone', async (
   await place.press('Enter');
   await expect(field).toHaveAccessibleDescription(/1902–1976 · Boston/u);
 });
+
+test('the uncertain dates guide saves the word with a typed date', async ({
+  page,
+}) => {
+  await gotoHydrated(page, '/docs/guides/uncertain-dates');
+  const field = page.getByRole('textbox', { name: 'Date of birth' });
+  const saved = page.locator('pre', { hasText: '"text"' }).first();
+  const line = page.locator('[data-slot=partial-date-line]').first();
+  await field.fill('abt 1902');
+  await expect(line).toHaveText('About 1902');
+  await expect(saved).toContainText('"kind": "about"');
+
+  await field.fill('between 1880 and 1885');
+  await expect(line).toHaveText('Between 1880 and 1885');
+  await expect(saved).toContainText(/"latest": \{\s+"year": 1885/u);
+  await field.fill('between 1885 and 1880');
+  await expect(field).toHaveAccessibleDescription(/earlier date first/u);
+
+  await field.fill('before 3/4/1902');
+  await page.getByRole('button', { name: 'Before April 3, 1902' }).click();
+  await expect(saved).toContainText('"kind": "before"');
+
+  await field.fill('between 5 January and 10 February 1880');
+  await expect(line).toHaveText('Kept as written');
+  await field.fill('the week before Easter');
+  await expect(line).toHaveText('Kept as written');
+  await expect(field).not.toHaveAttribute('aria-invalid');
+});
+
+test('the uncertain dates menu keeps both dates of a between', async ({
+  page,
+}) => {
+  await gotoHydrated(page, '/docs/guides/uncertain-dates');
+  const kind = page.getByRole('button', { name: /How sure/u });
+  const choose = async (name: string) => {
+    await kind.click();
+    await page.getByRole('option', { exact: true, name }).click();
+  };
+  const saved = page.locator('pre', { hasText: '"text"' }).last();
+  await choose('Between');
+  await page.getByRole('textbox', { name: 'Earliest date' }).fill('1880');
+  await expect(saved).toContainText('"text": ""');
+  const latest = page.getByRole('textbox', { name: 'Latest date' });
+  await latest.fill('1870');
+  await expect(latest).toHaveAccessibleDescription(/after the earliest/u);
+  await latest.fill('1885');
+  await expect(saved).toContainText('"text": "Between 1880 and 1885"');
+
+  await choose('About');
+  await expect(latest).toBeHidden();
+  await expect(saved).toContainText('"text": "About 1880"');
+  await expect(saved).toContainText('"latest": null');
+  await choose('Between');
+  await expect(latest).toHaveValue('1885');
+});
