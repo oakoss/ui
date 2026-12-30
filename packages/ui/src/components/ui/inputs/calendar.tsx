@@ -1,4 +1,10 @@
-import { type ContextType, createContext, type ReactNode, use } from 'react';
+import {
+  type ComponentProps,
+  type ContextType,
+  createContext,
+  type ReactNode,
+  use,
+} from 'react';
 import {
   Button as AriaButton,
   Calendar as AriaCalendar,
@@ -51,6 +57,7 @@ export type RangeCalendarProps<T extends DateValue> = Omit<
 type ButtonContextValue = ContextType<typeof ButtonContext>;
 
 type LayoutProps = {
+  cellDetail?: CalendarGridProps['cellDetail'];
   errorMessage?: ReactNode;
   footer?: ReactNode;
   heading?: ReactNode;
@@ -189,7 +196,7 @@ function Months({
   isLoading = false,
   loadingLabel,
   months,
-  renderCell,
+  ...cells
 }: { months: number } & Omit<LayoutProps, 'errorMessage' | 'footer'>) {
   return (
     // React Aria's root drops aria-busy, so the months carry it.
@@ -217,7 +224,7 @@ function Months({
               <CalendarHeading offset={{ months: index }} />
             )}
           </CalendarHeader>
-          <CalendarGrid offset={{ months: index }} renderCell={renderCell} />
+          <CalendarGrid {...cells} offset={{ months: index }} />
         </div>
       ))}
       {isLoading ? (
@@ -242,6 +249,7 @@ function OwnButtons({ children }: { children: ReactNode }) {
 
 // The props both calendars give React Aria's root.
 function rootProps<P extends Shortcut<LayoutProps> & VisibleMonths>({
+  cellDetail,
   children,
   errorMessage,
   footer,
@@ -261,6 +269,7 @@ function rootProps<P extends Shortcut<LayoutProps> & VisibleMonths>({
         {isEmptyNode(children) ? (
           <Layout
             {...layout}
+            cellDetail={cellDetail}
             isInvalid={isInvalid}
             months={months}
             renderCell={renderCell}
@@ -329,9 +338,20 @@ const faceStyles = tv({
   },
 });
 
-export type CalendarCellProps = AriaCalendarCellProps;
+export type CalendarCellProps = {
+  // Read after the date, in the day's name.
+  detail?:
+    | ((values: CalendarCellRenderProps) => string | undefined)
+    | string
+    | undefined;
+} & AriaCalendarCellProps;
 
 export type CalendarGridProps = {
+  // Text a screen reader reads after a day's date, such as a price renderCell
+  // shows.
+  cellDetail?:
+    | ((values: CalendarCellRenderProps) => string | undefined)
+    | undefined;
   offset?: { months: number };
   renderCell?: ((values: CalendarCellRenderProps) => ReactNode) | undefined;
 };
@@ -343,6 +363,8 @@ type RangeState = ContextType<typeof RangeCalendarStateContext>;
 export function CalendarCell({
   children,
   className,
+  detail,
+  render,
   ...props
 }: CalendarCellProps) {
   const range = use(RangeCalendarStateContext);
@@ -354,6 +376,10 @@ export function CalendarCell({
         className,
       )}
       data-slot="calendar-cell"
+      render={(domProps, values) => {
+        const named = withDetail(domProps, values, detail);
+        return render ? render(named, values) : <div {...named} />;
+      }}
     >
       {(values) => {
         const isBand = isInBand(values, range);
@@ -384,7 +410,11 @@ export function CalendarCell({
 }
 
 // Days repeated from a neighboring month that's also on screen are hidden.
-export function CalendarGrid({ renderCell, ...props }: CalendarGridProps) {
+export function CalendarGrid({
+  cellDetail,
+  renderCell,
+  ...props
+}: CalendarGridProps) {
   return (
     <AriaCalendarGrid
       className="border-collapse border-spacing-0"
@@ -399,7 +429,11 @@ export function CalendarGrid({ renderCell, ...props }: CalendarGridProps) {
         )}
       </AriaCalendarGridHeader>
       <AriaCalendarGridBody className="[&_td]:p-0 [&_td:has(>[data-outside-month]:not([data-outside-visible-range]))]:invisible">
-        {(date) => <CalendarCell date={date}>{renderCell}</CalendarCell>}
+        {(date) => (
+          <CalendarCell date={date} detail={cellDetail}>
+            {renderCell}
+          </CalendarCell>
+        )}
       </AriaCalendarGridBody>
     </AriaCalendarGrid>
   );
@@ -460,4 +494,17 @@ function TodayMark() {
       data-slot="calendar-today"
     />
   );
+}
+
+// React Aria names the day itself and drops any other label.
+function withDetail(
+  domProps: ComponentProps<'div'>,
+  values: CalendarCellRenderProps,
+  detail: CalendarCellProps['detail'],
+) {
+  const text = typeof detail === 'function' ? detail(values) : detail;
+  const label = [domProps['aria-label'], text?.trim()]
+    .filter(Boolean)
+    .join(', ');
+  return { ...domProps, 'aria-label': label };
 }
