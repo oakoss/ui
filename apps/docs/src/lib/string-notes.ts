@@ -114,6 +114,7 @@ export const stringNotes: Notes = {
     pageSizeLabel: screen('The label of the page size choice.'),
     previousLabel: reader('The previous page button.'),
   },
+  dateField: { pasteError: reader('Announced when a paste can’t be used.') },
   datePicker: { timeLabel: screen('The label of the time field.') },
   dateRangePicker: {
     endTimeLabel: screen('The label of the end time field.'),

@@ -12,9 +12,11 @@ import type { ErrorTiming } from '#/hooks/use-field-validation';
 import { useStrings } from '#/components/strings-provider';
 import { RangeCalendar } from '#/components/ui/inputs/calendar';
 import {
+  DateHintsContext,
   DateInput,
   dateScrollStyles,
   type GranularityOf,
+  hintsOf,
 } from '#/components/ui/inputs/date-field';
 import {
   DatePickerContent,
@@ -91,43 +93,42 @@ export function DateRangePicker<T extends DateValue = DateValue>({
   ...rest
 }: DateRangePickerProps<T>) {
   const strings = useStrings('dateRangePicker', defaultStrings);
-  const { props, ...missing } = useValueMissing(
-    missingFields.dateRangePicker,
-    rest,
-  );
+  const kind = missingFields.dateRangePicker;
+  const { props, ...missing } = useValueMissing(kind, rest);
   const { decorations, fieldProps, layout } = useFieldShortcut(
     missing.messages,
     props,
   );
-  const time = {
-    ...props,
+  const labels = {
     endLabel: endTimeLabel ?? strings.endTimeLabel,
     startLabel: startTimeLabel ?? strings.startTimeLabel,
   };
   return (
-    <AriaDateRangePicker<T>
-      {...fieldProps}
-      {...defined({ granularity })}
-      className={cx('flex flex-col gap-2', className)}
-      data-slot="date-range-picker"
-      ref={missing.fieldRef}
-    >
-      {({ isDisabled, isReadOnly, isRequired }) =>
-        children === undefined
-          ? withReport(
-              layout(
-                <DateRangePickerFields
-                  calendarProps={calendarProps}
-                  decorations={decorations}
-                  size={size}
-                  time={{ ...time, isDisabled, isReadOnly }}
-                />,
-              )({ isRequired }),
-              missing.report,
-            )
-          : missing.layout(children)
-      }
-    </AriaDateRangePicker>
+    <DateHintsContext value={hintsOf(props)}>
+      <AriaDateRangePicker<T>
+        {...fieldProps}
+        {...defined({ granularity })}
+        className={cx('flex flex-col gap-2', className)}
+        data-slot="date-range-picker"
+        ref={missing.fieldRef}
+      >
+        {({ isDisabled, isReadOnly, isRequired }) =>
+          children === undefined
+            ? withReport(
+                layout(
+                  <DateRangePickerFields
+                    calendarProps={calendarProps}
+                    decorations={decorations}
+                    size={size}
+                    time={{ ...props, ...labels, isDisabled, isReadOnly }}
+                  />,
+                )({ isRequired }),
+                missing.report,
+              )
+            : missing.layout(children)
+        }
+      </AriaDateRangePicker>
+    </DateHintsContext>
   );
 }
 
