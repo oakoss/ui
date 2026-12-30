@@ -4,11 +4,15 @@ import {
   PartialDateField,
   type PartialDateValue,
 } from '@oakoss/ui/components/ui/inputs/partial-date-field/partial-date-field';
-import { expect, fn, userEvent, waitFor } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { announced, clearAnnouncer, wait } from '#/helpers/announcer';
+import { keyReal } from '#/helpers/keyboard';
+import { whilePressed } from '#/helpers/press';
 
 import preview from '../../.storybook/preview';
+
+type Canvas = ReturnType<typeof within>;
 
 const onChange = fn<(value: PartialDateValue) => void>();
 
@@ -36,16 +40,13 @@ const meta = preview.meta({
   title: 'Inputs/Partial Date Field/Form',
 });
 
-// No error while the text is on its way to being a date, or while the choice
-// it asks for is being made.
+// No error while the text is on its way to being a date.
 export const Errors = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole('textbox');
     const cases = [
       ['Marhc 1902', /can’t read this as a date/u],
       ['31 April 1902', /doesn’t have that day/u],
-      ['3/4/1902', 'Choose which date you mean.'],
-      ['Monday, March 14, 1902', 'Check the weekday and the date.'],
     ] as const;
     for (const [text, message] of cases) {
       await userEvent.clear(input);
@@ -60,33 +61,72 @@ export const Errors = meta.story({
       );
     }
     await expect(canvas.queryByText('Kept as written')).toBeNull();
-    await expect(
-      canvas.getByRole('group', {
-        name: 'That date is another weekday. Use it anyway?',
-      }),
-    ).toBeVisible();
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Friday, March 14, 1902' }),
-    );
-    await expect(input).not.toHaveAttribute('aria-invalid');
   },
 });
 
-// The browser's own validation judges a value when the input commits it, which a
-// press on an answer doesn't do.
-export const NativeErrors = meta.story({
+// Leaving the input, as closing a phone's keyboard does, is no answer and no
+// mistake. Saving without one is, and an answer settles it.
+async function askThenSave(canvas: Canvas, text: string, message: string) {
+  const input = canvas.getByRole('textbox');
+  await userEvent.clear(input);
+  await userEvent.type(input, text);
+  input.blur();
+  await expect(input).not.toHaveAttribute('aria-invalid');
+  await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+  await expect(await canvas.findByText(message)).toBeVisible();
+  await waitFor(() => expect(input).toHaveFocus());
+  const [answer] = within(canvas.getByRole('group')).getAllByRole('button');
+  if (!answer) throw new Error('No answer');
+  await userEvent.click(answer);
+  await expect(input).not.toHaveAttribute('aria-invalid');
+  await expect(canvas.queryByText(message)).toBeNull();
+}
+
+export const Question = meta.story({
   play: async ({ canvas }) => {
+    await askThenSave(canvas, '3/4/1902', 'Choose which date you mean.');
+  },
+});
+
+export const WeekdayQuestion = meta.story({
+  play: async ({ canvas }) => {
+    const message = 'Check the weekday and the date.';
+    await askThenSave(canvas, 'Monday, March 14, 1902', message);
+  },
+});
+
+// The browser's own validation blocks the save, and judges a value when the
+// input commits it, which a press on a button doesn't do.
+export const NativeQuestion = meta.story({
+  args: { maxValue: { year: 1910 } },
+  play: async ({ canvas }) => {
+    await askThenSave(canvas, '3/4/1902', 'Choose which date you mean.');
     const input = canvas.getByRole('textbox');
-    await userEvent.type(input, '3/4/1902');
-    await userEvent.click(document.body);
-    await expect(canvas.getByText('Choose which date you mean.')).toBeVisible();
-    await userEvent.click(canvas.getByRole('button', { name: /April 3/u }));
-    await expect(input).not.toHaveAttribute('aria-invalid');
-    await expect(canvas.queryByText('Choose which date you mean.')).toBeNull();
+    await userEvent.clear(input);
+    const clearError = async () => {
+      await userEvent.type(input, 'gibberish');
+      input.blur();
+      await expect(input).toHaveAttribute('aria-invalid', 'true');
+      await userEvent.click(canvas.getByRole('button', { name: /^Clear/u }));
+      await expect(input).not.toHaveAttribute('aria-invalid');
+    };
+    await clearError();
+    await clearError();
+    // Pressing it isn't leaving the input, so no error flashes. The browser
+    // commits only what real keys typed.
+    await keyReal('gibberish');
+    const clear = canvas.getByRole('button', { name: /^Clear/u });
+    await expect(await whilePressed(clear, () => input.ariaInvalid)).toBeNull();
+    await expect(input).toHaveValue('');
+    // An answer is judged as it's given.
+    await userEvent.type(input, '3/4/1950');
+    await userEvent.click(canvas.getByRole('button', { name: /March 4/u }));
+    await expect(canvas.getByText(/no later than 1910/u)).toBeVisible();
   },
   render: (args) => (
     <Form className="w-80">
       <PartialDateField {...args} />
+      <Button type="submit">Save</Button>
     </Form>
   ),
 });

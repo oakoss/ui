@@ -160,6 +160,7 @@ export const stringNotes: Notes = {
     changeLabel: screen('After a chosen date; asks again.'),
     choiceLabel: both('Before the dates to choose from.'),
     choiceMessage: screen('The error when no date was chosen.'),
+    clearLabel: reader('The button that empties the field.'),
     exampleLabel: screen('Under the field, unless it has a description.'),
     maxMessage: screen('The error for a date after maxValue.'),
     minMessage: screen('The error for a date before minValue.'),

@@ -175,6 +175,28 @@ export const SavedChoice = meta.story({
   },
 });
 
+// It's there while there's text, empties both parts of the value, and leaves the
+// cursor in the field. Tab goes past it.
+export const Clear = meta.story({
+  args: { defaultValue: { date: april, text: '3/4/1902' } },
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('textbox');
+    const clear = canvas.getByRole('button', { name: 'Clear Date of birth' });
+    const calendar = canvas.getByRole('button', { name: /^Choose/u });
+    const gap =
+      calendar.getBoundingClientRect().left -
+      clear.getBoundingClientRect().right;
+    await expect(gap).toBeGreaterThanOrEqual(8);
+    await userEvent.click(input);
+    await userEvent.tab();
+    await expect(calendar).toHaveFocus();
+    await userEvent.click(clear);
+    await expect(onChange).toHaveBeenLastCalledWith({ date: null, text: '' });
+    await expect(input).toHaveFocus();
+    await expect(clear).not.toBeInTheDocument();
+  },
+});
+
 // It opens on what's typed, and can stop at the year or the month. The date
 // understood is in the button's name.
 export const CalendarButton = meta.story({
@@ -223,7 +245,9 @@ export const CalendarLimits = meta.story({
     minValue: { year: 1850 },
   },
   play: async ({ canvas }) => {
-    const dialog = await opened(canvas.getByRole('button'));
+    const dialog = await opened(
+      canvas.getByRole('button', { name: /^Choose/u }),
+    );
     await expect(
       within(dialog).getByRole('button', { name: 'Only January 1850' }),
     ).toBeVisible();
@@ -256,7 +280,9 @@ export const FarLimits = meta.story({
     ).toBeVisible();
     await userEvent.clear(input);
     await userEvent.type(input, 'jun 1950');
-    const dialog = await opened(canvas.getByRole('button'));
+    const dialog = await opened(
+      canvas.getByRole('button', { name: /^Choose/u }),
+    );
     await expect(
       within(dialog).queryByRole('button', { name: /^Only/u }),
     ).toBeNull();
@@ -275,7 +301,9 @@ export const OtherCalendar = meta.story({
     const input = canvas.getByRole('textbox');
     await userEvent.clear(input);
     await userEvent.type(input, 'มีนาคม 1902');
-    const dialog = await opened(canvas.getByRole('button'));
+    const dialog = await opened(
+      canvas.getByRole('button', { name: /^Choose/u }),
+    );
     const [year] = within(dialog).getAllByRole('button', { name: /1902$/u });
     await expect(year).toBeVisible();
     await expect(dialog).not.toHaveTextContent('2445');
@@ -428,6 +456,7 @@ export const Locked = meta.story({
 export const Strings = meta.story({
   play: () =>
     shows([
+      'partialDateField.clearLabel',
       'partialDateField.calendarLabel April 3, 1902',
       'partialDateField.exampleLabel March 14, 1990 1990',
       'partialDateField.changeLabel',

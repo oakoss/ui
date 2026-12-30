@@ -6,6 +6,7 @@ export const defaultMessages = {
   changeLabel: 'Change',
   choiceLabel: 'Which date?',
   choiceMessage: 'Choose which date you mean.',
+  clearLabel: 'Clear',
   exampleLabel: (whole: string, part?: string) =>
     part === undefined
       ? `For example, ${whole}`

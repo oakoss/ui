@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 
 import { TextField as AriaTextField } from 'react-aria-components';
 
+import * as Icon from '#/components/icons';
+import { Button } from '#/components/ui/inputs/button';
 import {
   FieldDescription,
   FieldError,
@@ -20,6 +22,7 @@ import {
   exampleOf,
   type PartialDateFieldProps,
   type PartProps,
+  useFieldButton,
   usePartialDateField,
 } from './use-partial-date-field';
 
@@ -69,6 +72,37 @@ export function PartialDateField({
   );
 }
 
+// Not a Tab stop, since deleting the text does the same from a keyboard.
+function ClearButton({ field, text }: Pick<PartProps, 'field' | 'text'>) {
+  const name = useFieldButton(text.clearLabel);
+  if (field.value.text === '') return null;
+  return (
+    // Keeps focus in the input, whose blur would show an error for a moment.
+    // React Aria's button stops the event, so it's caught on the way down.
+    <span
+      className="contents"
+      onMouseDownCapture={(event) => event.preventDefault()}
+      role="presentation"
+    >
+      <Button
+        {...name}
+        excludeFromTabOrder
+        onPress={({ target }) => {
+          target
+            .closest('[data-slot=input-group]')
+            ?.querySelector('input')
+            ?.focus();
+          field.clear();
+        }}
+        preventFocusOnPress
+        size="icon-sm"
+      >
+        <Icon.X aria-hidden />
+      </Button>
+    </span>
+  );
+}
+
 function FieldParts({
   control,
   description,
@@ -98,7 +132,10 @@ function FieldParts({
         axis="inline"
         end={
           isReadOnly ? null : (
-            <DateCalendar {...parts} isDisabled={isDisabled} />
+            <>
+              {isDisabled ? null : <ClearButton {...parts} />}
+              <DateCalendar {...parts} isDisabled={isDisabled} />
+            </>
           )
         }
         size={size}

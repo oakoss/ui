@@ -1,3 +1,5 @@
+import type { DateValue } from 'react-aria-components';
+
 import {
   CalendarDate,
   getLocalTimeZone,
@@ -5,22 +7,20 @@ import {
   toCalendar,
   today,
 } from '@internationalized/date';
-import { useId, useState } from 'react';
-import {
-  type DateValue,
-  LabelContext,
-  useSlottedContext,
-} from 'react-aria-components';
+import { useState } from 'react';
 
 import * as Icon from '#/components/icons';
 import { Button } from '#/components/ui/inputs/button';
 import { Calendar } from '#/components/ui/inputs/calendar';
 import { CalendarMonthYearSelect } from '#/components/ui/inputs/calendar-month-year-select';
 import { Popover, PopoverTrigger } from '#/components/ui/overlays/popover';
-import { defined } from '#/lib/cx';
 import { type DateParts, type PartialDate, toEDTF } from '#/lib/partial-date';
 
-import type { Limits, PartProps } from './use-partial-date-field';
+import {
+  type Limits,
+  type PartProps,
+  useFieldButton,
+} from './use-partial-date-field';
 
 // How far the calendar goes from this year without a minValue or maxValue.
 const calendarYears = { after: 100, before: 400 };
@@ -34,22 +34,11 @@ export function DateCalendar({
   text,
 }: { isDisabled: boolean } & Omit<PartProps, 'isWrong'>) {
   const [isOpen, setIsOpen] = useState(false);
-  const id = useId();
-  const labelId = useSlottedContext(LabelContext)?.id;
   const known = field.date === null ? undefined : field.format(field.date);
   const name = text.calendarLabel(known);
   return (
     <PopoverTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
-      <Button
-        aria-label={name}
-        {...defined({
-          'aria-labelledby':
-            labelId === undefined ? undefined : `${id} ${labelId}`,
-        })}
-        id={id}
-        isDisabled={isDisabled}
-        size="icon-sm"
-      >
+      <Button {...useFieldButton(name)} isDisabled={isDisabled} size="icon-sm">
         <Icon.Calendar aria-hidden />
       </Button>
       <Popover aria-label={name} className="w-auto" placement="bottom end">

@@ -3,13 +3,18 @@ import {
   type RefObject,
   useEffect,
   useEffectEvent,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
 } from 'react';
+import { useObjectRef } from 'react-aria';
 import {
   type TextFieldProps as AriaTextFieldProps,
+  FormContext,
+  LabelContext,
   useLocale,
+  useSlottedContext,
 } from 'react-aria-components';
 
 import type { FieldMessages } from '#/components/ui/inputs/field';
@@ -20,7 +25,11 @@ import {
   requiredFields,
   useRequiredValue,
 } from '#/components/ui/inputs/report-value-missing';
-import { type ErrorTiming, fieldForm } from '#/hooks/use-field-validation';
+import {
+  type ErrorTiming,
+  fieldForm,
+  useMissingOnSubmit,
+} from '#/hooks/use-field-validation';
 import {
   dateOf,
   type DateParts,
@@ -138,6 +147,17 @@ export function optionOf(
   return format(date, reading.status === 'other-weekday');
 }
 
+// A button in the field, named by what it does and then the field's label.
+export function useFieldButton(name: string) {
+  const id = useId();
+  const labelId = useSlottedContext(LabelContext)?.id;
+  return {
+    'aria-label': name,
+    ...(labelId !== undefined && { 'aria-labelledby': `${id} ${labelId}` }),
+    id,
+  };
+}
+
 export function usePartialDateField({
   allowsUnreadText = false,
   defaultValue = blank,
@@ -155,10 +175,9 @@ export function usePartialDateField({
 >) {
   const { locale } = useLocale();
   const text = useStrings('partialDateField', defaultMessages, messages);
-  const latestYear = maxValue?.year;
   const field = useDateText({
     defaultValue,
-    latestYear,
+    latestYear: maxValue?.year,
     locale,
     onChange,
     read,
@@ -166,13 +185,17 @@ export function usePartialDateField({
   });
   const limits = { allowsUnreadText, maxValue, minPrecision, minValue };
   const problem = problemOf(field, limits, text);
+  const ref = useObjectRef(props.ref);
+  const isAsked = problem !== undefined && isOpen(field);
+  const isWaiting = useQuestion(ref, isAsked, props.validationBehavior);
   const required = useRequiredValue(requiredFields.partialDate, {
     ...props,
     onChange: field.type,
-    validate: () => problem,
+    ref,
+    validate: () => (isWaiting ? undefined : problem),
   });
   useFormReset(required.fieldProps.ref, field.reset);
-  useRecommit(required.fieldProps.ref, field.answers);
+  useRecommit(required.fieldProps.ref, field.committed);
   return {
     fieldProps: {
       ...required.props,
@@ -190,6 +213,10 @@ function exampleDate({ maxValue, minValue }: Limits): WholeDate {
   const date =
     maxValue && isLater(usual, maxValue) ? starting(maxValue) : usual;
   return minValue && isLater(minValue, date) ? starting(minValue) : date;
+}
+
+function isOpen({ date, reading }: DateText): boolean {
+  return date === null && 'dates' in reading;
 }
 
 function isPrecise(
@@ -273,40 +300,41 @@ function useDateText({
   value: controlled,
 }: DateTextOptions) {
   const [own, setOwn] = useState(defaultValue);
-  const [answers, setAnswers] = useState(0);
+  const [committed, setCommitted] = useState<PartialDateValue>();
   const value = shownValue(controlled ?? own, locale);
   const initialRef = useRef(value);
   const { answerTo, typedRef } = useTyped(value);
-  const set = (next: PartialDateValue) => {
-    typedRef.current = null;
+  const set = (
+    next: PartialDateValue,
+    typed: null | PartialDateValue = null,
+  ) => {
+    typedRef.current = typed;
     setOwn(next);
     onChange?.(next);
+  };
+  const commit = (next: PartialDateValue) => {
+    setCommitted({ ...next });
+    set(next);
   };
   const readText = (typed: string) => read(typed, { latestYear, locale });
   const reading = readText(value.text);
   const format = (date: PartialDate, hasWeekday = false) =>
     (reading.label ?? String)(formatPartialDate(date, { hasWeekday, locale }));
   return {
-    answers,
-    choose: (date: null | PartialDate) => {
-      if (date !== null) setAnswers(answers + 1);
-      set({ date, text: value.text });
-    },
+    choose: (date: null | PartialDate) => commit({ date, text: value.text }),
+    clear: () => commit(blank),
+    committed,
     date: value.date ?? known(reading),
     format,
     // The app's label stays, as `About` does.
-    pick: (date: PartialDate) => {
-      setAnswers(answers + 1);
-      set({ date, text: format(date) });
-    },
+    pick: (date: PartialDate) => commit({ date, text: format(date) }),
     reading,
     readText,
     reset: () => set(initialRef.current),
     type: (typed: string) => {
       const text = typed.trim() === '' ? '' : typed;
       const next = { date: answerTo(text) ?? known(readText(text)), text };
-      set(next);
-      typedRef.current = next;
+      set(next, next);
     },
     typedRef,
     value,
@@ -326,15 +354,51 @@ function useFormReset(ref: RefObject<HTMLElement | null>, onReset: () => void) {
   }, [ref]);
 }
 
-// React Aria's native validation judges a value as the input commits it, so an
-// answer given with a button commits it again, or its error would stay.
-function useRecommit(ref: RefObject<HTMLElement | null>, answers: number) {
+// Closing a phone's keyboard leaves the input, and so does pressing an answer.
+// The question is on the page by then, so it's no error until the form is
+// submitted. In native validation, where leaving commits the value, the event
+// that says so is held back. Returns whether an aria error has to wait.
+function useQuestion(
+  ref: RefObject<HTMLElement | null>,
+  isAsked: boolean,
+  ownBehavior: PartialDateFieldProps['validationBehavior'],
+): boolean {
+  const form = useSlottedContext(FormContext);
+  const isAria = (ownBehavior ?? form?.validationBehavior) === 'aria';
+  const isHeld = useEffectEvent(
+    ({ target }: Event) =>
+      isAsked &&
+      target instanceof HTMLInputElement &&
+      target.ariaInvalid !== 'true',
+  );
+  useEffect(() => {
+    const field = ref.current;
+    const hold = (event: Event) => {
+      if (isHeld(event)) event.stopPropagation();
+    };
+    field?.addEventListener('change', hold, { capture: true });
+    return () => {
+      field?.removeEventListener('change', hold, { capture: true });
+    };
+  }, [ref]);
+  const isUnanswered = useMissingOnSubmit(ref, isAsked);
+  return isAria && isAsked && !isUnanswered;
+}
+
+// React Aria's native validation judges a value as the input commits it, so a
+// button that changes the value commits it again, or an error it fixed would
+// stay. With no date and no error yet, it waits for the input to be left.
+// `committed` is a new object each time, so clearing twice commits twice.
+function useRecommit(
+  ref: RefObject<HTMLElement | null>,
+  committed: PartialDateValue | undefined,
+) {
   useLayoutEffect(() => {
-    if (answers === 0) return;
-    ref.current
-      ?.querySelector('input:not([type=hidden])')
-      ?.dispatchEvent(new Event('change', { bubbles: true }));
-  }, [answers, ref]);
+    const input = ref.current?.querySelector('input:not([type=hidden])');
+    if (!committed || !input) return;
+    if (committed.date === null && input.ariaInvalid !== 'true') return;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }, [committed, ref]);
 }
 
 // The last value typed, and the last that wasn't: one the app set, or a date

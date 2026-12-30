@@ -122,6 +122,7 @@ export const names = {
     changeLabel: 'partialDateField.changeLabel',
     choiceLabel: 'partialDateField.choiceLabel',
     choiceMessage: 'partialDateField.choiceMessage',
+    clearLabel: 'partialDateField.clearLabel',
     exampleLabel: (whole, part) =>
       `partialDateField.exampleLabel ${[whole, part].join(' ')}`,
     maxMessage: (date) => `partialDateField.maxMessage ${date}`,

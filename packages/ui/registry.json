@@ -4559,7 +4559,11 @@
         "oakoss/ui/read-date",
         "oakoss/ui/strings-provider"
       ],
-      "dependencies": ["@internationalized/date", "react-aria-components"],
+      "dependencies": [
+        "@internationalized/date",
+        "react-aria",
+        "react-aria-components"
+      ],
       "files": [
         {
           "path": "src/components/ui/inputs/partial-date-field/partial-date-field.tsx",

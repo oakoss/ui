@@ -159,8 +159,11 @@ This component adds:
   Choosing one moves focus to **Change**, which asks again.
 - **Calendar button:** named with the date understood and the field's label, as in
   "Choose a date, March 1902 Date of birth". Its calendar opens on the date typed.
-- **Errors:** under `validationBehavior="aria"` they wait until the user leaves the
-  field, and stay away while they're choosing a date.
+- **Errors:** they wait until the user leaves the field. An unanswered question
+  waits until the form is submitted, since it's already on the page, unless the
+  field shows an error by then.
+- **Clear button:** shown while there's text, and named with the field's label. It
+  isn't a Tab stop, since deleting the text does the same.
 
 | Key               | Action                                          |
 | ----------------- | ----------------------------------------------- |
