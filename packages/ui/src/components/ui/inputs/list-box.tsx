@@ -2,10 +2,10 @@ import {
   createContext,
   type ReactNode,
   use,
-  useEffect,
+  useCallback,
   useLayoutEffect,
   useRef,
-  useState,
+  useSyncExternalStore,
 } from 'react';
 import {
   Header as AriaHeader,
@@ -70,6 +70,10 @@ type ListBoxProps<T extends object> = {
   // reads its chosen option's text from the list, so that one has to stay.
   onlyKeys?: ReadonlySet<Key> | undefined;
 };
+
+type TriggerView = 'moving' | 'out of view' | 'still';
+
+const listSelector = '[data-slot=combobox-content]';
 
 const OnlyKeysContext = createContext<ReadonlySet<Key> | undefined>(undefined);
 
@@ -193,20 +197,25 @@ export function ListBoxPopover({
   kind,
   offset = 4,
   placement = 'bottom start',
+  shouldUpdatePosition = true,
   ...props
 }: { kind: ListKind } & PopoverContentProps) {
-  const { isHidden, state } = useStayThroughScroll(kind === 'combobox');
+  const { state, view } = useStayThroughScroll(
+    kind === 'combobox',
+    props.triggerRef,
+  );
   return (
     <OverlayTriggerStateContext value={state}>
       <PopoverContent
         className={cn(
-          isHidden && 'invisible',
+          view === 'out of view' && 'invisible',
           'w-auto max-w-[calc(100%-24px)] min-w-[min(var(--trigger-width),calc(100%-24px))] p-1',
           className,
         )}
         data-slot={`${kind}-content`}
         offset={offset}
         placement={placement}
+        shouldUpdatePosition={shouldUpdatePosition && view === 'still'}
         {...props}
       />
     </OverlayTriggerStateContext>
@@ -235,6 +244,10 @@ export function ListBoxSection<T extends object>({
       {...props}
     />
   );
+}
+
+function isZoomed() {
+  return (window.visualViewport?.scale ?? 1) > 1;
 }
 
 function ItemContent({
@@ -269,35 +282,38 @@ function ItemContent({
   );
 }
 
+// Where the trigger is on the screen. An IntersectionObserver counts the page
+// behind the keyboard as in view. A pinch zoom also shrinks the visual viewport,
+// but covers nothing.
+function screenPlace(trigger: Element) {
+  const { bottom, top } = trigger.getBoundingClientRect();
+  const view = trigger.ownerDocument.defaultView;
+  if (!view?.visualViewport) return { isBehindKeyboard: false, top };
+  const { height, pageTop } = view.visualViewport;
+  // Safari counts a box's position from the visible part of the page and other
+  // browsers from the whole window, which offsetTop doesn't tell apart.
+  const start = pageTop - view.scrollY;
+  return {
+    isBehindKeyboard: !isZoomed() && (bottom <= start || top >= start + height),
+    top: top - start,
+  };
+}
+
 function useIsLeftOut(id: Key | undefined) {
   const onlyKeys = use(OnlyKeysContext);
   return onlyKeys !== undefined && (id === undefined || !onlyKeys.has(id));
 }
 
-// Whether the trigger is scrolled out of view, by the page or by a container
-// that clips it. It holds as the list closes, or a hidden one would flash.
-function useIsOutOfView(isActive: boolean) {
-  const triggerRef = useSlottedContext(PopoverContext)?.triggerRef;
-  const [isOutOfView, setIsOutOfView] = useState(false);
-  useEffect(() => {
-    const observer = new IntersectionObserver((entries) => {
-      setIsOutOfView(entries.at(-1)?.isIntersecting === false);
-    });
-    if (isActive && triggerRef?.current) observer.observe(triggerRef.current);
-    return () => {
-      observer.disconnect();
-    };
-  }, [isActive, triggerRef]);
-  return isOutOfView;
-}
-
 // React Aria closes a Combobox's list when the page scrolls, and closing clears
 // typed text that chose nothing. The list stays with its field instead, hidden
-// while the field is out of view. A Select's list covers the page, so scrolling
-// never closes it.
-function useStayThroughScroll(isCombobox: boolean) {
+// while the field is out of view, and React Aria places it again once the field
+// stops moving. A Select's list covers the page, so scrolling never closes it.
+function useStayThroughScroll(
+  isCombobox: boolean,
+  triggerRef: PopoverContentProps['triggerRef'],
+) {
   const state = use(OverlayTriggerStateContext);
-  const isHidden = useIsOutOfView(isCombobox && state?.isOpen === true);
+  const view = useTriggerView(isCombobox && state?.isOpen === true, triggerRef);
   const isScrollingRef = useRef(false);
   // Before React Aria's own listener, which it adds in an effect.
   useLayoutEffect(() => {
@@ -315,9 +331,90 @@ function useStayThroughScroll(isCombobox: boolean) {
       removeEventListener('scroll', note, true);
     };
   }, []);
-  if (!isCombobox || !state) return { isHidden, state };
+  if (!isCombobox || !state) return { state, view };
   const close = () => {
     if (!isScrollingRef.current) state.close();
   };
-  return { isHidden, state: { ...state, close } };
+  return { state: { ...state, close }, view };
+}
+
+// Whether the trigger is out of view, past the edge of the page or of a box that
+// clips it or behind an on-screen keyboard, or moving. It stays out of view as
+// the list closes, or a hidden one would flash.
+function useTriggerView(
+  isActive: boolean,
+  ownRef: PopoverContentProps['triggerRef'],
+) {
+  const contextRef = useSlottedContext(PopoverContext)?.triggerRef;
+  const triggerRef = ownRef ?? contextRef;
+  const viewRef = useRef<TriggerView>('still');
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const trigger = isActive ? triggerRef?.current : undefined;
+      const stop = watchTrigger(trigger, (view) => {
+        viewRef.current = view;
+        onChange();
+      });
+      return () => {
+        stop?.();
+        if (viewRef.current === 'moving') viewRef.current = 'still';
+      };
+    },
+    [isActive, triggerRef],
+  );
+  // A store's change renders before the next event, where a state's may not.
+  return useSyncExternalStore(
+    subscribe,
+    () => viewRef.current,
+    () => 'still' as const,
+  );
+}
+
+function watchTrigger(
+  trigger: Element | null | undefined,
+  report: (view: TriggerView) => void,
+) {
+  if (!trigger) return null;
+  let isClipped = false;
+  let isMoving = false;
+  let { isBehindKeyboard, top } = screenPlace(trigger);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const look = () => {
+    if (isClipped || isBehindKeyboard) report('out of view');
+    else report(isMoving ? 'moving' : 'still');
+  };
+  const onMove = () => {
+    isMoving = !isZoomed();
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      isMoving = false;
+    }, 150);
+  };
+  // An app can move the trigger too, which no event reports.
+  const lookEachFrame = () => {
+    const last = top;
+    ({ isBehindKeyboard, top } = screenPlace(trigger));
+    if (top !== last) onMove();
+    look();
+    frame = requestAnimationFrame(lookEachFrame);
+  };
+  let frame = requestAnimationFrame(lookEachFrame);
+  const observer = new IntersectionObserver((entries) => {
+    isClipped = entries.at(-1)?.isIntersecting === false;
+  });
+  observer.observe(trigger);
+  // Mobile Safari reports a resize before the first scroll, and React Aria
+  // moves the list on a resize. A finger on the list scrolls only its options.
+  const onTouchMove = ({ target }: Event) => {
+    if (target instanceof Element && target.closest(listSelector)) return;
+    onMove();
+    look();
+  };
+  addEventListener('touchmove', onTouchMove, { passive: true });
+  return () => {
+    cancelAnimationFrame(frame);
+    clearTimeout(timer);
+    observer.disconnect();
+    removeEventListener('touchmove', onTouchMove);
+  };
 }
