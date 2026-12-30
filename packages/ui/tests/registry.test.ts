@@ -66,6 +66,22 @@ test('the theme installs the React Aria Tailwind plugin', () => {
   });
 });
 
+// Without it an app gets Tailwind's own rtl:, with no error.
+test('the theme ships direction.css', () => {
+  const variants = ui.items
+    .filter(({ name }) => name === 'theme')
+    .flatMap((item) => cssRules(item))
+    .filter((rule) => rule.startsWith('@custom-variant'));
+  const source = readFileSync(
+    new URL('../src/styles/direction.css', import.meta.url),
+    'utf-8',
+  );
+  expect(variants).toHaveLength(2);
+  expect(minified(variants.map((rule) => `${rule};`).join(''))).toBe(
+    minified(source),
+  );
+});
+
 // Only init writes `config` (apply takes no GitHub registry address), and
 // without `extends: none` init also installs shadcn's own style. shadcn
 // rewrites icons to the library's imports but installs no package for it.
@@ -102,6 +118,10 @@ function baseLayer(): unknown {
   const base = ui.items.find(({ name }) => name === 'base');
   const css = base && 'css' in base ? base.css : undefined;
   return css && '@layer base' in css ? css['@layer base'] : undefined;
+}
+
+function cssRules(item: (typeof ui.items)[number]): string[] {
+  return Object.keys('css' in item ? (item.css ?? {}) : {});
 }
 
 function minified(css: string): string {
