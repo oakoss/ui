@@ -176,7 +176,7 @@ export const KeepsItsPanel = meta.story({
   play: async () => {
     await userEvent.click(trigger('Due date'));
     const { dialog } = await openedDrawer(/Due date/u);
-    await atViewportSize(1000, 900, async () => {
+    await atViewportSize(1000, 1100, async () => {
       await wait(200);
       await expect(dialog).toBeVisible();
       await expect(popover()).toBeNull();
@@ -188,8 +188,10 @@ export const KeepsItsPanel = meta.story({
       await userEvent.keyboard('{Escape}');
       await drawerClosed();
     });
-    // Wide enough, but too short.
-    await atViewportSize(800, 400, async () => {
+    // Wide enough, but too short for a popover above or below the field, as an
+    // unfolded phone is.
+    await atViewportSize(800, 800, async () => {
+      await wait(200);
       await userEvent.click(trigger('Due date'));
       await openedDrawer(/Due date/u);
     });

@@ -41,6 +41,8 @@ declare global {
   }
 }
 
+const typed = 'input, textarea, [contenteditable=true]';
+
 export type DrawerProps = {
   'aria-describedby'?: string | undefined;
   'aria-label'?: string | undefined;
@@ -50,6 +52,10 @@ export type DrawerProps = {
   closeLabel?: string | undefined;
   // Names the handle, a button while the drawer has more than one height.
   handleLabel?: string | undefined;
+  // Whether the drawer makes room for the on-screen keyboard, so all of it can
+  // be scrolled to while typing. A short drawer with its fields at the end does
+  // better without: the browser moves the page up for the field by itself.
+  hasKeyboardRoom?: boolean | undefined;
   showCloseButton?: boolean | undefined;
   // Heights to stop at, above zero: pixels, or a string with its unit. The
   // drawer opens at the first.
@@ -82,6 +88,7 @@ export function Drawer({
   className,
   closeLabel,
   handleLabel,
+  hasKeyboardRoom = true,
   showCloseButton = true,
   snapPoints,
   ...props
@@ -89,7 +96,10 @@ export function Drawer({
   const heights = (snapPoints ?? []).map((point) => cappedHeight(point));
   return (
     <AriaSheetOverlay
-      className="isolate z-(--z-modal)"
+      className={cn(
+        'isolate z-(--z-modal)',
+        !hasKeyboardRoom && '[&_[data-sheet-scroll]]:top-(--drawer-top)!',
+      )}
       {...props}
       data-slot="drawer-overlay"
       snapPoints={heights}
@@ -105,6 +115,7 @@ export function Drawer({
         className={cn(className)}
         closeLabel={closeLabel}
         handleLabel={handleLabel}
+        hasKeyboardRoom={hasKeyboardRoom}
         heights={heights}
         names={{
           'aria-describedby': ariaDescribedby,
@@ -247,12 +258,14 @@ function Panel({
   className,
   closeLabel,
   handleLabel,
+  hasKeyboardRoom,
   heights,
   names,
   showCloseButton,
 }: {
   closeLabel: string | undefined;
   handleLabel: string | undefined;
+  hasKeyboardRoom: boolean;
   heights: string[];
   names: Pick<
     DrawerProps,
@@ -262,6 +275,7 @@ function Panel({
 } & Pick<DrawerProps, 'children' | 'className'>) {
   const stopsRef = useRef<HTMLDivElement>(null);
   const [hasHeights, setHasHeights] = useState(false);
+  usePagePan(stopsRef, !hasKeyboardRoom);
   return (
     <AriaSheet
       className={cn(
@@ -287,6 +301,12 @@ function Panel({
   );
 }
 
+function scrollBehavior() {
+  return matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? 'instant'
+    : 'smooth';
+}
+
 function showNextStop(stops: HTMLElement | null) {
   const byHeight = [...(stops?.children ?? [])].toSorted(
     (a, b) =>
@@ -296,9 +316,8 @@ function showNextStop(stops: HTMLElement | null) {
     byHeight.find(
       (stop) => stop.getBoundingClientRect().bottom > innerHeight + 2,
     ) ?? byHeight[0];
-  const isReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   next?.firstElementChild?.scrollIntoView({
-    behavior: isReduced ? 'instant' : 'smooth',
+    behavior: scrollBehavior(),
     block: 'start',
   });
 }
@@ -339,4 +358,70 @@ function Stops({
       ))}
     </div>
   );
+}
+
+// Leaves the keyboard to the browser, which scrolls the page up until the field
+// shows. React Aria places the drawer by the page's scroll whenever it renders,
+// which would put it back down behind the keyboard, so its top holds still while
+// someone types, and the page goes back there after. Any other scroll is the
+// app's, which the drawer follows.
+function usePagePan(ref: RefObject<HTMLElement | null>, isOn: boolean) {
+  useLayoutEffect(() => {
+    const overlay = ref.current?.closest<HTMLElement>(
+      '[data-slot=drawer-overlay]',
+    );
+    if (!isOn || !overlay) return () => null;
+    const { style } = overlay;
+    const room = style.getPropertyValue('--sheet-scroll-padding-y');
+    style.setProperty('--sheet-scroll-padding-y', '0px');
+    const stop = watchPagePan(overlay);
+    return () => {
+      stop();
+      style.setProperty('--sheet-scroll-padding-y', room);
+    };
+  }, [isOn, ref]);
+}
+
+function watchPagePan(overlay: HTMLElement) {
+  const listeners = new AbortController();
+  const { signal } = listeners;
+  let hasTyped = false;
+  let top = 0;
+  const pin = () => {
+    hasTyped = false;
+    top = scrollY;
+    overlay.style.setProperty('--drawer-top', `${top}px`);
+  };
+  const isTyping = () => overlay.querySelector(`:focus:is(${typed})`) !== null;
+  const enter = () => {
+    hasTyped ||= isTyping();
+  };
+  // Safari doesn't say which field focus moves to, so this looks once it has.
+  const leave = () => {
+    requestAnimationFrame(() => {
+      if (hasTyped && !signal.aborted && !isTyping()) {
+        scrollTo({ behavior: scrollBehavior(), top });
+      }
+    });
+  };
+  // The keyboard only ever scrolls the page down.
+  const follow = () => {
+    if (!isTyping() && (!hasTyped || scrollY <= top)) pin();
+  };
+  // The keyboard has gone, or the phone has turned and the page may be shorter.
+  const settle = () => {
+    if (isTyping()) return;
+    if (hasTyped) scrollTo({ behavior: 'instant', top });
+    pin();
+  };
+  pin();
+  enter();
+  overlay.addEventListener('focusin', enter, { signal });
+  overlay.addEventListener('focusout', leave, { signal });
+  addEventListener('scroll', follow, { signal });
+  visualViewport?.addEventListener('resize', settle, { signal });
+  return () => {
+    listeners.abort();
+    if (hasTyped) scrollTo({ behavior: 'instant', top });
+  };
 }

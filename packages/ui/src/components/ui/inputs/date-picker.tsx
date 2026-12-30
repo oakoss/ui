@@ -106,9 +106,10 @@ declare global {
   }
 }
 
-// A touch screen too narrow or too short for the calendar's popover.
+// A touch screen too narrow for the calendar's popover, or too short for it
+// above or below a field in the middle, as an unfolded phone is.
 const phoneQuery =
-  '(pointer: coarse) and ((width < 40rem) or (height < 31.25rem))';
+  '(pointer: coarse) and ((width < 40rem) or (height < 62rem))';
 
 // The days share the drawer's width, and are shorter on a phone on its side.
 const drawerCalendar = cn(
@@ -353,6 +354,8 @@ function PickerDrawer({
       ]}
     >
       <Drawer
+        className="mx-auto max-w-xl"
+        hasKeyboardRoom={false}
         {...defined({
           'aria-describedby': describedBy,
           'aria-label': label,
