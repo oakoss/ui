@@ -317,7 +317,11 @@ export const TriggerWhileOpen = meta.story({
 // calendarProps reach the calendar beyond the heading and footer.
 export const CalendarLoading = meta.story({
   args: {
-    calendarProps: { isLoading: true, loadingLabel: 'Fetching' },
+    calendarProps: {
+      cellDetail: ({ date }) => (date.day === 13 ? '$89' : undefined),
+      isLoading: true,
+      loadingLabel: 'Fetching',
+    },
     defaultOpen: true,
   },
   play: async () => {
@@ -326,6 +330,9 @@ export const CalendarLoading = meta.story({
     await expect(dialog.querySelector('[aria-busy=true]')).not.toBeNull();
     await expect(
       screen.getByRole('progressbar', { name: 'Fetching' }),
+    ).toBeVisible();
+    await expect(
+      screen.getByRole('button', { name: /13,.*, \$89$/u }),
     ).toBeVisible();
   },
 });

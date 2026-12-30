@@ -3,6 +3,7 @@ import * as Icon from '@oakoss/ui/components/icons';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
   Calendar,
+  CalendarCell,
   CalendarGrid,
   CalendarHeader,
   RangeCalendar,
@@ -12,6 +13,10 @@ import {
   Popover,
   PopoverTrigger,
 } from '@oakoss/ui/components/ui/overlays/popover';
+import {
+  CalendarGrid as AriaCalendarGrid,
+  CalendarGridBody,
+} from 'react-aria-components';
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 
 import { computedColor } from '#/helpers/color';
@@ -364,6 +369,67 @@ export const RenderCell = meta.story({
     });
     await expect(within(other).getByTestId('price')).toHaveTextContent('16*');
   },
+});
+
+// A day's name ends with its detail, and a day without one keeps its own name.
+export const CellDetail = meta.story({
+  args: {
+    cellDetail: ({ date, isUnavailable }) => {
+      if (isUnavailable) return 'Sold out';
+      return date.day === 20 ? '$129' : undefined;
+    },
+    defaultValue: new CalendarDate(2026, 1, 20),
+    isDateUnavailable: ({ day }) => day === 21,
+    visibleMonths: 2,
+  },
+  play: async ({ canvas, userEvent: user }) => {
+    const day = canvas.getByRole('button', {
+      name: 'Tuesday, January 20, 2026 selected, $129',
+    });
+    await expect(
+      canvas.getByRole('button', {
+        name: 'Wednesday, January 21, 2026, Sold out',
+      }),
+    ).toHaveAttribute('aria-disabled', 'true');
+    await expect(
+      canvas.getByRole('button', { name: 'Friday, February 20, 2026, $129' }),
+    ).toBeVisible();
+    const plain = canvas.getByRole('button', {
+      name: 'Thursday, January 22, 2026',
+    });
+    await user.click(plain);
+    await expect(plain).toHaveAccessibleName(
+      'Thursday, January 22, 2026 selected',
+    );
+    await expect(day).toHaveAccessibleName('Tuesday, January 20, 2026, $129');
+  },
+});
+
+// A cell in a custom grid takes its own detail, along with its own element.
+export const OwnCellDetail = meta.story({
+  play: async ({ canvas }) => {
+    const day = canvas.getByRole('button', {
+      name: 'Tuesday, January 20, 2026, 2 events',
+    });
+    await expect(day).toHaveAttribute('title', '20');
+  },
+  render: () => (
+    <SingleCalendar aria-label="Events">
+      <AriaCalendarGrid>
+        <CalendarGridBody>
+          {(date) => (
+            <CalendarCell
+              date={date}
+              detail="2 events"
+              render={(props, { formattedDate }) => (
+                <div {...props} title={formattedDate} />
+              )}
+            />
+          )}
+        </CalendarGridBody>
+      </AriaCalendarGrid>
+    </SingleCalendar>
+  ),
 });
 
 // A disabled calendar disables its month and year dropdowns too.

@@ -47,23 +47,36 @@ function pageUrls(dir = client): string[] {
   });
 }
 
-// Visible text React Aria announces as a description, not the label; the
-// demo's prices wait on ui-rxj. axe's selectors lack :has(), so mark them.
+// Visible text React Aria announces as a description, not the label. axe's
+// selectors lack :has(), so mark them. A calendar day's name has the month and
+// year between its number and its detail, where axe wants the text unbroken.
 // axe skips an exempt item whole, so its name is checked against its label.
 // Stories use the same selectors (apps/storybook/src/helpers/label-in-name.ts).
 const labelInName = 'label-content-name-mismatch';
+const days = '[data-slot="calendar-cell"]';
 const extraText = '[data-slot$="-shortcut"], [slot="description"]';
 const exemptItems = `[data-slot$="-item"]:has(${extraText}):not(:has(a, button, input, select, textarea, [tabindex]))`;
-const exemptCells =
-  '[data-slot="calendar"][aria-label^="Departure date"] [data-slot="calendar-cell"]';
 
 async function markLabelInNameExempt(page: Page) {
-  const items = await page.evaluate(
-    ({ cells, extra, items: selector }) => {
-      for (const cell of document.querySelectorAll<HTMLElement>(cells)) {
-        cell.dataset.labelInNameExempt = '';
-      }
-      return [...document.querySelectorAll<HTMLElement>(selector)].map(
+  const { named, unsaid } = await page.evaluate(
+    ({ days: cells, extra, items: selector }) => {
+      const unsaid = [...document.querySelectorAll<HTMLElement>(cells)].flatMap(
+        (cell) => {
+          cell.dataset.labelInNameExempt = '';
+          const name = cell.ariaLabel ?? '';
+          // Whole words, since a 20 is also in 2026.
+          const words = new Set(name.split(/,?\s+/u));
+          const texts = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+          const shown: string[] = [];
+          while (texts.nextNode())
+            shown.push(texts.currentNode.nodeValue ?? '');
+          return shown
+            .flatMap((text) => text.split(/\s+/u))
+            .filter((label) => label !== '' && !words.has(label))
+            .map((label) => ({ label, name }));
+        },
+      );
+      const items = [...document.querySelectorAll<HTMLElement>(selector)].map(
         (item) => {
           item.dataset.labelInNameExempt = '';
           const visible = item.cloneNode(true);
@@ -88,12 +101,16 @@ async function markLabelInNameExempt(page: Page) {
           };
         },
       );
+      return { named: items, unsaid };
     },
-    { cells: exemptCells, extra: extraText, items: exemptItems },
+    { days, extra: extraText, items: exemptItems },
   );
-  return items
-    .filter(({ label, name }) => !normalize(name).includes(normalize(label)))
-    .map(({ label, name }) => `${labelInName}: "${name}" lacks "${label}"`);
+  return [
+    ...unsaid,
+    ...named.filter(
+      ({ label, name }) => !normalize(name).includes(normalize(label)),
+    ),
+  ].map(({ label, name }) => `${labelInName}: "${name}" lacks "${label}"`);
 }
 
 function normalize(text: string) {

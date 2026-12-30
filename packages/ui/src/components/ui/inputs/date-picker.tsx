@@ -41,6 +41,7 @@ import { cn, cx, defined } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
 
 export type DatePickerCalendarProps = {
+  cellDetail?: CalendarGridProps['cellDetail'];
   footer?: ReactNode;
   heading?: ReactNode;
   isLoading?: boolean;

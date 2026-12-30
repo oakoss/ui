@@ -141,9 +141,14 @@ Pick a weekend day to see it.
 ### Custom days
 
 `renderCell` draws a day's contents. It replaces the today dot, so mark today
-from `isToday` (this demo bolds it) or with `data-today` on the cell. Screen
-readers hear only the date, so anything it adds, such as a price or a dot,
-needs another way to reach them.
+from `isToday` (this demo bolds it) or with `data-today` on the cell.
+
+A screen reader hears a day's date and not what `renderCell` adds, so return
+that from `cellDetail`, which is read after the date: "Friday, March 13, 2026,
+$89, lowest fare". Keep it to a few words, since it's read on every arrow key,
+and include any words or prices on screen, which people using voice control say
+to pick a day. Say what a color, a dot or bold type means too. The date is
+already in the reader's language; the detail is yours to translate and format.
 
 <ComponentPreview name="calendar-custom-days">
   <ClientOnly fallback={<div className="h-72 any-pointer-coarse:h-84" />}>
@@ -173,7 +178,7 @@ of days inside an `application`, and links it up:
 
 - **Name:** the calendar is named by `aria-label` and the visible months, and
   each day by its full date, with "Today" and "selected" in the user's
-  language.
+  language, then its `cellDetail`.
 - **Navigation:** the steppers are named "Previous" and "Next" in the user's
   language, and the month heading is announced when it changes.
 - **Validation:** a day's error comes from `errorMessage`; an unavailable or
@@ -234,6 +239,8 @@ with the same props as Calendar.
 ### CalendarCell
 
 Extends React Aria's [`CalendarCell`](https://react-aria.adobe.com/Calendar#calendarcell).
+Its `detail`, text or a function of the day's state, is read after the date, as
+`cellDetail` is for the whole calendar.
 
 #### Data attributes
 
