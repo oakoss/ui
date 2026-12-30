@@ -96,7 +96,7 @@ export const ScrolledPage = meta.story({
 export const ScrolledBox = meta.story({
   decorators: [
     (Field) => (
-      <div className="h-40 overflow-y-auto" data-testid="box">
+      <div className="mt-40 h-40 overflow-y-auto" data-testid="box">
         <Field />
         <div className="h-screen" />
       </div>
