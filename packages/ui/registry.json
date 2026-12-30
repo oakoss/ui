@@ -33,7 +33,11 @@
       "title": "Theme",
       "description": "Design tokens (color system) shared by all oakoss/ui components.",
       "devDependencies": ["tailwindcss-react-aria-components"],
-      "css": { "@plugin tailwindcss-react-aria-components": {} },
+      "css": {
+        "@plugin tailwindcss-react-aria-components": {},
+        "@custom-variant rtl (&:where([dir=rtl], [dir=rtl] *):not(:where([dir=rtl] [dir=ltr], [dir=rtl] [dir=ltr] *)), &:where([dir=rtl] [dir=ltr] [dir=rtl], [dir=rtl] [dir=ltr] [dir=rtl] *))": {},
+        "@custom-variant ltr (&:where(:not([dir=rtl], [dir=rtl] *)), &:where([dir=rtl] [dir=ltr], [dir=rtl] [dir=ltr] *):not(:where([dir=rtl] [dir=ltr] [dir=rtl], [dir=rtl] [dir=ltr] [dir=rtl] *)))": {}
+      },
       "cssVars": {
         "dark": {
           "field": "oklch(0.985 0 0 / 4.5%)",

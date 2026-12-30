@@ -1,0 +1,5 @@
+/* By the nearest dir attribute, two changes of direction deep. Tailwind's own
+   also match a part that runs the other way than the page around it, and
+   :dir() becomes a list of languages in a build for older browsers. */
+@custom-variant rtl (&:where([dir=rtl], [dir=rtl] *):not(:where([dir=rtl] [dir=ltr], [dir=rtl] [dir=ltr] *)), &:where([dir=rtl] [dir=ltr] [dir=rtl], [dir=rtl] [dir=ltr] [dir=rtl] *));
+@custom-variant ltr (&:where(:not([dir=rtl], [dir=rtl] *)), &:where([dir=rtl] [dir=ltr], [dir=rtl] [dir=ltr] *):not(:where([dir=rtl] [dir=ltr] [dir=rtl], [dir=rtl] [dir=ltr] [dir=rtl] *)));

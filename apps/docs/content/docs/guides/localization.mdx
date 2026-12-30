@@ -39,6 +39,23 @@ The components use logical utilities (`ps-*` and `pe-*`, `ms-*` and `me-*`,
 `start-*` and `end-*`) instead of left and right, so padding, icons and
 alignment flip with `dir="rtl"`. Switch the demo to Arabic to see it.
 
+A part of the page in another language, such as an English form on an Arabic page,
+needs its own `I18nProvider`, and its own `dir` and `lang`:
+
+```tsx
+<I18nProvider locale="en-US">
+  <div dir="ltr" lang="en">
+    <AddressForm />
+  </div>
+</I18nProvider>
+```
+
+A popover or menu opened from it runs in that part's direction. A dialog or sheet
+runs in the page's.
+
+The theme redefines Tailwind's `rtl:` and `ltr:` to follow the nearest `dir="ltr"` or
+`dir="rtl"`, so your own classes do too. They don't follow `dir="auto"`.
+
 ## Strings
 
 React Aria translates its own strings, such as a search field's clear button,

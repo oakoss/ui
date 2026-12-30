@@ -58,10 +58,9 @@ const segmentClass =
   'relative isolate flex items-center self-stretch px-0.5 whitespace-pre tabular-nums caret-transparent outline-none before:absolute before:inset-0 before:-z-1 before:my-auto before:h-lh before:rounded-xs type-literal:px-0 data-placeholder:text-muted-foreground focus:text-accent-foreground focus:before:bg-accent focus:data-invalid:text-destructive-foreground focus:data-invalid:before:bg-destructive forced-colors:focus:text-[HighlightText] forced-colors:focus:forced-color-adjust-none forced-colors:focus:before:bg-[Highlight] forced-colors:data-disabled:text-[GrayText]';
 
 // The first segment that isn't a literal covers the field's start padding too.
-// Physical sides, since React Aria lays segments out left to right, and :dir()
-// since `rtl:` also matches a left-to-right field in a right-to-left page.
+// Physical sides, since React Aria lays segments out left to right.
 const startClass =
-  'nth-[1_of_:not([data-type=literal])]:after:absolute nth-[1_of_:not([data-type=literal])]:after:inset-y-0 nth-[1_of_:not([data-type=literal])]:after:-left-control-x nth-[1_of_:not([data-type=literal])]:after:w-control-x [&:dir(rtl)]:nth-[1_of_:not([data-type=literal])]:after:-right-control-x [&:dir(rtl)]:nth-[1_of_:not([data-type=literal])]:after:left-auto';
+  'nth-[1_of_:not([data-type=literal])]:after:absolute nth-[1_of_:not([data-type=literal])]:after:inset-y-0 nth-[1_of_:not([data-type=literal])]:after:-left-control-x nth-[1_of_:not([data-type=literal])]:after:w-control-x rtl:nth-[1_of_:not([data-type=literal])]:after:-right-control-x rtl:nth-[1_of_:not([data-type=literal])]:after:left-auto';
 
 export function DateField<T extends DateValue = DateValue>({
   children,
