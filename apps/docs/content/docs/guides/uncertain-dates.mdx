@@ -1,0 +1,84 @@
+---
+title: Uncertain dates
+description: Take dates such as about 1902, before 1900 or between 1880 and 1885, and save them without losing the doubt.
+---
+
+import { UncertainDateMenu } from '#/components/demos/uncertain-date-menu';
+import { UncertainDateTyped } from '#/components/demos/uncertain-date-typed';
+
+<ComponentPreview name="uncertain-date-typed">
+  <UncertainDateTyped />
+</ComponentPreview>
+
+Family trees, archives and museum catalogs hold dates that nobody knows for
+certain. Type `abt 1902`, `before 1900` or `between 1880 and 1885` to see what's
+saved.
+
+When a date may only be missing its month or day, you don't need this guide:
+[Partial Date Field](/docs/components/partial-date-field) takes `1902` as it is.
+
+## Installation
+
+```bash
+pnpm dlx shadcn@latest add @oakoss/partial-date-field @oakoss/select
+```
+
+The select is for the [menu version](#choosing-from-a-menu).
+
+## What it combines
+
+- **[Partial Date Field](/docs/components/partial-date-field)** for the date.
+- **A reader of your own** in its `read` prop. It takes the word off the front and
+  leaves the rest to `readDate`, so `about 3/4/1902` still asks which day it is.
+- **`label` in what the reader returns,** which puts the word back wherever the
+  field writes the date: the line under it, what screen readers hear, and the text
+  after a pick in the calendar.
+- **`allowsUnreadText`,** so "the week before Easter" is kept as the record has it.
+
+The words are English. Add another language's beside them.
+
+With no `date`, only the text counts. That's what a between saves when one of its
+dates has no year, as in `between 5 January and 10 February 1880`: the year may be both
+dates', and the reader doesn't guess.
+
+## Choosing from a menu
+
+A menu asks for one thing at a time, which suits a form filled in by people new to
+it. It saves the same shape, so an app can offer both.
+
+<ComponentPreview name="uncertain-date-menu">
+  <UncertainDateMenu />
+</ComponentPreview>
+
+Each date has a label of its own, and changing the menu keeps what was typed. A
+between needs both, so they're required.
+
+## What your app handles
+
+- **Save the word with the date,** and a between's later date. `before 1900` saved as
+  `1900` is a wrong date.
+  Keep the text too: it's what the record says.
+- **Check limits yourself.** `minValue` and `maxValue` compare the date and don't
+  know the word, so `before 1900` fails a `maxValue` of 1890, though 1885 is
+  allowed. Nor do they see the later date of a between.
+- **Decide how far "about" reaches** when you search or sort. A year or two suits a
+  birth from a census, and ten or more a guess from a photograph.
+- **Leave `1880-1885` as text.** It can be a birth in one of those years, or a job
+  that lasted through all of them.
+
+## Sharing a family tree
+
+[GEDCOM 7](https://gedcom.io/specifications/FamilySearchGEDCOMv7.html), the format
+genealogy apps exchange, has a code for each word:
+
+| Saved                   | GEDCOM                  |
+| ----------------------- | ----------------------- |
+| About 1902              | `ABT 1902`              |
+| Before 1900             | `BEF 1899`              |
+| After 1910              | `AFT 1911`              |
+| Between 1880 and 1885   | `BET 1880 AND 1885`     |
+| January 5, with no year | A `PHRASE`, as the text |
+| Text with no date       | A `PHRASE`, as the text |
+
+`BEF` means no later than its date and `AFT` no earlier, where "before 1900" leaves
+1900 out. Move the date by one, or say "1900 or before" in your app.
