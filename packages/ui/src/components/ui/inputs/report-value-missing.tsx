@@ -489,6 +489,12 @@ export const requiredFields = {
     isEmpty: (value: number) => Number.isNaN(value),
     string: 'numberField',
   }),
+  // Its value is the text typed, whatever date it is.
+  partialDate: requiredField({
+    context: TextFieldContext,
+    isEmpty: isBlank,
+    string: 'dateField',
+  }),
   search: requiredField({
     context: SearchFieldContext,
     isEmpty: isBlank,

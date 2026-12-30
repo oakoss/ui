@@ -152,6 +152,28 @@ export const stringNotes: Notes = {
       'The previous link; only its icon shows on small screens.',
     ),
   },
+  partialDateField: {
+    calendarLabel: reader(
+      'The calendar button and its calendar.',
+      'date is missing until the field has understood one.',
+    ),
+    changeLabel: screen('After a chosen date; asks again.'),
+    choiceLabel: both('Before the dates to choose from.'),
+    choiceMessage: screen('The error when no date was chosen.'),
+    clearLabel: reader('The button that empties the field.'),
+    exampleLabel: screen('Under the field, unless it has a description.'),
+    maxMessage: screen('The error for a date after maxValue.'),
+    minMessage: screen('The error for a date before minValue.'),
+    noSuchDayMessage: screen('The error for a date like 31 April.'),
+    onlyLabel: screen('The calendar’s buttons for a year or a month alone.'),
+    precisionMessage: screen(
+      'The error for a date less precise than minPrecision.',
+    ),
+    unreadLabel: both('Under text kept with allowsUnreadText.'),
+    unreadMessage: screen('The error for text that isn’t a date.'),
+    weekdayLabel: both('Before a date whose weekday isn’t the one typed.'),
+    weekdayMessage: screen('The error until that date is accepted.'),
+  },
   required: {
     checkbox: required,
     checkboxGroup: required,

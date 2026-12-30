@@ -23,15 +23,20 @@ const samples: Record<string, unknown> = {
   column: 'Date',
   completed: 3,
   count: 12,
+  date: 'March 14, 1902',
   direction: 'ascending',
+  example: 'March 14, 1990',
   index: 2,
   limit: '10 MB',
   max: 20,
   name: 'census.pdf',
   page: 2,
   pageCount: 5,
+  part: '1990',
+  precision: 'month',
   slides: [4, 5, 6],
   step: 2,
+  whole: 'March 14, 1990',
 };
 
 export type StringRow = {

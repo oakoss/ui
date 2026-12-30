@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'vitest';
 
-import { formatPartialDate, fromEDTF, toEDTF } from '#/lib/partial-date';
+import {
+  formatPartialDate,
+  fromEDTF,
+  isLater,
+  toEDTF,
+} from '#/lib/partial-date';
 
 const whole = { day: 14, month: 3, year: 1902 };
 
@@ -18,6 +23,25 @@ describe('formatPartialDate', () => {
   ])('%s %o', (locale, date, text) => {
     expect(formatPartialDate(date, { locale })).toBe(text);
   });
+});
+
+test('a weekday is written with a whole date only', () => {
+  const options = { hasWeekday: true, locale: 'en-US' };
+  expect(formatPartialDate(whole, options)).toBe('Friday, March 14, 1902');
+  expect(formatPartialDate({ day: 14, month: 3 }, options)).toBe('March 14');
+});
+
+test.each([
+  [{ year: 1903 }, { month: 3, year: 1902 }, true],
+  [{ month: 4, year: 1902 }, whole, true],
+  [{ ...whole, day: 15 }, whole, true],
+  [whole, whole, false],
+  [{ month: 3, year: 1902 }, whole, false],
+  [{ year: 1902 }, whole, false],
+  [{ month: 12, year: 1901 }, whole, false],
+  [{ day: 31, month: 12 }, whole, false],
+])('%o is surely later than %o: %s', (date, than, isSure) => {
+  expect(isLater(date, than)).toBe(isSure);
 });
 
 test.each([
