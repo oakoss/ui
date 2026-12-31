@@ -74,8 +74,9 @@ export const itemStyles = cn(
   'group/tree-item cursor-default hover:bg-(--tree-fill) hover:text-(--tree-fill-foreground) disabled:opacity-50 forced-colors:hover:underline forced-colors:disabled:text-[GrayText] forced-colors:disabled:opacity-100',
 );
 
-// Lines for the levels above, and a bar for the current page, the selected item,
-// or a closed item that holds either.
+// Lines for the levels above, and a bar for the current page or the
+// selected item. A closed item that holds one has a dot, so it doesn't look
+// selected itself.
 export function Row({
   children,
   level,
@@ -94,7 +95,12 @@ export function Row({
       {marker === undefined ? null : (
         <span
           aria-hidden
-          className="absolute inset-y-1.5 start-1 w-0.5 rounded-full bg-muted-foreground data-[marker=current]:bg-primary-text data-[marker=selected]:bg-primary-text forced-colors:bg-[CanvasText] forced-colors:data-[marker=current]:bg-[HighlightText] forced-colors:data-[marker=selected]:bg-[Highlight]"
+          className={cn(
+            'absolute rounded-full',
+            marker === 'ancestor'
+              ? 'start-1 top-1/2 size-1 -translate-y-1/2 bg-muted-foreground forced-colors:bg-[CanvasText]'
+              : 'inset-y-1.5 start-1 w-0.5 bg-primary-text forced-colors:data-[marker=current]:bg-[HighlightText] forced-colors:data-[marker=selected]:bg-[Highlight]',
+          )}
           data-marker={marker}
           data-slot="tree-row-marker"
         />

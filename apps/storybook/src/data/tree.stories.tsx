@@ -111,6 +111,12 @@ export const HoldsSelected = meta.story({
   args: { defaultSelected: ['ruth'], expandedKeys: ['family'] },
   play: async () => {
     await expect(row('Letters')).toHaveAttribute('data-selected-inside');
+    // A dot, not the bar of a selected row.
+    const { height, width } = part(
+      'tree-row-marker',
+      row('Letters'),
+    ).getBoundingClientRect();
+    await expect(height).toBe(width);
   },
 });
 
