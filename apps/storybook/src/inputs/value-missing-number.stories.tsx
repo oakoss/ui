@@ -6,6 +6,8 @@ import { NumberField } from '@oakoss/ui/components/ui/inputs/number-field';
 import { useState } from 'react';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
 
+import { nextFrame } from '#/helpers/announcer';
+
 import preview from '../../.storybook/preview';
 
 const meta = preview.meta({ title: 'Inputs/Value missing/Number' });
@@ -44,6 +46,9 @@ export const Uncommitted = meta.story({
         await expect(root).toHaveAttribute('data-invalid', 'true');
       });
       await expect(errorOf(root)).toBe('Enter a number.');
+      // The form focuses its first error a frame after the submit.
+      await nextFrame();
+      await nextFrame();
     }
     await expect(rooms).not.toHaveAttribute('data-invalid');
   },
