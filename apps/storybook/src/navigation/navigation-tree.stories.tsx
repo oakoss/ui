@@ -41,7 +41,7 @@ export const Default = meta.story({
     );
     const row = rowOf(canvas, 'Davidson County');
     await expect(row).toHaveAttribute('aria-level', '3');
-    await expect(part('navigation-tree-marker', row)).toHaveAttribute(
+    await expect(part('tree-row-marker', row)).toHaveAttribute(
       'data-marker',
       'current',
     );
@@ -118,7 +118,7 @@ export const LongLabels = meta.story({
   globals: phoneViewport,
   play: async ({ canvas, canvasElement }) => {
     const row = rowOf(canvas, 'Level 8 of the records of one county');
-    const end = part('navigation-tree-end', row).getBoundingClientRect();
+    const end = part('tree-row-end', row).getBoundingClientRect();
     const { right } = canvasElement.getBoundingClientRect();
     await expect(end.right).toBeLessThanOrEqual(right);
     await expect(
@@ -160,7 +160,7 @@ export const InSidebar = meta.story({
 export const RightToLeft = meta.story({
   play: async ({ canvas }) => {
     const row = rowOf(canvas, 'Davidson County');
-    const marker = part('navigation-tree-marker', row).getBoundingClientRect();
+    const marker = part('tree-row-marker', row).getBoundingClientRect();
     await expect(marker.right).toBeCloseTo(
       row.getBoundingClientRect().right,
       0,
@@ -182,8 +182,7 @@ export const ForcedColors = meta.story({
 
 export const Strings = meta.story({
   play: async ({ canvas, canvasElement }) => {
-    const { emptyLabel, errorLabel, loadingLabel, retryLabel } =
-      names.navigationTree;
+    const { emptyLabel, errorLabel, loadingLabel, retryLabel } = names.tree;
     await expect(
       canvas.getByRole('progressbar', { name: loadingLabel }),
     ).toBeVisible();

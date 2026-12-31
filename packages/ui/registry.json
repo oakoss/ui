@@ -4227,14 +4227,19 @@
           "target": "@ui/navigation/navigation-tree/navigation-tree.tsx"
         },
         {
-          "path": "src/components/ui/navigation/navigation-tree/navigation-tree-row.tsx",
+          "path": "src/components/ui/data/tree-row.tsx",
           "type": "registry:ui",
-          "target": "@ui/navigation/navigation-tree/navigation-tree-row.tsx"
+          "target": "@ui/data/tree-row.tsx"
         },
         {
-          "path": "src/components/ui/navigation/navigation-tree/navigation-tree-status.tsx",
+          "path": "src/components/ui/data/tree-status.tsx",
           "type": "registry:ui",
-          "target": "@ui/navigation/navigation-tree/navigation-tree-status.tsx"
+          "target": "@ui/data/tree-status.tsx"
+        },
+        {
+          "path": "src/hooks/use-tree-focus.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-tree-focus.ts"
         },
         {
           "path": "src/components/ui/navigation/navigation-tree/use-navigation-tree.ts",
