@@ -1,0 +1,204 @@
+---
+title: Tree
+description: Nested items to choose from, in folders that open and close.
+item: tree
+reactAria: https://react-aria.adobe.com/Tree
+---
+
+import { TreeDemo } from '#/components/demos/tree-demo';
+import { TreeMove } from '#/components/demos/tree-move';
+import { TreeMultiple } from '#/components/demos/tree-multiple';
+
+<ComponentPreview name="tree-demo">
+  <TreeDemo />
+</ComponentPreview>
+
+## Installation
+
+<ComponentInstall item="tree" />
+
+## Usage
+
+### When to use something else
+
+- **Links:** use [Navigation Tree](/docs/components/navigation-tree). An item
+  here has no `href`, since React Aria draws no real link for one.
+- **One flat list:** use [Item List](/docs/components/item-list) to act on
+  rows, or [Combobox](/docs/components/combobox) for a field in a form.
+- **Rows with columns:** use [Data Table](/docs/components/data-table).
+
+### Building one
+
+```tsx
+import { Tree, TreeItem } from '#/components/ui/data/tree/tree';
+
+const [selected, setSelected] = useState(() => new Set<Key>(['letters']));
+
+<Tree
+  aria-label="Collections"
+  onSelectionChange={setSelected}
+  selectedKeys={selected}
+  selectionMode="single"
+>
+  <TreeItem id="family" label="Family papers">
+    <TreeItem id="letters" label="Letters" />
+    <TreeItem id="photos" label="Photographs" />
+  </TreeItem>
+</Tree>;
+```
+
+Every item needs an `id`, which is what the selection holds. Nested items are its
+children, or a React Aria `Collection` of them when they come from data. A
+`label` that isn't text or a number needs its text in `textValue`, for typing to
+jump to it.
+
+### Selection
+
+`selectionMode="single"` selects the row that's pressed, and
+`selectionMode="multiple"` gives each row a checkbox. The arrow opens and closes
+a folder without selecting it.
+
+Your app holds the selection, in `selectedKeys` and `onSelectionChange`. When you
+delete an item, take its id out too, or it still counts as selected.
+`disallowEmptySelection` keeps the last one from being cleared. Set
+`selectionMode="none"` while nobody is choosing.
+
+The tree opens to what's selected at first, and a closed folder with something
+selected inside it has a dot. It can't find an item in a folder that hasn't
+loaded, so load the folders above it first, or say what's selected beside the
+tree.
+
+Ticking a folder ticks only that folder, since the tree can't tick what hasn't
+loaded. Select all, with `Ctrl+A` or `Cmd+A`, adds the rows showing, and not
+those in closed folders.
+
+### Opening an item
+
+`onAction` hears which item was pressed, to open it. With
+`selectionMode="multiple"`, the checkbox selects, and once something is
+selected a press selects too. It doesn't go with `selectionMode="single"`, where
+a press selects. A folder with `isSelectable={false}` opens instead, and
+`onAction` doesn't hear it.
+
+## Examples
+
+### Choosing several
+
+`isSelectable={false}` is for an item nobody can choose. A folder still opens,
+from anywhere on its row. Hold `Shift` to choose a range.
+
+<ComponentPreview name="tree-multiple">
+  <TreeMultiple />
+</ComponentPreview>
+
+### Move to a collection
+
+A dialog that opens to where something is now. `showCheckmark` marks the choice
+with a check in place of the bar at the start of its row. **Shared with you** loads as it
+opens, and its first try fails. Your app fetches, and passes the folder's
+`loadingState`, `onRetry` and `isEmpty`, as with
+[Navigation Tree](/docs/components/navigation-tree#loading-as-folders-open).
+Set `loadingState` to `loading` as soon as **Try again** is pressed, or nothing
+seems to happen, and log the error where you catch it.
+
+<ComponentPreview name="tree-move">
+  <TreeMove />
+</ComponentPreview>
+
+While there are no items the tree says "Nothing here yet." Put your own words in
+`emptyState`, such as "No collections yet." and a button to add one. Above about 300 open rows, wrap the
+tree in React Aria's `Virtualizer`, as
+[Navigation Tree](/docs/components/navigation-tree#thousands-of-rows) does.
+
+## Accessibility
+
+React Aria provides the
+[`treegrid`](https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/) role, each
+row's level and position, `aria-expanded`, `aria-selected`, the arrow keys, and
+the names of the arrow button and the checkbox in the user's language.
+
+This component adds:
+
+- **Names:** a row's name is its label alone. The count and description
+  describe it, and so does "Contains selected items" on a closed folder that
+  holds some.
+- **Selection:** a bar, a check mark or a checkbox shows it as well as the fill,
+  which is faint and which Windows High Contrast removes.
+- **Items nobody can choose:** the arrow keys still reach them, and one with
+  nothing inside is announced as unavailable, unless it has controls that still
+  work. `isDisabled` turns a whole row off, and the keys pass over it.
+- **Focus:** when the focused row is removed, focus moves to the row that takes
+  its place, else the one before it, else its folder.
+- **Loading:** a screen reader hears when a folder it opened is loading, couldn't
+  load or is empty.
+
+The tree needs an `aria-label` or `aria-labelledby`.
+
+| Key                   | Action                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------- |
+| `Down`, `Up`          | Moves between rows                                                                    |
+| `Right`               | Opens a closed folder, or moves to the first row inside an open one                   |
+| `Left`                | Closes an open folder, or moves to the folder a row is in                             |
+| `Home`, `End`         | Moves to the first or last row                                                        |
+| Letters               | Moves to the next row that starts with them                                           |
+| `Space`               | Selects the row, or clears it                                                         |
+| `Enter`               | Does the same, or runs `onAction`; on a folder nobody can choose, opens and closes it |
+| `Shift` + arrows      | Selects a range, with `selectionMode="multiple"`                                      |
+| `Ctrl` or `Cmd` + `A` | Selects every row showing, with `selectionMode="multiple"`                            |
+| `Tab`                 | Moves to the row's own controls, then out of the tree                                 |
+
+`Right` and `Left` swap in right-to-left languages. `Escape` leaves the selection
+alone, and closes a dialog around the tree.
+
+## API
+
+### Tree
+
+Extends React Aria's [`Tree`](https://react-aria.adobe.com/Tree#tree).
+
+#### Props
+
+<auto-type-table
+  path="../../../../../packages/ui/src/components/ui/data/tree/tree.tsx"
+  name="TreeProps"
+/>
+
+The default text is on the [Strings](/docs/guides/strings#tree) page.
+
+#### Data attributes
+
+| Attribute             | Present when                                |
+| --------------------- | ------------------------------------------- |
+| `data-slot`           | Always `tree`                               |
+| `data-empty`          | While it has no items                       |
+| `data-selection-mode` | `single` or `multiple`, while people choose |
+
+#### CSS variables
+
+| Variable                 | Sets                      |
+| ------------------------ | ------------------------- |
+| `--tree-fill`            | The fill of a hovered row |
+| `--tree-fill-foreground` | The text on that fill     |
+
+### TreeItem
+
+Extends React Aria's [`TreeItem`](https://react-aria.adobe.com/Tree#treeitem).
+
+#### Props
+
+<auto-type-table
+  path="../../../../../packages/ui/src/components/ui/data/tree/tree.tsx"
+  name="TreeItemProps"
+/>
+
+#### Data attributes
+
+| Attribute              | Present when                                        |
+| ---------------------- | --------------------------------------------------- |
+| `data-slot`            | Always `tree-item`                                  |
+| `data-selected`        | It's selected                                       |
+| `data-selected-inside` | It's closed, with something selected inside it      |
+| `data-expanded`        | It's open                                           |
+| `data-has-child-items` | It can open                                         |
+| `data-level`           | Always; how deep it is, from 1                      |
+| `data-disabled`        | It's disabled, or can't be chosen and holds nothing |

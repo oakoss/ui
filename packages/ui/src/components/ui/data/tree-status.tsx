@@ -19,41 +19,89 @@ import { Button } from '#/components/ui/inputs/button';
 import { announce } from '#/lib/announce';
 import { cx } from '#/lib/cx';
 
-import { Row, RowIndent, rowStyles } from './navigation-tree-row';
+import { Row, RowIndent, rowStyles, type TreeRowProps } from './tree-row';
 
 export type LoadingState = AsyncListData<object>['loadingState'];
 
-export type NavigationTreeMessages = {
+export type TreeMessages = {
   emptyLabel: string;
   errorLabel: string;
   loadingLabel: string;
   retryLabel: string;
+  // Describes a closed item with something selected inside it.
+  selectedInsideLabel: string;
 };
 
-export type RowStatus = 'empty' | 'failed' | 'loading' | 'retrying';
+type RowStatus = 'empty' | 'failed' | 'loading' | 'retrying';
 
 type Say = (status: RowStatus, message: string) => void;
 
 type StatusProps = { onRetry: (() => void) | undefined; status: RowStatus };
 
-export const defaultMessages: NavigationTreeMessages = {
+export const defaultMessages: TreeMessages = {
   emptyLabel: 'Nothing here yet.',
   errorLabel: 'Couldn’t load.',
   loadingLabel: 'Loading',
   retryLabel: 'Try again',
+  selectedInsideLabel: 'Contains selected items',
 };
 
 declare global {
   interface OakossUiStrings {
-    navigationTree: NavigationTreeMessages;
+    tree: TreeMessages;
   }
 }
 
+// React Aria reads both from an item: it can't be selected, but it still opens
+// and takes focus.
+export const notSelectable = {
+  disabledBehavior: 'selection',
+  isDisabled: true,
+} as const;
+
 export const MessagesContext = createContext(defaultMessages);
 
-// What an item says in place of the items inside it. A failure keeps its row,
-// and so its focus, while it's tried again.
-export function StatusItem({ onRetry, status }: StatusProps) {
+// What an open item says of the items inside it.
+export function ItemStatus({
+  isEmpty = false,
+  loadingState,
+  onRetry,
+}: Pick<TreeRowProps, 'isEmpty' | 'loadingState' | 'onRetry'>) {
+  const status = useStatus(loadingState, isEmpty);
+  // A new row for each kind, so focus moves from a retry to what it found.
+  return status === null ? null : (
+    <StatusItem
+      key={status === 'retrying' ? 'failed' : status}
+      onRetry={onRetry}
+      status={status}
+    />
+  );
+}
+
+function LoadingItem({ say }: { say: Say }) {
+  const { loadingLabel } = use(MessagesContext);
+  return (
+    <AriaTreeLoadMoreItem
+      className={cx(rowStyles)}
+      data-slot="tree-row-loading"
+      isLoading
+    >
+      {({ level }) => (
+        <StatusRow
+          level={level}
+          message={loadingLabel}
+          say={say}
+          status="loading"
+        >
+          <Spinner label={loadingLabel} />
+        </StatusRow>
+      )}
+    </AriaTreeLoadMoreItem>
+  );
+}
+
+// A failure keeps its row, and so its focus, while it's tried again.
+function StatusItem({ onRetry, status }: StatusProps) {
   const text = use(MessagesContext);
   const say = useSayOnce();
   if (status === 'loading') {
@@ -65,8 +113,9 @@ export function StatusItem({ onRetry, status }: StatusProps) {
     <AriaTreeItem
       allowsArrowNavigation
       className={cx(rowStyles)}
-      data-slot={`navigation-tree-${status === 'empty' ? 'empty' : 'failure'}`}
+      data-slot={`tree-row-${status === 'empty' ? 'empty' : 'failure'}`}
       focusMode={retry ? 'child' : 'row'}
+      {...notSelectable}
       textValue={message}
     >
       <AriaTreeItemContent>
@@ -88,42 +137,6 @@ export function StatusItem({ onRetry, status }: StatusProps) {
         )}
       </AriaTreeItemContent>
     </AriaTreeItem>
-  );
-}
-
-// A retry counts as one until a load succeeds.
-export function useStatus(
-  loadingState: LoadingState | undefined,
-  isEmpty: boolean,
-): null | RowStatus {
-  const [hasFailed, setHasFailed] = useState(loadingState === 'error');
-  const isIdle = loadingState === undefined || loadingState === 'idle';
-  if (loadingState === 'error' && !hasFailed) setHasFailed(true);
-  if (isIdle && hasFailed) setHasFailed(false);
-  if (isIdle) return isEmpty ? 'empty' : null;
-  if (loadingState === 'error') return 'failed';
-  return hasFailed ? 'retrying' : 'loading';
-}
-
-function LoadingItem({ say }: { say: Say }) {
-  const { loadingLabel } = use(MessagesContext);
-  return (
-    <AriaTreeLoadMoreItem
-      className={cx(rowStyles)}
-      data-slot="navigation-tree-loading"
-      isLoading
-    >
-      {({ level }) => (
-        <StatusRow
-          level={level}
-          message={loadingLabel}
-          say={say}
-          status="loading"
-        >
-          <Spinner label={loadingLabel} />
-        </StatusRow>
-      )}
-    </AriaTreeLoadMoreItem>
   );
 }
 
@@ -176,4 +189,18 @@ function useSayOnce(): Say {
     lastRef.current = status;
     if (status !== 'retrying') announce(message);
   }, []);
+}
+
+// A retry counts as one until a load succeeds.
+function useStatus(
+  loadingState: LoadingState | undefined,
+  isEmpty: boolean,
+): null | RowStatus {
+  const [hasFailed, setHasFailed] = useState(loadingState === 'error');
+  const isIdle = loadingState === undefined || loadingState === 'idle';
+  if (loadingState === 'error' && !hasFailed) setHasFailed(true);
+  if (isIdle && hasFailed) setHasFailed(false);
+  if (isIdle) return isEmpty ? 'empty' : null;
+  if (loadingState === 'error') return 'failed';
+  return hasFailed ? 'retrying' : 'loading';
 }

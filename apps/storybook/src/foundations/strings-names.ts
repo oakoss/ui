@@ -114,12 +114,6 @@ export const names = {
     countLabel: (count, max) => `itemList.countLabel ${[count, max].join(' ')}`,
     limitLabel: (max) => `itemList.limitLabel ${String(max)}`,
   },
-  navigationTree: {
-    emptyLabel: 'navigationTree.emptyLabel',
-    errorLabel: 'navigationTree.errorLabel',
-    loadingLabel: 'navigationTree.loadingLabel',
-    retryLabel: 'navigationTree.retryLabel',
-  },
   pagination: {
     ellipsisLabel: 'pagination.ellipsisLabel',
     label: 'pagination.label',
@@ -185,6 +179,13 @@ export const names = {
     close: 'toast.close',
     pending: 'toast.pending',
     region: (count) => `toast.region ${String(count)}`,
+  },
+  tree: {
+    emptyLabel: 'tree.emptyLabel',
+    errorLabel: 'tree.errorLabel',
+    loadingLabel: 'tree.loadingLabel',
+    retryLabel: 'tree.retryLabel',
+    selectedInsideLabel: 'tree.selectedInsideLabel',
   },
 } satisfies OakossUiStrings;
 

@@ -51,6 +51,8 @@ leaves a link nobody can see or hear.
 - **The app's own pages, with a few groups that open:** use
   [Sidebar](/docs/components/sidebar)'s menu. It's a list of links, which suits
   most sites better than a tree.
+- **Choosing items:** use [Tree](/docs/components/tree), whose rows are
+  selected instead of followed.
 - **Rows with columns:** use [Data Table](/docs/components/data-table).
 - **A family tree or pedigree chart:** this isn't one. It draws folders, not how
   people are related.
@@ -59,7 +61,7 @@ leaves a link nobody can see or hear.
 
 `selectedRoute` marks the item whose `href` is the same string. The tree opens
 the folders above it, once for each route, so one the user closes stays closed,
-and marked as holding the current page.
+with a dot to show that it holds the current page.
 
 With TanStack Router, set React Aria's `RouterProvider` up once at the root of
 your app, and every link in these components goes through your router:
@@ -222,7 +224,7 @@ Extends React Aria's
   name="NavigationTreeProps"
 />
 
-The default text is on the [Strings](/docs/guides/strings#navigation-tree) page.
+The default text is on the [Strings](/docs/guides/strings#tree) page.
 
 #### Data attributes
 

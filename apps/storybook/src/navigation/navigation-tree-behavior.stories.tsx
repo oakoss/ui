@@ -163,7 +163,7 @@ export const RowFollowsRouterLink = meta.story({
   play: async () => {
     followLink.mockClear();
     leavePage.mockClear();
-    await clickReal(part('navigation-tree-count'));
+    await clickReal(part('tree-row-count'));
     await expect(leavePage).not.toHaveBeenCalled();
     await expect(followLink).toHaveBeenCalledTimes(1);
     await clickReal(screen.getByRole('button', { name: /Expand/u }));
@@ -410,7 +410,7 @@ async function opensOnce() {
     'false',
   );
   await expect(
-    part('navigation-tree-marker', row('Marriage records')),
+    part('tree-row-marker', row('Marriage records')),
   ).toHaveAttribute('data-marker', 'ancestor');
 }
 

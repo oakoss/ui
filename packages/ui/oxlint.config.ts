@@ -161,6 +161,17 @@ const arbitraryValues: Record<string, string[]> = {
     'before:[border-inline-start-style:var(--line-above)]',
     'after:[border-inline-start-style:var(--line-below)]',
   ],
+  'src/components/ui/data/tree-row.tsx': [
+    '[--tree-fill:var(--color-accent)]',
+    '[--tree-fill-foreground:var(--color-accent-foreground)]',
+    'in-data-[slot=sidebar]:[--tree-fill:var(--color-sidebar-accent)]',
+    'in-data-[slot=sidebar]:[--tree-fill-foreground:var(--color-sidebar-accent-foreground)]',
+    // The bar marking the current page takes the system's colors on its fill.
+    'forced-colors:bg-[CanvasText]',
+    'forced-colors:data-[marker=current]:bg-[HighlightText]',
+    'forced-colors:data-[marker=selected]:bg-[Highlight]',
+    'forced-colors:disabled:text-[GrayText]',
+  ],
   'src/components/ui/feedback/alert.tsx': [
     ...colorVariables('alert', [
       'border',
@@ -255,18 +266,8 @@ const arbitraryValues: Record<string, string[]> = {
   'src/components/ui/inputs/toggle.tsx': selectionStates,
   'src/components/ui/layout/accordion.tsx': disclosurePanel,
   'src/components/ui/layout/collapsible.tsx': disclosurePanel,
-  // The bar marking the current page takes the system's colors on its fill.
-  'src/components/ui/navigation/navigation-tree/navigation-tree-row.tsx': [
-    'forced-colors:bg-[CanvasText]',
-    'forced-colors:data-[marker=current]:bg-[HighlightText]',
-  ],
-  'src/components/ui/navigation/navigation-tree/navigation-tree.tsx': [
-    '[--tree-fill:var(--color-accent)]',
-    '[--tree-fill-foreground:var(--color-accent-foreground)]',
-    'in-data-[slot=sidebar]:[--tree-fill:var(--color-sidebar-accent)]',
-    'in-data-[slot=sidebar]:[--tree-fill-foreground:var(--color-sidebar-accent-foreground)]',
-    ...selectionStates,
-  ],
+  'src/components/ui/navigation/navigation-tree/navigation-tree.tsx':
+    selectionStates,
   'src/components/ui/navigation/pagination.tsx': selectionStates,
   // Icon mode fades a group label out, then takes it out of the tab order.
   'src/components/ui/navigation/sidebar-group.tsx': [

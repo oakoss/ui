@@ -1,8 +1,8 @@
-import type { ComponentProps, ReactNode, Ref } from 'react';
-
+import { type ComponentProps, type ReactNode, type Ref, useId } from 'react';
 import { useObjectRef } from 'react-aria';
 import {
   type NavigationTreeItemContentRenderProps as AriaItemState,
+  Link as AriaLink,
   NavigationTree as AriaNavigationTree,
   NavigationTreeItem as AriaNavigationTreeItem,
   NavigationTreeItemContent as AriaNavigationTreeItemContent,
@@ -10,58 +10,44 @@ import {
   type NavigationTreeProps as AriaNavigationTreeProps,
   type TreeItemProps as AriaTreeItemProps,
   type Key,
-  useLocale,
 } from 'react-aria-components';
 
 import type { ItemLinkProps } from '#/components/ui/data/item';
+import type { TreeState } from '#/hooks/use-tree-focus';
 
 import { useStrings } from '#/components/strings-provider';
-import { itemTextValue } from '#/lib/collection';
-import { cn, cx, defined } from '#/lib/cx';
-import { isEmptyNode } from '#/lib/empty-node';
-
 import {
+  itemStyles,
   Row,
   RowChevron,
+  RowEnd,
   RowIndent,
-  RowLabel,
-  rowStyles,
-  type RowText,
-} from './navigation-tree-row';
+  RowMedia,
+  RowText,
+  rowTextIds,
+  type RowTextProps,
+  TreeElement,
+  type TreeName,
+  type TreeRowProps,
+  treeStyles,
+} from '#/components/ui/data/tree-row';
 import {
   defaultMessages,
-  type LoadingState,
+  ItemStatus,
   MessagesContext,
-  type NavigationTreeMessages,
-  StatusItem,
-  useStatus,
-} from './navigation-tree-status';
+  type TreeMessages,
+} from '#/components/ui/data/tree-status';
+import { itemTextValue } from '#/lib/collection';
+import { cn, cx, defined } from '#/lib/cx';
+
 import {
-  didEnterItem,
   RouteContext,
-  type TreeState,
   useRoutePath,
   useRowRoute,
-  useTreeFocus,
+  useShownRoute,
 } from './use-navigation-tree';
 
 export type NavigationTreeItemProps<T extends object = object> = {
-  // The items inside it, or a React Aria Collection of them.
-  children?: ReactNode;
-  // At the end of the row, and read after the label.
-  count?: ReactNode;
-  description?: ReactNode;
-  // Controls after the count, such as a menu. Not text fields: the arrow keys
-  // move between rows.
-  end?: ReactNode;
-  // Set once the app knows nothing is inside, so the open item says so.
-  isEmpty?: boolean | undefined;
-  // Of the items inside it: useAsyncList's, or a query's in the same words.
-  loadingState?: LoadingState | undefined;
-  // An icon before the label, hidden from screen readers.
-  media?: ReactNode;
-  // Adds a Try again button after a failed load.
-  onRetry?: (() => void) | undefined;
   ref?: Ref<HTMLDivElement> | undefined;
 } & LinkProps &
   Omit<
@@ -76,7 +62,10 @@ export type NavigationTreeItemProps<T extends object = object> = {
   // Without the current page, which React Aria isn't told; style it with
   // `current:` instead.
   Pick<AriaTreeItemProps, 'className' | 'style'> &
-  TextProps;
+  RowTextProps &
+  TreeRowProps;
+
+export type NavigationTreeMessages = Omit<TreeMessages, 'selectedInsideLabel'>;
 
 export type NavigationTreeProps<T extends object> = {
   messages?:
@@ -89,8 +78,6 @@ export type NavigationTreeProps<T extends object> = {
 > &
   TreeName;
 
-export type { NavigationTreeMessages } from './navigation-tree-status';
-
 // `href` can be undefined, for data where some items only hold others.
 type LinkProps =
   | ({ href: string | undefined } & Omit<ItemLinkProps, 'href'>)
@@ -98,23 +85,9 @@ type LinkProps =
       Record<Exclude<keyof ItemLinkProps, 'href'>, undefined>
     >);
 
-// A label that isn't plain text needs its text too, for typing to jump to it.
-type TextProps =
-  | { label: Exclude<ReactNode, number | string>; textValue: string }
-  | { label: number | string; textValue?: string | undefined };
-
-type TreeName =
-  | { 'aria-label': string; 'aria-labelledby'?: string | undefined }
-  | { 'aria-label'?: string | undefined; 'aria-labelledby': string };
-
-const itemStyles = cn(
-  rowStyles,
-  'group/tree-item cursor-default hover:bg-(--tree-fill) hover:text-(--tree-fill-foreground) disabled:opacity-50 forced-colors:disabled:text-[GrayText] forced-colors:disabled:opacity-100 current:bg-(--tree-fill) current:font-medium current:text-(--tree-fill-foreground) forced-colors:current:bg-[Highlight] forced-colors:current:text-[HighlightText] forced-colors:current:forced-color-adjust-none forced-colors:current:focus-visible:outline-[Highlight]',
-);
-
-const treeStyles = cn(
-  'outline-none focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
-  'flex w-full min-w-0 flex-col [--tree-fill-foreground:var(--color-accent-foreground)] [--tree-fill:var(--color-accent)] in-data-[slot=sidebar]:[--tree-fill-foreground:var(--color-sidebar-accent-foreground)] in-data-[slot=sidebar]:[--tree-fill:var(--color-sidebar-accent)]',
+const linkItemStyles = cn(
+  itemStyles,
+  'current:bg-(--tree-fill) current:font-medium current:text-(--tree-fill-foreground) forced-colors:current:bg-[Highlight] forced-colors:current:text-[HighlightText] forced-colors:current:forced-color-adjust-none forced-colors:current:focus-visible:-outline-offset-5 forced-colors:current:focus-visible:outline-[HighlightText]',
 );
 
 // Nested links that open and close, with the keys, focus and loading that
@@ -127,7 +100,7 @@ export function NavigationTree<T extends object>({
   selectedRoute,
   ...props
 }: NavigationTreeProps<T>) {
-  const text = useStrings('navigationTree', defaultMessages, messages);
+  const text = useStrings('tree', defaultMessages, messages);
   return (
     <MessagesContext value={text}>
       <AriaNavigationTree<T>
@@ -136,7 +109,7 @@ export function NavigationTree<T extends object>({
         {...defined({ 'aria-label': label, 'aria-labelledby': labelledBy })}
         className={cx(treeStyles, className)}
         render={(domProps, { state }) => (
-          <TreeElement {...domProps} route={selectedRoute} state={state} />
+          <RoutedTree {...domProps} route={selectedRoute} state={state} />
         )}
       />
     </MessagesContext>
@@ -151,7 +124,7 @@ export function NavigationTreeItem<T extends object>({
   description,
   end,
   href,
-  isEmpty = false,
+  isEmpty,
   label,
   loadingState,
   media,
@@ -163,13 +136,12 @@ export function NavigationTreeItem<T extends object>({
   textValue,
   ...props
 }: NavigationTreeItemProps<T>) {
-  const status = useStatus(loadingState, isEmpty);
   return (
     <AriaNavigationTreeItem<T>
       data-slot="navigation-tree-item"
       {...props}
       {...defined({ href, rel, routerOptions, target })}
-      className={cx(itemStyles, className)}
+      className={cx(linkItemStyles, className)}
       render={(domProps, { id }) => (
         <RowElement {...domProps} href={href} rowKey={id} />
       )}
@@ -182,65 +154,78 @@ export function NavigationTreeItem<T extends object>({
           />
         )}
       </AriaNavigationTreeItemContent>
-      {status === null ? null : (
-        // A new row for each kind, so focus moves from a retry to what it found.
-        <StatusItem
-          key={status === 'retrying' ? 'failed' : status}
-          onRetry={onRetry}
-          status={status}
-        />
-      )}
+      <ItemStatus {...{ isEmpty, loadingState, onRetry }} />
       {children}
     </AriaNavigationTreeItem>
   );
 }
 
+// The link covers the row, so a press on its padding or count goes through the
+// app's router too. Its name is the label alone; the rest describes it.
 function ItemRow({
+  count,
+  description,
   end,
   href,
   item,
+  label,
   media,
   render,
-  ...text
 }: {
-  end: ReactNode;
   href: string | undefined;
   item: AriaItemState;
-  media: ReactNode;
+  label: ReactNode;
   render: ItemLinkProps['render'] | undefined;
-} & RowText) {
+} & Pick<TreeRowProps, 'count' | 'description' | 'end' | 'media'>) {
   const { isCurrent, isCurrentAncestor } = useRowRoute(item.id, href);
+  const id = useId();
+  const ids = rowTextIds(id, { count, description });
+  const describedBy = [ids.count, ids.description].filter(
+    (each) => each !== undefined,
+  );
   const isClosedAncestor = isCurrentAncestor && !item.isExpanded;
   const marker = isClosedAncestor ? 'ancestor' : undefined;
-  const link = {
-    ...defined({ render }),
-    ...(isCurrent && { 'aria-current': 'page' as const }),
-  };
   return (
     <Row level={item.level} marker={isCurrent ? 'current' : marker}>
       {item.hasChildItems ? <RowChevron /> : <RowIndent />}
-      {isEmptyNode(media) ? null : (
-        <span
-          aria-hidden
-          className="flex h-8 shrink-0 items-center pe-2 pointer-coarse:h-9 [&_svg:not([class*='size-'])]:size-4"
-          data-slot="navigation-tree-media"
-        >
-          {media}
-        </span>
-      )}
-      <RowLabel
-        {...text}
-        link={href === undefined || item.isDisabled ? null : link}
-      />
-      {isEmptyNode(end) ? null : (
-        <span
-          className="relative z-10 flex h-8 shrink-0 items-center gap-1 *:after:min-h-8 *:after:min-w-0 pointer-coarse:h-9 pointer-coarse:*:after:min-h-9"
-          data-slot="navigation-tree-end"
-        >
-          {end}
-        </span>
-      )}
+      <RowMedia>{media}</RowMedia>
+      <RowText count={count} description={description} ids={ids}>
+        {href === undefined || item.isDisabled ? (
+          <span data-slot="tree-row-label">{label}</span>
+        ) : (
+          <AriaLink
+            {...defined({ render })}
+            {...(isCurrent && { 'aria-current': 'page' })}
+            {...(describedBy.length > 0 && {
+              'aria-describedby': describedBy.join(' '),
+            })}
+            className="outline-none after:absolute after:inset-0 after:rounded-md"
+            data-slot="navigation-tree-link"
+          >
+            {label}
+          </AriaLink>
+        )}
+      </RowText>
+      <RowEnd>{end}</RowEnd>
     </Row>
+  );
+}
+
+function RoutedTree({
+  ref,
+  route,
+  state,
+  ...props
+}: {
+  route: null | string | undefined;
+  state: TreeState;
+} & ComponentProps<'div'>) {
+  const treeRef = useObjectRef(ref);
+  useShownRoute(state, route, treeRef);
+  return (
+    <RouteContext value={useRoutePath(state, route)}>
+      <TreeElement {...props} ref={treeRef} state={state} />
+    </RouteContext>
   );
 }
 
@@ -259,34 +244,5 @@ function RowElement({
       data-current={isCurrent || undefined}
       data-current-ancestor={isCurrentAncestor || undefined}
     />
-  );
-}
-
-function TreeElement({
-  onKeyDownCapture,
-  ref,
-  route,
-  state,
-  ...props
-}: {
-  route: null | string | undefined;
-  state: TreeState;
-} & ComponentProps<'div'>) {
-  const treeRef = useObjectRef(ref);
-  const { direction } = useLocale();
-  const focusProps = useTreeFocus(state, route, treeRef);
-  return (
-    <RouteContext value={useRoutePath(state, route)}>
-      <div
-        {...props}
-        {...focusProps}
-        onKeyDownCapture={(event) => {
-          const inward = direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
-          if (event.key === inward && didEnterItem(state, event)) return;
-          onKeyDownCapture?.(event);
-        }}
-        ref={treeRef}
-      />
-    </RouteContext>
   );
 }

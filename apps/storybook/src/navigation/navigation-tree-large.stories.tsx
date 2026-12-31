@@ -108,6 +108,30 @@ export const FarRoutesInView = meta.story({
   render: () => <FarRoutes />,
 });
 
+// The way to a far page takes a few steps, and ends if someone scrolls.
+export const ScrollingStopsTheWay = meta.story({
+  play: async () => {
+    const tree = screen.getByRole('treegrid');
+    const taken = new Promise<number>((resolve) => {
+      tree.addEventListener(
+        'scroll',
+        () => {
+          tree.dispatchEvent(new WheelEvent('wheel', { bubbles: true }));
+          resolve(tree.scrollTop);
+        },
+        { once: true },
+      );
+    });
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Go to Box 99, page 98' }),
+    );
+    const top = await taken;
+    await wait(300);
+    await expect(tree.scrollTop).toBe(top);
+  },
+  render: () => <FarRoutes />,
+});
+
 // 10,000 rows, of which only those in view are in the page.
 export const LargeList = meta.story({
   play: async () => {
