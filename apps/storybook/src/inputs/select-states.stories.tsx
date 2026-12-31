@@ -2,7 +2,7 @@ import { Select, SelectItem } from '@oakoss/ui/components/ui/inputs/select';
 import { setInteractionModality } from 'react-aria-components';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 
-import { wait } from '#/helpers/announcer';
+import { nextFrame, wait } from '#/helpers/announcer';
 import { computedColor, tokenColor } from '#/helpers/color';
 import { atViewportSize } from '#/helpers/viewport';
 
@@ -158,9 +158,17 @@ export const ResizedLongList = meta.story({
   ...LongList.input,
   play: async () => {
     const list = await screen.findByRole('listbox');
-    list.scrollTop = list.scrollHeight;
+    // A popup still opening is placed again, and it knows of a scroll only once
+    // the event arrives, by the next frame.
+    await waitFor(async () => {
+      await expect(document.getAnimations()).toHaveLength(0);
+      list.scrollTop = list.scrollHeight;
+      await nextFrame();
+      await nextFrame();
+      const end = list.scrollHeight - list.clientHeight;
+      await expect(Math.abs(list.scrollTop - end)).toBeLessThan(2);
+    });
     const { scrollTop } = list;
-    await wait(100);
     dispatchEvent(new Event('resize'));
     await wait(100);
     await expect(scrollTop).toBeGreaterThan(0);
