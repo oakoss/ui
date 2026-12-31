@@ -112,8 +112,11 @@ const phoneQuery =
   '(pointer: coarse) and ((width < 40rem) or (height < 62rem))';
 
 // The days share the drawer's width, and are shorter on a phone on its side.
+// Where it's wide, the time sits beside the calendar, so neither needs a scroll.
 const drawerCalendar = cn(
-  'flex flex-col gap-4 *:data-[slot=calendar]:mx-auto *:data-[slot=calendar]:w-full *:data-[slot=calendar]:max-w-lg',
+  'flex flex-col gap-4 *:data-[slot=calendar]:mx-auto *:data-[slot=calendar]:w-full *:data-[slot=calendar]:max-w-2xl',
+  'sm:has-[>[data-slot=time-field],>[data-slot=date-range-picker-time]]:flex-row sm:has-[>[data-slot=time-field],>[data-slot=date-range-picker-time]]:gap-8',
+  'sm:*:data-[slot=date-range-picker-time]:w-56 sm:*:data-[slot=date-range-picker-time]:shrink-0 sm:*:data-[slot=time-field]:w-56 sm:*:data-[slot=time-field]:shrink-0',
   '[&_[data-slot=calendar-cell]]:w-full [&_[data-slot=calendar-grid]]:w-full [&_[data-slot=calendar-grid]]:table-fixed [&_[data-slot=calendar-month]]:flex-1',
   '[@media(max-height:25rem)]:[&_[data-slot=calendar-cell]]:h-9',
 );
@@ -354,8 +357,7 @@ function PickerDrawer({
       ]}
     >
       <Drawer
-        className="mx-auto max-w-xl"
-        hasKeyboardRoom={false}
+        className="mx-auto max-w-5xl"
         {...defined({
           'aria-describedby': describedBy,
           'aria-label': label,

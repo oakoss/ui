@@ -1,3 +1,13 @@
+import { Button } from '@oakoss/ui/components/ui/inputs/button';
+import { TextField } from '@oakoss/ui/components/ui/inputs/text-field';
+import {
+  Drawer,
+  DrawerBody,
+  DrawerClose,
+  DrawerFooter,
+  DrawerTitle,
+  DrawerTrigger,
+} from '@oakoss/ui/components/ui/overlays/drawer';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 
 import preview from '../../.storybook/preview';
@@ -12,13 +22,16 @@ import { wait } from './overlay-test';
 // A file of its own: once React Aria has seen a keyboard, it expects one for as
 // long as the page lives, which changes how later drawers open and close.
 const meta = preview.type<{ args: DrawerDemoProps }>().meta({
-  args: { defaultOpen: true, hasKeyboardRoom: false },
+  args: { defaultOpen: true },
   beforeEach: () => {
     const page = document.createElement('div');
     page.style.height = '3000px';
     document.body.append(page);
     return () => {
-      if (visualViewport) Reflect.deleteProperty(visualViewport, 'height');
+      if (visualViewport) {
+        Reflect.deleteProperty(visualViewport, 'height');
+        Reflect.deleteProperty(visualViewport, 'scale');
+      }
       page.remove();
     };
   },
@@ -63,27 +76,119 @@ export const FollowsTheApp = meta.story({
   },
 });
 
-// Safari scrolls the page up for the keyboard. The drawer goes with it, though
-// it renders after, and both come back once nobody's typing.
-export const HoldsWhileTyping = meta.story({
+const keyboard = 400;
+
+const fieldOf = (name: string) => screen.getByRole('textbox', { name });
+
+// Opens the keyboard on a field, then checks that it and Done clear what the
+// keyboard covers, with room for Safari's floating address.
+async function typing(name: string, scroll: () => Promise<void> | void) {
+  const { dialog } = await openedDrawer();
+  const { top } = dialog.getBoundingClientRect();
+  await userEvent.click(fieldOf(name));
+  await scroll();
+  await wait(300);
+  const seen = innerHeight - keyboard;
+  const box = fieldOf(name).getBoundingClientRect();
+  await expect(box.top).toBeGreaterThan(0);
+  await expect(box.bottom).toBeLessThan(seen);
+  const done = screen.getByRole('button', { name: 'Done' });
+  await expect(done.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+    seen - 24,
+  );
+  return { dialog, done, top };
+}
+
+// Safari on iPhone scrolls the page up for the keyboard when a field's text is
+// tapped, and not when script focuses it. The field clears the keyboard either
+// way, here from the end of a long drawer.
+export const PageStays = meta.story({
+  play: async () => {
+    await typing('Notes', () => setKeyboard(keyboard));
+  },
+  render: () => (
+    <DrawerTrigger defaultOpen>
+      <Button>Open filters</Button>
+      <Drawer>
+        <DrawerTitle>Filters</DrawerTitle>
+        <DrawerBody>
+          <div className="h-500" />
+          <TextField label="Notes" />
+        </DrawerBody>
+        <DrawerFooter>
+          <DrawerClose>Done</DrawerClose>
+        </DrawerFooter>
+      </Drawer>
+    </DrawerTrigger>
+  ),
+});
+
+export const PageScrolls = meta.story({
+  play: async () => {
+    await typing('Keyword', () => {
+      scrollPage(keyboard);
+      setKeyboard(keyboard);
+    });
+  },
+});
+
+// The room shrinks by what the page scrolls after it was made.
+export const PageScrollsLate = meta.story({
   play: async () => {
     const { dialog } = await openedDrawer();
-    const { height, top } = dialog.getBoundingClientRect();
-    await userEvent.click(screen.getByRole('textbox', { name: 'Keyword' }));
-    scrollPage(200);
-    setKeyboard(300);
-    await wait(200);
-    await expect(topOf(dialog)).toBe(top - 200);
+    const { height } = dialog.getBoundingClientRect();
+    await typing('Keyword', async () => {
+      setKeyboard(keyboard);
+      await wait(400);
+      scrollPage(250);
+    });
+    await expect(dialog.getBoundingClientRect().height).toBe(
+      height + keyboard - 250 + 24,
+    );
+  },
+});
+
+// Zooming in shrinks the view too, with nothing covered.
+export const Zoomed = meta.story({
+  play: async () => {
+    const { dialog } = await openedDrawer();
+    const { height } = dialog.getBoundingClientRect();
+    await userEvent.click(fieldOf('Keyword'));
+    if (!visualViewport) throw new TypeError('No visual viewport');
+    Object.defineProperty(visualViewport, 'scale', {
+      configurable: true,
+      value: 2,
+    });
+    setKeyboard(innerHeight / 2);
+    await wait(300);
     await expect(dialog.getBoundingClientRect().height).toBe(height);
-    screen.getByRole('button', { name: 'Done' }).focus();
+  },
+});
+
+// Everything goes back once the keyboard has gone, and a scroll is the app's
+// again.
+export const ComesBack = meta.story({
+  play: async () => {
+    const { dialog, done, top } = await typing('Keyword', () => {
+      scrollPage(200);
+      setKeyboard(keyboard);
+    });
+    done.focus();
     setKeyboard(null);
     await waitFor(() => expect(scrollY).toBe(0));
-    await expect(topOf(dialog)).toBe(top);
-    // The typing is over, so a scroll is the app's again. A resize any closer to
-    // the drawer closing can stop React Aria's exit scroll.
-    await wait(500);
+    await waitFor(() => expect(topOf(dialog)).toBe(top));
     scrollPage(5);
     await waitFor(() => expect(topOf(dialog)).toBe(top));
     await closedInPlace();
+  },
+});
+
+// The keyboard goes as Done is pressed, which used to stop the drawer closing.
+export const ClosesWithKeyboard = meta.story({
+  play: async () => {
+    const { done } = await typing('Keyword', () => setKeyboard(keyboard));
+    await userEvent.click(done);
+    setKeyboard(null);
+    await drawerClosed();
   },
 });
