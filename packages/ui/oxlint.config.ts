@@ -272,9 +272,13 @@ const arbitraryValues: Record<string, string[]> = {
   // Icon mode fades a group label out, then takes it out of the tab order.
   'src/components/ui/navigation/sidebar-group.tsx': [
     'transition-[margin,opacity,visibility]',
+    // The dot on a closed group that holds the current page.
+    'forced-colors:before:bg-[CanvasText]',
   ],
   'src/components/ui/navigation/sidebar-menu.tsx': [
     'transition-[width,height,padding]',
+    // The dot on an item that hides the current page.
+    'forced-colors:not-current:before:bg-[CanvasText]',
     ...selectionStates,
   ],
   // Widths a consumer's style can override; the floating rail adds padding.

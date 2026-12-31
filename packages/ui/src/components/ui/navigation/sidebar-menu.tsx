@@ -54,21 +54,30 @@ type LinkOrButton = { className?: string; isCurrent?: boolean } & (
       Required<Pick<AriaLinkProps, 'href'>>)
 );
 
-// Forced colors repaint the current item's fill as the page color, so it
-// takes Highlight, and opting out to do so leaves its outline to set too.
+// The bar shows the current item, since its fill is as faint as a hovered
+// one's. Forced colors repaint the fill as the page color, so it takes
+// Highlight there and needs no bar, and opting out to do so leaves its outline
+// to set too.
 const current =
-  'current:bg-sidebar-accent current:text-sidebar-accent-foreground forced-colors:current:bg-[Highlight] forced-colors:current:text-[HighlightText] forced-colors:current:focus-visible:outline-[Highlight] forced-colors:current:forced-color-adjust-none';
+  'relative before:absolute before:hidden before:rounded-full current:before:inset-y-1.5 current:before:start-0.5 current:before:block current:before:w-0.5 current:before:bg-primary-text forced-colors:current:before:hidden current:bg-sidebar-accent current:font-medium current:text-sidebar-accent-foreground forced-colors:current:bg-[Highlight] forced-colors:current:text-[HighlightText] forced-colors:current:focus-visible:outline-[Highlight] forced-colors:current:forced-color-adjust-none';
+
+// A dot while the current page is inside the item but out of sight: in icon
+// mode, or in a closed Collapsible beside its button.
+const holdsCurrent =
+  'not-current:before:start-0.5 not-current:before:top-1/2 not-current:before:size-1 not-current:before:-translate-y-1/2 not-current:before:bg-muted-foreground forced-colors:not-current:before:bg-[CanvasText] not-current:has-[~[hidden]_[data-current]]:before:block group-data-[collapsible=icon]:not-current:group-has-[[data-slot=sidebar-menu-sub]_[data-current]]/menu-item:before:block';
 
 const buttonStyles = tv({
   base: [
     focusRing,
     current,
-    'peer/menu-button group/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start text-sm transition-[width,height,padding] group-has-data-[slot=sidebar-menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-control-sm group-data-[collapsible=icon]:p-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 current:font-medium pressed:bg-sidebar-accent pressed:text-sidebar-accent-foreground [&_svg]:size-4 [&_svg]:shrink-0 [&>span:last-child]:truncate',
+    holdsCurrent,
+    'peer/menu-button group/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start text-sm transition-[width,height,padding] group-has-data-[slot=sidebar-menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-control-sm group-data-[collapsible=icon]:p-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 pressed:bg-sidebar-accent pressed:text-sidebar-accent-foreground [&_svg]:size-4 [&_svg]:shrink-0 [&>span:last-child]:truncate',
   ],
   defaultVariants: { size: 'md', variant: 'default' },
   variants: {
     size: {
-      lg: 'h-12 group-data-[collapsible=icon]:p-0',
+      // Its picture fills the rail's item, so a ring goes around it instead.
+      lg: 'h-12 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:current:ring-2 group-data-[collapsible=icon]:current:ring-primary-text group-data-[collapsible=icon]:current:before:hidden',
       md: 'h-control-sm',
       sm: 'h-7 text-xs',
     },
@@ -213,7 +222,7 @@ export function SidebarMenuSubButton({
       className={cn(
         focusRing,
         current,
-        'flex h-7 min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-md px-2 text-sidebar-foreground group-data-[collapsible=icon]:hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 data-[size=md]:text-sm data-[size=sm]:text-xs rtl:translate-x-px pressed:bg-sidebar-accent pressed:text-sidebar-accent-foreground [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-sidebar-accent-foreground',
+        'flex h-7 w-full min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-md px-2 text-sidebar-foreground group-data-[collapsible=icon]:hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 data-[size=md]:text-sm data-[size=sm]:text-xs rtl:translate-x-px pressed:bg-sidebar-accent pressed:text-sidebar-accent-foreground [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-sidebar-accent-foreground',
         className,
       )}
       data-size={size}
