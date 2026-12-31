@@ -37,6 +37,8 @@ const recipes = {
       'packages/ui/src/components/ui/layout/resizable.tsx': 1,
       'packages/ui/src/components/ui/layout/scroll-area.tsx': 1,
       'packages/ui/src/components/ui/navigation/breadcrumb.tsx': 1,
+      'packages/ui/src/components/ui/navigation/navigation-tree/navigation-tree-row.tsx': 1,
+      'packages/ui/src/components/ui/navigation/navigation-tree/navigation-tree.tsx': 1,
       'packages/ui/src/components/ui/navigation/sidebar-group.tsx': 1,
       'packages/ui/src/components/ui/navigation/sidebar-layout.tsx': 1,
       'packages/ui/src/components/ui/navigation/sidebar-menu.tsx': 1,

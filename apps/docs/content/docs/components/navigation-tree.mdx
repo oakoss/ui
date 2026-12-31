@@ -1,0 +1,265 @@
+---
+title: Navigation Tree
+description: Links in folders that open and close, for browsing something with many levels.
+item: navigation-tree
+reactAria: https://react-aria.adobe.com/NavigationTree
+---
+
+import { DemoFrame } from '#/components/demo-frame';
+import { NavigationTreeDemo } from '#/components/demos/navigation-tree-demo';
+import { NavigationTreeExpandAll } from '#/components/demos/navigation-tree-expand-all';
+import { NavigationTreeLarge } from '#/components/demos/navigation-tree-large';
+import { NavigationTreeLoading } from '#/components/demos/navigation-tree-loading';
+import { NavigationTreeRows } from '#/components/demos/navigation-tree-rows';
+import { NavigationTreeSidebar } from '#/components/demos/navigation-tree-sidebar';
+
+<ComponentPreview name="navigation-tree-demo">
+  <NavigationTreeDemo />
+</ComponentPreview>
+
+## Installation
+
+<ComponentInstall item="navigation-tree" />
+
+## Usage
+
+```tsx
+import {
+  NavigationTree,
+  NavigationTreeItem,
+} from '#/components/ui/navigation/navigation-tree/navigation-tree';
+
+<NavigationTree aria-label="Archives" selectedRoute="/letters">
+  <NavigationTreeItem id="family" label="Family papers">
+    <NavigationTreeItem href="/letters" id="letters" label="Letters" />
+    <NavigationTreeItem href="/photos" id="photos" label="Photographs" />
+  </NavigationTreeItem>
+</NavigationTree>;
+```
+
+An item's `label` links to its `href`, and the arrow beside it opens what's
+inside. An item with no `href` only holds others, so its whole row opens and
+closes it. Nested items are its children, or a React Aria `Collection` of them
+when they come from data.
+
+A `label` that isn't text or a number needs its text in `textValue`, for typing
+to jump to it. Give an untitled record a label such as "Untitled": a blank one
+leaves a link nobody can see or hear.
+
+### When to use something else
+
+- **The app's own pages, with a few groups that open:** use
+  [Sidebar](/docs/components/sidebar)'s menu. It's a list of links, which suits
+  most sites better than a tree.
+- **Rows with columns:** use [Data Table](/docs/components/data-table).
+- **A family tree or pedigree chart:** this isn't one. It draws folders, not how
+  people are related.
+
+### The current page
+
+`selectedRoute` marks the item whose `href` is the same string. The tree opens
+the folders above it, once for each route, so one the user closes stays closed,
+and marked as holding the current page.
+
+With TanStack Router, set React Aria's `RouterProvider` up once at the root of
+your app, and every link in these components goes through your router:
+
+```tsx
+import { Outlet, useLocation, useRouter } from '@tanstack/react-router';
+import { RouterProvider } from 'react-aria-components';
+
+function RootLayout() {
+  const router = useRouter();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  return (
+    <RouterProvider
+      navigate={(href) => {
+        void router.navigate({ href });
+      }}
+    >
+      <NavigationTree aria-label="Archives" selectedRoute={pathname}>
+        <NavigationTreeItem
+          href="/archives/letters"
+          id="letters"
+          label="Letters"
+        />
+      </NavigationTree>
+      <Outlet />
+    </RouterProvider>
+  );
+}
+```
+
+The pathname leaves out the query. When links differ only by their query, pass
+that in `selectedRoute` too. When nothing matches, no row is marked, and a
+trailing slash counts as a difference. To use a link component of your own, pass `render`
+to the item.
+
+On a server-rendered page, put the folders above the current page in
+`defaultExpandedKeys` as well. The tree opens them in the browser, so without
+that the server's HTML shows them closed.
+
+## Examples
+
+### Parts of a row
+
+`media` is an icon before the label, `description` a line under it and `count`
+a number at the end. `end` holds controls, such as a menu. Long labels wrap.
+
+<ComponentPreview name="navigation-tree-rows">
+  <NavigationTreeRows />
+</ComponentPreview>
+
+### Loading as folders open
+
+Your app fetches, and tells each item how it went. Set `hasChildItems` on a
+folder that hasn't loaded, start loading from `onExpandedChange`, and pass its
+`loadingState`: `loading` shows a spinner inside the folder, and `error` says it
+couldn't load. `onRetry` adds **Try again**, and `isEmpty` says nothing is
+there. The first try here fails.
+
+`onExpandedChange` hears what the user opens, and the folders the tree opens for
+the current page. A folder you open yourself, with `defaultExpandedKeys` or
+`expandedKeys`, doesn't call it, so load that one too. Until it has items, a
+`loadingState` or `isEmpty`, an open folder shows nothing.
+
+The tree says only that a load failed, so log the error where you catch it.
+
+<ComponentPreview name="navigation-tree-loading">
+  <NavigationTreeLoading />
+</ComponentPreview>
+
+### Expand and collapse all
+
+Control `expandedKeys` to open or close folders from outside, or to save which
+are open. Open only folders that have loaded, or load the others as you open
+them.
+
+<ComponentPreview name="navigation-tree-expand-all">
+  <NavigationTreeExpandAll />
+</ComponentPreview>
+
+### Thousands of rows
+
+Above about 300 open rows, wrap the tree in React Aria's `Virtualizer`, which
+draws only the rows in view, and give the tree a height. This one has 10,000
+rows and opens at the current page.
+
+<ComponentPreview name="navigation-tree-large">
+  <NavigationTreeLarge />
+</ComponentPreview>
+
+Rows out of view aren't in the page, so the browser's own search doesn't find
+them, and a server sends none of them.
+
+### In a sidebar
+
+The tree takes the [Sidebar](/docs/components/sidebar)'s colors. On a phone the
+sidebar covers the page, so close it when the route changes, as this does with
+`setOpenMobile`. A sidebar that collapses to icons has no room for a tree: add
+`group-data-[collapsible=icon]:hidden` to it.
+
+<ComponentPreview name="navigation-tree-sidebar">
+  <DemoFrame>
+    <NavigationTreeSidebar />
+  </DemoFrame>
+</ComponentPreview>
+
+## Accessibility
+
+React Aria provides the
+[`treegrid`](https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/) role, each
+row's level and position, `aria-expanded`, the arrow keys, and the arrow
+button's name in the user's language.
+
+This component adds:
+
+- **Links:** each row's link is a real one, so it opens in a new tab from the
+  browser's menu. It covers the row, and its name is the label alone; the count
+  and description describe it.
+- **Keys:** React Aria stops most keys pressed on a link here. `Home`, `End` and
+  typing to jump work from one, and `Escape` closes a sheet or dialog around
+  the tree.
+- **Focus:** when the focused row is removed, focus moves to the row that takes
+  its place, else the one before it, else its folder. After **Try again**
+  succeeds, that's the first row it loaded. A menu opened from a row counts as
+  part of it, so deleting the row from its menu works too. Nothing else moves
+  focus from someone using the tree.
+- **Loading:** a screen reader hears when a folder it opened is loading, couldn't
+  load or is empty. The message comes before any items the folder already has.
+- **Disabled items:** the label is plain text, not a link, and the keys pass over
+  the row.
+- **Current page:** its link has `aria-current="page"`. The row has a bar and
+  heavier text as well as a fill, and Windows High Contrast shows it in the
+  system highlight color.
+
+The tree needs an `aria-label` or `aria-labelledby`. When it's the page's main
+navigation, put it in a `<nav>` with a name, or in a Sidebar.
+
+| Key           | Action                                                              |
+| ------------- | ------------------------------------------------------------------- |
+| `Down`, `Up`  | Moves between rows                                                  |
+| `Right`       | Opens a closed folder, or moves to the first row inside an open one |
+| `Left`        | Closes an open folder, or moves to the folder a row is in           |
+| `Home`, `End` | Moves to the first or last row                                      |
+| Letters       | Moves to the next row that starts with them                         |
+| `Enter`       | Follows a link, or opens and closes a folder that isn't one         |
+| `Tab`         | Moves to the row's own controls, then out of the tree               |
+
+`Right` and `Left` swap in right-to-left languages.
+
+## API
+
+### NavigationTree
+
+Extends React Aria's
+[`NavigationTree`](https://react-aria.adobe.com/NavigationTree#navigationtree).
+
+#### Props
+
+<auto-type-table
+  path="../../../../../packages/ui/src/components/ui/navigation/navigation-tree/navigation-tree.tsx"
+  name="NavigationTreeProps"
+/>
+
+The default text is on the [Strings](/docs/guides/strings#navigation-tree) page.
+
+#### Data attributes
+
+| Attribute    | Present when             |
+| ------------ | ------------------------ |
+| `data-slot`  | Always `navigation-tree` |
+| `data-empty` | While it has no items    |
+
+#### CSS variables
+
+| Variable                 | Sets                                          |
+| ------------------------ | --------------------------------------------- |
+| `--tree-fill`            | The fill of a hovered row and the current one |
+| `--tree-fill-foreground` | The text on that fill                         |
+
+### NavigationTreeItem
+
+Extends React Aria's
+[`NavigationTreeItem`](https://react-aria.adobe.com/NavigationTree#navigationtreeitem).
+
+#### Props
+
+<auto-type-table
+  path="../../../../../packages/ui/src/components/ui/navigation/navigation-tree/navigation-tree.tsx"
+  name="NavigationTreeItemProps"
+/>
+
+Also accepts `rel`, `target`, `routerOptions` and `render` with an `href`.
+
+#### Data attributes
+
+| Attribute               | Present when                            |
+| ----------------------- | --------------------------------------- |
+| `data-slot`             | Always `navigation-tree-item`           |
+| `data-current`          | It links to the current page            |
+| `data-current-ancestor` | The current page is somewhere inside it |
+| `data-expanded`         | It's open                               |
+| `data-has-child-items`  | It can open                             |
+| `data-level`            | Always; how deep it is, from 1          |
+| `data-disabled`         | It's disabled                           |

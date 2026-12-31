@@ -114,6 +114,12 @@ export const names = {
     countLabel: (count, max) => `itemList.countLabel ${[count, max].join(' ')}`,
     limitLabel: (max) => `itemList.limitLabel ${String(max)}`,
   },
+  navigationTree: {
+    emptyLabel: 'navigationTree.emptyLabel',
+    errorLabel: 'navigationTree.errorLabel',
+    loadingLabel: 'navigationTree.loadingLabel',
+    retryLabel: 'navigationTree.retryLabel',
+  },
   pagination: {
     ellipsisLabel: 'pagination.ellipsisLabel',
     label: 'pagination.label',

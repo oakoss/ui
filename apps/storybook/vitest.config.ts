@@ -172,6 +172,9 @@ function storyProject(
         String(name === 'light' && !isVisual),
       ),
       'import.meta.env.VITE_STORY_THEME': JSON.stringify(theme),
+      // React Aria's Virtualizer reads it in tests, where it would otherwise
+      // render every row.
+      'process.env.VIRT_ON': '"true"',
     },
     plugins: [
       storybookTest({

@@ -54,6 +54,7 @@
     "tabs",
     "stepper",
     "sidebar",
+    "navigation-tree",
     "---Layout---",
     "accordion",
     "collapsible",

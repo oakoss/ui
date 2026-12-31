@@ -144,6 +144,14 @@ export const stringNotes: Notes = {
     countLabel: both('Above the list, and announced after each choice.'),
     limitLabel: both('After the count, once the limit is reached.'),
   },
+  navigationTree: {
+    emptyLabel: both('In an open item with nothing in it, and announced.'),
+    errorLabel: both('In an open item that failed to load, and announced.'),
+    loadingLabel: reader('The spinner in an item that’s loading.'),
+    retryLabel: screen(
+      'The button after the error, when it can be tried again.',
+    ),
+  },
   pagination: {
     ellipsisLabel: reader('The gap between page links.'),
     label: reader('The navigation’s name.'),
