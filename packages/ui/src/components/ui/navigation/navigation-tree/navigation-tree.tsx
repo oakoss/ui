@@ -204,7 +204,7 @@ function ItemRow({
       {isEmptyNode(media) ? null : (
         <span
           aria-hidden
-          className="flex h-8 shrink-0 items-center pe-2 pointer-coarse:h-11 [&_svg:not([class*='size-'])]:size-4"
+          className="flex h-8 shrink-0 items-center pe-2 pointer-coarse:h-9 [&_svg:not([class*='size-'])]:size-4"
           data-slot="navigation-tree-media"
         >
           {media}
@@ -213,7 +213,7 @@ function ItemRow({
       <RowLabel {...text} link={item.isDisabled ? null : link} />
       {isEmptyNode(end) ? null : (
         <span
-          className="relative z-10 flex h-8 shrink-0 items-center gap-1 pointer-coarse:h-11"
+          className="relative z-10 flex h-8 shrink-0 items-center gap-1 *:after:min-h-8 *:after:min-w-0 pointer-coarse:h-9 pointer-coarse:*:after:min-h-9"
           data-slot="navigation-tree-end"
         >
           {end}

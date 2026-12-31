@@ -497,3 +497,77 @@ export const RetryLoadsRoute = meta.story({
   },
   render: () => <LoadsRoute />,
 });
+
+function hitAt(element: Element, y: number) {
+  const { left, width } = element.getBoundingClientRect();
+  return document.elementFromPoint(left + width / 2, y);
+}
+
+// Button's own touch area is taller than a row.
+export const ControlsKeepToTheirRow = meta.story({
+  play: async () => {
+    for (const name of ['Options for Letters', 'Try again']) {
+      const control = button(name);
+      const own = control.closest('[role=row]');
+      const { bottom, top } = own?.getBoundingClientRect() ?? {};
+      if (top === undefined || bottom === undefined) throw new Error('No row');
+      for (const y of [top - 2, bottom + 2]) {
+        await expect(own?.contains(hitAt(control, y))).toBe(false);
+      }
+      for (const y of [top + 2, bottom - 2]) {
+        await expect(control.contains(hitAt(control, y))).toBe(true);
+      }
+    }
+    // Nor do two of them side by side reach into each other.
+    const first = button('Options for Letters');
+    const { height, right, top } = first.getBoundingClientRect();
+    await expect(
+      first.contains(document.elementFromPoint(right - 1, top + height / 2)),
+    ).toBe(true);
+  },
+  render: () => (
+    <NavigationTree
+      aria-label="Papers"
+      className="max-w-72"
+      defaultExpandedKeys={['folder']}
+    >
+      <NavigationTreeItem href="#/photos" id="photos" label="Photographs" />
+      <NavigationTreeItem
+        end={
+          <>
+            <DropdownMenuTrigger>
+              <Button
+                aria-label="Options for Letters"
+                size="icon-sm"
+                variant="ghost"
+              >
+                …
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuItem>Rename</DropdownMenuItem>
+              </DropdownMenu>
+            </DropdownMenuTrigger>
+            <Button aria-label="Share Letters" size="icon-sm" variant="ghost">
+              +
+            </Button>
+          </>
+        }
+        href="#/letters"
+        id="letters"
+        label="Letters"
+      />
+      <NavigationTreeItem
+        href="#/folder"
+        id="folder"
+        label="A folder with a name as wide as the button"
+        loadingState="error"
+        onRetry={() => undefined}
+      />
+      <NavigationTreeItem
+        href="#/parish"
+        id="parish"
+        label="Parish registers"
+      />
+    </NavigationTree>
+  ),
+});

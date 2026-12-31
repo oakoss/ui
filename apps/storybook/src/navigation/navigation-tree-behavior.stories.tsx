@@ -226,6 +226,10 @@ export const RetryKeepsPlace = meta.story({
     await userEvent.keyboard('{Enter}');
     await expect(retry).toHaveAttribute('data-pending', 'true');
     await expect(retry).toHaveFocus();
+    // Where the words were, not centered over them, away from the message.
+    const spinner = part('loader', retry).querySelector('svg');
+    const { left } = retry.getBoundingClientRect();
+    await expect(spinner?.getBoundingClientRect().left).toBeLessThan(left + 3);
     // The first letter takes the place of the row that said it failed.
     await waitFor(() => expect(link('Letter to Anna')).toHaveFocus());
     await press('{ArrowDown}', 'Letter to Ruth');

@@ -37,7 +37,7 @@ export function Row({
 }) {
   return (
     <div
-      className="flex min-h-8 min-w-0 flex-1 items-stretch pointer-coarse:min-h-11"
+      className="flex min-h-8 min-w-0 flex-1 items-stretch pointer-coarse:min-h-9"
       onKeyDown={sendOnKeys}
       role="presentation"
     >
@@ -66,7 +66,7 @@ export function RowChevron() {
     <AriaButton
       className={cn(
         focusRing,
-        'relative z-10 flex h-8 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground group-current/tree-item:text-inherit pointer-coarse:h-11 pointer-coarse:w-8',
+        'relative z-10 flex h-8 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground group-current/tree-item:text-inherit pointer-coarse:h-9 pointer-coarse:w-8',
       )}
       data-slot="navigation-tree-chevron"
       slot="chevron"
@@ -125,7 +125,7 @@ export function RowLabel({
       </span>
       {countId === undefined ? null : (
         <span
-          className="flex h-8 shrink-0 items-center px-1 text-xs font-normal text-muted-foreground tabular-nums group-current/tree-item:text-inherit pointer-coarse:h-11"
+          className="flex h-8 shrink-0 items-center px-1 text-xs font-normal text-muted-foreground tabular-nums group-current/tree-item:text-inherit pointer-coarse:h-9"
           data-slot="navigation-tree-count"
           id={countId}
         >
