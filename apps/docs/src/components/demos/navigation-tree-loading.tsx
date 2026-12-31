@@ -3,16 +3,18 @@ import {
   NavigationTreeItem,
 } from '@oakoss/ui/components/ui/navigation/navigation-tree/navigation-tree';
 import { useState } from 'react';
+import { RouterProvider } from 'react-aria-components';
 
 type Letter = { id: string; label: string };
+
+type LoadingState = 'error' | 'idle' | 'loading';
 
 // Stands in for your server, which fails the first request.
 const server = { isOffline: true };
 export function NavigationTreeLoading() {
+  const [route, setRoute] = useState<string>();
   const [letters, setLetters] = useState<Letter[]>();
-  const [loadingState, setLoadingState] = useState<
-    'error' | 'idle' | 'loading'
-  >('idle');
+  const [loadingState, setLoadingState] = useState<LoadingState>('idle');
   const load = async () => {
     setLoadingState('loading');
     try {
@@ -23,31 +25,39 @@ export function NavigationTreeLoading() {
     }
   };
   return (
-    <NavigationTree
-      aria-label="Papers"
-      className="not-prose max-w-72"
-      onExpandedChange={(keys) => {
-        if (!letters && loadingState === 'idle' && keys.has('letters')) {
-          void load();
-        }
-      }}
-    >
-      <NavigationTreeItem
-        hasChildItems
-        id="letters"
-        isEmpty={letters?.length === 0}
-        label="Letters"
-        loadingState={loadingState}
-        onRetry={() => {
-          void load();
+    <RouterProvider navigate={setRoute}>
+      <NavigationTree
+        aria-label="Papers"
+        className="not-prose max-w-72"
+        onExpandedChange={(keys) => {
+          if (!letters && loadingState === 'idle' && keys.has('letters')) {
+            void load();
+          }
         }}
+        selectedRoute={route}
       >
-        {letters?.map(({ id, label }) => (
-          <NavigationTreeItem href={`#${id}`} id={id} key={id} label={label} />
-        ))}
-      </NavigationTreeItem>
-      <NavigationTreeItem href="#photos" id="photos" label="Photographs" />
-    </NavigationTree>
+        <NavigationTreeItem
+          hasChildItems
+          id="letters"
+          isEmpty={letters?.length === 0}
+          label="Letters"
+          loadingState={loadingState}
+          onRetry={() => {
+            void load();
+          }}
+        >
+          {letters?.map(({ id, label }) => (
+            <NavigationTreeItem
+              href={`#${id}`}
+              id={id}
+              key={id}
+              label={label}
+            />
+          ))}
+        </NavigationTreeItem>
+        <NavigationTreeItem href="#photos" id="photos" label="Photographs" />
+      </NavigationTree>
+    </RouterProvider>
   );
 }
 
