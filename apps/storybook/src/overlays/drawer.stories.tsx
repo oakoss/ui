@@ -114,6 +114,7 @@ export const Grows = meta.story({
   args: { rows: 0 },
   play: async () => {
     const { dialog } = await openedDrawer();
+    const { height } = dialog.getBoundingClientRect();
     const typed = screen.getByLabelText('Keyword');
     // The second and last come back before the drawer has measured it.
     for (const [field, ms] of [
@@ -126,6 +127,7 @@ export const Grows = meta.story({
       await atViewportSize(innerWidth, 400, () => wait(ms));
       await wait(400);
       await expect(dialog).toBeVisible();
+      await expect(dialog.getBoundingClientRect().height).toBe(height);
       await expect(Math.round(dialog.getBoundingClientRect().bottom)).toBe(
         innerHeight,
       );
@@ -240,6 +242,8 @@ export const ShortScreen = meta.story({
       done.scrollIntoView({ block: 'nearest' });
       await expectOnScreen(done);
     });
+    // The drawer keeps some room below it for a moment after the screen grows.
+    await wait(400);
   },
 });
 
