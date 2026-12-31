@@ -56,5 +56,9 @@ minimumReleaseAgeExclude:
 # KaTeX before 0.18.2 has a security advisory, and markdownlint's math plugin
 # (micromark-extension-math 3.1.0) asks for 0.16. Remove once the plugin allows
 # a fixed version.
+#
+# ws before 8.23.4 has four security advisories, and miniflare, which wrangler
+# uses, pins 8.23.1. Remove once miniflare pins a fixed version.
 overrides:
   katex: ^0.18.2
+  miniflare>ws: ^8.23.4
