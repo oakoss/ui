@@ -29,11 +29,31 @@ export const Default = meta.story({
     const letter = row('Letters to Ruth');
     await expect(letter).toHaveAttribute('aria-selected', 'true');
     await expect(letter).toHaveAttribute('aria-level', '3');
-    await expect(part('tree-item-check', letter)).toBeVisible();
+    // More than the fill, which is faint.
+    await expect(part('tree-row-marker', letter)).toHaveAttribute(
+      'data-marker',
+      'selected',
+    );
     await expect(row('Letters')).toHaveAccessibleDescription('12');
     await expect(row('County records')).toHaveAccessibleDescription(
       'Shared with the county',
     );
+  },
+});
+
+// In place of the bar.
+export const Checkmark = meta.story({
+  args: {
+    defaultExpandedKeys: expanded,
+    defaultSelected: ['ruth'],
+    showCheckmark: true,
+  },
+  play: async () => {
+    const letter = row('Letters to Ruth');
+    await expect(part('tree-item-check', letter)).toBeVisible();
+    await expect(
+      letter.querySelector('[data-slot=tree-row-marker]'),
+    ).toBeNull();
   },
 });
 
@@ -140,6 +160,11 @@ export const ForcedColors = meta.story({
   render: () => (
     <div className="flex gap-6">
       <FolderPicker defaultExpandedKeys={expanded} defaultSelected={['ruth']} />
+      <FolderPicker
+        defaultExpandedKeys={expanded}
+        defaultSelected={['ruth']}
+        showCheckmark
+      />
       <FolderPicker
         defaultExpandedKeys={expanded}
         defaultSelected={['ruth', 'maps']}

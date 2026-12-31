@@ -91,6 +91,9 @@ export type TreeProps<T extends object> = {
   emptyState?: ReactNode;
   messages?: { [K in keyof TreeMessages]?: string | undefined } | undefined;
   ref?: Ref<HTMLDivElement> | undefined;
+  // With single selection, a check mark at the end of the selected row in place
+  // of the bar at its start.
+  showCheckmark?: boolean | undefined;
 } & Omit<
   AriaTreeProps<T>,
   | 'aria-label'
@@ -147,6 +150,7 @@ type Selecting = {
 // Stays the same while the tree does, so its items aren't made again.
 type TreeSettings = {
   act: ((key: Key) => void) | undefined;
+  showCheckmark: boolean;
   toggle: (key: Key) => void;
 };
 
@@ -172,6 +176,7 @@ export function Tree<T extends object>({
   onSelectionChange,
   selectedKeys,
   selectionMode = 'none',
+  showCheckmark = false,
   ...props
 }: TreeProps<T>) {
   const text = useStrings('tree', defaultMessages, messages);
@@ -179,6 +184,7 @@ export function Tree<T extends object>({
     onAction,
     onSelectionChange,
     selectedKeys: selectionMode === 'none' ? undefined : selectedKeys,
+    showCheckmark,
   });
   return (
     <MessagesContext value={text}>
@@ -297,8 +303,12 @@ function ItemRow({
   const ids = rowTextIds(use(RowIdContext), { count, description });
   const isHolding = useIsHolding(item);
   const { hasChildItems, isSelected, level, selectionMode } = item;
+  const isSingle = selectionMode === 'single';
+  const hasCheckmark = use(SettingsContext)?.showCheckmark === true && isSingle;
+  const holding = isHolding ? 'ancestor' : undefined;
+  const hasBar = isSelected && isSingle && !hasCheckmark;
   return (
-    <Row level={level} marker={isHolding ? 'ancestor' : undefined}>
+    <Row level={level} marker={hasBar ? 'selected' : holding}>
       {hasChildItems ? <RowChevron /> : <RowIndent />}
       {selectionMode === 'multiple' ? (
         <span
@@ -312,7 +322,7 @@ function ItemRow({
       <RowText count={count} description={description} ids={ids}>
         <span data-slot="tree-row-label">{label}</span>
       </RowText>
-      {selectionMode === 'single' ? (
+      {hasCheckmark ? (
         <span
           aria-hidden
           className="flex h-8 w-5 shrink-0 items-center justify-end pointer-coarse:h-9"
@@ -466,11 +476,12 @@ function useTree({
   onAction,
   onSelectionChange,
   selectedKeys,
+  showCheckmark,
 }: {
   [K in 'onAction' | 'onSelectionChange' | 'selectedKeys']:
     | Selecting[K]
     | undefined;
-}) {
+} & { showCheckmark: boolean }) {
   const stateRef = useRef<null | TreeState>(null);
   const actionRef = useRef(onAction);
   useLayoutEffect(() => {
@@ -480,9 +491,10 @@ function useTree({
   const settings = useMemo(
     () => ({
       act: hasAction ? (key: Key) => actionRef.current?.(key) : undefined,
+      showCheckmark,
       toggle: (key: Key) => stateRef.current?.toggleKey(key),
     }),
-    [hasAction],
+    [hasAction, showCheckmark],
   );
   const selection = useSelection({ onSelectionChange, selectedKeys, stateRef });
   return { ...selection, settings, stateRef };

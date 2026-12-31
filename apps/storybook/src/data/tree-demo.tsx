@@ -61,7 +61,12 @@ type PickerProps = {
   selectionMode?: 'multiple' | 'single';
 } & Pick<
   TreeProps<Folder>,
-  'className' | 'defaultExpandedKeys' | 'emptyState' | 'items' | 'messages'
+  | 'className'
+  | 'defaultExpandedKeys'
+  | 'emptyState'
+  | 'items'
+  | 'messages'
+  | 'showCheckmark'
 >;
 
 export function FolderItem({

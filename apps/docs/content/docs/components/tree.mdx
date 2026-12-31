@@ -93,7 +93,8 @@ from anywhere on its row. Hold `Shift` to choose a range.
 
 ### Move to a collection
 
-A dialog that opens to where something is now. **Shared with you** loads as it
+A dialog that opens to where something is now. `showCheckmark` marks the choice
+with a check in place of the bar at the start of its row. **Shared with you** loads as it
 opens, and its first try fails. Your app fetches, and passes the folder's
 `loadingState`, `onRetry` and `isEmpty`, as with
 [Navigation Tree](/docs/components/navigation-tree#loading-as-folders-open).
@@ -121,8 +122,8 @@ This component adds:
 - **Names:** a row's name is its label alone. The count and description
   describe it, and so does "Contains selected items" on a closed folder that
   holds some.
-- **Selection:** a check mark or a checkbox shows it as well as a fill, so it
-  isn't color alone.
+- **Selection:** a bar, a check mark or a checkbox shows it as well as the fill,
+  which is faint and which Windows High Contrast removes.
 - **Items nobody can choose:** the arrow keys still reach them, and one with
   nothing inside is announced as unavailable, unless it has controls that still
   work. `isDisabled` turns a whole row off, and the keys pass over it.

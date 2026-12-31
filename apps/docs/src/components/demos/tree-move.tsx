@@ -70,6 +70,7 @@ function CollectionTree({
       onSelectionChange={onChange}
       selectedKeys={selected}
       selectionMode="single"
+      showCheckmark
     >
       <TreeItem id="family" label="Family papers">
         <TreeItem id="letters" label="Letters" />
