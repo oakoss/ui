@@ -97,7 +97,8 @@ const closers = {
   Escape: () => userEvent.keyboard('{Escape}'),
   Swipe: async () => {
     const dialog = await screen.findByRole('dialog');
-    scrollerOf(dialog).scrollTop = 0;
+    // Smooth, so it ends after React Aria starts to wait for its end.
+    scrollerOf(dialog).scrollTo({ behavior: 'smooth', top: 0 });
   },
   X: () => userEvent.click(screen.getByRole('button', { name: 'Close' })),
 };

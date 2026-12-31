@@ -214,10 +214,7 @@ function Contents({ children }: { children: ReactNode }) {
 // shorter screen may grow back before it's measured.
 function easeRoom(overlay: HTMLElement) {
   const before = panelOf(overlay)?.style.getPropertyValue('--drawer-screen');
-  const screen = Math.min(
-    Number(before?.replace('px', '') ?? 0),
-    screenOf(overlay),
-  );
+  const screen = Math.min(pixels(before), screenOf(overlay));
   makeRoom(overlay, fieldIn(overlay) ? { screen } : { covered: 0, screen });
 }
 
@@ -225,11 +222,13 @@ function fieldIn(overlay: HTMLElement) {
   return overlay.querySelector(`:focus:is(${typed})`);
 }
 
-function fitField(overlay: HTMLElement, field: Element | null, top: number) {
+function fitField(overlay: HTMLElement, field: Element | null) {
   const view = visualViewport;
   // Zooming in shrinks the view as a keyboard does.
   if (!field || !view || view.scale > 1) return;
   const seen = view.offsetTop + view.height;
+  // Where the drawer is now, which is lower once it has slid back.
+  const top = pixels(overlay.style.getPropertyValue('--drawer-top'));
   const bottom = top + document.documentElement.clientHeight - scrollY;
   // Safari floats its address over the last of what it calls visible.
   makeRoom(overlay, {
@@ -275,7 +274,7 @@ function Handle({
 
 function listen(
   overlay: HTMLElement,
-  on: Record<'enter' | 'follow' | 'leave' | 'resize', () => void>,
+  on: Record<'enter' | 'exit' | 'follow' | 'leave' | 'resize', () => void>,
 ) {
   const stop = new AbortController();
   const { signal } = stop;
@@ -283,6 +282,7 @@ function listen(
   overlay.addEventListener('focusout', on.leave, { signal });
   addEventListener('scroll', on.follow, { signal });
   visualViewport?.addEventListener('resize', on.resize, { signal });
+  signal.addEventListener('abort', whenExiting(overlay, on.exit));
   return stop;
 }
 
@@ -315,6 +315,13 @@ function makeRoom(
   );
   const moved = drawer.getBoundingClientRect().bottom - bottom;
   if (Math.abs(moved) >= 1) scroller.scrollTop += moved;
+}
+
+// Moves the drawer to where the page has scrolled.
+function moveDrawer(overlay: HTMLElement, transition: string) {
+  const scroller = overlay.querySelector<HTMLElement>('[data-sheet-scroll]');
+  if (scroller) scroller.style.transition = transition;
+  overlay.style.setProperty('--drawer-top', `${scrollY}px`);
 }
 
 function Panel({
@@ -368,9 +375,16 @@ function panelOf(overlay: HTMLElement) {
   return overlay.querySelector<HTMLElement>('[data-slot=drawer-content]');
 }
 
+function pixels(value = '0px') {
+  return Number(value.replace('px', ''));
+}
+
+// Holds the drawer where it is on the page, unless it's closing.
 function placeDrawer(overlay: HTMLElement) {
-  overlay.style.setProperty('--drawer-top', `${scrollY}px`);
-  makeRoom(overlay, { covered: 0, screen: screenOf(overlay) });
+  if (!overlay.matches('[data-exiting]')) {
+    moveDrawer(overlay, 'none');
+    makeRoom(overlay, { covered: 0, screen: screenOf(overlay) });
+  }
   return scrollY;
 }
 
@@ -419,6 +433,14 @@ function showNextStop(stops: HTMLElement | null) {
     behavior: scrollBehavior(),
     block: 'start',
   });
+}
+
+// The drawer slides back by itself, and the page follows unseen once the keyboard
+// has gone: Safari resizes its toolbar as a page scrolls up, which threw the
+// drawer past its place.
+function slideBack(overlay: HTMLElement) {
+  const isSmooth = scrollBehavior() === 'smooth';
+  moveDrawer(overlay, isSmooth ? 'top 300ms ease-out' : 'none');
 }
 
 // A bar as tall as each height, full height included, so a height that moves
@@ -482,37 +504,31 @@ function useSteadyExit(ref: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
     const overlay = ref.current?.closest('[data-slot=drawer-overlay]');
     const scroller = ref.current?.closest<HTMLElement>('[data-sheet-scroll]');
-    const exits = new MutationObserver(() => {
-      if (
-        !scroller ||
-        scroller.scrollTop < 1 ||
-        overlay?.matches('[data-exiting]') !== true
-      )
-        return;
+    if (!overlay || !scroller) return () => null;
+    return whenExiting(overlay, () => {
+      if (scroller.scrollTop < 1) return;
       scroller.style.overflow = 'hidden';
       scroller.style.scrollSnapType = 'none';
       scroller.scrollTo({ behavior: scrollBehavior(), top: 0 });
     });
-    if (overlay) exits.observe(overlay, { attributeFilter: ['data-exiting'] });
-    return () => exits.disconnect();
   }, [ref]);
 }
 
+// `top` is the page's scroll the drawer was placed at, to go back to if typing
+// moved it.
 function watchKeyboard(overlay: HTMLElement) {
   let timer: ReturnType<typeof setTimeout> | undefined;
-  // Where the drawer sits on the page, and whether typing may have moved that.
   let top = placeDrawer(overlay);
   let hasTyped = false;
   const place = () => {
     hasTyped = false;
     top = placeDrawer(overlay);
   };
-  // The page may scroll a moment after the viewport changes, and the drawer
-  // needs one to come to rest.
+  // The page may still scroll for the keyboard, and the drawer come to rest.
   const measureSoon = () => {
     clearTimeout(timer);
     timer = setTimeout(() => {
-      if (fieldIn(overlay)) fitField(overlay, fieldIn(overlay), top);
+      if (fieldIn(overlay)) fitField(overlay, fieldIn(overlay));
       else {
         if (hasTyped) scrollTo({ behavior: 'instant', top });
         place();
@@ -523,27 +539,38 @@ function watchKeyboard(overlay: HTMLElement) {
     hasTyped ||= fieldIn(overlay) !== null;
     if (fieldIn(overlay)) measureSoon();
   };
+  const goBack = () => {
+    if (hasTyped) scrollTo({ behavior: scrollBehavior(), top });
+  };
   // Safari doesn't say which field focus moves to, so this looks once it has.
   const leave = () => {
     requestAnimationFrame(() => {
-      if (!hasTyped || stop.signal.aborted || fieldIn(overlay)) return;
-      scrollTo({ behavior: scrollBehavior(), top });
+      const isDone = hasTyped && !fieldIn(overlay);
+      if (isDone && !stop.signal.aborted) slideBack(overlay);
     });
   };
   // The keyboard only ever scrolls the page down; any other scroll is the app's.
   const follow = () => {
-    if (fieldIn(overlay)) fitField(overlay, fieldIn(overlay), top);
+    if (fieldIn(overlay)) fitField(overlay, fieldIn(overlay));
     else if (!hasTyped || scrollY <= top) place();
   };
   const resize = () => {
     easeRoom(overlay);
     measureSoon();
   };
-  const stop = listen(overlay, { enter, follow, leave, resize });
+  const stop = listen(overlay, { enter, exit: goBack, follow, leave, resize });
   enter();
   return () => {
     stop.abort();
     clearTimeout(timer);
     if (hasTyped) scrollTo({ behavior: 'instant', top });
   };
+}
+
+function whenExiting(overlay: Element, act: () => void) {
+  const exits = new MutationObserver(() => {
+    if (overlay.matches('[data-exiting]')) act();
+  });
+  exits.observe(overlay, { attributeFilter: ['data-exiting'] });
+  return () => exits.disconnect();
 }

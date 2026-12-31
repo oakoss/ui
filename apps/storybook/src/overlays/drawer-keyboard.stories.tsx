@@ -165,6 +165,27 @@ export const Zoomed = meta.story({
   },
 });
 
+// A field focused again clears the keyboard too, once the drawer has slid back
+// with the page still scrolled.
+export const FocusedAgain = meta.story({
+  play: async () => {
+    const { done } = await typing('Keyword', () => {
+      scrollPage(200);
+      setKeyboard(keyboard);
+    });
+    done.focus();
+    await wait(400);
+    fieldOf('Keyword').focus();
+    await wait(400);
+    await expect(
+      fieldOf('Keyword').getBoundingClientRect().bottom,
+    ).toBeLessThan(innerHeight - keyboard);
+    await expect(done.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      innerHeight - keyboard - 24,
+    );
+  },
+});
+
 // Everything goes back once the keyboard has gone, and a scroll is the app's
 // again.
 export const ComesBack = meta.story({
@@ -174,6 +195,10 @@ export const ComesBack = meta.story({
       setKeyboard(keyboard);
     });
     done.focus();
+    // The drawer slides back first, and the page only once the keyboard has gone,
+    // since Safari's toolbar moves with a page that scrolls up.
+    await wait(400);
+    await expect(scrollY).toBe(200);
     setKeyboard(null);
     await waitFor(() => expect(scrollY).toBe(0));
     await waitFor(() => expect(topOf(dialog)).toBe(top));
