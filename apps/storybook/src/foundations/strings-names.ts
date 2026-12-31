@@ -185,6 +185,7 @@ export const names = {
     errorLabel: 'tree.errorLabel',
     loadingLabel: 'tree.loadingLabel',
     retryLabel: 'tree.retryLabel',
+    selectedInsideLabel: 'tree.selectedInsideLabel',
   },
 } satisfies OakossUiStrings;
 

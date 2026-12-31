@@ -41,6 +41,8 @@ const tail = [
         'error',
         { ignore: ['^use[A-Z]', '^filterFn_'] },
       ],
+      // Its fix writes isSubsetOf and the like, which Safari 16 lacks.
+      'unicorn/prefer-set-methods': 'off',
       // It moves a type alias into the innermost block that uses it, even a
       // JSX callback, and takes no options to skip types.
       'unicorn/prefer-smaller-scope': 'off',

@@ -221,11 +221,16 @@ export const stringNotes: Notes = {
     ),
   },
   tree: {
-    emptyLabel: both('In an open item with nothing in it, and announced.'),
+    emptyLabel: both(
+      'In an open item with nothing in it, and announced. In a Tree with no items.',
+    ),
     errorLabel: both('In an open item that failed to load, and announced.'),
     loadingLabel: reader('The spinner in an item that’s loading.'),
     retryLabel: screen(
       'The button after the error, when it can be tried again.',
+    ),
+    selectedInsideLabel: reader(
+      'On a closed item in a Tree, with something selected inside it.',
     ),
   },
 };

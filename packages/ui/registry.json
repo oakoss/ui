@@ -4203,29 +4203,20 @@
       ]
     },
     {
-      "name": "navigation-tree",
-      "type": "registry:ui",
-      "title": "Navigation Tree",
-      "description": "Nested links that open and close, built on React Aria's NavigationTree: real links with the current page marked and its parents open, folders that load as they open, say when loading fails and can be tried again, counts, descriptions and menus on a row, and every key working from a link.",
+      "name": "tree-rows",
+      "type": "registry:item",
+      "title": "Tree Rows",
+      "description": "What Tree and Navigation Tree share: rows with guide lines, an arrow, a count and controls, the rows that say a folder is loading, failed or empty, and focus that outlives a removed row.",
       "registryDependencies": [
-        "oakoss/ui/theme",
         "oakoss/ui/announce",
         "oakoss/ui/cx",
         "oakoss/ui/empty-node",
         "oakoss/ui/icons",
-        "oakoss/ui/collection",
         "oakoss/ui/button",
-        "oakoss/ui/item",
-        "oakoss/ui/spinner",
-        "oakoss/ui/strings-provider"
+        "oakoss/ui/spinner"
       ],
-      "dependencies": ["react-aria", "react-aria-components@^1.23"],
+      "dependencies": ["react-aria-components@^1.23"],
       "files": [
-        {
-          "path": "src/components/ui/navigation/navigation-tree/navigation-tree.tsx",
-          "type": "registry:ui",
-          "target": "@ui/navigation/navigation-tree/navigation-tree.tsx"
-        },
         {
           "path": "src/components/ui/data/tree-row.tsx",
           "type": "registry:ui",
@@ -4240,6 +4231,28 @@
           "path": "src/hooks/use-tree-focus.ts",
           "type": "registry:hook",
           "target": "@hooks/use-tree-focus.ts"
+        }
+      ]
+    },
+    {
+      "name": "navigation-tree",
+      "type": "registry:ui",
+      "title": "Navigation Tree",
+      "description": "Nested links that open and close, built on React Aria's NavigationTree: real links with the current page marked and its parents open, folders that load as they open, say when loading fails and can be tried again, counts, descriptions and menus on a row, and every key working from a link.",
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/collection",
+        "oakoss/ui/item",
+        "oakoss/ui/strings-provider",
+        "oakoss/ui/tree-rows"
+      ],
+      "dependencies": ["react-aria", "react-aria-components@^1.23"],
+      "files": [
+        {
+          "path": "src/components/ui/navigation/navigation-tree/navigation-tree.tsx",
+          "type": "registry:ui",
+          "target": "@ui/navigation/navigation-tree/navigation-tree.tsx"
         },
         {
           "path": "src/components/ui/navigation/navigation-tree/use-navigation-tree.ts",
@@ -4410,6 +4423,35 @@
           "path": "src/components/ui/overlays/command.tsx",
           "type": "registry:ui",
           "target": "@ui/overlays/command.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tree",
+      "type": "registry:ui",
+      "title": "Tree",
+      "description": "Nested items to choose from, built on React Aria's Tree: one at a time or several with checkboxes, folders that only open, a tree that opens to what's selected and marks a closed folder holding it, folders that load as they open and can be tried again, and counts, descriptions and menus on a row.",
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/empty-node",
+        "oakoss/ui/icons",
+        "oakoss/ui/collection",
+        "oakoss/ui/checkbox",
+        "oakoss/ui/strings-provider",
+        "oakoss/ui/tree-rows"
+      ],
+      "dependencies": ["react-aria", "react-aria-components@^1.23"],
+      "files": [
+        {
+          "path": "src/components/ui/data/tree/tree.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data/tree/tree.tsx"
+        },
+        {
+          "path": "src/components/ui/data/tree/use-tree.ts",
+          "type": "registry:ui",
+          "target": "@ui/data/tree/use-tree.ts"
         }
       ]
     },

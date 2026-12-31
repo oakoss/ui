@@ -60,7 +60,8 @@ export function parentKeys(collection: Collection, key: Key): Key[] {
 
 // Only the tree scrolls, never the page. A long list draws rows only near what
 // it shows and places them over several frames, so this works toward the row
-// from the nearest one drawn until it's in view.
+// from the nearest one drawn until it's in view, or until someone uses the
+// tree themselves.
 export function scrollToRow(
   tree: HTMLElement | null,
   { collection }: TreeState,
@@ -70,8 +71,8 @@ export function scrollToRow(
     Array.from(collection, (node, index) => [String(node.key), index]),
   );
   const goal = places.get(String(key)) ?? 0;
-  const step = (frames: number) => {
-    if (!tree || tree.scrollHeight <= tree.clientHeight) return;
+  const isThere = () => {
+    if (!tree || tree.scrollHeight <= tree.clientHeight) return true;
     const view = tree.getBoundingClientRect();
     const [nearest] = [...tree.querySelectorAll<HTMLElement>('[data-key]')]
       .map((row) => ({
@@ -79,10 +80,10 @@ export function scrollToRow(
         row,
       }))
       .toSorted((a, b) => Math.abs(a.gap) - Math.abs(b.gap));
-    if (!nearest) return;
+    if (!nearest) return true;
     const box = nearest.row.getBoundingClientRect();
     if (nearest.gap === 0 && box.top >= view.top && box.bottom <= view.bottom) {
-      return;
+      return true;
     }
     const rows = nearest.gap * (tree.scrollHeight / places.size);
     const margin = (tree.clientHeight - box.height) / 2;
@@ -90,15 +91,24 @@ export function scrollToRow(
       behavior: 'instant',
       top: box.top - view.top + rows - margin,
     });
-    if (frames > 0) {
-      requestAnimationFrame(() => {
-        step(frames - 1);
-      });
-    }
+    return false;
   };
-  requestAnimationFrame(() => {
-    step(10);
-  });
+  const taken = new AbortController();
+  const { signal } = taken;
+  const stop = () => {
+    taken.abort();
+  };
+  for (const type of ['keydown', 'pointerdown', 'wheel']) {
+    tree?.addEventListener(type, stop, { passive: true, signal });
+  }
+  const step = (frames: number) => {
+    requestAnimationFrame(() => {
+      if (signal.aborted) return;
+      if (frames === 0 || isThere()) stop();
+      else step(frames - 1);
+    });
+  };
+  step(10);
 }
 
 // React Aria stops every other key pressed on a link, so Home, End and typing

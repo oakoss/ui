@@ -18,12 +18,11 @@ export type RowTextIds = Record<'count' | 'description', string | undefined>;
 
 // A label that isn't plain text needs its text too, for typing to jump to it.
 export type RowTextProps =
-  | { label: Exclude<ReactNode, number | string>; textValue: string }
-  | { label: number | string; textValue?: string | undefined };
+  | { label: number | string; textValue?: string | undefined }
+  | { label: ReactNode; textValue: string };
 
-export type TreeName =
-  | { 'aria-label': string; 'aria-labelledby'?: string | undefined }
-  | { 'aria-label'?: string | undefined; 'aria-labelledby': string };
+// TypeScript explains a mistake by the last of these, so the usual one is last.
+export type TreeName = NamedByElement | NamedByText;
 
 export type TreeRowProps = {
   // The items inside it, or a React Aria Collection of them.
@@ -44,6 +43,16 @@ export type TreeRowProps = {
   onRetry?: (() => void) | undefined;
 };
 
+type NamedByElement = {
+  'aria-label'?: string | undefined;
+  'aria-labelledby': string;
+};
+
+type NamedByText = {
+  'aria-label': string;
+  'aria-labelledby'?: string | undefined;
+};
+
 const focusRing = cn(
   'outline-none focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
 );
@@ -58,8 +67,13 @@ export const rowStyles = cn(
   'relative flex w-full min-w-0 items-stretch rounded-md pe-1.5 text-start text-sm',
 );
 
+export const itemStyles = cn(
+  rowStyles,
+  'group/tree-item cursor-default hover:bg-(--tree-fill) hover:text-(--tree-fill-foreground) disabled:opacity-50 forced-colors:hover:underline forced-colors:disabled:text-[GrayText] forced-colors:disabled:opacity-100',
+);
+
 // Lines for the levels above, and a bar for the current page or a closed item
-// that holds it.
+// that holds it, or something selected.
 export function Row({
   children,
   level,

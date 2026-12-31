@@ -28,6 +28,8 @@ export type TreeMessages = {
   errorLabel: string;
   loadingLabel: string;
   retryLabel: string;
+  // Describes a closed item with something selected inside it.
+  selectedInsideLabel: string;
 };
 
 type RowStatus = 'empty' | 'failed' | 'loading' | 'retrying';
@@ -41,6 +43,7 @@ export const defaultMessages: TreeMessages = {
   errorLabel: 'Couldn’t load.',
   loadingLabel: 'Loading',
   retryLabel: 'Try again',
+  selectedInsideLabel: 'Contains selected items',
 };
 
 declare global {
@@ -48,6 +51,13 @@ declare global {
     tree: TreeMessages;
   }
 }
+
+// React Aria reads both from an item: it can't be selected, but it still opens
+// and takes focus.
+export const notSelectable = {
+  disabledBehavior: 'selection',
+  isDisabled: true,
+} as const;
 
 export const MessagesContext = createContext(defaultMessages);
 
@@ -105,6 +115,7 @@ function StatusItem({ onRetry, status }: StatusProps) {
       className={cx(rowStyles)}
       data-slot={`tree-row-${status === 'empty' ? 'empty' : 'failure'}`}
       focusMode={retry ? 'child' : 'row'}
+      {...notSelectable}
       textValue={message}
     >
       <AriaTreeItemContent>

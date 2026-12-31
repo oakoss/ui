@@ -169,6 +169,7 @@ const arbitraryValues: Record<string, string[]> = {
     // The bar marking the current page takes the system's colors on its fill.
     'forced-colors:bg-[CanvasText]',
     'forced-colors:data-[marker=current]:bg-[HighlightText]',
+    'forced-colors:disabled:text-[GrayText]',
   ],
   'src/components/ui/feedback/alert.tsx': [
     ...colorVariables('alert', [

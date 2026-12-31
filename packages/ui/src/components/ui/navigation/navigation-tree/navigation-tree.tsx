@@ -17,12 +17,12 @@ import type { TreeState } from '#/hooks/use-tree-focus';
 
 import { useStrings } from '#/components/strings-provider';
 import {
+  itemStyles,
   Row,
   RowChevron,
   RowEnd,
   RowIndent,
   RowMedia,
-  rowStyles,
   RowText,
   rowTextIds,
   type RowTextProps,
@@ -65,16 +65,18 @@ export type NavigationTreeItemProps<T extends object = object> = {
   RowTextProps &
   TreeRowProps;
 
+export type NavigationTreeMessages = Omit<TreeMessages, 'selectedInsideLabel'>;
+
 export type NavigationTreeProps<T extends object> = {
-  messages?: { [K in keyof TreeMessages]?: string | undefined } | undefined;
+  messages?:
+    | { [K in keyof NavigationTreeMessages]?: string | undefined }
+    | undefined;
   ref?: Ref<HTMLDivElement> | undefined;
 } & Omit<
   AriaNavigationTreeProps<T>,
   'aria-label' | 'aria-labelledby' | 'render'
 > &
   TreeName;
-
-export type { TreeMessages as NavigationTreeMessages } from '#/components/ui/data/tree-status';
 
 // `href` can be undefined, for data where some items only hold others.
 type LinkProps =
@@ -83,9 +85,9 @@ type LinkProps =
       Record<Exclude<keyof ItemLinkProps, 'href'>, undefined>
     >);
 
-const itemStyles = cn(
-  rowStyles,
-  'group/tree-item cursor-default hover:bg-(--tree-fill) hover:text-(--tree-fill-foreground) disabled:opacity-50 forced-colors:disabled:text-[GrayText] forced-colors:disabled:opacity-100 current:bg-(--tree-fill) current:font-medium current:text-(--tree-fill-foreground) forced-colors:current:bg-[Highlight] forced-colors:current:text-[HighlightText] forced-colors:current:forced-color-adjust-none forced-colors:current:focus-visible:outline-[Highlight]',
+const linkItemStyles = cn(
+  itemStyles,
+  'current:bg-(--tree-fill) current:font-medium current:text-(--tree-fill-foreground) forced-colors:current:bg-[Highlight] forced-colors:current:text-[HighlightText] forced-colors:current:forced-color-adjust-none forced-colors:current:focus-visible:outline-[Highlight]',
 );
 
 // Nested links that open and close, with the keys, focus and loading that
@@ -139,7 +141,7 @@ export function NavigationTreeItem<T extends object>({
       data-slot="navigation-tree-item"
       {...props}
       {...defined({ href, rel, routerOptions, target })}
-      className={cx(itemStyles, className)}
+      className={cx(linkItemStyles, className)}
       render={(domProps, { id }) => (
         <RowElement {...domProps} href={href} rowKey={id} />
       )}
