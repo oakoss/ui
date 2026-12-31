@@ -260,9 +260,12 @@ jobs:
           disable-branch: true
           github-token: ${{ github.token }}
           image-directory-path: apps/storybook/.visual
+          # Past a color difference of 0.01, capture noise leaves at most 2
+          # pixels; the smallest mark, Sidebar's dot, leaves 4.
+          matching-threshold: 0.01
           outdated-comment-action: update
           target-hash: ${{ steps.base.outputs.target }}
-          threshold-pixel: 50
+          threshold-pixel: 3
 
       # reg-actions only warns when its upload fails, which on main would leave
       # later PRs comparing against an older capture.
