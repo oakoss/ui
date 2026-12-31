@@ -55,6 +55,10 @@ const GroupContext = createContext<{ isInstant: boolean } | null>(null);
 const label =
   'flex h-control-sm w-full shrink-0 items-center gap-2 rounded-md px-2 text-start text-xs font-medium text-sidebar-foreground/70 transition-[margin,opacity,visibility] duration-200 ease-linear group-data-[collapsible=icon]:invisible group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0 [&>svg]:size-4 [&>svg]:shrink-0';
 
+// A dot while the group is closed with the current page inside.
+const holdsCurrent =
+  'relative before:absolute before:start-0.5 before:top-1/2 before:hidden before:size-1 before:-translate-y-1/2 before:rounded-full before:bg-muted-foreground forced-colors:before:bg-[CanvasText] aria-[expanded=false]:group-has-data-current/sidebar-group:before:block aria-[expanded=false]:group-has-data-current-ancestor/sidebar-group:before:block';
+
 // In icon mode a collapsible group shows its items, and groups after the first
 // are divided by a line where their labels were.
 export function SidebarGroup({
@@ -76,7 +80,7 @@ export function SidebarGroup({
   return (
     <div
       className={cn(
-        'relative flex w-full min-w-0 flex-col p-2 group-data-[collapsible=icon]:not-first:border-t group-data-[collapsible=icon]:not-first:border-sidebar-border',
+        'group/sidebar-group relative flex w-full min-w-0 flex-col p-2 group-data-[collapsible=icon]:not-first:border-t group-data-[collapsible=icon]:not-first:border-sidebar-border',
         className,
       )}
       data-slot="sidebar-group"
@@ -164,6 +168,7 @@ export function SidebarGroupLabel({
         focusRing,
         label,
         'group/label hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+        holdsCurrent,
         className,
       )}
       data-slot="sidebar-group-label"

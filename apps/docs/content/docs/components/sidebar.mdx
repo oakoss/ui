@@ -73,7 +73,10 @@ import { SidebarTrigger } from '#/components/ui/navigation/sidebar-trigger';
 
 A menu button with `href` is a link, otherwise a button. Mark the current page
 with `isCurrent`; a router link that sets `aria-current` itself, such as
-TanStack Router's `Link` through `createLink`, needs no prop.
+TanStack Router's `Link` through `createLink`, needs no prop. The current item
+has a bar at its start. While it's out of sight, in a closed group or nested
+inside an item in icon mode, the group's label or that item has a dot. To leave
+the bar out, pass `className="current:before:hidden"`.
 
 ## Examples
 
@@ -155,7 +158,8 @@ This component adds:
   links, as the
   [WAI-ARIA disclosure navigation pattern](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/)
   recommends, not `role="menu"`.
-- **Current page:** a current link has `aria-current="page"`, and Windows High
+- **Current page:** a current link has `aria-current="page"`. A bar shows it,
+  since the fill alone is as faint as a hovered item's, and Windows High
   Contrast shows it in the system highlight color. The content scrolls it into
   view when it mounts, unless the user has already scrolled, pressed or typed
   in the sidebar, and is a tab stop while it overflows.
