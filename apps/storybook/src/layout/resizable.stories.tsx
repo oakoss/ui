@@ -156,7 +156,7 @@ export const PointerDrag = meta.story({
 });
 
 // A panel whose content overflows scrolls, and is a tab stop only then,
-// named by the panel's label.
+// named by the panel's label, that draws its outline inside its edges.
 export const OverflowingPanel = meta.story({
   args: { isTall: true },
   play: async () => {
@@ -170,6 +170,14 @@ export const OverflowingPanel = meta.story({
     await expect(tall?.scrollHeight).toBeGreaterThan(tall?.clientHeight ?? 0);
     await expect(screen.getByRole('region', { name: 'Content' })).toBe(tall);
     await expect(document.querySelector('[data-panel][aria-label]')).toBeNull();
+    await userEvent.tab();
+    await expect(handle()).toHaveFocus();
+    await userEvent.tab();
+    await expect(tall).toHaveFocus();
+    if (!tall) return;
+    const { outlineOffset, outlineStyle } = getComputedStyle(tall);
+    await expect(outlineStyle).toBe('solid');
+    await expect(outlineOffset).toBe('-3px');
   },
 });
 

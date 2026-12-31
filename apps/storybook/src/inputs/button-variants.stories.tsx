@@ -49,6 +49,10 @@ const meta = preview.meta({
 
 const stateNames = ['hovered', 'pressed'] as const;
 
+function hasNoLayer(...styles: readonly { layer: number }[]) {
+  return styles.every(({ layer }) => layer === 0);
+}
+
 // The settled style in exactly these React Aria states, which the hover: and
 // pressed: variants match. Simulated pointer events don't reliably reach that
 // state on CI, and the real pointer may have set one already, so every state
@@ -123,9 +127,10 @@ export const HoverAndPress = meta.story({
       const isRight =
         variant === 'solid'
           ? hover.background !== rest.background &&
-            press.background === hover.background
+            press.background === hover.background &&
+            hasNoLayer(rest, hover, press)
           : variant === 'link'
-            ? hover.decoration === 'underline'
+            ? hover.decoration === 'underline' && hasNoLayer(rest, hover, press)
             : rest.layer === 0 &&
               hover.layer === 8 &&
               press.layer === 12 &&
@@ -147,8 +152,10 @@ export const PressWithoutHover = meta.story({
       const { variant } = button.dataset;
       const isRight =
         variant === 'solid'
-          ? press.background !== rest.background
-          : variant === 'link' || press.layer === 12;
+          ? press.background !== rest.background && hasNoLayer(press)
+          : variant === 'link'
+            ? hasNoLayer(press)
+            : press.layer === 12;
       if (!isRight) unchanged.push(button.textContent);
     }
     await expect(unchanged).toEqual([]);
