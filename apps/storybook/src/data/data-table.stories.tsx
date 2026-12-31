@@ -233,7 +233,8 @@ export const HideColumns = meta.story({
     await userEvent.click(
       within(menu).getByRole('menuitemcheckbox', { name: 'Created' }),
     );
-    await expect(menu).toBeVisible();
+    // It fades in, which a busy machine can still be doing.
+    await waitFor(() => expect(menu).toBeVisible());
     await expect(columnHeaders(canvas)).not.toContain('Email');
     await expect(columnHeaders(canvas)).not.toContain('Created');
     await expect(

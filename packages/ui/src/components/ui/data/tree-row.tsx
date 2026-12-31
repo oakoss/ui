@@ -114,7 +114,7 @@ export function RowChevron() {
     <AriaButton
       className={cn(
         focusRing,
-        'relative z-10 flex h-8 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground group-current/tree-item:text-inherit pointer-coarse:h-9 pointer-coarse:w-8',
+        'relative z-10 flex h-8 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground group-current/tree-item:text-inherit group-selected/tree-item:text-inherit pointer-coarse:h-9 pointer-coarse:w-8',
       )}
       data-slot="tree-row-chevron"
       slot="chevron"
@@ -173,7 +173,7 @@ export function RowText({
         {children}
         {ids.description === undefined ? null : (
           <span
-            className="text-xs font-normal text-muted-foreground group-current/tree-item:text-inherit"
+            className="text-xs font-normal text-muted-foreground group-current/tree-item:text-inherit group-selected/tree-item:text-inherit"
             data-slot="tree-row-description"
             id={ids.description}
           >
@@ -183,7 +183,7 @@ export function RowText({
       </span>
       {ids.count === undefined ? null : (
         <span
-          className="flex h-8 shrink-0 items-center px-1 text-xs font-normal text-muted-foreground tabular-nums group-current/tree-item:text-inherit pointer-coarse:h-9"
+          className="flex h-8 shrink-0 items-center px-1 text-xs font-normal text-muted-foreground tabular-nums group-current/tree-item:text-inherit group-selected/tree-item:text-inherit pointer-coarse:h-9"
           data-slot="tree-row-count"
           id={ids.count}
         >
