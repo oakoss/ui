@@ -98,7 +98,7 @@ export function Row({
           className={cn(
             'absolute rounded-full',
             marker === 'ancestor'
-              ? 'start-1 top-1/2 size-1 -translate-y-1/2 bg-muted-foreground forced-colors:bg-[CanvasText]'
+              ? 'start-1 top-4 size-1 -translate-y-1/2 bg-muted-foreground forced-colors:bg-[CanvasText] pointer-coarse:top-4.5'
               : 'inset-y-1.5 start-1 w-0.5 bg-primary-text forced-colors:data-[marker=current]:bg-[HighlightText] forced-colors:data-[marker=selected]:bg-[Highlight]',
           )}
           data-marker={marker}
