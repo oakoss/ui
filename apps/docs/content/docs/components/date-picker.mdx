@@ -41,11 +41,23 @@ Values are the same Internationalized Date objects as Date Field's.
 A `CalendarDateTime` or `ZonedDateTime` value with a `granularity` of
 `hour`, `minute` or `second` adds a time field under the calendar, named by
 `timeLabel` (default "Time"). It takes the picker's `hourCycle` and
-`hideTimeZone`.
+`hideTimeZone`. Picking a day saves it with midnight, or
+the `placeholderValue`'s time, and the calendar stays open to change the time;
+`shouldCloseOnSelect` closes it instead.
 
 <ComponentPreview name="date-picker-time">
   <DatePickerTime />
 </ComponentPreview>
+
+### On a phone
+
+On a touch screen under 640 pixels wide, or too short for a popover above or
+below a field in the middle (992 pixels), the calendar opens in a
+[Drawer](/docs/components/drawer) titled with the picker's label. It shows
+one month whatever `visibleMonths` says, and a picker with a time gets a Done
+button. Turning or unfolding the phone moves the calendar the next time it
+opens. In a layout of your own, `DatePickerContent` does the same, and its
+`title` is the drawer's title.
 
 ### Month and year dropdowns
 
@@ -93,7 +105,8 @@ React Aria handles:
   dialog with `aria-controls`.
 - **Calendar:** a dialog named after the field, focused on the current value
   or today, with the [Calendar](/docs/components/calendar#accessibility)'s
-  keys. Picking a day closes it and returns focus to the trigger.
+  keys. Picking a day closes it, unless there's a time to set, and closing
+  returns focus to the trigger.
 - **Keyboard:** <kbd>Alt</kbd>+<kbd>↓</kbd> in a segment opens the calendar,
   and <kbd>Escape</kbd> closes it.
 - **Required:** `isRequired` with no complete date shows "Enter a date."
@@ -141,7 +154,10 @@ and `end` decorations and the trigger last. It takes `size` like the field.
 ### DatePickerContent
 
 The popover around the calendar: our [Popover](/docs/components/popover),
-placed `bottom start` and as wide as its content.
+placed `bottom start` and as wide as its content, or a
+[Drawer](/docs/components/drawer) [on a phone](#on-a-phone). `title` heads the
+drawer; `className` and the placement props reach only the popover. The picker
+holds whether it's open.
 
 ### DatePickerTrigger
 

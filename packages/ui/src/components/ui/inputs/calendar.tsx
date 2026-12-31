@@ -78,6 +78,9 @@ type VisibleMonths = { visibleMonths?: number };
 
 const rootClass = 'flex w-fit flex-col gap-3';
 
+// The most months a calendar shows, for a place with room for fewer.
+export const MaxMonthsContext = createContext(Infinity);
+
 // The button slots around a calendar, which its own ButtonContext hides.
 const OuterSlotsContext = createContext<ReturnType<typeof slotsOf>>(undefined);
 
@@ -95,7 +98,7 @@ export function Calendar<
     <OuterSlotsContext value={slotsOf(use(ButtonContext))}>
       <AriaCalendar<T, M>
         weeksInMonth={6}
-        {...rootProps(props)}
+        {...rootProps(props, use(MaxMonthsContext))}
         className={cx(rootClass, className)}
       />
     </OuterSlotsContext>
@@ -142,7 +145,7 @@ export function RangeCalendar<T extends DateValue>({
     <OuterSlotsContext value={slotsOf(use(ButtonContext))}>
       <AriaRangeCalendar<T>
         weeksInMonth={6}
-        {...rootProps(props)}
+        {...rootProps(props, use(MaxMonthsContext))}
         className={cx(rootClass, className)}
       />
     </OuterSlotsContext>
@@ -248,19 +251,22 @@ function OwnButtons({ children }: { children: ReactNode }) {
 }
 
 // The props both calendars give React Aria's root.
-function rootProps<P extends Shortcut<LayoutProps> & VisibleMonths>({
-  cellDetail,
-  children,
-  errorMessage,
-  footer,
-  heading,
-  isLoading,
-  loadingLabel,
-  renderCell,
-  visibleMonths,
-  ...rest
-}: P) {
-  const months = wholeMonths(visibleMonths);
+function rootProps<P extends Shortcut<LayoutProps> & VisibleMonths>(
+  {
+    cellDetail,
+    children,
+    errorMessage,
+    footer,
+    heading,
+    isLoading,
+    loadingLabel,
+    renderCell,
+    visibleMonths,
+    ...rest
+  }: P,
+  maxMonths: number,
+) {
+  const months = Math.min(wholeMonths(visibleMonths), maxMonths);
   const layout = { errorMessage, footer, heading, isLoading, loadingLabel };
   return {
     ...rest,

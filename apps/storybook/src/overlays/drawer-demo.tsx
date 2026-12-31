@@ -89,8 +89,8 @@ export async function expectShown(dialog: HTMLElement, height: number) {
 
 // Opening and closing are smooth scrolls, which `finished()` can't jump to
 // their end. Input sent during one can strand the drawer off screen.
-export async function openedDrawer() {
-  const dialog = await screen.findByRole('dialog', { name: 'Filters' });
+export async function openedDrawer(name: RegExp | string = 'Filters') {
+  const dialog = await screen.findByRole('dialog', { name });
   const overlay = drawerPart('overlay');
   await waitFor(
     async () => {

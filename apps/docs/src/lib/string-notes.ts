@@ -115,7 +115,10 @@ export const stringNotes: Notes = {
     previousLabel: reader('The previous page button.'),
   },
   dateField: { pasteError: reader('Announced when a paste can’t be used.') },
-  datePicker: { timeLabel: screen('The label of the time field.') },
+  datePicker: {
+    doneLabel: screen('Closes a drawer with a time field, on a phone.'),
+    timeLabel: screen('The label of the time field.'),
+  },
   dateRangePicker: {
     endTimeLabel: screen('The label of the end time field.'),
     startTimeLabel: screen('The label of the start time field.'),

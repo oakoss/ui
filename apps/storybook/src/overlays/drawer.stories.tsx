@@ -15,7 +15,7 @@ import {
   openedDrawer,
   scrollerOf,
 } from './drawer-demo';
-import { slowTimeout } from './overlay-test';
+import { slowTimeout, wait } from './overlay-test';
 
 const meta = preview
   .type<{ args: DrawerDemoProps }>()
@@ -105,6 +105,33 @@ export const SwipeCloses = meta.story({
     scroller.scrollTop = 0;
     await drawerClosed();
     await expect(args.onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+  },
+});
+
+// A screen that grows by more than the drawer's height, as a phone turned
+// upright does, leaves it open.
+export const Grows = meta.story({
+  args: { rows: 0 },
+  play: async () => {
+    const { dialog } = await openedDrawer();
+    const { height } = dialog.getBoundingClientRect();
+    const typed = screen.getByLabelText('Keyword');
+    // The second and last come back before the drawer has measured it.
+    for (const [field, ms] of [
+      [null, 400],
+      [null, 100],
+      [typed, 400],
+      [typed, 100],
+    ] as const) {
+      if (field) await userEvent.click(field);
+      await atViewportSize(innerWidth, 400, () => wait(ms));
+      await wait(400);
+      await expect(dialog).toBeVisible();
+      await expect(dialog.getBoundingClientRect().height).toBe(height);
+      await expect(Math.round(dialog.getBoundingClientRect().bottom)).toBe(
+        innerHeight,
+      );
+    }
   },
 });
 
@@ -215,23 +242,8 @@ export const ShortScreen = meta.story({
       done.scrollIntoView({ block: 'nearest' });
       await expectOnScreen(done);
     });
-  },
-});
-
-// React Aria sets the variable to the on-screen keyboard's height.
-export const KeyboardOpen = meta.story({
-  args: { rows: 60 },
-  globals: phoneViewport,
-  play: async () => {
-    const { overlay } = await openedDrawer();
-    overlay.style.setProperty('--sheet-scroll-padding-y', '300px');
-    const done = screen.getByRole('button', { name: 'Done' });
-    await waitFor(async () => {
-      await expect(done.getBoundingClientRect().bottom).toBeLessThanOrEqual(
-        innerHeight - 300,
-      );
-    });
-    await expectOnScreen(screen.getByLabelText('Keyword'));
+    // The drawer keeps some room below it for a moment after the screen grows.
+    await wait(400);
   },
 });
 

@@ -47,7 +47,8 @@ A `CalendarDateTime` or `ZonedDateTime` range with a `granularity` of
 `hour`, `minute` or `second` adds start and end time fields under the
 calendar, named by `startTimeLabel` and `endTimeLabel` (default "Start
 time" and "End time"). They take the picker's `hourCycle` and
-`hideTimeZone`.
+`hideTimeZone`. Picking both days saves them with midnight, or
+the `placeholderValue`'s time, and the calendar stays open to change the times.
 
 <ComponentPreview name="date-range-picker-time">
   <DateRangePickerTime />
@@ -58,7 +59,9 @@ time" and "End time"). They take the picker's `hourCycle` and
 `calendarProps` reaches the calendar as on
 [Date Picker](/docs/components/date-picker#month-and-year-dropdowns).
 `visibleMonths: 2` shows a longer range at once; the popover grows to fit,
-and the months stack where the screen is too narrow.
+and the months stack where the screen is too narrow. [On a
+phone](/docs/components/date-picker#on-a-phone) the calendar opens in a drawer
+with one month.
 
 <ComponentPreview name="date-range-picker-months">
   <DateRangePickerMonths />
@@ -75,7 +78,8 @@ React Aria handles:
   start's last segment moves into the end.
 - **Trigger and calendar:** as on
   [Date Picker](/docs/components/date-picker#accessibility). Picking the
-  second day closes the popover and returns focus to the trigger.
+  second day closes the calendar, unless there are times to set, and closing
+  returns focus to the trigger.
 - **Keyboard:** <kbd>Alt</kbd>+<kbd>↓</kbd> in a segment opens the calendar,
   and <kbd>Escape</kbd> closes it.
 - **Required:** `isRequired` with either end missing shows "Enter a date

@@ -3015,6 +3015,19 @@
       ]
     },
     {
+      "name": "media-query",
+      "type": "registry:item",
+      "title": "Media Query",
+      "description": "useMediaQuery: whether a media query matches, for what mounts only on a phone, as in Sidebar and Date Picker; false on the server, and hydrates without a mismatch.",
+      "files": [
+        {
+          "path": "src/hooks/use-media-query.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-media-query.ts"
+        }
+      ]
+    },
+    {
       "name": "overlay-open",
       "type": "registry:item",
       "title": "Overlay Open",
@@ -4608,7 +4621,7 @@
       "name": "date-picker",
       "type": "registry:ui",
       "title": "Date Picker",
-      "description": "A segmented date input with a calendar in a popover, and a time field there when the value includes a time; with a label, description and error, and slots for the calendar's heading and footer.",
+      "description": "A segmented date input with a calendar in a popover, or a drawer on a phone, and a time field there when the value includes a time; with a label, description and error, and slots for the calendar's heading and footer.",
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
@@ -4622,7 +4635,9 @@
         "oakoss/ui/input-group",
         "oakoss/ui/popover",
         "oakoss/ui/time-field",
-        "oakoss/ui/strings-provider"
+        "oakoss/ui/strings-provider",
+        "oakoss/ui/drawer",
+        "oakoss/ui/media-query"
       ],
       "dependencies": ["@internationalized/date", "react-aria-components"],
       "files": [
@@ -4637,7 +4652,7 @@
       "name": "date-range-picker",
       "type": "registry:ui",
       "title": "Date Range Picker",
-      "description": "Start and end date inputs with a range calendar in a popover, and start and end time fields there when the value includes a time; with a label, description and error, and slots for the calendar's heading and footer.",
+      "description": "Start and end date inputs with a range calendar in a popover, or a drawer on a phone, and start and end time fields there when the value includes a time; with a label, description and error, and slots for the calendar's heading and footer.",
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
@@ -4682,7 +4697,8 @@
         "oakoss/ui/sheet",
         "oakoss/ui/skeleton",
         "oakoss/ui/tooltip",
-        "oakoss/ui/strings-provider"
+        "oakoss/ui/strings-provider",
+        "oakoss/ui/media-query"
       ],
       "dependencies": ["react-aria-components", "tailwind-variants"],
       "files": [
