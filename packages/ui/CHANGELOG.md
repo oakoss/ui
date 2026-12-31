@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.19.0 (2026-12-31)
+
+### Added
+
+`DateField` and the date pickers copy and paste. A paste reads a date in any usual form, such as `3/14/2026` or `March 14, 2026`, in the field's own order, or a number alone into the focused segment. A copy from the keyboard takes the whole date. `TimeField` copies its time and takes a number for one segment.
+
+`DatePicker` and `DateRangePicker` open their calendar in a `Drawer` on phones and most tablets held sideways, titled with the field's label, with one month and days that fill the width. A picker with a time now stays open after a day is picked, on every screen, so the time can be changed too; the day is saved at once, as before, and `shouldCloseOnSelect` closes the picker instead. `DatePickerContent` takes a `title` for the drawer and no longer takes `isOpen`, `defaultOpen` or `onOpenChange`, which belong on the picker, and `useMediaQuery` is its own `media-query` item. `Drawer` keeps a text field above an iPhone's keyboard whether or not Safari scrolls the page for it, and no longer stays open when it closes as the keyboard goes.
+
+### Fixed
+
+`Sidebar` and `Resizable` no longer make React log "The result of getSnapshot should be cached" in development when saving their state lands during a render.
+
 ## 0.18.0 (2026-12-30)
 
 ### Added
