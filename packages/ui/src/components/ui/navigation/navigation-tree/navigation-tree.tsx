@@ -8,6 +8,8 @@ import {
   NavigationTreeItemContent as AriaNavigationTreeItemContent,
   type NavigationTreeItemProps as AriaNavigationTreeItemProps,
   type NavigationTreeProps as AriaNavigationTreeProps,
+  type TreeItemProps as AriaTreeItemProps,
+  type Key,
   useLocale,
 } from 'react-aria-components';
 
@@ -36,7 +38,10 @@ import {
 } from './navigation-tree-status';
 import {
   didEnterItem,
+  RouteContext,
   type TreeState,
+  useRoutePath,
+  useRowRoute,
   useTreeFocus,
 } from './use-navigation-tree';
 
@@ -61,8 +66,16 @@ export type NavigationTreeItemProps<T extends object = object> = {
 } & LinkProps &
   Omit<
     AriaNavigationTreeItemProps<T>,
-    'children' | 'focusMode' | 'textValue' | keyof ItemLinkProps
+    | 'children'
+    | 'className'
+    | 'focusMode'
+    | 'style'
+    | 'textValue'
+    | keyof ItemLinkProps
   > &
+  // Without the current page, which React Aria isn't told; style it with
+  // `current:` instead.
+  Pick<AriaTreeItemProps, 'className' | 'style'> &
   TextProps;
 
 export type NavigationTreeProps<T extends object> = {
@@ -120,11 +133,7 @@ export function NavigationTree<T extends object>({
       <AriaNavigationTree<T>
         data-slot="navigation-tree"
         {...props}
-        {...defined({
-          'aria-label': label,
-          'aria-labelledby': labelledBy,
-          selectedRoute,
-        })}
+        {...defined({ 'aria-label': label, 'aria-labelledby': labelledBy })}
         className={cx(treeStyles, className)}
         render={(domProps, { state }) => (
           <TreeElement {...domProps} route={selectedRoute} state={state} />
@@ -161,13 +170,15 @@ export function NavigationTreeItem<T extends object>({
       {...props}
       {...defined({ href, rel, routerOptions, target })}
       className={cx(itemStyles, className)}
+      render={(domProps, { id }) => (
+        <RowElement {...domProps} href={href} rowKey={id} />
+      )}
       textValue={itemTextValue(textValue, label) ?? ''}
     >
       <AriaNavigationTreeItemContent>
         {(item) => (
           <ItemRow
-            {...{ count, description, end, item, label, media }}
-            link={href === undefined ? null : defined({ render })}
+            {...{ count, description, end, href, item, label, media, render }}
           />
         )}
       </AriaNavigationTreeItemContent>
@@ -186,20 +197,27 @@ export function NavigationTreeItem<T extends object>({
 
 function ItemRow({
   end,
+  href,
   item,
-  link,
   media,
+  render,
   ...text
 }: {
   end: ReactNode;
+  href: string | undefined;
   item: AriaItemState;
-  link: null | Pick<ItemLinkProps, 'render'>;
   media: ReactNode;
+  render: ItemLinkProps['render'] | undefined;
 } & RowText) {
-  const isClosedAncestor = item.isCurrentAncestor && !item.isExpanded;
+  const { isCurrent, isCurrentAncestor } = useRowRoute(item.id, href);
+  const isClosedAncestor = isCurrentAncestor && !item.isExpanded;
   const marker = isClosedAncestor ? 'ancestor' : undefined;
+  const link = {
+    ...defined({ render }),
+    ...(isCurrent && { 'aria-current': 'page' as const }),
+  };
   return (
-    <Row level={item.level} marker={item.isCurrent ? 'current' : marker}>
+    <Row level={item.level} marker={isCurrent ? 'current' : marker}>
       {item.hasChildItems ? <RowChevron /> : <RowIndent />}
       {isEmptyNode(media) ? null : (
         <span
@@ -210,7 +228,10 @@ function ItemRow({
           {media}
         </span>
       )}
-      <RowLabel {...text} link={item.isDisabled ? null : link} />
+      <RowLabel
+        {...text}
+        link={href === undefined || item.isDisabled ? null : link}
+      />
       {isEmptyNode(end) ? null : (
         <span
           className="relative z-10 flex h-8 shrink-0 items-center gap-1 *:after:min-h-8 *:after:min-w-0 pointer-coarse:h-9 pointer-coarse:*:after:min-h-9"
@@ -220,6 +241,24 @@ function ItemRow({
         </span>
       )}
     </Row>
+  );
+}
+
+function RowElement({
+  href,
+  rowKey,
+  ...props
+}: {
+  href: string | undefined;
+  rowKey: Key | undefined;
+} & ComponentProps<'div'>) {
+  const { isCurrent, isCurrentAncestor } = useRowRoute(rowKey, href);
+  return (
+    <div
+      {...props}
+      data-current={isCurrent || undefined}
+      data-current-ancestor={isCurrentAncestor || undefined}
+    />
   );
 }
 
@@ -237,15 +276,17 @@ function TreeElement({
   const { direction } = useLocale();
   const focusProps = useTreeFocus(state, route, treeRef);
   return (
-    <div
-      {...props}
-      {...focusProps}
-      onKeyDownCapture={(event) => {
-        const inward = direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
-        if (event.key === inward && didEnterItem(state, event)) return;
-        onKeyDownCapture?.(event);
-      }}
-      ref={treeRef}
-    />
+    <RouteContext value={useRoutePath(state, route)}>
+      <div
+        {...props}
+        {...focusProps}
+        onKeyDownCapture={(event) => {
+          const inward = direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
+          if (event.key === inward && didEnterItem(state, event)) return;
+          onKeyDownCapture?.(event);
+        }}
+        ref={treeRef}
+      />
+    </RouteContext>
   );
 }

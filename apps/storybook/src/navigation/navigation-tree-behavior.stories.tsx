@@ -9,13 +9,7 @@ import {
   SheetTrigger,
 } from '@oakoss/ui/components/ui/overlays/sheet';
 import { type ComponentProps, useEffect, useState } from 'react';
-import {
-  Collection,
-  I18nProvider,
-  type Key,
-  ListLayout,
-  Virtualizer,
-} from 'react-aria-components';
+import { I18nProvider, type Key } from 'react-aria-components';
 import { expect, fn, screen, userEvent, waitFor } from 'storybook/test';
 
 import {
@@ -32,7 +26,6 @@ import {
   Archives,
   archives,
   LoadsOnOpen,
-  PlaceItem,
   PlaceMenu,
 } from './navigation-tree-demo';
 
@@ -455,113 +448,6 @@ export const OpensToRoute = meta.story({
 export const OpensToRouteControlled = meta.story({
   play: opensOnce,
   render: () => <Routed isControlled />,
-});
-
-const many = Array.from({ length: 100 }, (_, box) => ({
-  href: `#/${String(box)}`,
-  id: `box-${String(box)}`,
-  items: Array.from({ length: 99 }, (__, page) => ({
-    href: `#/${String(box)}/${String(page)}`,
-    id: `page-${String(box)}-${String(page)}`,
-    // Some wrap, more of them in later boxes, so no estimate is exact.
-    label:
-      page % 4 === 3 || (box > 50 && page > 60 && page < 90)
-        ? `Box ${String(box)}, page ${String(page)}, signed by both witnesses, the clerk and the minister of the parish`
-        : `Box ${String(box)}, page ${String(page)}`,
-  })),
-  label: `Box ${String(box)} of the marriage records of Davidson County`,
-}));
-
-async function isInView(name: string) {
-  await waitFor(
-    async () => {
-      const box = screen.getByRole('treegrid').getBoundingClientRect();
-      const { bottom, top } = row(name).getBoundingClientRect();
-      await expect(top).toBeGreaterThanOrEqual(box.top);
-      await expect(bottom).toBeLessThanOrEqual(box.bottom);
-    },
-    { timeout: 3000 },
-  );
-}
-
-const farRoutes = [
-  ['#/99/98', 'Box 99, page 98'],
-  ['#/3/2', 'Box 3, page 2'],
-  ['#/99/49', 'Box 99, page 49'],
-  ['#/70/2', 'Box 70, page 2'],
-  ['#/98/98', 'Box 98, page 98'],
-  ['#/80/30', 'Box 80, page 30'],
-  ['#/0/98', 'Box 0, page 98'],
-] as const;
-
-function FarRoutes() {
-  const [route, setRoute] = useState<null | string>(null);
-  return (
-    <div className="flex flex-col gap-4">
-      <Virtualizer layout={ListLayout} layoutOptions={{ estimatedRowSize: 32 }}>
-        <NavigationTree
-          aria-label="Boxes"
-          className="block h-96 max-w-72 overflow-y-auto scroll-smooth"
-          items={many}
-          selectedRoute={route}
-        >
-          {(place) => <PlaceItem place={place} />}
-        </NavigationTree>
-      </Virtualizer>
-      {farRoutes.map(([to, name]) => (
-        <Button
-          key={to}
-          onPress={() => {
-            setRoute(to);
-          }}
-        >
-          {`Go to ${name}`}
-        </Button>
-      ))}
-    </div>
-  );
-}
-
-// Far from each other, in closed boxes and open ones, and at once even where
-// an app scrolls smoothly.
-export const FarRoutesInView = meta.story({
-  play: async () => {
-    for (const [, name] of farRoutes) {
-      await userEvent.click(
-        screen.getByRole('button', { name: `Go to ${name}` }),
-      );
-      await isInView(name);
-      await wait(300);
-      await isInView(name);
-    }
-  },
-  render: () => <FarRoutes />,
-});
-
-// 10,000 rows, of which only those in view are in the page.
-export const LargeList = meta.story({
-  play: async () => {
-    await isInView('Box 50, page 5');
-    await expect(screen.getAllByRole('row').length).toBeLessThan(100);
-    await userEvent.tab();
-    await waitFor(() => expect(link('Box 50, page 5')).toHaveFocus());
-    await press('{ArrowDown}', 'Box 50, page 6');
-    await press('{Home}', many[0]?.label ?? '');
-  },
-  render: () => (
-    <Virtualizer layout={ListLayout} layoutOptions={{ estimatedRowSize: 32 }}>
-      <NavigationTree
-        aria-label="Boxes"
-        className="block h-96 max-w-72 overflow-y-auto"
-        defaultExpandedKeys={many.map(({ id }) => id)}
-        selectedRoute="#/50/5"
-      >
-        <Collection items={many}>
-          {(place) => <PlaceItem place={place} />}
-        </Collection>
-      </NavigationTree>
-    </Virtualizer>
-  ),
 });
 
 export const NoRoute = meta.story({

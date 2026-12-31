@@ -9,6 +9,11 @@ import { isEmptyNode } from '#/lib/empty-node';
 
 import { sendOnKeys } from './use-navigation-tree';
 
+export type RowLink = { 'aria-current'?: 'page' } & Pick<
+  ItemLinkProps,
+  'render'
+>;
+
 export type RowText = {
   count?: ReactNode;
   description?: ReactNode;
@@ -91,7 +96,7 @@ export function RowLabel({
   description,
   label,
   link,
-}: { link: null | Pick<ItemLinkProps, 'render'> } & RowText) {
+}: { link: null | RowLink } & RowText) {
   const id = useId();
   const countId = isEmptyNode(count) ? undefined : `${id}-count`;
   const descriptionId = isEmptyNode(description)

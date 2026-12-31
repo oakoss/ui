@@ -169,8 +169,8 @@ sidebar covers the page, so close it when the route changes, as this does with
 
 React Aria provides the
 [`treegrid`](https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/) role, each
-row's level and position, `aria-expanded`, `aria-current="page"`, the arrow
-keys, and the arrow button's name in the user's language.
+row's level and position, `aria-expanded`, the arrow keys, and the arrow
+button's name in the user's language.
 
 This component adds:
 
@@ -189,8 +189,9 @@ This component adds:
   load or is empty. The message comes before any items the folder already has.
 - **Disabled items:** the label is plain text, not a link, and the keys pass over
   the row.
-- **Current page:** it has a bar and heavier text as well as a fill, and Windows
-  High Contrast shows it in the system highlight color.
+- **Current page:** its link has `aria-current="page"`. The row has a bar and
+  heavier text as well as a fill, and Windows High Contrast shows it in the
+  system highlight color.
 
 The tree needs an `aria-label` or `aria-labelledby`. When it's the page's main
 navigation, put it in a `<nav>` with a name, or in a Sidebar.

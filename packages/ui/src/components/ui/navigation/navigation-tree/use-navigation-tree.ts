@@ -1,17 +1,25 @@
 import type { Key, NavigationTreeRenderProps } from 'react-aria-components';
 
 import {
+  createContext,
   type FocusEvent,
   type KeyboardEvent as ReactKeyboardEvent,
   type RefObject,
+  use,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
 } from 'react';
 
 export type TreeState = NavigationTreeRenderProps['state'];
 
 type Collection = TreeState['collection'];
+
+type RoutePath = {
+  parents: ReadonlySet<Key>;
+  route: null | string | undefined;
+};
 
 type Visit = {
   // Asked for its parents to open, which an app can refuse.
@@ -29,6 +37,13 @@ const rowKeys = new Set([
   'Enter',
   'Tab',
 ]);
+
+// React Aria's own `selectedRoute` renders every item again when it changes,
+// drawn or not, which a long list feels. Only the drawn rows read this.
+export const RouteContext = createContext<RoutePath>({
+  parents: new Set(),
+  route: undefined,
+});
 
 // Moves from an open item to the first one inside it, as the WAI-ARIA tree
 // pattern does and React Aria doesn't.
@@ -71,6 +86,25 @@ export function sendOnKeys(event: ReactKeyboardEvent<HTMLElement>) {
   if (!tree.dispatchEvent(copy)) event.preventDefault();
 }
 
+export function useRoutePath(
+  { collection }: TreeState,
+  route: null | string | undefined,
+): RoutePath {
+  return useMemo(() => {
+    const key = routeKey(collection, route);
+    const parents = key === undefined ? [] : parentKeys(collection, key);
+    return { parents: new Set(parents), route };
+  }, [collection, route]);
+}
+
+export function useRowRoute(id: Key | undefined, href: string | undefined) {
+  const { parents, route } = use(RouteContext);
+  return {
+    isCurrent: isLink(href) && href === route,
+    isCurrentAncestor: id !== undefined && parents.has(id),
+  };
+}
+
 // Focus in a row that's removed goes to the row now in its place, such as the
 // first one a retry loaded, else the one before it, else its parent. Focus in
 // a menu opened from the row counts as in it.
@@ -100,12 +134,11 @@ export function useTreeFocus(
     selectionManager.setFocused(isFocusLost(focusRef.current));
     selectionManager.setFocusedKey(next);
   }, [collection, focusedKey, selectionManager]);
-  // After React Aria's own effect, which moves focus to the route's row.
   useEffect(() => {
     if (visitRef.current.route !== route) {
       visitRef.current = { hasOpened: false, isShown: false, route };
     }
-    const shown = showRoute(state, visitRef.current, placeRef.current.key);
+    const shown = showRoute(state, visitRef.current);
     if (shown !== null) scrollToRow(treeRef.current, state, shown);
   }, [route, state, treeRef]);
   return {
@@ -163,6 +196,11 @@ function isInside({ currentTarget, target }: ReactKeyboardEvent<HTMLElement>) {
   return target instanceof Node && currentTarget.contains(target);
 }
 
+// An empty route or `href` is nobody's page.
+function isLink(href: null | string | undefined): href is string {
+  return href !== undefined && href !== null && href !== '';
+}
+
 function nearestKey(
   before: Collection,
   now: Collection,
@@ -194,6 +232,16 @@ function parentKeys(collection: Collection, key: Key): Key[] {
     parent = collection.getItem(parent)?.parentKey;
   }
   return parents;
+}
+
+function routeKey(
+  collection: Collection,
+  route: null | string | undefined,
+): Key | undefined {
+  if (!isLink(route)) return undefined;
+  return [...collection.getKeys()].find(
+    (each) => hrefOf(collection, each) === route,
+  );
 }
 
 // Only the tree scrolls, never the page. A long list draws rows only near what
@@ -242,24 +290,20 @@ function scrollToRow(
 // Opens the way to the current page and makes its row the one Tab reaches. A
 // parent the user closes later stays closed, and the row can load after the
 // route changes. Returns the row once it's there to scroll to.
-function showRoute(
-  state: TreeState,
-  visit: Visit,
-  place: Key | null,
-): Key | null {
+function showRoute(state: TreeState, visit: Visit): Key | null {
   const { collection, expandedKeys, selectionManager } = state;
-  const { route } = visit;
-  if (route === null || route === undefined || visit.isShown) return null;
-  const key = [...collection.getKeys()].find(
-    (each) => hrefOf(collection, each) === route,
-  );
+  if (visit.isShown) return null;
+  const key = routeKey(collection, visit.route);
   if (key === undefined) return null;
-  const isInUse = selectionManager.isFocused && place !== null;
-  if (isInUse) selectionManager.setFocusedKey(place);
+  const isInUse =
+    selectionManager.isFocused && selectionManager.focusedKey !== null;
   const parents = parentKeys(collection, key);
-  if (parents.some((each) => !expandedKeys.has(each))) {
+  const closed = parents.findLast((each) => !expandedKeys.has(each));
+  if (closed !== undefined) {
     if (visit.hasOpened) return null;
     visit.hasOpened = true;
+    // Where Tab goes if the app refuses.
+    if (!isInUse) selectionManager.setFocusedKey(closed);
     state.setExpandedKeys(new Set([...expandedKeys, ...parents]));
     return null;
   }
