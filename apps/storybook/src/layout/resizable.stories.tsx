@@ -4,10 +4,11 @@ import {
   ResizablePanelGroup,
   type ResizablePanelGroupProps,
 } from '@oakoss/ui/components/ui/layout/resizable';
-import { useState } from 'react';
+import { Activity, useState } from 'react';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
+import { wait } from '#/overlays/overlay-test';
 
 import preview from '../../.storybook/preview';
 
@@ -220,6 +221,46 @@ export const Persisted = meta.story({
     await waitFor(() => expect(size()).toBe(50));
   },
   render: (args) => <Remountable {...args} />,
+});
+
+function Hideable(props: DemoProps) {
+  const [isShown, setIsShown] = useState(true);
+  return (
+    <div>
+      <Activity mode={isShown ? 'visible' : 'hidden'}>
+        <Demo {...props} />
+      </Activity>
+      <button onClick={() => setIsShown((value) => !value)} type="button">
+        Toggle
+      </button>
+    </div>
+  );
+}
+
+// Hiding the group and showing it again keeps the size it had, not the one the
+// page opened with.
+export const HiddenAndShown = meta.story({
+  args: { persistKey: cookie },
+  beforeEach: async () => {
+    await cookieStore.set(
+      cookie,
+      encodeURIComponent(JSON.stringify({ content: 70, sidebar: 30 })),
+    );
+    return () => cookieStore.delete(cookie);
+  },
+  play: async () => {
+    const toggle = screen.getByRole('button', { name: 'Toggle' });
+    await waitFor(() => expect(size()).toBe(30));
+    handle().focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await waitFor(() => expect(size()).toBe(35));
+    await userEvent.click(toggle);
+    await userEvent.click(toggle);
+    await waitFor(() => expect(handle()).toBeVisible());
+    await wait(100);
+    await expect(size()).toBe(35);
+  },
+  render: (args) => <Hideable {...args} />,
 });
 
 // A layout saved for other panels gives way to the default.

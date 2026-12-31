@@ -1,14 +1,11 @@
 import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
 
-// A cookie's value, or null when key is undefined. It's read during render,
-// so a client's first render has it; a server renders null, and hydration
-// then switches to the cookie without a mismatch.
+// A cookie's value when first read, or null when key is undefined. It's read
+// during render, so a client's first render has it; a server renders null, and
+// hydration then switches to the cookie without a mismatch.
 export function useCookie(key: string | undefined) {
-  return useSyncExternalStore(
-    subscribeNever,
-    () => (key === undefined ? null : readCookie(key)),
-    () => null,
-  );
+  const read = useMemo(() => readOnce(key), [key]);
+  return useSyncExternalStore(subscribeNever, read, () => null);
 }
 
 // A boolean kept in a cookie, or only in memory when key is false. After a
@@ -61,6 +58,16 @@ function readCookie(key: string) {
   } catch {
     return null;
   }
+}
+
+// React reads twice in a render and warns when the two differ, as they would if
+// the owner's own write landed in between.
+function readOnce(key: string | undefined) {
+  let value: null | string | undefined;
+  return () => {
+    if (value === undefined) value = key === undefined ? null : readCookie(key);
+    return value;
+  };
 }
 
 // The cookie changes only through its owner, which re-renders itself.
