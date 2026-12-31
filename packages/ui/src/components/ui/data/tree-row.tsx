@@ -62,8 +62,10 @@ export const treeStyles = cn(
   'flex w-full min-w-0 flex-col [--tree-fill-foreground:var(--color-accent-foreground)] [--tree-fill:var(--color-accent)] in-data-[slot=sidebar]:[--tree-fill-foreground:var(--color-sidebar-accent-foreground)] in-data-[slot=sidebar]:[--tree-fill:var(--color-sidebar-accent)]',
 );
 
+// Focus is drawn inside the row, where a scrolling tree can't cut it off.
 export const rowStyles = cn(
   focusRing,
+  'focus-visible:-outline-offset-3',
   'relative flex w-full min-w-0 items-stretch rounded-md pe-1.5 text-start text-sm',
 );
 
@@ -92,7 +94,7 @@ export function Row({
       {marker === undefined ? null : (
         <span
           aria-hidden
-          className="absolute inset-y-1.5 start-0 w-0.5 rounded-full bg-muted-foreground data-[marker=current]:bg-primary-text data-[marker=selected]:bg-primary-text forced-colors:bg-[CanvasText] forced-colors:data-[marker=current]:bg-[HighlightText] forced-colors:data-[marker=selected]:bg-[Highlight]"
+          className="absolute inset-y-1.5 start-1 w-0.5 rounded-full bg-muted-foreground data-[marker=current]:bg-primary-text data-[marker=selected]:bg-primary-text forced-colors:bg-[CanvasText] forced-colors:data-[marker=current]:bg-[HighlightText] forced-colors:data-[marker=selected]:bg-[Highlight]"
           data-marker={marker}
           data-slot="tree-row-marker"
         />

@@ -3,9 +3,10 @@ import { StringsProvider } from '@oakoss/ui/components/strings-provider';
 import { Tree, TreeItem } from '@oakoss/ui/components/ui/data/tree/tree';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import { I18nProvider } from 'react-aria-components';
-import { expect, screen } from 'storybook/test';
+import { expect, screen, waitFor } from 'storybook/test';
 
 import { part } from '#/helpers/parts';
+import { hoverReal } from '#/helpers/pointer';
 import { phoneViewport } from '#/helpers/viewport';
 
 import preview from '../../.storybook/preview';
@@ -38,6 +39,19 @@ export const Default = meta.story({
     await expect(row('County records')).toHaveAccessibleDescription(
       'Shared with the county',
     );
+  },
+});
+
+// Its count stays readable there too, which the contrast checks look at.
+export const HoverSelected = meta.story({
+  args: { defaultExpandedKeys: expanded, defaultSelected: ['letters'] },
+  play: async () => {
+    const letters = row('Letters');
+    const fill = () => getComputedStyle(letters).backgroundColor;
+    const atRest = fill();
+    await hoverReal(letters);
+    await waitFor(() => expect(letters).toHaveAttribute('data-hovered'));
+    await expect(fill()).not.toBe(atRest);
   },
 });
 

@@ -79,6 +79,10 @@ export const LargeList = meta.story({
     );
     await userEvent.keyboard('{ArrowDown}');
     await waitFor(() => expect(row('Box 50, page 7')).toHaveFocus());
+    // Drawn inside the row, or the tree's edges would cut it off.
+    await expect(getComputedStyle(row('Box 50, page 7')).outlineOffset).toBe(
+      '-3px',
+    );
     await userEvent.keyboard(' ');
     await waitFor(() =>
       expect(row('Box 50, page 7')).toHaveAttribute('aria-selected', 'true'),

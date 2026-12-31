@@ -62,7 +62,7 @@ function CollectionTree({
   return (
     <Tree
       aria-label="Collections"
-      className="max-h-72 overflow-y-auto p-1"
+      className="max-h-72 overflow-y-auto"
       disallowEmptySelection
       onExpandedChange={(keys) => {
         if (!shared && loadingState === 'idle' && keys.has('shared')) load();

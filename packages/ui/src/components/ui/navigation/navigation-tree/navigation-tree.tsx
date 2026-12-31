@@ -87,7 +87,7 @@ type LinkProps =
 
 const linkItemStyles = cn(
   itemStyles,
-  'current:bg-(--tree-fill) current:font-medium current:text-(--tree-fill-foreground) forced-colors:current:bg-[Highlight] forced-colors:current:text-[HighlightText] forced-colors:current:forced-color-adjust-none forced-colors:current:focus-visible:outline-[Highlight]',
+  'current:bg-(--tree-fill) current:font-medium current:text-(--tree-fill-foreground) forced-colors:current:bg-[Highlight] forced-colors:current:text-[HighlightText] forced-colors:current:forced-color-adjust-none forced-colors:current:focus-visible:-outline-offset-5 forced-colors:current:focus-visible:outline-[HighlightText]',
 );
 
 // Nested links that open and close, with the keys, focus and loading that

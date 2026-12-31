@@ -160,7 +160,7 @@ const RowIdContext = createContext('');
 
 const treeItemStyles = cn(
   itemStyles,
-  'selected:bg-primary/10 selected:text-foreground dark:selected:bg-primary/20',
+  'selected:bg-primary/10 selected:text-foreground selected:hover:bg-primary/15 dark:selected:bg-primary/20 dark:selected:hover:bg-primary/25',
 );
 
 // Nested items to choose from, with the keys, focus and loading that React

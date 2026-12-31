@@ -162,7 +162,7 @@ export const RightToLeft = meta.story({
     const row = rowOf(canvas, 'Davidson County');
     const marker = part('tree-row-marker', row).getBoundingClientRect();
     await expect(marker.right).toBeCloseTo(
-      row.getBoundingClientRect().right,
+      row.getBoundingClientRect().right - 4,
       0,
     );
   },
