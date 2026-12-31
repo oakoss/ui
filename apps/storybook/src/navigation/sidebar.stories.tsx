@@ -361,6 +361,7 @@ export const Persisted = meta.story({
   },
   play: async () => {
     await userEvent.click(sidebarTrigger());
+    await expect(sidebarTrigger()).toHaveAttribute('aria-expanded', 'false');
     await waitFor(async () => {
       const stored = await cookieStore.get(cookie);
       await expect(stored?.value).toBe('false');
@@ -369,6 +370,28 @@ export const Persisted = meta.story({
     await expect(sidebarTrigger()).toHaveAttribute('aria-expanded', 'false');
   },
   render: (args) => <Remountable {...args} />,
+});
+
+// A write that lands while the sidebar renders doesn't make React warn that the
+// cookie changed under it; the preview fails a story that logs an error.
+export const CookieChangesInRender = meta.story({
+  args: { persistKey: cookie },
+  beforeEach: () => {
+    let isOpen = false;
+    Object.defineProperty(document, 'cookie', {
+      configurable: true,
+      get() {
+        isOpen = !isOpen;
+        return `${cookie}=${String(isOpen)}`;
+      },
+    });
+    return () => {
+      Reflect.deleteProperty(document, 'cookie');
+    };
+  },
+  play: async () => {
+    await expect(sidebarTrigger()).toHaveAttribute('aria-expanded', 'true');
+  },
 });
 
 // A controlled sidebar reports changes and stores nothing.

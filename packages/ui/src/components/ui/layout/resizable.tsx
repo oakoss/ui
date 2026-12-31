@@ -107,9 +107,12 @@ export function ResizablePanelGroup({
     null | ResizablePrimitive.GroupImperativeHandle,
     null | ResizablePrimitive.GroupImperativeHandle
   >(groupRef, () => ownGroupRef.current, []);
-  // A server renders the default; once hydrated, the stored layout applies.
+  const appliedRef = useRef<null | ResizablePrimitive.Layout>(null);
+  // A server renders the default; once hydrated, the stored layout applies, and
+  // only once: React runs this again when Activity shows the group again.
   useEffect(() => {
-    if (stored === null) return;
+    if (stored === null || stored === appliedRef.current) return;
+    appliedRef.current = stored;
     try {
       ownGroupRef.current?.setLayout(stored);
     } catch {
