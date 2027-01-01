@@ -284,6 +284,7 @@ const arbitraryValues: Record<string, string[]> = {
     ...selectionStates,
   ],
   'src/components/ui/navigation/sidebar/sidebar.tsx': [
+    '[--ring:var(--sidebar-ring)]',
     // Widths a consumer's style can override; the floating rail adds padding.
     '[--sidebar-width-icon:3rem]',
     '[--sidebar-width-mobile:18rem]',

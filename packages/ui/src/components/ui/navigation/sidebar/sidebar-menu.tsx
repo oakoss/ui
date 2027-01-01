@@ -82,7 +82,7 @@ const current =
 // A dot while the current page is inside the item but out of sight: in icon
 // mode, or in a closed Collapsible beside its button.
 const holdsCurrent =
-  'not-current:before:start-0.5 not-current:before:top-1/2 not-current:before:size-1 not-current:before:-translate-y-1/2 not-current:before:bg-muted-foreground forced-colors:not-current:before:bg-[CanvasText] not-current:has-[~[hidden]_[data-current]]:before:block group-data-[collapsible=icon]:not-current:group-has-[[data-slot=sidebar-menu-sub]_[data-current]]/menu-item:before:block';
+  'not-current:before:start-0.5 not-current:before:top-1/2 not-current:before:size-1 not-current:before:-translate-y-1/2 not-current:before:bg-current/70 forced-colors:not-current:before:bg-[CanvasText] not-current:has-[~[hidden]_[data-current]]:before:block group-data-[collapsible=icon]:not-current:group-has-[[data-slot=sidebar-menu-sub]_[data-current]]/menu-item:before:block';
 
 const buttonStyles = tv({
   base: [
@@ -332,7 +332,7 @@ const groupLabel =
 
 // A dot while the group is closed with the current page inside.
 const groupHoldsCurrent =
-  'relative before:absolute before:start-0.5 before:top-1/2 before:hidden before:size-1 before:-translate-y-1/2 before:rounded-full before:bg-muted-foreground forced-colors:before:bg-[CanvasText] aria-[expanded=false]:group-has-data-current/sidebar-group:before:block aria-[expanded=false]:group-has-data-current-ancestor/sidebar-group:before:block';
+  'relative before:absolute before:start-0.5 before:top-1/2 before:hidden before:size-1 before:-translate-y-1/2 before:rounded-full before:bg-current forced-colors:before:bg-[CanvasText] aria-[expanded=false]:group-has-data-current/sidebar-group:before:block aria-[expanded=false]:group-has-data-current-ancestor/sidebar-group:before:block';
 
 // In icon mode a collapsible group shows its items, and groups after the first
 // are divided by a line where their labels were.
