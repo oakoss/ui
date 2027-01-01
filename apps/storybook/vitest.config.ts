@@ -168,7 +168,7 @@ function storyProject(
   const { name, tag, theme } = project;
   return {
     define: {
-      'import.meta.env.VITE_CHECK_DARK': JSON.stringify(
+      'import.meta.env.VITE_CHECK_THEMES': JSON.stringify(
         String(name === 'light' && !isVisual),
       ),
       'import.meta.env.VITE_STORY_THEME': JSON.stringify(theme),

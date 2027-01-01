@@ -30,9 +30,9 @@ import { themes } from 'storybook/theming';
 import { keepScrollInFrame, withDocsFrame } from '#/components/docs-frame';
 import { addAxeRules } from '#/helpers/axe-rules';
 import { checkConsole, recordConsole, watchConsole } from '#/helpers/console';
-import { checkDarkContrast } from '#/helpers/dark-contrast';
 import { checkLabelInName } from '#/helpers/label-in-name';
 import { resetRealInput } from '#/helpers/pointer';
+import { checkThemeContrast } from '#/helpers/theme-contrast';
 import { withTooltipCooldown } from '#/helpers/tooltip-cooldown';
 import { viewports } from '#/helpers/viewport';
 import { captureStory, watchInput } from '#/helpers/visual';
@@ -220,7 +220,7 @@ export default definePreview({
     addAxeRules(context.parameters);
     await checkLabelInName();
     await captureStory(context);
-    await checkDarkContrast(context);
+    await checkThemeContrast(context);
     await checkConsole();
   },
   beforeAll: () => {
