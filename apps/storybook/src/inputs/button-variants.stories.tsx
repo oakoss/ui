@@ -82,7 +82,7 @@ function settled(element: HTMLElement) {
   return {
     background: style.backgroundColor,
     color: style.color,
-    decoration: style.textDecorationLine,
+    decoration: `${style.textDecorationLine} ${style.textDecorationThickness}`,
     // The layer's strength, the alpha of `linear-gradient(oklab(… / 0.08) …)`.
     layer: Math.round(
       Number(/\/ ([\d.]+)\)/u.exec(style.backgroundImage)?.[1] ?? 0) * 100,
@@ -130,7 +130,9 @@ export const HoverAndPress = meta.story({
             press.background === hover.background &&
             hasNoLayer(rest, hover, press)
           : variant === 'link'
-            ? hover.decoration === 'underline' && hasNoLayer(rest, hover, press)
+            ? rest.decoration === 'underline 1px' &&
+              hover.decoration === 'underline 2px' &&
+              hasNoLayer(rest, hover, press)
             : rest.layer === 0 &&
               hover.layer === 8 &&
               press.layer === 12 &&
@@ -154,7 +156,7 @@ export const PressWithoutHover = meta.story({
         variant === 'solid'
           ? press.background !== rest.background && hasNoLayer(press)
           : variant === 'link'
-            ? hasNoLayer(press)
+            ? press.decoration === 'underline 2px' && hasNoLayer(press)
             : press.layer === 12;
       if (!isRight) unchanged.push(button.textContent);
     }
