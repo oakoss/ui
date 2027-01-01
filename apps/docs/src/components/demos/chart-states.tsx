@@ -1,5 +1,3 @@
-import type { Key } from 'react-aria-components';
-
 import {
   type ChartConfig,
   ChartContainer,
@@ -42,8 +40,8 @@ export function ChartStates() {
         aria-label="State"
         disallowEmptySelection
         onSelectionChange={(keys) => {
-          const [key] = keys;
-          if (isShown(key)) setShown(key);
+          const next = states.find((state) => keys.has(state));
+          if (next) setShown(next);
         }}
         selectedKeys={[shown]}
         selectionMode="single"
@@ -69,10 +67,6 @@ export function ChartStates() {
       </ChartContainer>
     </div>
   );
-}
-
-function isShown(key: Key | undefined): key is Shown {
-  return states.some((state) => state === key);
 }
 
 function visitorsLine(rows: typeof months) {
