@@ -288,6 +288,29 @@ export const DraftText = meta.story({
   ),
 });
 
+// Its input isn't a disabled one then, but its text still stays out of the form.
+export const SendsNothing = meta.story({
+  play: async () => {
+    const input = screen.getByRole<HTMLInputElement>('combobox');
+    const sent = () => input.form && new FormData(input.form).has('tree');
+    input.focus();
+    await keyReal('z');
+    await expect(sent()).toBe(true);
+    flip();
+    await holdsFocus(input);
+    await expect(sent()).toBe(false);
+  },
+  render: () => (
+    <Between
+      control={(props) => (
+        <Combobox {...props} allowsCustomValue label="Tree" name="tree">
+          <ComboboxItem id="ash">Ash</ComboboxItem>
+        </Combobox>
+      )}
+    />
+  ),
+});
+
 // Custom text is an answer, so it stays.
 export const CustomText = meta.story({
   play: async () => {

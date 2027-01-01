@@ -443,15 +443,17 @@ function Frame<T extends object, M extends Mode = 'single'>({
     hasEveryWord(text, input, contains);
   const isMatch = defaultFilter ?? context?.defaultFilter ?? hasWords;
   const isCustom = props.allowsCustomValue ?? context?.allowsCustomValue;
+  const isDisabled = (props.isDisabled ?? context?.isDisabled) === true;
   const isLocked =
-    (props.isDisabled ?? context?.isDisabled) === true ||
-    (props.isReadOnly ?? context?.isReadOnly) === true;
+    isDisabled || (props.isReadOnly ?? context?.isReadOnly) === true;
   return (
     <ChosenContext value={chosen}>
       <AriaComboBox<T, M>
         {...props}
         // Or putting text back reopens the list.
         {...(isLocked && { menuTrigger: 'manual' })}
+        // Its keys go in hidden inputs that stay on, its text in its own input.
+        {...(isDisabled && { formValue: 'text' })}
         defaultFilter={(text, input) =>
           text === retryKey || isMatch(text, input)
         }

@@ -170,6 +170,8 @@ popover, and links it to its parts:
   `validationBehavior="aria"` it waits for a submit attempt that finds the
   field empty, clears once it's filled, and doesn't stop the submit. A custom
   layout does the same with `ComboboxRoot`, but not with React Aria's `ComboBox`.
+- **Disabled in a form:** its value isn't sent, as with a native control. Set
+  `isReadOnly` instead to keep it from changing and still send it.
 - **Disabled in use:** a field disabled or read-only while its list is open
   closes it, puts back the chosen option's text and keeps focus; see
   [Saving as someone picks](/docs/guides/choosing#saving-as-someone-picks).
