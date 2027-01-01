@@ -362,10 +362,6 @@ const componentVariables = defineConfig({
       ],
       rules: { 'jsx-a11y/no-redundant-roles': ['error', { ol: ['list'] }] },
     },
-    {
-      files: ['src/components/ui/inputs/file-field/file-item.tsx'],
-      rules: { 'jsx-a11y/no-redundant-roles': ['error', { ul: ['list'] }] },
-    },
     ...Object.entries(arbitraryValues).map(([file, allow]): OxlintOverride => ({
       files: [file],
       rules: { 'shadcn/no-arbitrary-values': ['error', { allow }] },

@@ -3,8 +3,18 @@ import { useLocale } from 'react-aria-components';
 
 import * as Icon from '#/components/icons';
 import { useStrings } from '#/components/strings-provider';
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  type ItemProps,
+  ItemTitle,
+} from '#/components/ui/data/item';
 import { Button } from '#/components/ui/inputs/button';
-import { cn, defined } from '#/lib/cx';
+import { defined } from '#/lib/cx';
 
 import { formatSize } from './file-field-core';
 
@@ -41,86 +51,84 @@ export type FileItemProps = {
   // The File itself, or what's known of one already uploaded, which has no
   // preview.
   file: { size: number } & Pick<File, 'name' | 'type'>;
+  // Disables the remove button; a row with an `href` still opens its file.
   isDisabled?: boolean | undefined;
   // There's no remove button without it.
   onRemove?: (() => void) | undefined;
   removeLabel?: string | undefined;
-} & ComponentProps<'li'>;
+} & ItemProps;
 
-// Children go under the size, such as a Progress.
+// Children go under the size, such as a Progress, and above a linked row's
+// link, so a control among them works.
 export function FileItem({
   children,
-  className,
   file,
   isDisabled,
   onRemove,
   removeLabel,
+  size = 'sm',
+  variant = 'outline',
   ...props
 }: FileItemProps) {
   const { locale } = useLocale();
   const strings = useFileFieldStrings();
   return (
-    <li
-      className={cn(
-        'flex min-w-0 items-center gap-3 rounded-control border border-border p-2 text-sm',
-        className,
-      )}
-      data-slot="file-item"
-      {...props}
-    >
+    <Item data-slot="file-item" {...props} size={size} variant={variant}>
       <Preview file={file} />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="font-medium wrap-anywhere">{file.name}</span>
-        <span className="text-muted-foreground">
-          {formatSize(file.size, locale)}
-        </span>
-        {children}
-      </div>
+      <ItemContent>
+        <ItemTitle className="line-clamp-none wrap-anywhere">
+          {file.name}
+        </ItemTitle>
+        <ItemDescription>{formatSize(file.size, locale)}</ItemDescription>
+        <div className="relative z-10 flex flex-col gap-1 empty:hidden">
+          {children}
+        </div>
+      </ItemContent>
       {onRemove ? (
-        <Button
-          aria-label={removeLabel ?? strings.removeLabel(file.name)}
-          data-slot="file-item-remove"
-          intent="neutral"
-          {...defined({ isDisabled })}
-          onPress={({ target }) => {
-            focusNearby(target);
-            onRemove();
-          }}
-          size="icon-sm"
-          variant="ghost"
-        >
-          <Icon.X />
-        </Button>
+        <ItemActions>
+          <Button
+            aria-label={removeLabel ?? strings.removeLabel(file.name)}
+            data-slot="file-item-remove"
+            intent="neutral"
+            {...defined({ isDisabled })}
+            onPress={({ target }) => {
+              focusNearby(target);
+              onRemove();
+            }}
+            size="icon-sm"
+            variant="ghost"
+          >
+            <Icon.X />
+          </Button>
+        </ItemActions>
       ) : null}
-    </li>
+    </Item>
   );
 }
 
-// Safari drops the role from a list whose markers are hidden.
-export function FileList({ className, ...props }: ComponentProps<'ul'>) {
-  return (
-    <ul
-      className={cn('flex flex-col gap-2', className)}
-      data-slot="file-list"
-      role="list"
-      {...props}
-    />
-  );
+export function FileList(props: ComponentProps<'div'>) {
+  return <ItemGroup data-slot="file-list" {...props} />;
 }
 
 export function useFileFieldStrings(messages?: Partial<FileFieldMessages>) {
   return useStrings('fileField', defaultStrings, messages);
 }
 
-// Moves focus off a row that's about to go: to the next row's button, the one
-// before it, or the field's own.
+// Moves focus off a row that's about to go: to the next remove button that can
+// take it, the one before, or the field's own button. A list inside a row has
+// its own.
 function focusNearby(button: Element) {
-  const row = button.closest('[data-slot=file-item]');
-  const near = row?.nextElementSibling ?? row?.previousElementSibling;
-  const field = row?.closest('[data-slot=file-field]');
+  const list = button.closest('[role=list]');
+  const buttons = [
+    ...(list?.querySelectorAll('[data-slot=file-item-remove]:enabled') ?? []),
+  ].filter((each) => each.closest('[role=list]') === list);
+  const index = buttons.indexOf(button);
   const target =
-    near?.querySelector('[data-slot=file-item-remove]') ??
-    field?.querySelector('[data-slot=file-field-button]');
+    buttons[index + 1] ??
+    buttons[index - 1] ??
+    button
+      .closest('[data-slot=file-field]')
+      ?.querySelector('[data-slot=file-field-button]');
   if (target instanceof HTMLElement) target.focus();
 }
 
@@ -135,15 +143,7 @@ function Photo({ file, onError }: { file: File; onError: () => void }) {
     },
     [file],
   );
-  return (
-    <img
-      alt=""
-      className="size-full object-cover"
-      decoding="async"
-      onError={onError}
-      ref={ref}
-    />
-  );
+  return <img alt="" decoding="async" onError={onError} ref={ref} />;
 }
 
 // A photo, or an icon for a file the browser can't draw, as HEIC in Chrome.
@@ -151,9 +151,9 @@ function Preview({ file }: { file: FileItemProps['file'] }) {
   const [isBroken, setIsBroken] = useState(false);
   const isPhoto = file instanceof File && file.type.startsWith('image/');
   return (
-    <span
-      className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-muted text-muted-foreground"
-      data-slot="file-item-preview"
+    <ItemMedia
+      className="bg-muted text-muted-foreground group-data-[size=sm]/item:size-10"
+      variant="image"
     >
       {isPhoto && !isBroken ? (
         <Photo
@@ -163,8 +163,8 @@ function Preview({ file }: { file: FileItemProps['file'] }) {
           }}
         />
       ) : (
-        <Icon.File className="size-5" />
+        <Icon.File className="size-1/2" />
       )}
-    </span>
+    </ItemMedia>
   );
 }

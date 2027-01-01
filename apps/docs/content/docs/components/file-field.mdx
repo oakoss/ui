@@ -109,9 +109,25 @@ inside a `FileItem`.
   <FileFieldProgress />
 </ComponentPreview>
 
+### Uploaded files
+
 For a list of uploads outside the field, use `FileList` and `FileItem` alone. A
 `FileItem` takes `{ name, size, type }` for a file you no longer hold, which
-shows an icon in place of a photo.
+shows an icon in place of a photo. With an `href`, the row opens the file, and
+anything you put inside the `FileItem` sits above that link:
+
+```tsx
+<FileList aria-label="Uploaded files">
+  {uploads.map(({ id, name, size, type, url }) => (
+    <FileItem
+      file={{ name, size, type }}
+      href={url}
+      key={id}
+      onRemove={() => remove(id)}
+    />
+  ))}
+</FileList>
+```
 
 ## Accessibility
 
@@ -125,8 +141,9 @@ This component adds:
 - **Announcements:** screen readers hear how many files were added, which were
   refused and why, and which was removed, through
   [`announce`](/docs/guides/announcements).
-- **Focus:** removing a file moves focus to the next file's remove button, or
-  the one before it, or the field's button after the last.
+- **Focus:** removing a file moves focus to the next remove button that isn't
+  disabled, or the one before it, or the field's button when there's none. In a
+  `FileList` of your own, move focus yourself in that last case.
 
 | Key                 | Action                                     |
 | ------------------- | ------------------------------------------ |
@@ -161,7 +178,8 @@ files are dragged over it.
 
 ### FileItem
 
-An `<li>` for one file, and accepts all its props.
+An [Item](/docs/components/item#item) for one file, and accepts all its props,
+`href` included. It's a list item inside a `FileList`.
 
 #### Props
 
@@ -178,7 +196,8 @@ An `<li>` for one file, and accepts all its props.
 
 ### FileList
 
-A `<ul>` around the items, and accepts all its props.
+An [ItemGroup](/docs/components/item#itemgroup) around the items, and accepts
+all its props.
 
 #### Data attributes
 

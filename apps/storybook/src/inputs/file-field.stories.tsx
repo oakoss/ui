@@ -5,7 +5,9 @@ import {
 import {
   FileField,
   FileItem,
+  FileList,
 } from '@oakoss/ui/components/ui/inputs/file-field/file-field';
+import { Input } from '@oakoss/ui/components/ui/inputs/input';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
 import { computedColor } from '#/helpers/color';
@@ -23,6 +25,12 @@ const meta = preview.meta({
   },
   component: FileField,
   title: 'Inputs/File Field',
+});
+
+const uploaded = (name: string) => ({
+  name,
+  size: 482_000,
+  type: 'application/pdf',
 });
 
 export const Default = meta.story({
@@ -70,11 +78,14 @@ export const WithFiles = meta.story({
 export const LongName = meta.story({
   args: {
     className: 'max-w-64',
-    defaultValue: [new File(['x'], `${'bell-family-'.repeat(8)}1910.ged`)],
+    defaultValue: [new File(['x'], `${'bell_family_'.repeat(8)}1910.ged`)],
   },
   play: async ({ canvas }) => {
     const row = canvas.getByRole('listitem');
     await expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth);
+    // The whole name shows.
+    const title = part('item-title', row);
+    await expect(title.scrollHeight).toBeLessThanOrEqual(title.clientHeight);
   },
 });
 
@@ -127,6 +138,68 @@ export const Uploading = meta.story({
     expect(
       canvas.getByRole('progressbar', { name: 'Uploading bell-family.ged' }),
     ).toBeVisible(),
+});
+
+// A list of files already uploaded: each row opens its file, except over its
+// children and the remove button.
+export const Uploaded = meta.story({
+  play: async ({ canvas }) => {
+    const link = canvas.getByRole('link', { name: 'courthouse-1910.pdf' });
+    const box = canvas.getByRole('listitem').getBoundingClientRect();
+    await expect(link).toHaveAttribute('href', '#courthouse');
+    await expect(document.elementFromPoint(box.left + 4, box.bottom - 4)).toBe(
+      link,
+    );
+    for (const control of [
+      canvas.getByRole('button', { name: 'Remove courthouse-1910.pdf' }),
+      canvas.getByRole('textbox', { name: 'Caption' }),
+    ]) {
+      const { height, left, top, width } = control.getBoundingClientRect();
+      const hit = document.elementFromPoint(left + width / 2, top + height / 2);
+      await expect(control.contains(hit)).toBe(true);
+    }
+  },
+  render: () => (
+    <FileList aria-label="Uploaded files" className="max-w-md">
+      <FileItem
+        file={uploaded('courthouse-1910.pdf')}
+        href="#courthouse"
+        onRemove={() => undefined}
+      >
+        <Input aria-label="Caption" />
+      </FileItem>
+    </FileList>
+  ),
+});
+
+// Focus passes rows whose remove button is disabled or missing, and a list
+// inside a row, which goes with it.
+export const RemovingPastLocked = meta.story({
+  play: async ({ canvas }) => {
+    const remove = (name: string) =>
+      canvas.getByRole('button', { name: `Remove ${name}` });
+    remove('deed.pdf').focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(remove('will.pdf')).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await expect(remove('deed.pdf')).toHaveFocus();
+  },
+  render: () => (
+    <FileList aria-label="Uploaded files" className="max-w-md">
+      <FileItem file={uploaded('deed.pdf')} onRemove={() => undefined} />
+      <FileItem
+        file={uploaded('census.pdf')}
+        isDisabled
+        onRemove={() => undefined}
+      />
+      <FileItem file={uploaded('map.pdf')} />
+      <FileItem file={uploaded('will.pdf')} onRemove={() => undefined}>
+        <FileList aria-label="Attached to will.pdf">
+          <FileItem file={uploaded('codicil.pdf')} onRemove={() => undefined} />
+        </FileList>
+      </FileItem>
+    </FileList>
+  ),
 });
 
 export const RightToLeft = meta.story({
