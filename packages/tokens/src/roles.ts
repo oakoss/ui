@@ -201,9 +201,15 @@ export const chartDistinctMinimum = 10;
 
 export type DistinctPair = readonly [from: Role, to: Role];
 
-// A solid fill swaps to its hover color.
-export const distinctPairs: readonly DistinctPair[] = intents.map(
-  (intent): DistinctPair => [intent, intentRole(intent, 'hover')],
+// A solid fill swaps to its hover color, and a soft fill shows on the surfaces
+// it sits on.
+export const distinctPairs: readonly DistinctPair[] = intents.flatMap(
+  (intent): DistinctPair[] => [
+    [intent, intentRole(intent, 'hover')],
+    ['background', intentRole(intent, 'subtle')],
+    ['card', intentRole(intent, 'subtle')],
+    ['popover', intentRole(intent, 'subtle')],
+  ],
 );
 
 // Each surface a state layer tints, with the text color that tints it: soft

@@ -1,8 +1,13 @@
 import type { Color } from '#/color';
 import type { Polarity } from '#/family';
 
-import { contrastRatio, isOpaque, overlay } from '#/contrast';
-import { contrastMinimum, type IntentRoleKind, stateLayer } from '#/roles';
+import { colorDifference, contrastRatio, isOpaque, overlay } from '#/contrast';
+import {
+  contrastMinimum,
+  distinctMinimum,
+  type IntentRoleKind,
+  stateLayer,
+} from '#/roles';
 import { type AuthoredScale, hasStep, orderedSteps, type Step } from '#/scale';
 
 export type IntentSteps = Readonly<Record<IntentRoleKind, Step>>;
@@ -12,17 +17,17 @@ type AnyScale = AuthoredScale<string, string>;
 type Foreground = { end: 50 | 950; ratio: number };
 
 /**
-`subtle` and `border` are fixed by mode; their pairs are decorative or
-checked through `text`. Accent text starts at `textStart` and moves away
-from the page until it passes.
+`border` is fixed by mode; its pairs are decorative. `subtle` and accent text
+start at `subtleStart` and `textStart` and move away from the page until they
+pass.
 */
 export const intentStepRules = {
   border: { dark: 800, light: 200 },
-  subtle: { dark: 950, light: 50 },
+  subtleStart: { dark: 950, light: 50 },
   textStart: { dark: 400, light: 600 },
 } as const satisfies Record<string, Record<Polarity, Step>>;
 
-const { border: borderStep, subtle: subtleStep, textStart } = intentStepRules;
+const { border: borderStep, subtleStart, textStart } = intentStepRules;
 
 const textMinimum = contrastMinimum.text;
 
@@ -37,7 +42,7 @@ export const intentStepRuleText: Readonly<Record<IntentRoleKind, string>> = {
   fill: `The step nearest the scale's anchor whose foreground passes ${textMinimum}:1 and which passes ${contrastMinimum['non-text']}:1 on the page`,
   foreground: 'Step 50 or 950, whichever contrasts more with the fill',
   hover: `The fill's neighbor away from the foreground, else its other neighbor: the first that passes ${textMinimum}:1 with the foreground`,
-  subtle: byPolarity(subtleStep),
+  subtle: `From ${byPolarity(subtleStart)}, the first step that looks different from the page, cards and popovers`,
   text: `From ${byPolarity(textStart)}, the first step away from the page that passes ${textMinimum}:1 on the page and on subtle, pressed too`,
 };
 
@@ -45,12 +50,14 @@ export const intentStepRuleText: Readonly<Record<IntentRoleKind, string>> = {
 Picks each intent role's step for one scale on one page (note 0004). The
 fill is the nearest step to the anchor whose text passes 4.5:1 and which
 passes 3:1 against the page; ties go to the side with more page contrast.
-Text on the fill is whichever end of the scale contrasts more.
+Text on the fill is whichever end of the scale contrasts more. `raised` is
+the other surfaces, such as cards, that `subtle` has to show on.
 */
 export function pickIntentSteps(
   scale: AnyScale,
   polarity: Polarity,
   page: Color,
+  raised: readonly Color[] = [],
 ): IntentSteps | string {
   const present = orderedSteps.filter((step) => hasStep(scale.steps, step));
   const problem = inputProblem(scale, present, polarity, page);
@@ -60,8 +67,12 @@ export function pickIntentSteps(
   const { end: foreground } = foregroundOf(scale, fill);
   const hover = pickHover(scale, present, fill, foreground);
   if (hover === undefined) return 'no step next to the fill passes as a hover';
-  const subtle = subtleStep[polarity];
-  const text = pickText(scale, present, polarity, page);
+  const subtle = pickSubtle(scale, present, polarity, [page, ...raised]);
+  if (subtle === undefined) return 'no step passes as subtle';
+  const text = pickText(scale, present, polarity, [
+    page,
+    stepColor(scale, subtle),
+  ]);
   if (text === undefined) return 'no step passes as text';
   return {
     border: borderStep[polarity],
@@ -71,6 +82,16 @@ export function pickIntentSteps(
     subtle,
     text,
   };
+}
+
+function awayFromPage(
+  present: readonly Step[],
+  polarity: Polarity,
+  start: number,
+): readonly Step[] {
+  return polarity === 'light'
+    ? present.slice(start)
+    : present.slice(0, start + 1).toReversed();
 }
 
 function foregroundOf(scale: AnyScale, fill: Step): Foreground {
@@ -93,7 +114,7 @@ function inputProblem(
   const needed = [
     scale.anchor[polarity],
     textStart[polarity],
-    subtleStep[polarity],
+    subtleStart[polarity],
     borderStep[polarity],
     50,
     950,
@@ -145,23 +166,33 @@ function pickHover(
   );
 }
 
+function pickSubtle(
+  scale: AnyScale,
+  present: readonly Step[],
+  polarity: Polarity,
+  surfaces: readonly Color[],
+): Step | undefined {
+  const start = present.indexOf(subtleStart[polarity]);
+  return awayFromPage(present, polarity, start).find((step) =>
+    surfaces.every(
+      (surface) =>
+        colorDifference(stepColor(scale, step), surface) >= distinctMinimum,
+    ),
+  );
+}
+
 function pickText(
   scale: AnyScale,
   present: readonly Step[],
   polarity: Polarity,
-  page: Color,
+  surfaces: readonly Color[],
 ): Step | undefined {
   const start = present.indexOf(textStart[polarity]);
-  const candidates =
-    polarity === 'light'
-      ? present.slice(start)
-      : present.slice(0, start + 1).toReversed();
-  const subtle = stepColor(scale, subtleStep[polarity]);
   // Pressing tints the surface toward the text, so the text has to stay AA on
   // the pressed surface too.
-  return candidates.find((step) => {
+  return awayFromPage(present, polarity, start).find((step) => {
     const text = stepColor(scale, step);
-    return [page, subtle].every(
+    return surfaces.every(
       (surface) =>
         contrastRatio(text, surface) >= contrastMinimum.text &&
         contrastRatio(text, overlay(text, stateLayer.press, surface)) >=

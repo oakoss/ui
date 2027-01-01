@@ -13,7 +13,7 @@ import { expandSeeded } from '#/seeded';
 import { withLightRole, withScale } from '#/testing';
 import { resolveTheme, type Theme } from '#/theme';
 
-const { blue, fuchsia, red, zinc } = tailwindScales;
+const { blue, fuchsia, neutral, red, zinc } = tailwindScales;
 const seeded = { kind: 'seeded', seed: oklch(60, 0.2, 250) } as const;
 
 function errorsOf(result: string[] | Theme): string[] {
@@ -222,6 +222,19 @@ describe('resolveTheme with a seeded scale', () => {
     expect(tokens.accent).toEqual(
       expandSeeded<string, string>(seeded).steps[100],
     );
+  });
+});
+
+// Neutral's light subtle is step 100 while cards and popovers are white.
+describe('resolveTheme keeps subtle visible on raised surfaces', () => {
+  it.each([
+    ['card', { ref: 'color.neutral.100' }],
+    ['popover', { ref: 'color.neutral.100' }],
+    ['card', { alpha: 0.4, ref: 'color.neutral.200' }],
+  ] as const)('on a %s of %o', (role, ref) => {
+    const family = withLightRole(role, ref);
+    const { tokens } = theme(resolveTheme(family, 'light'));
+    expect(tokens['primary-subtle']).toEqual(neutral.steps[200]);
   });
 });
 

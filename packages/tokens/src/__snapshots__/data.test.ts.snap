@@ -399,20 +399,80 @@ exports[`roles > pins the contrast pairs, minimums and state layers 1`] = `
       "primary-hover",
     ],
     [
+      "background",
+      "primary-subtle",
+    ],
+    [
+      "card",
+      "primary-subtle",
+    ],
+    [
+      "popover",
+      "primary-subtle",
+    ],
+    [
       "destructive",
       "destructive-hover",
+    ],
+    [
+      "background",
+      "destructive-subtle",
+    ],
+    [
+      "card",
+      "destructive-subtle",
+    ],
+    [
+      "popover",
+      "destructive-subtle",
     ],
     [
       "success",
       "success-hover",
     ],
     [
+      "background",
+      "success-subtle",
+    ],
+    [
+      "card",
+      "success-subtle",
+    ],
+    [
+      "popover",
+      "success-subtle",
+    ],
+    [
       "warning",
       "warning-hover",
     ],
     [
+      "background",
+      "warning-subtle",
+    ],
+    [
+      "card",
+      "warning-subtle",
+    ],
+    [
+      "popover",
+      "warning-subtle",
+    ],
+    [
       "info",
       "info-hover",
+    ],
+    [
+      "background",
+      "info-subtle",
+    ],
+    [
+      "card",
+      "info-subtle",
+    ],
+    [
+      "popover",
+      "info-subtle",
     ],
   ],
   "layeredSurfaces": [
