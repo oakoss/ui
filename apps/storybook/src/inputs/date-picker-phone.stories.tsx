@@ -33,6 +33,7 @@ import {
 } from 'storybook/test';
 
 import { freezeDate } from '#/helpers/date';
+import { keyReal } from '#/helpers/keyboard';
 import { atViewportSize, phoneViewport } from '#/helpers/viewport';
 import { settled, wait } from '#/overlays/overlay-test';
 
@@ -276,6 +277,19 @@ export const SavesInDrawer = meta.story({
 
 export const SavesAsDrawerLeaves = SavesInDrawer.extend({
   render: () => <SavingPicker after={50} />,
+});
+
+// Opened from a part of the date, which is off too and can't take focus back.
+export const SavesFromSegment = SavesInDrawer.extend({
+  play: async () => {
+    const [month] = screen.getAllByRole('spinbutton');
+    month?.focus();
+    await keyReal('{Alt>}{ArrowDown}{/Alt}');
+    await openedDrawer(/Due date/u);
+    await userEvent.click(day(/March 20,/u));
+    await drawerClosed();
+    await waitFor(() => expect(trigger('Due date')).toHaveFocus());
+  },
 });
 
 function SavingPicker({ after = 0 }: { after?: number }) {
