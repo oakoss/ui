@@ -2,7 +2,7 @@ import type { Color } from '#/color';
 import type { ColorRef, Family, Polarity } from '#/family';
 
 import { parseColorPath } from '#/color-path';
-import { isOpaque } from '#/contrast';
+import { isOpaque, overlay } from '#/contrast';
 import { type ResolvedFlavor, resolveFlavor } from '#/resolve';
 import { pickIntentSteps } from '#/role-steps';
 import {
@@ -120,7 +120,9 @@ function addIntent(
       `${intent} (${hue}): hand-written foregrounds aren't generated yet`,
     ];
   }
-  const steps = pickIntentSteps(scale, context.polarity, context.page);
+  const { page, polarity } = context;
+  const raised = raisedSurfaces(built.tokens, page);
+  const steps = pickIntentSteps(scale, polarity, page, raised);
   if (typeof steps === 'string') return [`${intent} (${hue}): ${steps}`];
   const source = { hue, scale };
   for (const step of orderedSteps) {
@@ -184,6 +186,19 @@ function neutralTokens(resolved: ResolvedFlavor): Built {
     built.sources[role] = { ...ref };
   }
   return built;
+}
+
+// Cards and popovers as painted: a translucent one shows the page through it.
+function raisedSurfaces(
+  { card, popover }: Record<string, Color>,
+  page: Color,
+): Color[] {
+  return [card, popover]
+    .filter((surface) => surface !== undefined)
+    .map((surface) => {
+      const { alpha = 1, ...opaque } = surface;
+      return alpha === 1 ? surface : overlay(opaque, alpha, page);
+    });
 }
 
 // `validateFamily` has checked the path against the expanded scale.

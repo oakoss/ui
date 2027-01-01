@@ -62,8 +62,8 @@ describe('contrastRatio', () => {
 
 describe('pickIntentSteps', () => {
   it.each([
-    ['zinc', 'light', white, [900, 50, 950, 50, 200, 600]],
-    ['zinc', 'dark', darkPage, [200, 950, 100, 950, 800, 400]],
+    ['zinc', 'light', white, [900, 50, 950, 100, 200, 600]],
+    ['zinc', 'dark', darkPage, [200, 950, 100, 900, 800, 400]],
     // blue-600 passes on the page but not once pressing tints it.
     ['blue', 'light', white, [700, 50, 800, 50, 200, 700]],
     ['blue', 'dark', darkPage, [600, 50, 700, 950, 800, 400]],
@@ -81,6 +81,14 @@ describe('pickIntentSteps', () => {
       subtle,
       text,
     });
+  });
+
+  // Dark cards and popovers are zinc-900, where that step would vanish.
+  it('keeps subtle apart from raised surfaces too', () => {
+    const raised = [tailwindScales.zinc.steps[900]];
+    expect(
+      pickIntentSteps(tailwindScales.zinc, 'dark', darkPage, raised),
+    ).toMatchObject({ subtle: 800, text: 400 });
   });
 
   it('falls back to the other neighbor for hover at the end of the scale', () => {
@@ -123,6 +131,13 @@ describe('pickIntentSteps: errors', () => {
     expect(pickIntentSteps(scale, 'light', page)).toBe(error);
   });
 
+  it('reports a scale with no step that shows on every surface', () => {
+    const raised = steps.map((step) => tailwindScales.zinc.steps[step]);
+    expect(pickIntentSteps(tailwindScales.zinc, 'light', white, raised)).toBe(
+      'no step passes as subtle',
+    );
+  });
+
   it('reports a start step the scale lacks', () => {
     const anchor = { dark: 800, light: 25 } as const;
     expect(
@@ -147,12 +162,12 @@ describe('pickIntentSteps: ties', () => {
 
 describe('intentStepRuleText', () => {
   it('states the steps the picker uses for each fixed role', () => {
-    const { border, subtle, textStart } = intentStepRules;
+    const { border, subtleStart, textStart } = intentStepRules;
     expect(intentStepRuleText.border).toBe(
       `${border.light} in light, ${border.dark} in dark`,
     );
-    expect(intentStepRuleText.subtle).toBe(
-      `${subtle.light} in light, ${subtle.dark} in dark`,
+    expect(intentStepRuleText.subtle).toContain(
+      `From ${subtleStart.light} in light, ${subtleStart.dark} in dark,`,
     );
     expect(intentStepRuleText.text).toContain(
       `From ${textStart.light} in light, ${textStart.dark} in dark,`,
