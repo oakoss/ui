@@ -251,7 +251,7 @@ export const LocaleFormats = meta.story({
   play: async ({ canvas }) => {
     const [row] = bodyRows(canvas);
     const cells = within(row ?? document.body).getAllByRole('cell');
-    const texts = cells.map((cell: HTMLElement) => cell.textContent);
+    const texts = cells.map((cell) => cell.textContent);
     await expect(texts).toContain(`100,00${nonBreakingSpace}$`);
     await expect(texts).toContain('10.01.2026');
   },
@@ -465,7 +465,7 @@ export const Phone = meta.story({
   play: async ({ canvas }) => {
     const names = canvas
       .getAllByRole('button')
-      .map((button: HTMLElement) => button.getAttribute('aria-label'));
+      .map((button) => button.getAttribute('aria-label'));
     await expect(names).not.toContain('First page');
     await expect(names).not.toContain('Last page');
     await expect(step(canvas, 'Next page')).toBeVisible();
