@@ -30,6 +30,7 @@ import {
   useFocusHandoff,
   useShortcut,
   useSidebarInternals,
+  useSidebarLayout,
   useSidebarState,
 } from './use-sidebar';
 
@@ -144,14 +145,22 @@ export function Sidebar({
   const isNamed =
     (props['aria-label'] ?? '').trim() !== '' ||
     (props['aria-labelledby'] ?? '').trim() !== '';
-  const isIcon = !isMobile && collapsible === 'icon' && state === 'collapsed';
-  const layout = useMemo(() => ({ isIcon, side }), [isIcon, side]);
-  if (collapsible === 'none') {
-    return <StaticSidebar isNamed={isNamed} {...props} />;
-  }
+  // One that never collapses, nested in another, folds to icons with it.
+  const outer = useSidebarLayout();
+  const isStatic = collapsible === 'none';
+  const isIcon = isStatic
+    ? outer.isIcon
+    : !isMobile && collapsible === 'icon' && state === 'collapsed';
+  const layoutSide = isStatic ? outer.side : side;
+  const layout = useMemo(
+    () => ({ hasColors: true, isIcon, side: layoutSide }),
+    [isIcon, layoutSide],
+  );
   return (
     <SidebarLayoutContext value={layout}>
-      {isMobile ? (
+      {isStatic ? (
+        <StaticSidebar isNamed={isNamed} {...props} />
+      ) : isMobile ? (
         <MobileSidebar isNamed={isNamed} side={side} {...props} />
       ) : (
         <DesktopSidebar
