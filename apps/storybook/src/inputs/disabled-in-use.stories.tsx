@@ -436,6 +436,27 @@ export const DrawerJustGone = DrawerSaves.extend({
   },
 });
 
+// Pressing the page as the drawer goes leaves the button for good.
+export const PressAsDrawerGoes = DrawerSaves.extend({
+  play: async () => {
+    await opened(trigger(/Edit/u));
+    const button = trigger(/Edit/u);
+    const observer = new MutationObserver(() => {
+      if (popup()) return;
+      observer.disconnect();
+      document.body.dispatchEvent(
+        new PointerEvent('pointerdown', { bubbles: true }),
+      );
+      document.addEventListener('click', flip, { once: true });
+      document.body.click();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    trigger(/Close/u).focus();
+    await keyReal('{Enter}');
+    await waitFor(() => expect(button).toBeDisabled());
+  },
+});
+
 export const DialogWithListOpen = meta.story({
   play: async () => {
     await opened(trigger(/Edit/u));

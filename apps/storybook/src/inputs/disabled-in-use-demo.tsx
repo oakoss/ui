@@ -39,12 +39,7 @@ export function Between({
   control: Control;
   savesAfter?: number;
 }) {
-  const [isDisabled, setIsDisabled] = useState(false);
-  useEffect(() => {
-    const listener = () => setIsDisabled((isOff) => !isOff);
-    toggle.addEventListener('flip', listener);
-    return () => toggle.removeEventListener('flip', listener);
-  }, []);
+  const [isDisabled, setIsDisabled] = useFlipped();
   return (
     <form
       className="flex max-w-xs flex-col gap-4"
@@ -70,6 +65,17 @@ export function Between({
 
 export function flip() {
   toggle.dispatchEvent(new Event('flip'));
+}
+
+// Off and on again with each flip.
+export function useFlipped() {
+  const [isOff, setIsOff] = useState(false);
+  useEffect(() => {
+    const listener = () => setIsOff((wasOff) => !wasOff);
+    toggle.addEventListener('flip', listener);
+    return () => toggle.removeEventListener('flip', listener);
+  }, []);
+  return [isOff, setIsOff] as const;
 }
 
 export const select: Control = (props) => (

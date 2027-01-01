@@ -267,6 +267,27 @@ export const ClearedFirst = meta.story({
   ),
 });
 
+// Text the app put there, with nothing chosen, comes back.
+export const DraftText = meta.story({
+  play: async () => {
+    const input = screen.getByRole('combobox');
+    input.focus();
+    await keyReal('x');
+    flip();
+    await holdsFocus(input);
+    await expect(input).toHaveValue('As');
+  },
+  render: () => (
+    <Between
+      control={(props) => (
+        <Combobox {...props} defaultInputValue="As" label="Tree">
+          <ComboboxItem id="ash">Ash</ComboboxItem>
+        </Combobox>
+      )}
+    />
+  ),
+});
+
 // Custom text is an answer, so it stays.
 export const CustomText = meta.story({
   play: async () => {
