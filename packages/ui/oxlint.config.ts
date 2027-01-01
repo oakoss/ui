@@ -270,6 +270,11 @@ const arbitraryValues: Record<string, string[]> = {
     selectionStates,
   'src/components/ui/navigation/pagination.tsx': selectionStates,
   'src/components/ui/navigation/sidebar/sidebar-menu.tsx': [
+    // The page's colors, for a menu outside a sidebar.
+    '[--sidebar-accent-foreground:var(--accent-foreground)]',
+    '[--sidebar-accent:var(--accent)]',
+    '[--sidebar-border:var(--border)]',
+    '[--sidebar-foreground:var(--foreground)]',
     // Icon mode fades a group label out, then takes it out of the tab order.
     'transition-[margin,opacity,visibility]',
     'transition-[width,height,padding]',

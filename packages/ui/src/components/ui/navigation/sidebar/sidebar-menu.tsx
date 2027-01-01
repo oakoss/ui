@@ -1,4 +1,10 @@
-import { type ComponentProps, createContext, type ReactNode, use } from 'react';
+import {
+  type ComponentProps,
+  createContext,
+  type ReactNode,
+  use,
+  useMemo,
+} from 'react';
 import {
   Button as AriaButton,
   type ButtonProps as AriaButtonProps,
@@ -21,7 +27,12 @@ import {
 } from '#/components/ui/overlays/tooltip';
 import { cn, cx, defined } from '#/lib/cx';
 
-import { useGroupExpanded, useSidebar, useSidebarLayout } from './use-sidebar';
+import {
+  SidebarContext,
+  SidebarLayoutContext,
+  useGroupExpanded,
+  useSidebarLayout,
+} from './use-sidebar';
 
 const focusRing = cn(
   'outline-none focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
@@ -56,6 +67,11 @@ type LinkOrButton = { className?: string; isCurrent?: boolean } & (
       Required<Pick<AriaLinkProps, 'href'>>)
 );
 
+// On the page itself, a menu swaps the sidebar's colors for the page's, which a
+// theme can set apart.
+const pageColors =
+  '[--sidebar-accent-foreground:var(--accent-foreground)] [--sidebar-accent:var(--accent)] [--sidebar-border:var(--border)] [--sidebar-foreground:var(--foreground)]';
+
 // The bar shows the current item, since its fill is as faint as a hovered
 // one's. Forced colors repaint the fill as the page color, so it takes
 // Highlight there and needs no bar, and opting out to do so leaves its outline
@@ -86,7 +102,7 @@ const buttonStyles = tv({
     variant: {
       default: '',
       outline:
-        'bg-background ring-1 ring-sidebar-border hover:ring-sidebar-accent',
+        'bg-background text-foreground ring-1 ring-sidebar-border hover:ring-sidebar-accent',
     },
   },
 });
@@ -115,9 +131,14 @@ export type SidebarGroupProps = (
   Omit<ComponentProps<'div'>, 'ref'>;
 
 export function SidebarMenu({ className, ...props }: ComponentProps<'ul'>) {
+  const { hasColors } = useSidebarLayout();
   return (
     <ul
-      className={cn('flex w-full min-w-0 flex-col gap-1', className)}
+      className={cn(
+        'flex w-full min-w-0 flex-col gap-1',
+        !hasColors && pageColors,
+        className,
+      )}
       data-slot="sidebar-menu"
       {...props}
     />
@@ -136,7 +157,7 @@ export function SidebarMenuAction({
       className={cx(
         [
           focusRing,
-          'absolute end-0.5 top-1 flex aspect-square w-6 items-center justify-center rounded-md p-0 text-sidebar-foreground transition-transform group-data-[collapsible=icon]:hidden peer-hover/menu-button:text-sidebar-accent-foreground peer-data-[size=lg]/menu-button:top-3 peer-data-[size=sm]/menu-button:top-0.5 after:absolute after:-inset-1.5 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground md:after:hidden [&>svg]:size-4 [&>svg]:shrink-0',
+          'absolute end-0.5 top-1 flex aspect-square w-6 items-center justify-center rounded-md p-0 text-sidebar-foreground transition-transform group-data-[collapsible=icon]:hidden peer-hover/menu-button:text-sidebar-accent-foreground peer-data-[size=lg]/menu-button:top-3 peer-data-[size=sm]/menu-button:top-0.5 peer-[[data-variant=outline]:not([data-hovered],[data-pressed],[data-current])]/menu-button:not-hover:text-foreground after:absolute after:-inset-1.5 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground md:after:hidden [&>svg]:size-4 [&>svg]:shrink-0',
           showOnHover &&
             'opacity-0 group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 peer-current/menu-button:text-sidebar-accent-foreground aria-expanded:opacity-100 pointer-coarse:opacity-100',
         ],
@@ -153,7 +174,7 @@ export function SidebarMenuBadge({
   return (
     <div
       className={cn(
-        'pointer-events-none absolute end-1 top-1.5 flex h-5 min-w-5 items-center justify-center rounded-md px-1 text-xs font-medium text-sidebar-foreground tabular-nums select-none group-data-[collapsible=icon]:hidden peer-hover/menu-button:text-sidebar-accent-foreground peer-data-[size=lg]/menu-button:top-3.5 peer-data-[size=sm]/menu-button:top-1 peer-current/menu-button:text-sidebar-accent-foreground',
+        'pointer-events-none absolute end-1 top-1.5 flex h-5 min-w-5 items-center justify-center rounded-md px-1 text-xs font-medium text-sidebar-foreground tabular-nums select-none group-data-[collapsible=icon]:hidden peer-hover/menu-button:text-sidebar-accent-foreground peer-data-[size=lg]/menu-button:top-3.5 peer-data-[size=sm]/menu-button:top-1 peer-current/menu-button:text-sidebar-accent-foreground peer-[[data-variant=outline]:not([data-hovered],[data-pressed],[data-current])]/menu-button:not-hover:text-foreground',
         className,
       )}
       data-slot="sidebar-menu-badge"
@@ -175,6 +196,7 @@ export function SidebarMenuButton({
       className={cn(buttonStyles({ size, variant }), className)}
       data-size={size}
       data-slot="sidebar-menu-button"
+      data-variant={variant}
       {...props}
     />
   );
@@ -270,14 +292,14 @@ export function SidebarMenuSubItem({
   );
 }
 
-// A link closes the phone's sheet as it navigates. A current button takes
-// data-current itself, which React Aria sets only on links.
+// A link in a sidebar closes the phone's sheet as it navigates. A current
+// button takes data-current itself, which React Aria sets only on links.
 function LinkOrButtonPart({
   className,
   isCurrent = false,
   ...props
 }: { 'data-size': string; 'data-slot': string } & LinkOrButton) {
-  const { isMobile, setOpenMobile } = useSidebar();
+  const sidebar = use(SidebarContext);
   if (!('href' in props)) {
     return (
       <AriaButton
@@ -296,7 +318,7 @@ function LinkOrButtonPart({
       className={cn(className)}
       onPress={(event: PressEvent) => {
         onPress?.(event);
-        if (isMobile) setOpenMobile(false);
+        if (sidebar?.isMobile === true) sidebar.setOpenMobile(false);
       }}
     />
   );
@@ -306,7 +328,7 @@ function LinkOrButtonPart({
 const GroupContext = createContext<{ isInstant: boolean } | null>(null);
 
 const groupLabel =
-  'flex h-control-sm w-full shrink-0 items-center gap-2 rounded-md px-2 text-start text-xs font-medium text-sidebar-foreground/70 transition-[margin,opacity,visibility] duration-200 ease-linear group-data-[collapsible=icon]:invisible group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0 [&>svg]:size-4 [&>svg]:shrink-0';
+  'flex h-control-sm w-full shrink-0 items-center gap-2 rounded-md px-2 text-start text-xs font-medium text-sidebar-foreground/70 group-has-data-[slot=sidebar-group-action]/sidebar-group:pe-8 transition-[margin,opacity,visibility] duration-200 ease-linear group-data-[collapsible=icon]:invisible group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0 [&>svg]:size-4 [&>svg]:shrink-0';
 
 // A dot while the group is closed with the current page inside.
 const groupHoldsCurrent =
@@ -323,7 +345,9 @@ export function SidebarGroup({
   onExpandedChange,
   ...props
 }: SidebarGroupProps) {
-  const { isIcon } = useSidebarLayout();
+  const layout = useSidebarLayout();
+  const { hasColors, isIcon } = layout;
+  const colored = useMemo(() => ({ ...layout, hasColors: true }), [layout]);
   const {
     isExpanded: isOwnExpanded,
     isInstant,
@@ -334,29 +358,32 @@ export function SidebarGroup({
     onExpandedChange,
   );
   return (
-    <div
-      className={cn(
-        'group/sidebar-group relative flex w-full min-w-0 flex-col p-2 group-data-[collapsible=icon]:not-first:border-t group-data-[collapsible=icon]:not-first:border-sidebar-border',
-        className,
-      )}
-      data-slot="sidebar-group"
-      ref={setElement}
-      {...props}
-    >
-      {isCollapsible ? (
-        <GroupContext value={{ isInstant }}>
-          <Collapsible
-            className="contents"
-            isExpanded={isIcon || (isExpanded ?? isOwnExpanded)}
-            onExpandedChange={setExpanded}
-          >
-            {children}
-          </Collapsible>
-        </GroupContext>
-      ) : (
-        children
-      )}
-    </div>
+    <SidebarLayoutContext value={colored}>
+      <div
+        className={cn(
+          'group/sidebar-group relative flex w-full min-w-0 flex-col p-2 group-data-[collapsible=icon]:not-first:border-t group-data-[collapsible=icon]:not-first:border-sidebar-border',
+          !hasColors && pageColors,
+          className,
+        )}
+        data-slot="sidebar-group"
+        ref={setElement}
+        {...props}
+      >
+        {isCollapsible ? (
+          <GroupContext value={{ isInstant }}>
+            <Collapsible
+              className="contents"
+              isExpanded={isIcon || (isExpanded ?? isOwnExpanded)}
+              onExpandedChange={setExpanded}
+            >
+              {children}
+            </Collapsible>
+          </GroupContext>
+        ) : (
+          children
+        )}
+      </div>
+    </SidebarLayoutContext>
   );
 }
 
@@ -371,7 +398,7 @@ export function SidebarGroupAction({
       className={cx(
         [
           focusRing,
-          'absolute end-3 top-3.5 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground transition-transform group-data-[collapsible=icon]:hidden after:absolute after:-inset-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground md:after:hidden [&>svg]:size-4 [&>svg]:shrink-0',
+          'absolute end-2.5 top-3 flex aspect-square w-6 items-center justify-center rounded-md p-0 text-sidebar-foreground transition-transform group-data-[collapsible=icon]:hidden after:absolute after:-inset-1.5 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground md:after:hidden [&>svg]:size-4 [&>svg]:shrink-0',
         ],
         className,
       )}

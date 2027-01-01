@@ -26,7 +26,12 @@ export type SidebarContextValue = {
   toggleSidebar: () => void;
 };
 
-export type SidebarLayout = { isIcon: boolean; side: SidebarSide };
+export type SidebarLayout = {
+  // A sidebar, or a group on the page, has set the colors the menu takes.
+  hasColors: boolean;
+  isIcon: boolean;
+  side: SidebarSide;
+};
 
 export type SidebarSide = 'end' | 'start';
 
@@ -57,8 +62,9 @@ const wrapperSlot = '[data-slot=sidebar-wrapper]';
 
 export const SidebarContext = createContext<Internals | null>(null);
 
-// What the parts inside a sidebar render differently in icon mode.
+// Where a menu part sits; outside a sidebar it gets these defaults.
 export const SidebarLayoutContext = createContext<SidebarLayout>({
+  hasColors: false,
   isIcon: false,
   side: 'start',
 });

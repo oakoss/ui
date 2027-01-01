@@ -1,3 +1,4 @@
+import * as Icon from '@oakoss/ui/components/icons';
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
 import {
   Sidebar,
@@ -6,6 +7,7 @@ import {
 } from '@oakoss/ui/components/ui/navigation/sidebar/sidebar';
 import {
   SidebarGroup,
+  SidebarGroupAction,
   SidebarGroupContent,
   SidebarGroupLabel,
   SidebarMenu,
@@ -125,6 +127,41 @@ export const ClosedGroupStaysClosed = meta.story({
     });
   },
   render: () => <ChangingGroup />,
+});
+
+// A group that opens and has an action shows its chevron beside the action, and
+// a long label stops short of both.
+export const ActionBesideChevron = meta.story({
+  play: async () => {
+    const label = screen.getByRole('button', { name: /^Projects/u });
+    const action = screen.getByRole('button', { name: 'New project' });
+    const chevron = label.querySelector('svg');
+    if (!chevron) throw new Error('No chevron');
+    const edge = chevron.getBoundingClientRect();
+    await expect(edge.right).toBeLessThan(action.getBoundingClientRect().left);
+    await expect(edge.width).toBe(16);
+    await expect(action.getBoundingClientRect().width).toBe(24);
+  },
+  render: () => (
+    <SidebarProvider persistKey={false}>
+      <Sidebar aria-label="Main" collapsible="none">
+        <SidebarGroup isCollapsible>
+          <SidebarGroupLabel>Projects in the county archive</SidebarGroupLabel>
+          <SidebarGroupAction aria-label="New project">
+            <Icon.Plus />
+          </SidebarGroupAction>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton>Census</SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </Sidebar>
+    </SidebarProvider>
+  ),
+  tags: ['dark'],
 });
 
 // A current button takes data-current itself, and a router link that sets

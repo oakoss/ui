@@ -9,6 +9,7 @@ import { DemoFrame } from '#/components/demo-frame';
 import { SidebarDemo } from '#/components/demos/sidebar-demo';
 import { SidebarFloating } from '#/components/demos/sidebar-floating';
 import { SidebarIcon } from '#/components/demos/sidebar-icon';
+import { SidebarMenuPage } from '#/components/demos/sidebar-menu-page';
 
 <ComponentPreview name="sidebar-demo">
   <DemoFrame>
@@ -105,6 +106,17 @@ unless `defaultExpanded` or `isExpanded` says otherwise. An action with
   <DemoFrame>
     <SidebarFloating />
   </DemoFrame>
+</ComponentPreview>
+
+### A menu on the page
+
+The menu and group parts also work without a sidebar or a provider, as the
+list of pages beside an app's settings. Put them in a `<nav>` with a name, as a
+named sidebar is. They take the page's colors there: to change one, set
+`--accent` above the menu, or `--sidebar-accent` on the group or menu itself.
+
+<ComponentPreview name="sidebar-menu-page">
+  <SidebarMenuPage />
 </ComponentPreview>
 
 ### Remembering the state
@@ -286,10 +298,11 @@ Place each `SidebarMenuSkeleton` in its own `SidebarMenuItem` or
 
 #### Data attributes
 
-| Attribute      | Present when               |
-| -------------- | -------------------------- |
-| `data-slot`    | `sidebar-menu-button`      |
-| `data-size`    | Always; `sm`, `md` or `lg` |
-| `data-current` | It's the current page      |
-| `data-hovered` | A pointer hovers it        |
-| `data-pressed` | It's being pressed         |
+| Attribute      | Present when                   |
+| -------------- | ------------------------------ |
+| `data-slot`    | `sidebar-menu-button`          |
+| `data-size`    | Always; `sm`, `md` or `lg`     |
+| `data-variant` | Always; `default` or `outline` |
+| `data-current` | It's the current page          |
+| `data-hovered` | A pointer hovers it            |
+| `data-pressed` | It's being pressed             |
