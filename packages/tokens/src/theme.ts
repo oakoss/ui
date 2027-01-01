@@ -69,7 +69,7 @@ export function resolveTheme(
   const resolved = resolveFlavor(family, flavorId);
   if (typeof resolved === 'string') return [resolved];
   const at = (error: string) => `flavor "${flavorId}": ${error}`;
-  const choices: readonly string[] = family.intents.primary.choices;
+  const choices = family.intents.primary.choices;
   if (primary !== undefined && !choices.includes(primary)) {
     return [at(`primary "${primary}" isn't one of its choices`)];
   }

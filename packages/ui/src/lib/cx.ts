@@ -28,9 +28,7 @@ export function cx<T = unknown>(
 // exactOptionalPropertyTypes, rejects an explicit undefined.
 export function defined<T extends object>(
   props: T,
-): {
-  [K in keyof T]?: NonNullable<T[K]> | (null & T[K]);
-} {
+): { [K in keyof T]?: NonNullable<T[K]> | (null & T[K]) } {
   const result: { [K in keyof T]?: NonNullable<T[K]> | (null & T[K]) } = {};
   for (const key in props) {
     const value = props[key];

@@ -3,7 +3,6 @@ import {
   type DataTableColumn,
   DataTableContent,
   type DataTableContentProps,
-  type DataTableQuery,
   dataTableQuery,
   type DataTableState,
   DataTableToolbar,
@@ -160,7 +159,7 @@ export function ServerPaymentsTable({
   const [state, setState] = useState<
     Pick<DataTableState, 'pagination' | 'sorting'>
   >({ pagination: { pageIndex: initialPage, pageSize: 10 }, sorting: [] });
-  const query: DataTableQuery = dataTableQuery({
+  const query = dataTableQuery({
     ...state,
     columnFilters: [],
     globalFilter: '',

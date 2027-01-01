@@ -67,7 +67,7 @@ function arbitraryValues(filePath: string, classes: string[]): string[] {
     ['-c', path.join(directory, '.oxlintrc.json'), '-f', 'json', file],
     { encoding: 'utf-8' },
   );
-  const report: unknown = parseJson(run.stdout);
+  const report = parseJson(run.stdout);
   if (!isReport(report)) {
     throw new Error(
       `oxlint gave no report (status ${String(run.status)}): ${run.stderr}${String(run.error ?? '')}`,
