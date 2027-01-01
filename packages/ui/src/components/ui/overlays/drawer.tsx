@@ -32,6 +32,11 @@ import {
 } from '#/components/ui/overlays/dialog';
 import { useAnchoredDialog } from '#/hooks/use-held-focus';
 import { useScrollContainer } from '#/hooks/use-scroll-region';
+import {
+  scrollBehavior,
+  useSteadyExit,
+  whenExiting,
+} from '#/hooks/use-steady-exit';
 import { cn, defined } from '#/lib/cx';
 
 const defaultStrings = { handleLabel: 'Change height' };
@@ -397,12 +402,6 @@ function screenOf(overlay: HTMLElement) {
   return (scroller?.offsetHeight ?? 0) / 2;
 }
 
-function scrollBehavior() {
-  return matchMedia('(prefers-reduced-motion: reduce)').matches
-    ? 'instant'
-    : 'smooth';
-}
-
 // Scrolls what's around a field that's hidden, by the keyboard or an edge of a
 // box it's in, until it shows. One that's taller than the box stays put while
 // it fills it.
@@ -498,34 +497,6 @@ function useKeyboardRoom(ref: RefObject<HTMLElement | null>) {
   }, [ref]);
 }
 
-// The drawer closes by scrolling off screen. React Aria scrolls what was focused
-// last into view once the keyboard has gone, which can be on the way, and that
-// brought the drawer back with nothing left to close it. So nothing else scrolls
-// or snaps it once it's closing. One swiped away is already off screen, and a
-// change to its scrolling would stop the swipe's own in Safari.
-function useSteadyExit(ref: RefObject<HTMLElement | null>) {
-  useLayoutEffect(() => {
-    const overlay = ref.current?.closest('[data-slot=drawer-overlay]');
-    const scroller = ref.current?.closest<HTMLElement>('[data-sheet-scroll]');
-    if (!overlay || !scroller) return () => null;
-    const leave = () => {
-      if (!overlay.matches('[data-exiting]') || scroller.scrollTop < 1) return;
-      scroller.style.overflow = 'hidden';
-      scroller.style.scrollSnapType = 'none';
-      scroller.scrollTo({ behavior: scrollBehavior(), top: 0 });
-    };
-    // When an update takes focus from a button it disables, React puts back the
-    // scroll around it, and Chrome drops the scroll under way.
-    const resume = () => queueMicrotask(leave);
-    overlay.addEventListener('focusout', resume);
-    const stop = whenExiting(overlay, leave);
-    return () => {
-      overlay.removeEventListener('focusout', resume);
-      stop();
-    };
-  }, [ref]);
-}
-
 // `top` is the page's scroll the drawer was placed at, to go back to if typing
 // moved it.
 function watchKeyboard(overlay: HTMLElement) {
@@ -577,12 +548,4 @@ function watchKeyboard(overlay: HTMLElement) {
     clearTimeout(timer);
     if (hasTyped) scrollTo({ behavior: 'instant', top });
   };
-}
-
-function whenExiting(overlay: Element, act: () => void) {
-  const exits = new MutationObserver(() => {
-    if (overlay.matches('[data-exiting]')) act();
-  });
-  exits.observe(overlay, { attributeFilter: ['data-exiting'] });
-  return () => exits.disconnect();
 }

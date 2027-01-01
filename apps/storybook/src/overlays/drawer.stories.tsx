@@ -4,7 +4,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from '@oakoss/ui/components/ui/overlays/drawer';
-import { useState } from 'react';
+import { type ComponentProps, useEffect, useState } from 'react';
 import { expect, fn, screen, userEvent, waitFor } from 'storybook/test';
 
 import { withReducedMotion } from '#/helpers/motion';
@@ -323,6 +323,121 @@ export const SaveTurnsOff = meta.story({
     );
   },
 });
+
+const onOpenChange = fn<(isOpen: boolean) => void>();
+
+// Tells the app around a drawer to open or close it.
+const app = new EventTarget();
+function AppDrawer({
+  isTall = false,
+  ...props
+}: { isTall?: boolean } & Omit<ComponentProps<typeof Drawer>, 'children'>) {
+  const [isOpen, setIsOpen] = useState(false);
+  useEffect(() => {
+    const open = () => setIsOpen(true);
+    const close = () => setIsOpen(false);
+    app.addEventListener('open', open);
+    app.addEventListener('close', close);
+    return () => {
+      app.removeEventListener('open', open);
+      app.removeEventListener('close', close);
+    };
+  }, []);
+  return (
+    <Drawer
+      {...props}
+      isOpen={isOpen}
+      onOpenChange={(next) => {
+        onOpenChange(next);
+        setIsOpen(next);
+      }}
+    >
+      <DrawerTitle>Edit record</DrawerTitle>
+      <div className={isTall ? 'h-140' : 'h-60'} />
+    </Drawer>
+  );
+}
+
+async function appOpens() {
+  tellApp('open');
+  const { dialog } = await openedDrawer(/Edit/u);
+  onOpenChange.mockClear();
+  return dialog;
+}
+
+// Open to stay, at rest where it was, and still easy to swipe and close.
+async function cameBack(bottom: number) {
+  await wait(900);
+  const dialog = screen.getByRole('dialog');
+  await expect(Math.abs(bottomOf(dialog) - bottom)).toBeLessThan(2);
+  const style = getComputedStyle(scrollerOf(dialog));
+  await expect(style.overflowY).toBe('auto');
+  await expect(style.scrollSnapType).toBe('y mandatory');
+  await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+  await drawerClosed();
+  return dialog;
+}
+
+function tellApp(what: 'close' | 'open') {
+  app.dispatchEvent(new Event(what));
+}
+
+// Opened again by the app while it closes, it comes back. It can be gone by the
+// later ones, which then open a new drawer.
+export const ReopenedWhileClosing = meta.story({
+  play: async () => {
+    for (const after of [0, 20, 80, 140]) {
+      const bottom = bottomOf(await appOpens());
+      tellApp('close');
+      await wait(after);
+      tellApp('open');
+      await cameBack(bottom);
+      await expect(onOpenChange).toHaveBeenCalledOnce();
+    }
+  },
+  render: () => <AppDrawer />,
+});
+
+export const ReopenedAtSnapPoint = ReopenedWhileClosing.extend({
+  render: () => <AppDrawer snapPoints={[200]} />,
+});
+
+export const ReopenedUndismissable = ReopenedWhileClosing.extend({
+  render: () => <AppDrawer preventDismissal />,
+});
+
+// The screen gets shorter meanwhile, by more than the drawer's height: a browser
+// snaps one that's out by less back into place.
+export const ReopenedOnShorterScreen = meta.story({
+  play: async () => {
+    const dialog = await appOpens();
+    tellApp('close');
+    await atViewportSize(innerWidth, innerHeight - 400, async () => {
+      tellApp('open');
+      await expect(await cameBack(innerHeight)).toBe(dialog);
+    });
+  },
+  render: () => <AppDrawer />,
+});
+
+// Swiped away, then opened again by the app before it's gone. A short one would
+// snap back open by itself.
+export const ReopenedAfterSwipe = meta.story({
+  play: async () => {
+    const dialog = await appOpens();
+    onOpenChange.mockImplementationOnce(() => {
+      setTimeout(() => tellApp('open'), 20);
+    });
+    scrollerOf(dialog).scrollTo({ behavior: 'smooth', top: 0 });
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+    await cameBack(innerHeight);
+  },
+  render: () => <AppDrawer isTall />,
+});
+
+function bottomOf(element: HTMLElement) {
+  return Math.round(element.getBoundingClientRect().bottom);
+}
 
 async function expectOnScreen(element: HTMLElement) {
   await waitFor(

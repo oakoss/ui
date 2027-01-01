@@ -3340,6 +3340,11 @@
           "path": "src/components/ui/overlays/drawer.tsx",
           "type": "registry:ui",
           "target": "@ui/overlays/drawer.tsx"
+        },
+        {
+          "path": "src/hooks/use-steady-exit.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-steady-exit.ts"
         }
       ]
     },
