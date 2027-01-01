@@ -23,8 +23,10 @@ import {
   type CalendarCellRenderProps,
   type DateValue,
   DEFAULT_SLOT,
+  RangeCalendarContext,
   RangeCalendarStateContext,
   Text,
+  useSlottedContext,
 } from 'react-aria-components';
 import { tv } from 'tailwind-variants/lite';
 
@@ -141,11 +143,15 @@ export function RangeCalendar<T extends DateValue>({
   className,
   ...props
 }: RangeCalendarProps<T>) {
+  const context = useSlottedContext(RangeCalendarContext, props.slot);
+  const isDisabled = props.isDisabled ?? context?.isDisabled ?? false;
   return (
     <OuterSlotsContext value={slotsOf(use(ButtonContext))}>
       <AriaRangeCalendar<T>
         weeksInMonth={6}
         {...rootProps(props, use(MaxMonthsContext))}
+        // React Aria saves a half-picked range as focus leaves, disabled or not.
+        {...(isDisabled && { commitBehavior: 'reset' })}
         className={cx(rootClass, className)}
       />
     </OuterSlotsContext>

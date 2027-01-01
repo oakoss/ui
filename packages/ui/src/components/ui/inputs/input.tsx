@@ -1,12 +1,16 @@
-import type { Ref } from 'react';
+import type { KeyboardEvent, Ref } from 'react';
 
+import { useObjectRef } from 'react-aria';
 import {
   Input as AriaInput,
   type InputProps as AriaInputProps,
+  InputContext,
+  useSlottedContext,
 } from 'react-aria-components';
 import { tv, type VariantProps } from 'tailwind-variants/lite';
 
-import { cx } from '#/lib/cx';
+import { useHeldFocus } from '#/hooks/use-held-focus';
+import { cx, defined } from '#/lib/cx';
 
 // WebKit's built-in search clear button and decoration are hidden; a field
 // that needs a clear button renders its own.
@@ -29,13 +33,42 @@ export type InputProps = {
 
 export type InputSize = NonNullable<VariantProps<typeof styles>['size']>;
 
-export function Input({ className, size = 'md', ...props }: InputProps) {
+// A Combobox's input keeps focus if it's disabled in use. Then it's read-only
+// in place of `disabled`, which would drop focus. It has no name, so a form
+// leaves its text out, and Enter doesn't submit the form.
+export function Input({
+  className,
+  ref,
+  render: ownRender,
+  size = 'md',
+  ...props
+}: InputProps) {
+  const inputRef = useObjectRef(ref);
+  const context = useSlottedContext(InputContext, props.slot);
+  const isDisabled = props.disabled ?? context?.disabled ?? false;
+  const isHeld = useHeldFocus(inputRef, isDisabled);
+  const render = ownRender ?? context?.render;
+  const renderHeld: AriaInputProps['render'] = (own, state) => {
+    const next = {
+      ...own,
+      'aria-disabled': true,
+      disabled: false,
+      name: undefined,
+      onKeyDown: (event: KeyboardEvent) => {
+        if (event.key === 'Enter') event.preventDefault();
+      },
+      readOnly: true,
+    };
+    return render ? render(next, state) : <input {...next} />;
+  };
   return (
     <AriaInput
       className={cx(styles({ size }), className)}
       data-size={size}
       data-slot="input"
       {...props}
+      {...defined({ render: isHeld ? renderHeld : render })}
+      ref={inputRef}
     />
   );
 }

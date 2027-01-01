@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import {
   type MenuSectionProps as AriaMenuSectionProps,
   MenuTrigger as AriaMenuTrigger,
@@ -7,6 +8,7 @@ import {
   type SubmenuTriggerProps as AriaSubmenuTriggerProps,
 } from 'react-aria-components';
 
+import { MenuLockContext } from '#/components/ui/inputs/button';
 import {
   MenuContent,
   type MenuContentProps,
@@ -81,5 +83,11 @@ export function DropdownMenuSubTrigger<T extends object>(
 }
 
 export function DropdownMenuTrigger(props: AriaMenuTriggerProps) {
-  return <AriaMenuTrigger {...props} />;
+  const [isLocked, setIsLocked] = useState(false);
+  const lock = useMemo(() => [isLocked, setIsLocked] as const, [isLocked]);
+  return (
+    <MenuLockContext value={lock}>
+      <AriaMenuTrigger {...props} />
+    </MenuLockContext>
+  );
 }

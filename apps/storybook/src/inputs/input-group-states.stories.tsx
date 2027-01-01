@@ -6,7 +6,7 @@ import {
   InputGroupButton,
   InputGroupText,
 } from '@oakoss/ui/components/ui/inputs/input-group';
-import { expect, fn, userEvent } from 'storybook/test';
+import { expect, fn, userEvent, waitFor } from 'storybook/test';
 
 import { tokenColor } from '#/helpers/color';
 
@@ -166,6 +166,25 @@ export const AddonSwitch = meta.story({
         >
           Aa
         </span>
+      </InputGroupAddon>
+    </InputGroup>
+  ),
+});
+
+// A pending button is no disabled field, so the group doesn't fade with it.
+export const PendingButton = meta.story({
+  play: async ({ canvas }) => {
+    const send = canvas.getByRole('button', { name: /Send/u });
+    send.focus();
+    await waitFor(() => expect(send).toHaveAttribute('data-focus-visible'));
+    const field = group(canvas.getByRole('textbox'));
+    await expect(getComputedStyle(field).opacity).toBe('1');
+  },
+  render: () => (
+    <InputGroup>
+      <Input aria-label="Message" />
+      <InputGroupAddon align="inline-end">
+        <InputGroupButton isPending>Send</InputGroupButton>
       </InputGroupAddon>
     </InputGroup>
   ),

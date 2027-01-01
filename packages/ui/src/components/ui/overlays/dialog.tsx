@@ -22,6 +22,7 @@ import {
   type ButtonProps,
   OverlayButtons,
 } from '#/components/ui/inputs/button';
+import { useAnchoredDialog } from '#/hooks/use-held-focus';
 import { useScrollContainer } from '#/hooks/use-scroll-region';
 import { cn, cx, defined } from '#/lib/cx';
 
@@ -203,6 +204,7 @@ export function DialogContent({
   ...props
 }: DialogContentProps) {
   const strings = useStrings('dialog', dialogStrings);
+  const dialogRef = useAnchoredDialog();
   return (
     <AriaModal data-slot={`${slot}-content`} {...props}>
       <AriaDialog
@@ -214,6 +216,7 @@ export function DialogContent({
         })}
         className="flex flex-1 flex-col gap-6 outline-none has-data-[slot=dialog-body]:min-h-0 [@container(max-height:31.25rem)]:has-data-[slot=dialog-body]:min-h-auto"
         data-slot={slot}
+        ref={dialogRef}
       >
         <OverlayButtons>{children}</OverlayButtons>
         {showCloseButton ? (

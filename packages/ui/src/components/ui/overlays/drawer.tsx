@@ -30,6 +30,7 @@ import {
   dialogStrings,
   DialogTitle,
 } from '#/components/ui/overlays/dialog';
+import { useAnchoredDialog } from '#/hooks/use-held-focus';
 import { useScrollContainer } from '#/hooks/use-scroll-region';
 import { cn, defined } from '#/lib/cx';
 
@@ -344,6 +345,7 @@ function Panel({
 } & Pick<DrawerProps, 'children' | 'className'>) {
   const stopsRef = useRef<HTMLDivElement>(null);
   const [hasHeights, setHasHeights] = useState(false);
+  const dialogRef = useAnchoredDialog();
   useSteadyExit(stopsRef);
   useKeyboardRoom(stopsRef);
   return (
@@ -360,6 +362,7 @@ function Panel({
         {...defined(names)}
         className="relative flex min-h-0 flex-col outline-none"
         data-slot="drawer"
+        ref={dialogRef}
       >
         <Handle label={handleLabel} stops={hasHeights ? stopsRef : undefined} />
         <Contents>
@@ -505,12 +508,21 @@ function useSteadyExit(ref: RefObject<HTMLElement | null>) {
     const overlay = ref.current?.closest('[data-slot=drawer-overlay]');
     const scroller = ref.current?.closest<HTMLElement>('[data-sheet-scroll]');
     if (!overlay || !scroller) return () => null;
-    return whenExiting(overlay, () => {
-      if (scroller.scrollTop < 1) return;
+    const leave = () => {
+      if (!overlay.matches('[data-exiting]') || scroller.scrollTop < 1) return;
       scroller.style.overflow = 'hidden';
       scroller.style.scrollSnapType = 'none';
       scroller.scrollTo({ behavior: scrollBehavior(), top: 0 });
-    });
+    };
+    // When an update takes focus from a button it disables, React puts back the
+    // scroll around it, and Chrome drops the scroll under way.
+    const resume = () => queueMicrotask(leave);
+    overlay.addEventListener('focusout', resume);
+    const stop = whenExiting(overlay, leave);
+    return () => {
+      overlay.removeEventListener('focusout', resume);
+      stop();
+    };
   }, [ref]);
 }
 

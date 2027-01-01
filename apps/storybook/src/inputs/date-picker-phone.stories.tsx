@@ -3,15 +3,24 @@ import {
   type CalendarDateTime,
   parseDate,
 } from '@internationalized/date';
-import { Calendar } from '@oakoss/ui/components/ui/inputs/calendar';
+import {
+  Calendar,
+  RangeCalendar,
+} from '@oakoss/ui/components/ui/inputs/calendar';
 import { DateInput } from '@oakoss/ui/components/ui/inputs/date-field';
 import {
   DatePicker,
   DatePickerContent,
   DatePickerGroup,
+  DatePickerTime,
 } from '@oakoss/ui/components/ui/inputs/date-picker';
-import { DateRangePicker } from '@oakoss/ui/components/ui/inputs/date-range-picker';
+import {
+  DateRangeInput,
+  DateRangePicker,
+  DateRangePickerTime,
+} from '@oakoss/ui/components/ui/inputs/date-range-picker';
 import { FieldLabel } from '@oakoss/ui/components/ui/inputs/field';
+import { useState } from 'react';
 import { Label } from 'react-aria-components';
 import {
   expect,
@@ -34,6 +43,7 @@ import {
   openedDrawer,
   scrollerOf,
 } from '../overlays/drawer-demo';
+import { Between, flip } from './disabled-in-use-demo';
 
 const SingleDatePicker = DatePicker<CalendarDate>;
 const DateTimePicker = DatePicker<CalendarDateTime>;
@@ -247,4 +257,93 @@ export const MouseKeepsPopover = meta.story({
     ).toHaveTextContent(/3\/20\/2026, .*12:00.* AM/u);
   },
   render: () => <DateTimePicker granularity="minute" label="Meeting" />,
+});
+
+// Disabled as it saves a day picked in the drawer, at once or as the drawer
+// leaves, the field keeps focus.
+export const SavesInDrawer = meta.story({
+  beforeEach: touchscreen,
+  play: async () => {
+    await userEvent.click(trigger('Due date'));
+    await openedDrawer(/Due date/u);
+    await userEvent.click(day(/March 20,/u));
+    await drawerClosed();
+    await waitFor(() => expect(trigger('Due date')).toHaveFocus());
+    await expect(trigger('Due date')).toHaveAttribute('aria-disabled', 'true');
+  },
+  render: () => <SavingPicker />,
+});
+
+export const SavesAsDrawerLeaves = SavesInDrawer.extend({
+  render: () => <SavingPicker after={50} />,
+});
+
+function SavingPicker({ after = 0 }: { after?: number }) {
+  const [isDisabled, setIsDisabled] = useState(false);
+  return (
+    <SingleDatePicker
+      defaultValue={parseDate('2026-03-14')}
+      isDisabled={isDisabled}
+      label="Due date"
+      onChange={() => {
+        if (after === 0) setIsDisabled(true);
+        else setTimeout(() => setIsDisabled(true), after);
+      }}
+    />
+  );
+}
+
+// A time field in a layout of your own is off once the picker is, while the
+// drawer leaves.
+export const ComposedTime = meta.story({
+  beforeEach: touchscreen,
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: /^Calendar/u }));
+    const { dialog } = await openedDrawer(/Visit/u);
+    const hours = within(dialog).getAllByRole('spinbutton', { name: /hour/u });
+    flip();
+    for (const hour of hours) {
+      await waitFor(() => expect(hour).toHaveAttribute('aria-disabled'));
+    }
+    await drawerClosed();
+    flip();
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /^Calendar/u })).toBeEnabled(),
+    );
+  },
+  render: () => (
+    <Between
+      control={({ isDisabled }) => (
+        <DateTimePicker granularity="minute" isDisabled={isDisabled}>
+          <FieldLabel>Visit</FieldLabel>
+          <DatePickerGroup>
+            <DateInput />
+          </DatePickerGroup>
+          <DatePickerContent>
+            <Calendar />
+            <DatePickerTime label="Time" />
+          </DatePickerContent>
+        </DateTimePicker>
+      )}
+    />
+  ),
+});
+
+export const ComposedRangeTime = ComposedTime.extend({
+  render: () => (
+    <Between
+      control={({ isDisabled }) => (
+        <DateTimeRangePicker granularity="minute" isDisabled={isDisabled}>
+          <FieldLabel>Visit</FieldLabel>
+          <DatePickerGroup>
+            <DateRangeInput />
+          </DatePickerGroup>
+          <DatePickerContent>
+            <RangeCalendar />
+            <DateRangePickerTime endLabel="End" startLabel="Start" />
+          </DatePickerContent>
+        </DateTimeRangePicker>
+      )}
+    />
+  ),
 });

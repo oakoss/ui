@@ -1,8 +1,10 @@
 import {
   type ComponentProps,
   type ReactNode,
+  type RefObject,
   use,
   useCallback,
+  useLayoutEffect,
   useRef,
 } from 'react';
 import {
@@ -25,12 +27,15 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '#/components/ui/overlays/dialog';
+import { anchorPopup } from '#/hooks/use-held-focus';
 import { useFollowTrigger } from '#/hooks/use-overlay-open';
 import { cn, defined } from '#/lib/cx';
 
 export type PopoverContentProps = {
   children: ReactNode;
   className?: string;
+  // Skips the fade out, during which its content still takes a press.
+  closesAtOnce?: boolean | undefined;
   showArrow?: boolean;
 } & Omit<AriaPopoverProps, 'children' | 'className'>;
 
@@ -88,6 +93,7 @@ export function PopoverBody({
 export function PopoverContent({
   children,
   className,
+  closesAtOnce = false,
   getTargetRect,
   offset,
   placement = 'bottom',
@@ -96,14 +102,10 @@ export function PopoverContent({
   ...props
 }: PopoverContentProps) {
   const context = useSlottedContext(PopoverContext, props.slot);
-  const { keepScroll, popupRef } = usePopup(
+  const { elementRef, keepScroll, popupRef } = usePopup(
     props.triggerRef ?? context?.triggerRef,
   );
-  const state = use(OverlayTriggerStateContext);
-  // A popover that controls its own open state doesn't open at a context menu's
-  // point.
-  const isOwn = props.isOpen !== undefined || props.defaultOpen !== undefined;
-  const point = isOwn ? undefined : state?.point;
+  const point = useMenuPoint(props);
   const measureTarget = useCallback(
     (target: Element) => {
       const rect = getTargetRect
@@ -130,6 +132,7 @@ export function PopoverContent({
       }))}
       {...props}
     >
+      {closesAtOnce ? <EndFade popupRef={elementRef} /> : null}
       {showArrow ? <PopoverArrow /> : null}
       <OverlayButtons>{children}</OverlayButtons>
     </AriaPopover>
@@ -192,6 +195,25 @@ function correctOffsetTop() {
   });
 }
 
+// Inside the popover, so this runs before React Aria looks for a fade to wait
+// for. Ending a fade is safe where removing it isn't: React Aria would wait for
+// one cut short for good.
+function EndFade({ popupRef }: { popupRef: RefObject<HTMLElement | null> }) {
+  useLayoutEffect(() => {
+    const popup = popupRef.current;
+    // jsdom has no animations.
+    if (popup?.dataset.exiting === undefined || !('getAnimations' in popup))
+      return;
+    for (const animation of popup.getAnimations()) {
+      // One that never ends can't be finished.
+      const { endTime } = animation.effect?.getComputedTiming() ?? {};
+      if (endTime === Infinity) animation.cancel();
+      else animation.finish();
+    }
+  });
+  return null;
+}
+
 // Points down; rotated toward the trigger for the other placements.
 function PopoverArrow() {
   return (
@@ -241,17 +263,31 @@ function useKeepScroll() {
   return { keepScroll, watchScroll };
 }
 
+// Where a context menu was asked for. A popover that controls its own open state
+// doesn't open there.
+function useMenuPoint({
+  defaultOpen,
+  isOpen,
+}: Pick<PopoverContentProps, 'defaultOpen' | 'isOpen'>) {
+  const state = use(OverlayTriggerStateContext);
+  return (isOpen ?? defaultOpen) === undefined ? state?.point : undefined;
+}
+
 function usePopup(triggerRef: Parameters<typeof useFollowTrigger>[0]) {
   const followRef = useFollowTrigger(triggerRef);
   const { keepScroll, watchScroll } = useKeepScroll();
+  const elementRef = useRef<HTMLElement>(null);
   const popupRef = useCallback(
     (popup: HTMLElement | null) => {
-      const stops = popup ? [followRef(popup), watchScroll(popup)] : [];
+      elementRef.current = popup;
+      const stops = popup
+        ? [anchorPopup(popup, triggerRef), followRef(popup), watchScroll(popup)]
+        : [];
       return () => {
         for (const stop of stops) stop?.();
       };
     },
-    [followRef, watchScroll],
+    [followRef, triggerRef, watchScroll],
   );
-  return { keepScroll, popupRef };
+  return { elementRef, keepScroll, popupRef };
 }

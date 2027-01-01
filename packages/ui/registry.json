@@ -2773,6 +2773,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/held-focus",
         "oakoss/ui/spinner",
         "oakoss/ui/strings-provider"
       ],
@@ -2954,6 +2955,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/held-focus",
         "oakoss/ui/empty-node",
         "oakoss/ui/icons",
         "oakoss/ui/collection",
@@ -2998,6 +3000,8 @@
         "oakoss/ui/theme",
         "oakoss/ui/cx",
         "oakoss/ui/collection",
+        "oakoss/ui/button",
+        "oakoss/ui/held-focus",
         "oakoss/ui/menu-item",
         "oakoss/ui/popover"
       ],
@@ -3050,6 +3054,20 @@
       ]
     },
     {
+      "name": "held-focus",
+      "type": "registry:item",
+      "title": "Held Focus",
+      "description": "What a popup's control shares with its trigger when it's disabled in use: the popup closes, and the trigger keeps focus until it moves elsewhere.",
+      "dependencies": ["react-aria-components"],
+      "files": [
+        {
+          "path": "src/hooks/use-held-focus.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-held-focus.ts"
+        }
+      ]
+    },
+    {
       "name": "overlay-open",
       "type": "registry:item",
       "title": "Overlay Open",
@@ -3095,8 +3113,16 @@
       "meta": {
         "upstream": "shadcn-ui/ui@d75a96a:apps/v4/registry/bases/aria/ui/input.tsx"
       },
-      "registryDependencies": ["oakoss/ui/theme", "oakoss/ui/cx"],
-      "dependencies": ["react-aria-components", "tailwind-variants"],
+      "registryDependencies": [
+        "oakoss/ui/theme",
+        "oakoss/ui/cx",
+        "oakoss/ui/held-focus"
+      ],
+      "dependencies": [
+        "react-aria",
+        "react-aria-components",
+        "tailwind-variants"
+      ],
       "files": [
         {
           "path": "src/components/ui/inputs/input.tsx",
@@ -3164,7 +3190,8 @@
         "oakoss/ui/scroll-region",
         "oakoss/ui/strings-provider",
         "oakoss/ui/icons",
-        "oakoss/ui/button"
+        "oakoss/ui/button",
+        "oakoss/ui/held-focus"
       ],
       "dependencies": ["react-aria-components", "tailwind-variants"],
       "files": [
@@ -3255,6 +3282,7 @@
         "oakoss/ui/theme",
         "oakoss/ui/cx",
         "oakoss/ui/overlay-open",
+        "oakoss/ui/held-focus",
         "oakoss/ui/button",
         "oakoss/ui/dialog"
       ],
@@ -3300,6 +3328,7 @@
         "oakoss/ui/scroll-region",
         "oakoss/ui/icons",
         "oakoss/ui/button",
+        "oakoss/ui/held-focus",
         "oakoss/ui/dialog",
         "oakoss/ui/strings-provider"
       ],
@@ -3871,6 +3900,16 @@
           "path": "src/components/ui/inputs/combobox.tsx",
           "type": "registry:ui",
           "target": "@ui/inputs/combobox.tsx"
+        },
+        {
+          "path": "src/hooks/use-delayed.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-delayed.ts"
+        },
+        {
+          "path": "src/hooks/use-restore-text.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-restore-text.ts"
         }
       ]
     },
@@ -3910,6 +3949,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/button",
         "oakoss/ui/icons",
         "oakoss/ui/field",
         "oakoss/ui/field-validation",
@@ -4387,6 +4427,7 @@
       },
       "registryDependencies": [
         "oakoss/ui/theme",
+        "oakoss/ui/button",
         "oakoss/ui/menu",
         "oakoss/ui/menu-item"
       ],
@@ -4681,6 +4722,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/held-focus",
         "oakoss/ui/announce",
         "oakoss/ui/button",
         "oakoss/ui/calendar",
@@ -4736,6 +4778,7 @@
       "registryDependencies": [
         "oakoss/ui/theme",
         "oakoss/ui/cx",
+        "oakoss/ui/held-focus",
         "oakoss/ui/empty-node",
         "oakoss/ui/icons",
         "oakoss/ui/button",

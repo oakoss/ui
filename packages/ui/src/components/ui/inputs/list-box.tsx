@@ -17,6 +17,7 @@ import {
   ListBoxSection as AriaListBoxSection,
   type ListBoxSectionProps as AriaListBoxSectionProps,
   Text as AriaText,
+  ButtonContext,
   Collection,
   composeRenderProps,
   type Key,
@@ -31,6 +32,7 @@ import {
   PopoverContent,
   type PopoverContentProps,
 } from '#/components/ui/overlays/popover';
+import { useCloseWhenDisabled } from '#/hooks/use-held-focus';
 import { emptyState, itemTextValue } from '#/lib/collection';
 import { cn, cx, defined } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
@@ -204,6 +206,12 @@ export function ListBoxPopover({
     kind === 'combobox',
     props.triggerRef,
   );
+  // The trigger's, which a read-only Combobox disables too.
+  const isDisabled = useSlottedContext(ButtonContext)?.isDisabled === true;
+  useCloseWhenDisabled(isDisabled, state?.isOpen === true, () => {
+    // A Combobox's `close` can save what was typed.
+    state?.setOpen(false);
+  });
   return (
     <OverlayTriggerStateContext value={state}>
       <PopoverContent
@@ -212,6 +220,7 @@ export function ListBoxPopover({
           'w-auto max-w-[calc(100%-24px)] min-w-[min(var(--trigger-width),calc(100%-24px))] p-1',
           className,
         )}
+        closesAtOnce={isDisabled}
         data-slot={`${kind}-content`}
         offset={offset}
         placement={placement}

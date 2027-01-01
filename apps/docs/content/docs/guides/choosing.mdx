@@ -38,6 +38,20 @@ soon as they're pressed.
 | Yes or no, sent with the form                | [Checkbox](/docs/components/checkbox)                                                                            |
 | On or off, straight away                     | [Switch](/docs/components/switch)                                                                                |
 
+### Saving as someone picks
+
+While a change saves, keep the control where it is:
+
+- **A button, or a menu's button:** set `isPending`, which shows a spinner and
+  keeps focus. Save `isDisabled` for a button that can't be used at all.
+- **A Select, Combobox, menu or date picker:** set `isDisabled`. Its list
+  closes, no other pick counts, and focus stays on it, so <kbd>Tab</kbd> goes on
+  to the next field. A date typed in its field is the exception: save that as
+  focus leaves, not on each key.
+- **Several picks at once:** save when the list closes, in `onOpenChange`, not on
+  each change. Disabling the field closes its list, so it would close after
+  every pick.
+
 ## Showing a list
 
 | Task                                                    | Use                                                                |

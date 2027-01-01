@@ -1,14 +1,17 @@
 import {
   createContext,
+  type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
   type Ref,
   use,
+  useLayoutEffect,
 } from 'react';
 import { mergeProps, useFocusable, useObjectRef } from 'react-aria';
 import {
   Button as AriaButton,
   type ButtonProps as AriaButtonProps,
+  ButtonContext,
   composeRenderProps,
   ProgressBarContext,
   useSlottedContext,
@@ -18,6 +21,7 @@ import { tv, type VariantProps } from 'tailwind-variants/lite';
 
 import { useStrings } from '#/components/strings-provider';
 import { Spinner } from '#/components/ui/feedback/spinner';
+import { useHeldFocus } from '#/hooks/use-held-focus';
 import { cn, cx, defined } from '#/lib/cx';
 
 const defaultStrings = { pendingLabel: 'Pending' };
@@ -43,7 +47,7 @@ const styles = tv({
     'relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-control border border-transparent text-center text-ui font-medium whitespace-nowrap transition select-none',
     // React Aria keeps an open overlay's trigger pressed and places a popup from
     // its box as it opens, so an open trigger snaps to full size, unanimated.
-    'not-data-rac:active:scale-97 disabled:pointer-events-none disabled:opacity-50 aria-expanded:transition-colors pending:cursor-default pressed:scale-97 pressed:aria-expanded:scale-100',
+    'not-data-rac:active:scale-97 disabled:pointer-events-none disabled:opacity-50 not-forced-colors:disabled:focus-visible:opacity-75 aria-expanded:transition-colors pending:cursor-default pressed:scale-97 pressed:aria-expanded:scale-100',
     // Forced colors gray a disabled button but not a disabled link styled as
     // one, and the fade would dim the gray past a native disabled button's.
     'forced-colors:disabled:text-[GrayText] forced-colors:disabled:opacity-100',
@@ -128,6 +132,13 @@ export const ToolbarContext = createContext<'horizontal' | 'vertical' | null>(
 // Overlays set it false, since both cross their portals.
 export const FormPendingContext = createContext<boolean | undefined>(undefined);
 
+// Whether a menu's button is disabled, which only the button knows, and how it
+// says so. The menu closes then. React Aria gives a dialog the same state as a
+// menu, and a dialog stays open.
+export const MenuLockContext = createContext<
+  null | readonly [isLocked: boolean, setIsLocked: (isLocked: boolean) => void]
+>(null);
+
 export function Button({
   children,
   className,
@@ -142,15 +153,16 @@ export function Button({
 }: ButtonProps) {
   const isSubmitting = useIsSubmitting(props);
   const look = useLookInGroup({ intent, size, targetSize, variant });
-  const Root = use(ToolbarContext) ? FocusableWhenDisabled : AriaButton;
+  const isInToolbar = use(ToolbarContext) !== null;
   return (
-    <Root
+    <HeldButton
       data-slot="button"
       {...props}
       className={cx(styles({ fullWidth, ...look }), className)}
       data-intent={look.intent ?? defaults.intent}
       data-size={look.size ?? defaults.size}
       data-variant={look.variant ?? defaults.variant}
+      isAlwaysHeld={isInToolbar}
       // Unset, not false, while idle, so ButtonContext's isPending applies.
       {...defined({ isPending: isPending ?? (isSubmitting || undefined) })}
     >
@@ -167,7 +179,7 @@ export function Button({
           {isPending ? <PendingLoader label={pendingLabel} /> : null}
         </>
       ))}
-    </Root>
+    </HeldButton>
   );
 }
 
@@ -178,13 +190,67 @@ export function buttonStyles({
   return cn(styles(props), className);
 }
 
+// React Aria's Button, which keeps focus if it opens a popup and is disabled in
+// use. Then it has no `disabled` attribute, which would drop focus, and does
+// nothing when pressed. React Aria drops a disabled Button's tooltip handlers
+// too, so they're read again here: the tooltip then closes when focus moves on.
+export function HeldButton({
+  isAlwaysHeld = false,
+  ref,
+  render: ownRender,
+  ...props
+}: {
+  isAlwaysHeld?: boolean | undefined;
+  ref?: Ref<HTMLButtonElement> | undefined;
+} & AriaButtonProps) {
+  const buttonRef = useObjectRef(ref);
+  const { focusableProps } = useFocusable({}, buttonRef);
+  const context = useSlottedContext(ButtonContext, props.slot);
+  const isDisabled = props.isDisabled ?? context?.isDisabled ?? false;
+  const isHeld = useHeldFocus(buttonRef, isDisabled);
+  const lockMenu = use(MenuLockContext)?.[1];
+  useLayoutEffect(() => {
+    lockMenu?.(isDisabled);
+  }, [isDisabled, lockMenu]);
+  const render = ownRender ?? context?.render;
+  const renderFocusable: AriaButtonProps['render'] = (own, state) => {
+    const next = {
+      ...mergeProps(own, focusableProps),
+      'aria-disabled': true,
+      disabled: false,
+      onClickCapture: cancelClick,
+      // In place of the trigger's own, which opens a menu even while disabled.
+      onKeyDown: keepPickerClosed,
+    };
+    return render ? (
+      render(next, state)
+    ) : (
+      // Still a submit button, or Enter in a field would submit the form
+      // without one.
+      <button {...next} type={own.type === 'submit' ? 'submit' : 'button'} />
+    );
+  };
+  return (
+    <AriaButton
+      {...props}
+      {...defined({
+        render:
+          isDisabled && (isAlwaysHeld || isHeld) ? renderFocusable : render,
+      })}
+      ref={buttonRef}
+    />
+  );
+}
+
 // Overlay content resets what a group, Toolbar or Form around its trigger sets,
 // since context crosses the overlay's portal.
 export function OverlayButtons({ children }: { children: ReactNode }) {
   return (
     <ButtonStyleContext value={{}}>
       <ToolbarContext value={null}>
-        <FormPendingContext value={false}>{children}</FormPendingContext>
+        <FormPendingContext value={false}>
+          <MenuLockContext value={null}>{children}</MenuLockContext>
+        </FormPendingContext>
       </ToolbarContext>
     </ButtonStyleContext>
   );
@@ -212,42 +278,9 @@ function cancelClick(event: MouseEvent) {
   event.stopPropagation();
 }
 
-// A disabled Button without the `disabled` attribute, which would drop focus.
-// React Aria drops a disabled Button's tooltip handlers too, so they're read
-// again here: the tooltip then closes when focus moves on.
-function FocusableWhenDisabled({
-  ref,
-  render,
-  ...props
-}: { ref?: Ref<HTMLButtonElement> } & AriaButtonProps) {
-  const buttonRef = useObjectRef(ref);
-  const { focusableProps } = useFocusable({}, buttonRef);
-  const renderFocusable: AriaButtonProps['render'] = (own, state) => {
-    const next = {
-      ...mergeProps(own, focusableProps),
-      'aria-disabled': true,
-      disabled: false,
-      onClickCapture: cancelClick,
-      // A menu's trigger opens it from here, even while disabled.
-      onKeyDown: undefined,
-    };
-    return render ? (
-      render(next, state)
-    ) : (
-      // Still a submit button, or Enter in a field would submit the form
-      // without one.
-      <button {...next} type={own.type === 'submit' ? 'submit' : 'button'} />
-    );
-  };
-  return (
-    <AriaButton
-      {...props}
-      {...defined({
-        render: props.isDisabled === true ? renderFocusable : render,
-      })}
-      ref={buttonRef}
-    />
-  );
+// A date picker opens on Alt and an arrow from any part, disabled or not.
+function keepPickerClosed(event: KeyboardEvent) {
+  if (event.altKey) event.stopPropagation();
 }
 
 // A pending React Aria Button names itself with its progress bar, by the id it
