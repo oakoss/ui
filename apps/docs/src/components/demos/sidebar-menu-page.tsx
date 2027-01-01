@@ -20,7 +20,7 @@ export function SidebarMenuPage() {
   const [path, setPath] = useState('#Profile');
   return (
     <RouterProvider navigate={setPath}>
-      <div className="flex w-full max-w-xl flex-col gap-6 sm:flex-row">
+      <div className="not-prose flex w-full max-w-xl flex-col gap-6 sm:flex-row">
         <nav aria-label="Settings" className="shrink-0 sm:w-48">
           {sections.map(({ label, pages }) => (
             <SidebarGroup key={label}>
