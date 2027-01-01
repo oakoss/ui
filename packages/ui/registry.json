@@ -4072,6 +4072,7 @@
         "oakoss/ui/button",
         "oakoss/ui/field",
         "oakoss/ui/field-validation",
+        "oakoss/ui/item",
         "oakoss/ui/strings-provider"
       ],
       "dependencies": ["react-aria-components"],
