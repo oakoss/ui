@@ -1,4 +1,10 @@
-import { Drawer } from '@oakoss/ui/components/ui/overlays/drawer';
+import { Button } from '@oakoss/ui/components/ui/inputs/button';
+import {
+  Drawer,
+  DrawerTitle,
+  DrawerTrigger,
+} from '@oakoss/ui/components/ui/overlays/drawer';
+import { useState } from 'react';
 import { expect, fn, screen, userEvent, waitFor } from 'storybook/test';
 
 import { withReducedMotion } from '#/helpers/motion';
@@ -286,6 +292,36 @@ export const ForcedColors = meta.story({
     }
   },
   tags: ['forced-colors'],
+});
+
+// A button that turns disabled as its drawer leaves, as Save does, loses focus.
+// The drawer still goes.
+export const SaveTurnsOff = meta.story({
+  play: async () => {
+    await openedDrawer(/Edit/u);
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await drawerClosed();
+  },
+  render: function Render() {
+    const [isSaving, setIsSaving] = useState(false);
+    return (
+      <DrawerTrigger defaultOpen>
+        <Button>Edit</Button>
+        <Drawer>
+          <DrawerTitle>Edit record</DrawerTitle>
+          <Button
+            isDisabled={isSaving}
+            onPress={() => {
+              setTimeout(() => setIsSaving(true), 50);
+            }}
+            slot="close"
+          >
+            Save
+          </Button>
+        </Drawer>
+      </DrawerTrigger>
+    );
+  },
 });
 
 async function expectOnScreen(element: HTMLElement) {

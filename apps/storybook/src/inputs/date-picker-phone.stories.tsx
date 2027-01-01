@@ -274,6 +274,10 @@ export const SavesInDrawer = meta.story({
   render: () => <SavingPicker />,
 });
 
+export const SavesAsDrawerLeaves = SavesInDrawer.extend({
+  render: () => <SavingPicker after={50} />,
+});
+
 function SavingPicker({ after = 0 }: { after?: number }) {
   const [isDisabled, setIsDisabled] = useState(false);
   return (
