@@ -32,7 +32,7 @@ describe('theming pages', () => {
 
   it('generates the rule tables on the token names page', () => {
     const markdown = read('docs/theming/token-names.md');
-    expect(markdown).toMatch(/\| `--ring` +\| `--primary-text` +\|/u);
+    expect(markdown).toMatch(/\| `--ring` +\| Primary scale +\|/u);
     expect(markdown).toMatch(
       /\| `--\{intent\}-border` +\|[^\n]+\| 200 in light, 800 in dark +\|/u,
     );

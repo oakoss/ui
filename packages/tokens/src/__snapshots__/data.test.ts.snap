@@ -411,6 +411,10 @@ exports[`roles > pins the contrast pairs, minimums and state layers 1`] = `
       "primary-subtle",
     ],
     [
+      "muted-foreground",
+      "primary-text",
+    ],
+    [
       "destructive",
       "destructive-hover",
     ],
@@ -425,6 +429,10 @@ exports[`roles > pins the contrast pairs, minimums and state layers 1`] = `
     [
       "popover",
       "destructive-subtle",
+    ],
+    [
+      "muted-foreground",
+      "destructive-text",
     ],
     [
       "success",
@@ -443,6 +451,10 @@ exports[`roles > pins the contrast pairs, minimums and state layers 1`] = `
       "success-subtle",
     ],
     [
+      "muted-foreground",
+      "success-text",
+    ],
+    [
       "warning",
       "warning-hover",
     ],
@@ -459,6 +471,10 @@ exports[`roles > pins the contrast pairs, minimums and state layers 1`] = `
       "warning-subtle",
     ],
     [
+      "muted-foreground",
+      "warning-text",
+    ],
+    [
       "info",
       "info-hover",
     ],
@@ -473,6 +489,10 @@ exports[`roles > pins the contrast pairs, minimums and state layers 1`] = `
     [
       "popover",
       "info-subtle",
+    ],
+    [
+      "muted-foreground",
+      "info-text",
     ],
   ],
   "layeredSurfaces": [

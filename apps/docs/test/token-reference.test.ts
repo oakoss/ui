@@ -82,7 +82,7 @@ describe('groupValues', () => {
   it('reads the chosen primary for the Primary group only', () => {
     const choice = { family: 'zinc', flavor: 'dark', primary: 'blue' };
     expect(valueOf('primary', 'primary', choice)?.source).toBe('blue-600');
-    expect(valueOf('derived', 'ring', choice)?.source).toBe('--primary-text');
+    expect(valueOf('derived', 'ring', choice)?.source).toBe('zinc-400');
     expect(
       valueOf('primary', 'primary', { family: 'zinc', flavor: 'dark' })?.source,
     ).toBe('zinc-200');

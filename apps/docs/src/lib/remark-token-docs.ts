@@ -104,7 +104,9 @@ function derivedRows(): Cell[][] {
     ['Token', 'Follows', 'Description'],
     ...Object.entries(derivedRoleMeta).map(([role, meta]) => [
       code(`--${role}`),
-      code(`--${targets.get(role) ?? ''}`),
+      targets.has(role)
+        ? code(`--${targets.get(role) ?? ''}`)
+        : 'Primary scale',
       described(meta),
     ]),
   ];

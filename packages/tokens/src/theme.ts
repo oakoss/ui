@@ -4,7 +4,7 @@ import type { ColorRef, Family, Polarity } from '#/family';
 import { parseColorPath } from '#/color-path';
 import { isOpaque, overlay } from '#/contrast';
 import { type ResolvedFlavor, resolveFlavor } from '#/resolve';
-import { pickIntentSteps } from '#/role-steps';
+import { pickIntentSteps, type Surroundings } from '#/role-steps';
 import {
   chartRoles,
   derivedRoles,
@@ -14,6 +14,7 @@ import {
   intentRoleKinds,
   intents,
   neutralRoles,
+  ringRoles,
 } from '#/roles';
 import { type AuthoredScale, isStep, orderedSteps, type Step } from '#/scale';
 import { validateFamily } from '#/validate';
@@ -121,8 +122,12 @@ function addIntent(
     ];
   }
   const { page, polarity } = context;
-  const raised = raisedSurfaces(built.tokens, page);
-  const steps = pickIntentSteps(scale, polarity, page, raised);
+  const steps = pickIntentSteps(
+    scale,
+    polarity,
+    page,
+    surroundings(built.tokens, page),
+  );
   if (typeof steps === 'string') return [`${intent} (${hue}): ${steps}`];
   const source = { hue, scale };
   for (const step of orderedSteps) {
@@ -132,6 +137,9 @@ function addIntent(
   }
   for (const kind of intentRoleKinds) {
     addStep(built, intentRole(intent, kind), source, steps[kind]);
+  }
+  if (intent === 'primary') {
+    for (const role of ringRoles) addStep(built, role, source, steps.ring);
   }
   return [];
 }
@@ -188,17 +196,10 @@ function neutralTokens(resolved: ResolvedFlavor): Built {
   return built;
 }
 
-// Cards and popovers as painted: a translucent one shows the page through it.
-function raisedSurfaces(
-  { card, popover }: Record<string, Color>,
-  page: Color,
-): Color[] {
-  return [card, popover]
-    .filter((surface) => surface !== undefined)
-    .map((surface) => {
-      const { alpha = 1, ...opaque } = surface;
-      return alpha === 1 ? surface : overlay(opaque, alpha, page);
-    });
+// A translucent color shows the page through it.
+function painted(color: Color, page: Color): Color {
+  const { alpha = 1, ...opaque } = color;
+  return alpha === 1 ? color : overlay(opaque, alpha, page);
 }
 
 // `validateFamily` has checked the path against the expanded scale.
@@ -222,6 +223,19 @@ function stepColor(scale: AnyScale, step: Step): Color {
   const color = scale.steps[step];
   if (color === undefined) throw new Error(`scale has no step ${step}`);
   return color;
+}
+
+function surroundings(
+  tokens: Record<string, Color>,
+  page: Color,
+): Surroundings {
+  const { card, 'muted-foreground': muted, popover } = tokens;
+  return {
+    mutedText: muted && painted(muted, page),
+    raised: [card, popover]
+      .filter((surface) => surface !== undefined)
+      .map((surface) => painted(surface, page)),
+  };
 }
 
 function tokenOf(tokens: Record<string, Color>, name: string): Color {
