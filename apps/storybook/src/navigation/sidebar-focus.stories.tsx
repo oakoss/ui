@@ -1,11 +1,11 @@
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
-import { Sidebar } from '@oakoss/ui/components/ui/navigation/sidebar';
 import {
+  Sidebar,
   SidebarHeader,
   SidebarInput,
-} from '@oakoss/ui/components/ui/navigation/sidebar-layout';
-import { SidebarProvider } from '@oakoss/ui/components/ui/navigation/sidebar-provider';
-import { SidebarTrigger } from '@oakoss/ui/components/ui/navigation/sidebar-trigger';
+  SidebarProvider,
+  SidebarTrigger,
+} from '@oakoss/ui/components/ui/navigation/sidebar/sidebar';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 

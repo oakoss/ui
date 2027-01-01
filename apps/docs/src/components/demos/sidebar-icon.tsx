@@ -1,20 +1,18 @@
 import * as Icon from '@oakoss/ui/components/icons';
 import {
   Sidebar,
+  SidebarContent,
   SidebarInset,
-} from '@oakoss/ui/components/ui/navigation/sidebar';
+  SidebarProvider,
+  SidebarTrigger,
+} from '@oakoss/ui/components/ui/navigation/sidebar/sidebar';
 import {
   SidebarGroup,
   SidebarGroupContent,
-} from '@oakoss/ui/components/ui/navigation/sidebar-group';
-import { SidebarContent } from '@oakoss/ui/components/ui/navigation/sidebar-layout';
-import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from '@oakoss/ui/components/ui/navigation/sidebar-menu';
-import { SidebarProvider } from '@oakoss/ui/components/ui/navigation/sidebar-provider';
-import { SidebarTrigger } from '@oakoss/ui/components/ui/navigation/sidebar-trigger';
+} from '@oakoss/ui/components/ui/navigation/sidebar/sidebar-menu';
 
 const pages = [
   { icon: <Icon.Circle />, label: 'Home' },

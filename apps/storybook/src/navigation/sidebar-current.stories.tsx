@@ -10,24 +10,22 @@ import {
 } from '@oakoss/ui/components/ui/navigation/navigation-tree/navigation-tree';
 import {
   Sidebar,
+  SidebarContent,
   SidebarInset,
   type SidebarProps,
-} from '@oakoss/ui/components/ui/navigation/sidebar';
+  SidebarProvider,
+} from '@oakoss/ui/components/ui/navigation/sidebar/sidebar';
 import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
-} from '@oakoss/ui/components/ui/navigation/sidebar-group';
-import { SidebarContent } from '@oakoss/ui/components/ui/navigation/sidebar-layout';
-import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
-} from '@oakoss/ui/components/ui/navigation/sidebar-menu';
-import { SidebarProvider } from '@oakoss/ui/components/ui/navigation/sidebar-provider';
+} from '@oakoss/ui/components/ui/navigation/sidebar/sidebar-menu';
 import { type ReactNode, useState } from 'react';
 import { I18nProvider } from 'react-aria-components';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';

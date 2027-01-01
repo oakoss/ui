@@ -1,17 +1,17 @@
 import { Button } from '@oakoss/ui/components/ui/inputs/button';
-import { Sidebar } from '@oakoss/ui/components/ui/navigation/sidebar';
+import {
+  Sidebar,
+  SidebarProvider,
+  SidebarTrigger,
+} from '@oakoss/ui/components/ui/navigation/sidebar/sidebar';
 import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
-} from '@oakoss/ui/components/ui/navigation/sidebar-group';
-import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from '@oakoss/ui/components/ui/navigation/sidebar-menu';
-import { SidebarProvider } from '@oakoss/ui/components/ui/navigation/sidebar-provider';
-import { SidebarTrigger } from '@oakoss/ui/components/ui/navigation/sidebar-trigger';
+} from '@oakoss/ui/components/ui/navigation/sidebar/sidebar-menu';
 import { useState } from 'react';
 import { RouterProvider } from 'react-aria-components';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';

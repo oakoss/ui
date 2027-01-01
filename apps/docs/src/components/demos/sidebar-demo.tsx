@@ -1,29 +1,23 @@
 import * as Icon from '@oakoss/ui/components/icons';
 import {
   Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
   SidebarInset,
-} from '@oakoss/ui/components/ui/navigation/sidebar';
+  SidebarProvider,
+  SidebarRail,
+  SidebarTrigger,
+} from '@oakoss/ui/components/ui/navigation/sidebar/sidebar';
 import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
-} from '@oakoss/ui/components/ui/navigation/sidebar-group';
-import {
-  SidebarContent,
-  SidebarFooter,
-  SidebarHeader,
-} from '@oakoss/ui/components/ui/navigation/sidebar-layout';
-import {
   SidebarMenu,
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
-} from '@oakoss/ui/components/ui/navigation/sidebar-menu';
-import { SidebarProvider } from '@oakoss/ui/components/ui/navigation/sidebar-provider';
-import {
-  SidebarRail,
-  SidebarTrigger,
-} from '@oakoss/ui/components/ui/navigation/sidebar-trigger';
+} from '@oakoss/ui/components/ui/navigation/sidebar/sidebar-menu';
 import { useState } from 'react';
 
 const pages = [

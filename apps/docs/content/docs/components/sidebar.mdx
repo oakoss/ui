@@ -26,27 +26,27 @@ on phones, [Tooltip](/docs/components/tooltip),
 
 ## Usage
 
-The parts live in six files, so an app imports the ones it uses:
+The menu and its groups come from `sidebar-menu`, everything else from
+`sidebar`:
 
 ```tsx
-import { Sidebar, SidebarInset } from '#/components/ui/navigation/sidebar';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from '#/components/ui/navigation/sidebar/sidebar';
 import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
-} from '#/components/ui/navigation/sidebar-group';
-import {
-  SidebarContent,
-  SidebarFooter,
-  SidebarHeader,
-} from '#/components/ui/navigation/sidebar-layout';
-import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from '#/components/ui/navigation/sidebar-menu';
-import { SidebarProvider } from '#/components/ui/navigation/sidebar-provider';
-import { SidebarTrigger } from '#/components/ui/navigation/sidebar-trigger';
+} from '#/components/ui/navigation/sidebar/sidebar-menu';
 
 <SidebarProvider>
   <Sidebar aria-label="Main">
@@ -198,7 +198,7 @@ page content. `useSidebar()` returns it: `isOpen`, `isOpenMobile`, `isMobile`,
 #### Props
 
 <auto-type-table
-  path="../../../../../packages/ui/src/components/ui/navigation/sidebar-provider.tsx"
+  path="../../../../../packages/ui/src/components/ui/navigation/sidebar/sidebar.tsx"
   name="SidebarProviderProps"
 />
 
@@ -218,7 +218,7 @@ The panel: fixed on desktop, a [Sheet](/docs/components/sheet) on phones.
 #### Props
 
 <auto-type-table
-  path="../../../../../packages/ui/src/components/ui/navigation/sidebar.tsx"
+  path="../../../../../packages/ui/src/components/ui/navigation/sidebar/sidebar.tsx"
   name="SidebarProps"
 />
 
@@ -243,7 +243,7 @@ Also accepts all `<div>` props.
 
 ### SidebarTrigger and SidebarRail
 
-Toggle the sidebar, from `sidebar-trigger.tsx`. The trigger extends
+Toggle the sidebar. The trigger extends
 [Button](/docs/components/button) and the rail React Aria's
 [`Button`](https://react-aria.adobe.com/Button#api); each takes a `label`,
 `Toggle sidebar` by default or when blank.
@@ -260,7 +260,7 @@ as on this page.
 #### Props
 
 <auto-type-table
-  path="../../../../../packages/ui/src/components/ui/navigation/sidebar-group.tsx"
+  path="../../../../../packages/ui/src/components/ui/navigation/sidebar/sidebar-menu.tsx"
   name="SidebarGroupProps"
 />
 
@@ -272,7 +272,7 @@ an action needs `aria-label` or `aria-labelledby`.
 #### Props
 
 <auto-type-table
-  path="../../../../../packages/ui/src/components/ui/navigation/sidebar-menu.tsx"
+  path="../../../../../packages/ui/src/components/ui/navigation/sidebar/sidebar-menu.tsx"
   name="SidebarMenuButtonProps"
 />
 
