@@ -138,7 +138,7 @@ describe('resolveTheme sources', () => {
       primary: { ref: 'color.zinc.900' },
       'primary-500': { ref: 'color.zinc.500' },
       'primary-foreground': { ref: 'color.zinc.50' },
-      ring: { role: 'primary-text' },
+      ring: { ref: 'color.zinc.600' },
       'sidebar-primary': { role: 'primary' },
     });
   });

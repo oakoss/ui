@@ -46,13 +46,14 @@ when the flavor changes, so text on it can fail contrast in dark mode.
 
 ## Derived roles
 
-shadcn names a few roles that follow another token rather than a palette
-color:
+shadcn names a few roles that come from the primary rather than a palette
+color of their own:
 
 <TokenRules set="derived" />
 
-Focus rings follow `--primary-text` rather than `--primary`: the fill only
-has to pass 3:1 on the page, and fails it on dark cards and popovers.
+Focus rings take a step of the primary's scale that reads as text, which passes
+3:1 on every surface. `--primary` only has to pass it on the page, and fails it
+on dark cards and popovers.
 
 ## Charts
 

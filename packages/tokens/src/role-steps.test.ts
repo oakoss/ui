@@ -78,16 +78,41 @@ describe('pickIntentSteps', () => {
       fill,
       foreground,
       hover,
+      ring: text,
       subtle,
       text,
     });
   });
 
+  // zinc-600 is the muted text, so text takes the fill's zinc-900.
+  it('keeps text apart from muted text, and the ring as it was', () => {
+    const mutedText = tailwindScales.zinc.steps[600];
+    expect(
+      pickIntentSteps(tailwindScales.zinc, 'light', white, { mutedText }),
+    ).toMatchObject({ fill: 900, ring: 600, text: 900 });
+  });
+
+  // A fill only has to pass 3:1 on the page, so a middling one can't be text.
+  it.each([
+    ['dark', darkPage, 400, { fill: 500, ring: 400, text: 300 }],
+    ['light', white, 600, { fill: 500, ring: 600, text: 700 }],
+  ] as const)(
+    'passes over a %s fill that fails as text',
+    (polarity, page, muted, expected) => {
+      const { steps: zincSteps } = tailwindScales.zinc;
+      const scale = authored({ dark: 500, light: 500 }, zincSteps);
+      const mutedText = zincSteps[muted];
+      expect(
+        pickIntentSteps(scale, polarity, page, { mutedText }),
+      ).toMatchObject(expected);
+    },
+  );
+
   // Dark cards and popovers are zinc-900, where that step would vanish.
   it('keeps subtle apart from raised surfaces too', () => {
     const raised = [tailwindScales.zinc.steps[900]];
     expect(
-      pickIntentSteps(tailwindScales.zinc, 'dark', darkPage, raised),
+      pickIntentSteps(tailwindScales.zinc, 'dark', darkPage, { raised }),
     ).toMatchObject({ subtle: 800, text: 400 });
   });
 
@@ -133,8 +158,18 @@ describe('pickIntentSteps: errors', () => {
 
   it('reports a scale with no step that shows on every surface', () => {
     const raised = steps.map((step) => tailwindScales.zinc.steps[step]);
-    expect(pickIntentSteps(tailwindScales.zinc, 'light', white, raised)).toBe(
-      'no step passes as subtle',
+    expect(
+      pickIntentSteps(tailwindScales.zinc, 'light', white, { raised }),
+    ).toBe('no step passes as subtle');
+  });
+
+  it('reports a scale whose every readable step looks like muted text', () => {
+    const scale = grayScale((step) =>
+      oklch(Math.max(30, 98 - step / 8), 0, null),
+    );
+    const mutedText = oklch(30, 0, null);
+    expect(pickIntentSteps(scale, 'light', white, { mutedText })).toBe(
+      'no step passes as text',
     );
   });
 

@@ -45,8 +45,10 @@
   --primary-hover: oklch(0.141 0.005 285.823);
   --primary-subtle: oklch(0.967 0.001 286.375);
   --primary-border: oklch(0.92 0.004 286.32);
-  --primary-text: oklch(0.442 0.017 285.786);
+  --primary-text: oklch(0.21 0.006 285.885);
   --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.442 0.017 285.786);
+  --sidebar-ring: oklch(0.442 0.017 285.786);
   --destructive-50: oklch(0.971 0.013 17.38);
   --destructive-100: oklch(0.936 0.032 17.717);
   --destructive-200: oklch(0.885 0.062 18.334);
@@ -115,10 +117,8 @@
   --info-border: oklch(0.901 0.058 230.902);
   --info-text: oklch(0.5 0.134 242.749);
   --info-foreground: oklch(0.977 0.013 236.62);
-  --ring: oklch(0.442 0.017 285.786);
   --sidebar-primary: oklch(0.21 0.006 285.885);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-ring: oklch(0.442 0.017 285.786);
   --chart-1: oklch(0.546 0.245 262.881);
   --chart-2: oklch(0.554 0.135 66.442);
   --chart-3: oklch(0.577 0.245 27.325);
@@ -163,8 +163,10 @@
   --primary-hover: oklch(0.967 0.001 286.375);
   --primary-subtle: oklch(0.274 0.006 286.033);
   --primary-border: oklch(0.274 0.006 286.033);
-  --primary-text: oklch(0.705 0.015 286.067);
+  --primary-text: oklch(0.92 0.004 286.32);
   --primary-foreground: oklch(0.141 0.005 285.823);
+  --ring: oklch(0.705 0.015 286.067);
+  --sidebar-ring: oklch(0.705 0.015 286.067);
   --destructive-50: oklch(0.971 0.013 17.38);
   --destructive-100: oklch(0.936 0.032 17.717);
   --destructive-200: oklch(0.885 0.062 18.334);
@@ -233,10 +235,8 @@
   --info-border: oklch(0.443 0.11 240.79);
   --info-text: oklch(0.746 0.16 232.661);
   --info-foreground: oklch(0.977 0.013 236.62);
-  --ring: oklch(0.705 0.015 286.067);
   --sidebar-primary: oklch(0.92 0.004 286.32);
   --sidebar-primary-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-ring: oklch(0.705 0.015 286.067);
   --chart-1: oklch(0.623 0.214 259.815);
   --chart-2: oklch(0.905 0.182 98.111);
   --chart-3: oklch(0.704 0.191 22.216);
@@ -281,6 +281,8 @@
   --color-primary-border: var(--primary-border);
   --color-primary-text: var(--primary-text);
   --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+  --color-sidebar-ring: var(--sidebar-ring);
   --color-destructive-50: var(--destructive-50);
   --color-destructive-100: var(--destructive-100);
   --color-destructive-200: var(--destructive-200);
@@ -349,10 +351,8 @@
   --color-info-border: var(--info-border);
   --color-info-text: var(--info-text);
   --color-info-foreground: var(--info-foreground);
-  --color-ring: var(--ring);
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-ring: var(--sidebar-ring);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);

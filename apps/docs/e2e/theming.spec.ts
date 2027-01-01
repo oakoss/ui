@@ -63,7 +63,7 @@ test('the Primary table alone follows the primary choice', async ({ page }) => {
   await expect(row(primary, 'primary-500')).toContainText('blue-500');
 
   const derived = page.getByRole('group', { name: 'Derived roles' });
-  await expect(row(derived, 'ring')).toContainText('--primary-text');
+  await expect(row(derived, 'ring')).toContainText('zinc-600');
   await expect(row(derived, 'ring')).not.toContainText('blue');
 });
 

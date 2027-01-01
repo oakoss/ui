@@ -86,7 +86,7 @@ const styles = tv({
     },
     variant: {
       ghost: 'text-(--btn-text)',
-      link: 'text-(--btn-text) underline-offset-4 hover:underline',
+      link: 'text-(--btn-text) underline decoration-1 underline-offset-4 hover:decoration-2 not-data-rac:active:decoration-2 pressed:decoration-2',
       outline: 'border-(--btn-border) bg-background text-(--btn-text)',
       soft: 'bg-(--btn-subtle) text-(--btn-text)',
       solid:

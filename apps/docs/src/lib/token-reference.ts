@@ -174,7 +174,7 @@ function rows(meta: Record<string, Meta>): TokenRow[] {
 }
 
 // A palette color as Tailwind names it (`white / 10%`), or the variable a
-// derived role follows (`--primary-text`).
+// derived role follows (`--primary`).
 function sourceLabel(source: TokenSource): string {
   if ('role' in source) return `--${source.role}`;
   return alphaLabel(colorPathLabel(source.ref), source.alpha);

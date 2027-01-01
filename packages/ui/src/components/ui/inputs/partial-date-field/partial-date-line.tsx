@@ -97,7 +97,7 @@ function DateChoice({
               key={label}
               onPress={() => press(answer)}
               size="sm"
-              variant={answer === null ? 'ghost' : 'outline'}
+              variant={answer === null ? 'link' : 'outline'}
             >
               {label}
             </Button>

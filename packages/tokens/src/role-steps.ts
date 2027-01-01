@@ -10,7 +10,15 @@ import {
 } from '#/roles';
 import { type AuthoredScale, hasStep, orderedSteps, type Step } from '#/scale';
 
-export type IntentSteps = Readonly<Record<IntentRoleKind, Step>>;
+// `ring` is the step focus rings take.
+export type IntentSteps = Readonly<Record<'ring' | IntentRoleKind, Step>>;
+
+// The theme's colors around an intent: the surfaces, such as cards, that
+// `subtle` has to show on, and the muted text that `text` can't match.
+export type Surroundings = {
+  mutedText?: Color | undefined;
+  raised?: readonly Color[];
+};
 
 type AnyScale = AuthoredScale<string, string>;
 
@@ -43,21 +51,20 @@ export const intentStepRuleText: Readonly<Record<IntentRoleKind, string>> = {
   foreground: 'Step 50 or 950, whichever contrasts more with the fill',
   hover: `The fill's neighbor away from the foreground, else its other neighbor: the first that passes ${textMinimum}:1 with the foreground`,
   subtle: `From ${byPolarity(subtleStart)}, the first step that looks different from the page, cards and popovers`,
-  text: `From ${byPolarity(textStart)}, the first step away from the page that passes ${textMinimum}:1 on the page and on subtle, pressed too`,
+  text: `From ${byPolarity(textStart)}, the first step away from the page that passes ${textMinimum}:1 on the page and on subtle, pressed too; where that looks like muted text, the fill's step if it passes too and looks different, else the first step that does`,
 };
 
 /**
 Picks each intent role's step for one scale on one page (note 0004). The
 fill is the nearest step to the anchor whose text passes 4.5:1 and which
 passes 3:1 against the page; ties go to the side with more page contrast.
-Text on the fill is whichever end of the scale contrasts more. `raised` is
-the other surfaces, such as cards, that `subtle` has to show on.
+Text on the fill is whichever end of the scale contrasts more.
 */
 export function pickIntentSteps(
   scale: AnyScale,
   polarity: Polarity,
   page: Color,
-  raised: readonly Color[] = [],
+  { mutedText, raised = [] }: Surroundings = {},
 ): IntentSteps | string {
   const present = orderedSteps.filter((step) => hasStep(scale.steps, step));
   const problem = inputProblem(scale, present, polarity, page);
@@ -69,16 +76,19 @@ export function pickIntentSteps(
   if (hover === undefined) return 'no step next to the fill passes as a hover';
   const subtle = pickSubtle(scale, present, polarity, [page, ...raised]);
   if (subtle === undefined) return 'no step passes as subtle';
-  const text = pickText(scale, present, polarity, [
+  const readable = readableSteps(scale, present, polarity, [
     page,
     stepColor(scale, subtle),
   ]);
-  if (text === undefined) return 'no step passes as text';
+  const [ring] = readable;
+  const text = pickText(scale, readable, fill, mutedText);
+  if (ring === undefined || text === undefined) return 'no step passes as text';
   return {
     border: borderStep[polarity],
     fill,
     foreground,
     hover,
+    ring,
     subtle,
     text,
   };
@@ -181,16 +191,33 @@ function pickSubtle(
   );
 }
 
+// The first readable step, unless it looks like muted text: then the fill's if
+// it's readable and looks different, else the first that is.
 function pickText(
+  scale: AnyScale,
+  readable: readonly Step[],
+  fill: Step,
+  mutedText: Color | undefined,
+): Step | undefined {
+  const apart = readable.filter(
+    (step) =>
+      mutedText === undefined ||
+      colorDifference(stepColor(scale, step), mutedText) >= distinctMinimum,
+  );
+  const [first] = apart;
+  return first !== readable[0] && apart.includes(fill) ? fill : first;
+}
+
+function readableSteps(
   scale: AnyScale,
   present: readonly Step[],
   polarity: Polarity,
   surfaces: readonly Color[],
-): Step | undefined {
+): readonly Step[] {
   const start = present.indexOf(textStart[polarity]);
   // Pressing tints the surface toward the text, so the text has to stay AA on
   // the pressed surface too.
-  return awayFromPage(present, polarity, start).find((step) => {
+  return awayFromPage(present, polarity, start).filter((step) => {
     const text = stepColor(scale, step);
     return surfaces.every(
       (surface) =>

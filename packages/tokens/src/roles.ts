@@ -58,15 +58,21 @@ export const derivedRoleNames = [
 
 export type DerivedRole = (typeof derivedRoleNames)[number];
 
+// Rings take a step of the primary scale that reads as text: the fill only has
+// to pass 3:1 against the page, and fails it on dark cards and popovers.
+export const ringRoles = [
+  'ring',
+  'sidebar-ring',
+] as const satisfies readonly DerivedRole[];
+
 // shadcn roles that follow another role rather than mapping to a primitive.
-// Rings follow primary-text: the primary fill only has to pass 3:1 against
-// the page, and fails it on dark cards and popovers.
 export const derivedRoles = {
-  ring: 'primary-text',
   'sidebar-primary': 'primary',
   'sidebar-primary-foreground': 'primary-foreground',
-  'sidebar-ring': 'primary-text',
-} as const satisfies Record<DerivedRole, IntentRole>;
+} as const satisfies Record<
+  Exclude<DerivedRole, (typeof ringRoles)[number]>,
+  IntentRole
+>;
 
 export const chartRoles = [
   'chart-1',
@@ -201,14 +207,15 @@ export const chartDistinctMinimum = 10;
 
 export type DistinctPair = readonly [from: Role, to: Role];
 
-// A solid fill swaps to its hover color, and a soft fill shows on the surfaces
-// it sits on.
+// A solid fill swaps to its hover color, a soft fill shows on the surfaces it
+// sits on, and an action's text isn't mistaken for muted text.
 export const distinctPairs: readonly DistinctPair[] = intents.flatMap(
   (intent): DistinctPair[] => [
     [intent, intentRole(intent, 'hover')],
     ['background', intentRole(intent, 'subtle')],
     ['card', intentRole(intent, 'subtle')],
     ['popover', intentRole(intent, 'subtle')],
+    ['muted-foreground', intentRole(intent, 'text')],
   ],
 );
 

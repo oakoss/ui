@@ -124,7 +124,7 @@ function StatusItem({ onRetry, status }: StatusProps) {
             {message}
             {retry ? (
               <Button
-                className="px-0 underline after:min-h-8 *:data-[slot=loader]:justify-start pointer-coarse:after:min-h-9"
+                className="px-0 after:min-h-8 *:data-[slot=loader]:justify-start pointer-coarse:after:min-h-9"
                 isPending={status === 'retrying'}
                 onPress={retry}
                 size="sm"
