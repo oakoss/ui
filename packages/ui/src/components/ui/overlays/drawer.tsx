@@ -30,6 +30,7 @@ import {
   dialogStrings,
   DialogTitle,
 } from '#/components/ui/overlays/dialog';
+import { useAnchoredDialog } from '#/hooks/use-held-focus';
 import { useScrollContainer } from '#/hooks/use-scroll-region';
 import { cn, defined } from '#/lib/cx';
 
@@ -344,6 +345,7 @@ function Panel({
 } & Pick<DrawerProps, 'children' | 'className'>) {
   const stopsRef = useRef<HTMLDivElement>(null);
   const [hasHeights, setHasHeights] = useState(false);
+  const dialogRef = useAnchoredDialog();
   useSteadyExit(stopsRef);
   useKeyboardRoom(stopsRef);
   return (
@@ -360,6 +362,7 @@ function Panel({
         {...defined(names)}
         className="relative flex min-h-0 flex-col outline-none"
         data-slot="drawer"
+        ref={dialogRef}
       >
         <Handle label={handleLabel} stops={hasHeights ? stopsRef : undefined} />
         <Contents>

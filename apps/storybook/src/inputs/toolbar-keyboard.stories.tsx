@@ -363,7 +363,8 @@ export const DisabledKeepsFocus = meta.story({
     await expect(onSubmit).toHaveBeenCalledTimes(1);
     await expect(out).toHaveFocus();
     await expect(out).toHaveAttribute('aria-disabled', 'true');
-    await waitFor(() => expect(getComputedStyle(out).opacity).toBe('0.5'));
+    // Less faded than without focus, so its outline still shows.
+    await waitFor(() => expect(getComputedStyle(out).opacity).toBe('0.75'));
     await userEvent.keyboard('{Enter}');
     await userEvent.keyboard(' ');
     out.click();

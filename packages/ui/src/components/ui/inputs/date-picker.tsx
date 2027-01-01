@@ -10,10 +10,10 @@ import {
   useSyncExternalStore,
 } from 'react';
 import {
-  Button as AriaButton,
   DatePicker as AriaDatePicker,
   type DatePickerProps as AriaDatePickerProps,
   ButtonContext,
+  CalendarContext,
   DatePickerStateContext,
   DateRangePickerStateContext,
   type DateValue,
@@ -21,7 +21,9 @@ import {
   LabelContext,
   OverlayTriggerStateContext,
   Provider,
+  RangeCalendarContext,
   type TimeValue,
+  useSlottedContext,
 } from 'react-aria-components';
 
 import type { Shortcut } from '#/components/ui/inputs/field';
@@ -29,7 +31,7 @@ import type { ErrorTiming } from '#/hooks/use-field-validation';
 
 import * as Icon from '#/components/icons';
 import { useStrings } from '#/components/strings-provider';
-import { buttonStyles } from '#/components/ui/inputs/button';
+import { buttonStyles, HeldButton } from '#/components/ui/inputs/button';
 import {
   Calendar,
   type CalendarGridProps,
@@ -64,6 +66,7 @@ import {
   DrawerTitle,
 } from '#/components/ui/overlays/drawer';
 import { Popover, type PopoverProps } from '#/components/ui/overlays/popover';
+import { useCloseWhenDisabled } from '#/hooks/use-held-focus';
 import { useMediaQuery } from '#/hooks/use-media-query';
 import { cn, cx, defined } from '#/lib/cx';
 import { isEmptyNode } from '#/lib/empty-node';
@@ -190,10 +193,12 @@ export function DatePickerContent({
   ...props
 }: DatePickerContentProps) {
   const isDrawer = useIsDrawer();
+  const isDisabled = useSlottedContext(ButtonContext)?.isDisabled === true;
   return isDrawer ? (
     <PickerDrawer {...props} title={title} />
   ) : (
     <Popover
+      closesAtOnce={isDisabled}
       {...props}
       className={cn('w-auto', className)}
       placement={placement}
@@ -243,6 +248,7 @@ export function DatePickerTime({
   | 'placeholderValue'
 >) {
   const state = use(DatePickerStateContext);
+  const shared = useLocks(props);
   if (state?.hasTime !== true) return null;
   const { granularity } = state;
   const placeholderTime =
@@ -251,7 +257,7 @@ export function DatePickerTime({
       : undefined;
   return (
     <TimeField
-      {...props}
+      {...shared}
       {...defined({
         granularity: granularity === 'day' ? undefined : granularity,
         placeholderValue: placeholderTime,
@@ -267,8 +273,14 @@ export function DatePickerTime({
 // React Aria names the button ("Calendar"), translated, and keeps it pressed
 // while the popover is open, which would hold Button's pressed look.
 export function DatePickerTrigger({ className }: { className?: string }) {
+  const picker = use(OverlayTriggerStateContext);
+  useCloseWhenDisabled(
+    useSlottedContext(ButtonContext)?.isDisabled === true,
+    picker?.isOpen === true,
+    () => picker?.close(),
+  );
   return (
-    <AriaButton
+    <HeldButton
       className={cn(
         triggerStyles,
         'pressed:from-transparent pressed:to-transparent',
@@ -277,7 +289,7 @@ export function DatePickerTrigger({ className }: { className?: string }) {
       data-slot="date-picker-trigger"
     >
       <Icon.Calendar aria-hidden />
-    </AriaButton>
+    </HeldButton>
   );
 }
 
@@ -293,6 +305,15 @@ export function useClosing(prop: (() => boolean) | boolean | undefined) {
     hasTimeRef,
     shouldCloseOnSelect: prop ?? (() => !hasTimeRef.current),
   };
+}
+
+// A time field's props, disabled or read-only as its picker is unless they say
+// otherwise. React Aria tells only the calendar.
+export function useLocks<T extends object>(props: T) {
+  const calendar = useSlottedContext(CalendarContext);
+  const range = useSlottedContext(RangeCalendarContext);
+  const { isDisabled, isReadOnly } = calendar ?? range ?? {};
+  return { ...defined({ isDisabled, isReadOnly }), ...props };
 }
 
 function DatePickerFields({
@@ -345,9 +366,8 @@ function PickerDrawer({
   title,
 }: DatePickerContentProps) {
   const strings = useStrings('datePicker', defaultStrings);
-  const single = use(DatePickerStateContext);
   const range = use(DateRangePickerStateContext);
-  const hasTime = (single ?? range)?.hasTime === true;
+  const state = use(DatePickerStateContext) ?? range;
   return (
     // The field's own slots, which React Aria clears only for a popover.
     <Provider
@@ -375,7 +395,7 @@ function PickerDrawer({
         >
           <MaxMonthsContext value={1}>{children}</MaxMonthsContext>
         </DrawerBody>
-        {hasTime ? (
+        {state?.hasTime === true ? (
           <DrawerFooter>
             <DrawerClose intent="primary" variant="solid">
               {strings.doneLabel}

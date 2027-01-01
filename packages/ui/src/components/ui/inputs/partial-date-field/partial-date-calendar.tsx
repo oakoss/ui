@@ -14,6 +14,7 @@ import { Button } from '#/components/ui/inputs/button';
 import { Calendar } from '#/components/ui/inputs/calendar';
 import { CalendarMonthYearSelect } from '#/components/ui/inputs/calendar-month-year-select';
 import { Popover, PopoverTrigger } from '#/components/ui/overlays/popover';
+import { useCloseWhenDisabled } from '#/hooks/use-held-focus';
 import { type DateParts, type PartialDate, toEDTF } from '#/lib/partial-date';
 
 import {
@@ -34,6 +35,7 @@ export function DateCalendar({
   text,
 }: { isDisabled: boolean } & Omit<PartProps, 'isWrong'>) {
   const [isOpen, setIsOpen] = useState(false);
+  useCloseWhenDisabled(isDisabled, isOpen, () => setIsOpen(false));
   const known = field.date === null ? undefined : field.format(field.date);
   const name = text.calendarLabel(known);
   return (
@@ -41,7 +43,12 @@ export function DateCalendar({
       <Button {...useFieldButton(name)} isDisabled={isDisabled} size="icon-sm">
         <Icon.Calendar aria-hidden />
       </Button>
-      <Popover aria-label={name} className="w-auto" placement="bottom end">
+      <Popover
+        aria-label={name}
+        className="w-auto"
+        closesAtOnce={isDisabled}
+        placement="bottom end"
+      >
         <DateCalendarPanel
           field={field}
           limits={limits}

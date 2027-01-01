@@ -1,6 +1,5 @@
 import { type ReactNode, type Ref, use } from 'react';
 import {
-  Button as AriaButton,
   type ButtonProps as AriaButtonProps,
   type HeaderProps as AriaHeaderProps,
   type ListBoxSectionProps as AriaListBoxSectionProps,
@@ -21,6 +20,7 @@ import type { PopoverContentProps } from '#/components/ui/overlays/popover';
 import type { ErrorTiming } from '#/hooks/use-field-validation';
 
 import * as Icon from '#/components/icons';
+import { HeldButton } from '#/components/ui/inputs/button';
 import {
   type DecorationIds,
   type InputGroupSlots,
@@ -46,6 +46,8 @@ const triggerStyles = tv({
     'outline-none focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
     'w-full min-w-0 rounded-control border border-input bg-field px-control-x text-ui text-foreground transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 data-invalid:border-destructive-text forced-colors:disabled:opacity-100 pointer-coarse:text-base',
     'relative after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-1/2',
+    // Held while disabled, it fades less, so its outline still shows.
+    'not-forced-colors:disabled:focus-visible:opacity-75',
     'flex cursor-default items-center gap-2 text-start [&_svg]:pointer-events-none [&_svg]:shrink-0',
   ],
   defaultVariants: { size: 'md' },
@@ -176,7 +178,7 @@ export function SelectTrigger({
 }: SelectTriggerProps) {
   const validation = use(FieldErrorContext);
   return (
-    <AriaButton
+    <HeldButton
       className={cx(triggerStyles({ size }), className)}
       data-invalid={validation?.isInvalid === true ? true : undefined}
       data-size={size}
@@ -185,7 +187,7 @@ export function SelectTrigger({
     >
       {children}
       <Icon.ChevronDown aria-hidden className="ms-auto size-4 opacity-60" />
-    </AriaButton>
+    </HeldButton>
   );
 }
 

@@ -52,6 +52,8 @@ import {
   missingFields,
   useValueMissing,
 } from '#/components/ui/inputs/report-value-missing';
+import { useDelayed } from '#/hooks/use-delayed';
+import { useRestoreText } from '#/hooks/use-restore-text';
 import { announce } from '#/lib/announce';
 import { hasEveryWord } from '#/lib/collection';
 import { cn, cx, defined } from '#/lib/cx';
@@ -410,6 +412,23 @@ function FailureItem({
   );
 }
 
+// Reports up, since the list's options are collected outside the ComboBox's
+// state.
+function FollowState({
+  onChange,
+  ...lock
+}: { onChange: (keys: ReadonlySet<Key>) => void } & Parameters<
+  typeof useRestoreText
+>[1]) {
+  const state = use(ComboBoxStateContext);
+  useRestoreText(state, lock);
+  const keys = state?.selectionManager.selectedKeys;
+  useEffect(() => {
+    if (keys) onChange(keys);
+  }, [keys, onChange]);
+  return null;
+}
+
 // What a failed search needs of the field around its list: which options are
 // chosen, and a filter that keeps the retry row whatever is typed.
 function Frame<T extends object, M extends Mode = 'single'>({
@@ -423,10 +442,16 @@ function Frame<T extends object, M extends Mode = 'single'>({
   const hasWords = (text: string, input: string) =>
     hasEveryWord(text, input, contains);
   const isMatch = defaultFilter ?? context?.defaultFilter ?? hasWords;
+  const isCustom = props.allowsCustomValue ?? context?.allowsCustomValue;
+  const isLocked =
+    (props.isDisabled ?? context?.isDisabled) === true ||
+    (props.isReadOnly ?? context?.isReadOnly) === true;
   return (
     <ChosenContext value={chosen}>
       <AriaComboBox<T, M>
         {...props}
+        // Or putting text back reopens the list.
+        {...(isLocked && { menuTrigger: 'manual' })}
         defaultFilter={(text, input) =>
           text === retryKey || isMatch(text, input)
         }
@@ -434,26 +459,16 @@ function Frame<T extends object, M extends Mode = 'single'>({
         {composeRenderProps(children, (content) => (
           <>
             {content}
-            <ReportChosen onChange={setChosen} />
+            <FollowState
+              isCustom={isCustom === true}
+              isLocked={isLocked}
+              onChange={setChosen}
+            />
           </>
         ))}
       </AriaComboBox>
     </ChosenContext>
   );
-}
-
-// Reports up, since the list's options are collected outside the ComboBox's
-// state.
-function ReportChosen({
-  onChange,
-}: {
-  onChange: (keys: ReadonlySet<Key>) => void;
-}) {
-  const keys = use(ComboBoxStateContext)?.selectionManager.selectedKeys;
-  useEffect(() => {
-    if (keys) onChange(keys);
-  }, [keys, onChange]);
-  return null;
 }
 
 function splitParts<P extends Parts>({
@@ -535,23 +550,6 @@ function useAnnounceFailure(isFailed: boolean, message: string) {
   useEffect(() => {
     if (shouldAnnounce) announce(message);
   }, [message, shouldAnnounce]);
-}
-
-// Turns true after 500ms, so a fast response doesn't flash a spinner.
-function useDelayed(isActive: boolean) {
-  const [hasWaited, setHasWaited] = useState(false);
-  useEffect(() => {
-    const timer = isActive
-      ? setTimeout(() => {
-          setHasWaited(true);
-        }, 500)
-      : undefined;
-    return () => {
-      clearTimeout(timer);
-      setHasWaited(false);
-    };
-  }, [isActive]);
-  return isActive && hasWaited;
 }
 
 // What failed: a search, whose options are the last one's, or the next page,

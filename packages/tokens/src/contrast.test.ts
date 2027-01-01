@@ -219,6 +219,40 @@ describe('colorBlindDifference', () => {
   });
 });
 
+// A control that keeps focus while disabled fades its outline with it, to 75%.
+function heldOutlineFailures(
+  familyId: string,
+  flavor: string,
+  primary: string,
+): string[] {
+  const family = Object.values(families).find(({ id }) => id === familyId);
+  if (family === undefined) return [`no family ${familyId}`];
+  const theme = resolveTheme(family, flavor, primary);
+  if (Array.isArray(theme)) return theme;
+  const { ring } = theme.tokens;
+  const surfaces = [
+    'background',
+    'card',
+    'popover',
+    'muted',
+    'accent',
+  ] as const;
+  return surfaces.flatMap((surface) => {
+    const back = theme.tokens[surface];
+    if (ring === undefined || back === undefined) return `${surface}: no token`;
+    const ratio = contrastRatio(overlay(ring, 0.75, back), back);
+    return ratio >= contrastMinimum['non-text']
+      ? []
+      : `on ${surface}: ${ratio.toFixed(2)}`;
+  });
+}
+
+describe('focus outline of a disabled control', () => {
+  it.each(themes)('%s %s with a %s primary', (familyId, flavor, primary) => {
+    expect(heldOutlineFailures(familyId, flavor, primary)).toEqual([]);
+  });
+});
+
 describe('control border against the field fill', () => {
   it.each(themes)('%s %s with a %s primary', (familyId, flavor, primary) => {
     expect(fieldFailures(familyId, flavor, primary)).toEqual([]);

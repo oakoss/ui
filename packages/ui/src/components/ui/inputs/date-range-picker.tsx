@@ -30,6 +30,7 @@ import {
   type DatePickerLayoutProps,
   timeFor,
   useClosing,
+  useLocks,
 } from '#/components/ui/inputs/date-picker';
 import {
   type InputGroupSlots,
@@ -158,10 +159,11 @@ export function DateRangePickerTime({
   | 'placeholderValue'
 >) {
   const state = use(DateRangePickerStateContext);
+  const shared = useLocks(props);
   if (state?.hasTime !== true) return null;
   const { granularity, timeRange } = state;
   const time = {
-    ...props,
+    ...shared,
     ...defined({
       granularity: granularity === 'day' ? undefined : granularity,
       placeholderValue:

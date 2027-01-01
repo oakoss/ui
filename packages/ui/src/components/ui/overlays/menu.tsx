@@ -1,16 +1,19 @@
-import { type RefObject, useCallback, useRef, useState } from 'react';
+import { type RefObject, use, useCallback, useRef, useState } from 'react';
 import {
   Menu as AriaMenu,
   type MenuProps as AriaMenuProps,
+  OverlayTriggerStateContext,
 } from 'react-aria-components';
 import { mergeProps } from 'react-aria/mergeProps';
 
 import type { MenuKind } from '#/components/ui/overlays/menu-item';
 
+import { MenuLockContext } from '#/components/ui/inputs/button';
 import {
   PopoverContent,
   type PopoverContentProps,
 } from '#/components/ui/overlays/popover';
+import { useCloseWhenDisabled } from '#/hooks/use-held-focus';
 import { emptyState } from '#/lib/collection';
 import { cn, defined } from '#/lib/cx';
 
@@ -42,6 +45,9 @@ export function MenuContent<T extends object>({
   part?: 'content' | 'sub-content';
 } & MenuContentProps<T> &
   Pick<PopoverContentProps, 'getTargetRect'>) {
+  const isLocked = use(MenuLockContext)?.[0] === true;
+  const state = use(OverlayTriggerStateContext);
+  useCloseWhenDisabled(isLocked, state?.isOpen === true, () => state?.close());
   return (
     <PopoverContent
       className={cn('w-auto max-w-[calc(100%-24px)] min-w-32 p-1', className)}
@@ -52,6 +58,7 @@ export function MenuContent<T extends object>({
         placement,
         shouldFlip,
       })}
+      closesAtOnce={isLocked}
       data-slot={`${kind}-${part}`}
     >
       <AriaMenu<T>
