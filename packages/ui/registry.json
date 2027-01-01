@@ -41,6 +41,7 @@
       "cssVars": {
         "dark": {
           "field": "oklch(0.985 0 0 / 4.5%)",
+          "sidebar-label-opacity": "70%",
           "background": "oklch(0.141 0.005 285.823)",
           "foreground": "oklch(0.985 0 0)",
           "card": "oklch(0.21 0.006 285.885)",
@@ -158,6 +159,7 @@
         "light": {
           "radius": "0.625rem",
           "field": "oklch(0 0 0 / 0%)",
+          "sidebar-label-opacity": "70%",
           "background": "oklch(1 0 0)",
           "foreground": "oklch(0.141 0.005 285.823)",
           "card": "oklch(1 0 0)",
@@ -324,6 +326,7 @@
       "cssVars": {
         "dark": {
           "field": "oklch(0.8787 0.0426 272.2767 / 4.5%)",
+          "sidebar-label-opacity": "70%",
           "background": "oklch(0.2429 0.0304 283.911)",
           "foreground": "oklch(0.8787 0.0426 272.2767)",
           "card": "oklch(0.2429 0.0304 283.911)",
@@ -440,6 +443,7 @@
         },
         "light": {
           "field": "oklch(0 0 0 / 0%)",
+          "sidebar-label-opacity": "85%",
           "background": "oklch(0.9578 0.0058 264.5322)",
           "foreground": "oklch(0.4355 0.043 279.325)",
           "card": "oklch(0.9578 0.0058 264.5322)",
@@ -565,6 +569,7 @@
       "cssVars": {
         "dark": {
           "field": "oklch(0.8619 0.0526 273.3474 / 4.5%)",
+          "sidebar-label-opacity": "70%",
           "background": "oklch(0.3291 0.0324 274.758)",
           "foreground": "oklch(0.8619 0.0526 273.3474)",
           "card": "oklch(0.3291 0.0324 274.758)",
@@ -681,6 +686,7 @@
         },
         "light": {
           "field": "oklch(0 0 0 / 0%)",
+          "sidebar-label-opacity": "85%",
           "background": "oklch(0.9578 0.0058 264.5322)",
           "foreground": "oklch(0.4355 0.043 279.325)",
           "card": "oklch(0.9578 0.0058 264.5322)",
@@ -806,6 +812,7 @@
       "cssVars": {
         "dark": {
           "field": "oklch(0.8708 0.0481 273.6651 / 4.5%)",
+          "sidebar-label-opacity": "70%",
           "background": "oklch(0.2788 0.0353 276.9368)",
           "foreground": "oklch(0.8708 0.0481 273.6651)",
           "card": "oklch(0.2788 0.0353 276.9368)",
@@ -922,6 +929,7 @@
         },
         "light": {
           "field": "oklch(0 0 0 / 0%)",
+          "sidebar-label-opacity": "85%",
           "background": "oklch(0.9578 0.0058 264.5322)",
           "foreground": "oklch(0.4355 0.043 279.325)",
           "card": "oklch(0.9578 0.0058 264.5322)",
@@ -1047,6 +1055,7 @@
       "cssVars": {
         "dark": {
           "field": "oklch(0.985 0 0 / 4.5%)",
+          "sidebar-label-opacity": "70%",
           "background": "oklch(0.145 0.008 326)",
           "foreground": "oklch(0.985 0 0)",
           "card": "oklch(0.212 0.019 322.12)",
@@ -1163,6 +1172,7 @@
         },
         "light": {
           "field": "oklch(0 0 0 / 0%)",
+          "sidebar-label-opacity": "70%",
           "background": "oklch(1 0 0)",
           "foreground": "oklch(0.145 0.008 326)",
           "card": "oklch(1 0 0)",
@@ -1288,6 +1298,7 @@
       "cssVars": {
         "dark": {
           "field": "oklch(0.987 0.002 197.1 / 4.5%)",
+          "sidebar-label-opacity": "70%",
           "background": "oklch(0.148 0.004 228.8)",
           "foreground": "oklch(0.987 0.002 197.1)",
           "card": "oklch(0.218 0.008 223.9)",
@@ -1404,6 +1415,7 @@
         },
         "light": {
           "field": "oklch(0 0 0 / 0%)",
+          "sidebar-label-opacity": "70%",
           "background": "oklch(1 0 0)",
           "foreground": "oklch(0.148 0.004 228.8)",
           "card": "oklch(1 0 0)",
@@ -1529,6 +1541,7 @@
       "cssVars": {
         "dark": {
           "field": "oklch(0.985 0 0 / 4.5%)",
+          "sidebar-label-opacity": "70%",
           "background": "oklch(0.145 0 0)",
           "foreground": "oklch(0.985 0 0)",
           "card": "oklch(0.205 0 0)",
@@ -1645,6 +1658,7 @@
         },
         "light": {
           "field": "oklch(0 0 0 / 0%)",
+          "sidebar-label-opacity": "70%",
           "background": "oklch(1 0 0)",
           "foreground": "oklch(0.145 0 0)",
           "card": "oklch(1 0 0)",
@@ -1770,6 +1784,7 @@
       "cssVars": {
         "dark": {
           "field": "oklch(0.988 0.003 106.5 / 4.5%)",
+          "sidebar-label-opacity": "70%",
           "background": "oklch(0.153 0.006 107.1)",
           "foreground": "oklch(0.988 0.003 106.5)",
           "card": "oklch(0.228 0.013 107.4)",
@@ -1886,6 +1901,7 @@
         },
         "light": {
           "field": "oklch(0 0 0 / 0%)",
+          "sidebar-label-opacity": "70%",
           "background": "oklch(1 0 0)",
           "foreground": "oklch(0.153 0.006 107.1)",
           "card": "oklch(1 0 0)",
@@ -2011,6 +2027,7 @@
       "cssVars": {
         "dark": {
           "field": "oklch(0.985 0.001 106.423 / 4.5%)",
+          "sidebar-label-opacity": "70%",
           "background": "oklch(0.147 0.004 49.25)",
           "foreground": "oklch(0.985 0.001 106.423)",
           "card": "oklch(0.216 0.006 56.043)",
@@ -2127,6 +2144,7 @@
         },
         "light": {
           "field": "oklch(0 0 0 / 0%)",
+          "sidebar-label-opacity": "70%",
           "background": "oklch(1 0 0)",
           "foreground": "oklch(0.147 0.004 49.25)",
           "card": "oklch(1 0 0)",
@@ -2252,6 +2270,7 @@
       "cssVars": {
         "dark": {
           "field": "oklch(0.986 0.002 67.8 / 4.5%)",
+          "sidebar-label-opacity": "70%",
           "background": "oklch(0.147 0.004 49.3)",
           "foreground": "oklch(0.986 0.002 67.8)",
           "card": "oklch(0.214 0.009 43.1)",
@@ -2368,6 +2387,7 @@
         },
         "light": {
           "field": "oklch(0 0 0 / 0%)",
+          "sidebar-label-opacity": "70%",
           "background": "oklch(1 0 0)",
           "foreground": "oklch(0.147 0.004 49.3)",
           "card": "oklch(1 0 0)",
@@ -2493,6 +2513,7 @@
       "cssVars": {
         "dark": {
           "field": "oklch(0.985 0 0 / 4.5%)",
+          "sidebar-label-opacity": "70%",
           "background": "oklch(0.141 0.005 285.823)",
           "foreground": "oklch(0.985 0 0)",
           "card": "oklch(0.21 0.006 285.885)",
@@ -2609,6 +2630,7 @@
         },
         "light": {
           "field": "oklch(0 0 0 / 0%)",
+          "sidebar-label-opacity": "70%",
           "background": "oklch(1 0 0)",
           "foreground": "oklch(0.141 0.005 285.823)",
           "card": "oklch(1 0 0)",

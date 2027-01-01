@@ -272,8 +272,10 @@ describe('registryCssVars', () => {
       'spacing-control': '2.25rem',
       'z-modal': '1300',
     });
+    const { 'sidebar-label-opacity': opacity, ...colors } = vars.dark;
+    expect(opacity).toBe('70%');
     expect(
-      Object.values(vars.dark).every((value) => value.startsWith('oklch')),
+      Object.values(colors).every((value) => value.startsWith('oklch')),
     ).toBe(true);
   });
 });

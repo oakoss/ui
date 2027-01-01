@@ -164,6 +164,11 @@ export const ActionBesideChevron = meta.story({
   tags: ['dark'],
 });
 
+// The theme with the palest text, for axe to check the group labels.
+export const Catppuccin = ActionBesideChevron.extend({
+  globals: { family: 'catppuccin' },
+});
+
 // A current button takes data-current itself, and a router link that sets
 // aria-current is current without the prop; both take the current look.
 export const CurrentButtonAndRouterLink = meta.story({

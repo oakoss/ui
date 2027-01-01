@@ -275,6 +275,8 @@ const arbitraryValues: Record<string, string[]> = {
     '[--sidebar-accent:var(--accent)]',
     '[--sidebar-border:var(--border)]',
     '[--sidebar-foreground:var(--foreground)]',
+    // A theme from elsewhere sets no strength for group labels.
+    'text-sidebar-foreground/[var(--sidebar-label-opacity,70%)]',
     // Icon mode fades a group label out, then takes it out of the tab order.
     'transition-[margin,opacity,visibility]',
     'transition-[width,height,padding]',
