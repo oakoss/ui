@@ -5,6 +5,7 @@ import {
   type Declarations,
   fieldColor,
   formatColor,
+  labelOpacity,
   primaryTokenNames,
   resolved,
   rule,
@@ -31,6 +32,7 @@ export function bundleCss(families: readonly Family[], style: Style): string {
         rule(selector([['data-family', family.id]], polarity), [
           ['color-scheme', polarity],
           ['--field', fieldColor(style, polarity, tokens)],
+          ['--sidebar-label-opacity', labelOpacity(tokens)],
           ...tokenDeclarations(tokens),
         ]),
       );

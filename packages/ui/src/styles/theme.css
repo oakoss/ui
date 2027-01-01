@@ -11,6 +11,7 @@
   --z-toast: 1350;
   --z-tooltip: 1600;
   --field: oklch(0 0 0 / 0%);
+  --sidebar-label-opacity: 70%;
   --background: oklch(1 0 0);
   --foreground: oklch(0.141 0.005 285.823);
   --card: oklch(1 0 0);
@@ -129,6 +130,7 @@
 .dark {
   color-scheme: dark;
   --field: oklch(0.985 0 0 / 4.5%);
+  --sidebar-label-opacity: 70%;
   --background: oklch(0.141 0.005 285.823);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.21 0.006 285.885);

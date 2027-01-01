@@ -3,11 +3,14 @@ import type { Family, Polarity } from '#/family';
 import type { Style, StyleColor } from '#/style';
 import type { Typography } from '#/typography';
 
+import { contrastRatio, overlay } from '#/contrast';
 import {
   chartRoles,
+  contrastMinimum,
   derivedRoleNames,
   intentRole,
   intentRoleKinds,
+  labelSurfaces,
 } from '#/roles';
 import { orderedSteps } from '#/scale';
 import { resolveTheme, type ThemeTokens } from '#/theme';
@@ -44,6 +47,27 @@ export function formatColor(color: Color): string {
   return alpha === undefined || alpha === 1
     ? `oklch(${value})`
     : `oklch(${value} / ${round(alpha * 100)}%)`;
+}
+
+/**
+How strong Sidebar's group labels are: the faintest step from 70% that reads
+as text on the sidebar and, for a menu on the page, on its surfaces. A share
+of the text color rather than a color, so labels follow an app that paints
+its own sidebar.
+*/
+export function labelOpacity(tokens: ThemeTokens): string {
+  const percent = [70, 75, 80, 85, 90, 95].find((step) =>
+    labelSurfaces.every(([text, surface]) => {
+      const top = tokens[text];
+      const bottom = tokens[surface];
+      if (top === undefined || bottom === undefined) {
+        throw new Error(`no token ${text} or ${surface}`);
+      }
+      const shown = overlay(top, step / 100, bottom);
+      return contrastRatio(shown, bottom) >= contrastMinimum.text;
+    }),
+  );
+  return `${percent ?? 100}%`;
 }
 
 /**
@@ -129,8 +153,11 @@ export function themeCss(
   const light = resolved(family, 'light');
   const dark = resolved(family, 'dark');
   const styleVars = styleDeclarations(style);
-  const field = (polarity: Polarity, tokens: ThemeTokens) =>
-    ['--field', fieldColor(style, polarity, tokens)] as const;
+  const extras = (polarity: Polarity, tokens: ThemeTokens) =>
+    [
+      ['--field', fieldColor(style, polarity, tokens)],
+      ['--sidebar-label-opacity', labelOpacity(tokens)],
+    ] as const;
   const bridges = Object.keys(light).map(
     (name) => [`--color-${name}`, `var(--${name})`] as const,
   );
@@ -140,12 +167,12 @@ export function themeCss(
       ['color-scheme', 'light'],
       ...styleVars.root,
       ...zIndexDeclarations(),
-      field('light', light),
+      ...extras('light', light),
       ...tokenDeclarations(light),
     ]),
     rule('.dark', [
       ['color-scheme', 'dark'],
-      field('dark', dark),
+      ...extras('dark', dark),
       ...tokenDeclarations(dark),
     ]),
     rule('@theme inline', [

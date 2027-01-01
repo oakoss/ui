@@ -7,6 +7,7 @@ import {
   type Declarations,
   fieldColor,
   formatColor,
+  labelOpacity,
   resolved,
   styleDeclarations,
   typographyDeclarations,
@@ -20,9 +21,10 @@ export type CssVars = {
 };
 
 /**
-A family's colors alone, for a `theme-<family>` item that depends on the
-`theme` item: shadcn installs the dependency first and the family's values
-win, while style and type tokens stay single-sourced in `theme`.
+A family's colors and the strength of Sidebar's labels, for a
+`theme-<family>` item that depends on the `theme` item: shadcn installs the
+dependency first and the family's values win, while style and type tokens
+stay single-sourced in `theme`.
 */
 export function familyCssVars(
   family: Family,
@@ -33,8 +35,16 @@ export function familyCssVars(
   const light = resolved(family, 'light', primary);
   const dark = resolved(family, 'dark', primary, darkFlavor);
   return {
-    dark: { field: fieldColor(style, 'dark', dark), ...colors(dark) },
-    light: { field: fieldColor(style, 'light', light), ...colors(light) },
+    dark: {
+      field: fieldColor(style, 'dark', dark),
+      'sidebar-label-opacity': labelOpacity(dark),
+      ...colors(dark),
+    },
+    light: {
+      field: fieldColor(style, 'light', light),
+      'sidebar-label-opacity': labelOpacity(light),
+      ...colors(light),
+    },
   };
 }
 
@@ -42,8 +52,10 @@ export function familyCssVars(
 The default theme as a shadcn `registry:theme` item's `cssVars`. shadcn
 writes `light` to `:root` and `dark` to `.dark`, bridging only literal
 colors to `--color-*`, so values are resolved rather than `var()` aliases.
-It would also bridge other `light` values to themselves, so only `radius`,
-which it expands into the radius scale, joins the colors there.
+It bridges any other value to itself in `@theme inline`, so style tokens go
+in `theme`, except `radius`, which it expands into the radius scale.
+`sidebar-label-opacity` differs by mode, and its `:root` and `.dark` values
+win over the bridge.
 */
 export function registryCssVars(
   family: Family,

@@ -105,7 +105,8 @@ export const InMenu = meta.story({
   ),
 });
 
-// Inside a tooltip, a key takes the tooltip's own text color.
+// Inside a tooltip, a key takes the tooltip's own text color. Axe skips the
+// contrast of a single character, so the key has two.
 export const InTooltip = meta.story({
   parameters: { docsFrame: true },
   play: async () => {
@@ -118,10 +119,15 @@ export const InTooltip = meta.story({
     <TooltipTrigger isOpen>
       <Button>Save</Button>
       <Tooltip>
-        Save <Kbd>S</Kbd>
+        Save <Kbd>⌘S</Kbd>
       </Tooltip>
     </TooltipTrigger>
   ),
+});
+
+// The theme with the palest text, for axe to check the key against its box.
+export const InTooltipCatppuccin = InTooltip.extend({
+  globals: { family: 'catppuccin' },
 });
 
 // Forced colors repaint the fill as the page color; the border keeps the key.

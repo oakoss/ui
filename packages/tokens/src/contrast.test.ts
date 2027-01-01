@@ -10,9 +10,16 @@ import {
   isOpaque,
   overlay,
 } from '#/contrast';
+import { labelOpacity } from '#/css';
 import { tailwindScales } from '#/families/tailwind-scales';
 import { families, styles } from '#/index';
-import { chartDistinctMinimum, contrastMinimum, contrastPairs } from '#/roles';
+import {
+  chartDistinctMinimum,
+  contrastMinimum,
+  contrastPairs,
+  labelSurfaces,
+  type Role,
+} from '#/roles';
 import { withScale } from '#/testing';
 import { resolveTheme } from '#/theme';
 
@@ -81,6 +88,51 @@ describe('overlay', () => {
 describe('WCAG 2.2 AA contrast', () => {
   it.each(themes)('%s %s with a %s primary', (familyId, flavor, primary) => {
     expect(failures(familyId, flavor, primary)).toEqual([]);
+  });
+});
+
+const flavors = Object.values(families).flatMap((family) =>
+  Object.keys(family.flavors).map((flavor) => [family.id, flavor] as const),
+);
+
+// Sidebar's group labels, and a key in a tooltip: Kbd lays the page color over
+// the tooltip's fill, which is the page's text color.
+function fadedFailures(familyId: string, flavor: string): string[] {
+  const family = Object.values(families).find(({ id }) => id === familyId);
+  if (family === undefined) return [`no family ${familyId}`];
+  const theme = resolveTheme(family, flavor);
+  if (Array.isArray(theme)) return theme;
+  const color = (role: Role) => {
+    const token = theme.tokens[role];
+    if (token === undefined) throw new Error(`no token ${role}`);
+    return token;
+  };
+  const opacity = Number(labelOpacity(theme.tokens).replace('%', '')) / 100;
+  const box = theme.polarity === 'light' ? 0.15 : 0.1;
+  const shown = [
+    ...labelSurfaces.map(([text, surface]) => ({
+      back: color(surface),
+      fore: overlay(color(text), opacity, color(surface)),
+      name: `label on ${surface}`,
+    })),
+    {
+      back: overlay(color('background'), box, color('foreground')),
+      fore: color('background'),
+      name: 'key in a tooltip',
+    },
+  ];
+  return shown.flatMap(({ back, fore, name }) => {
+    const ratio = contrastRatio(fore, back);
+    return ratio >= contrastMinimum.text
+      ? []
+      : `${name}: ${ratio.toFixed(2)} < ${contrastMinimum.text}`;
+  });
+}
+
+// Components fade these themselves, so no pair of roles covers them.
+describe('WCAG 2.2 AA contrast of faded text', () => {
+  it.each(flavors)('%s %s', (familyId, flavor) => {
+    expect(fadedFailures(familyId, flavor)).toEqual([]);
   });
 });
 

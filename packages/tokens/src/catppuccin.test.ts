@@ -158,6 +158,14 @@ describe('Catppuccin flavor items', () => {
   );
 });
 
+describe('Catppuccin sidebar labels', () => {
+  it('are stronger only in the light flavor, whose text is paler', () => {
+    const { dark, light } = familyCssVars(catppuccin, styles.vega);
+    expect(light['sidebar-label-opacity']).toBe('85%');
+    expect(dark['sidebar-label-opacity']).toBe('70%');
+  });
+});
+
 describe('Catppuccin credit', () => {
   it('credits the palette in themes.css and every theme item', () => {
     expect(css).toContain(`/* Catppuccin: ${credit} */`);

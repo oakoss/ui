@@ -44,7 +44,7 @@ const listStyles = tv({
 const tabStyles = tv({
   base: [
     'outline-none focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
-    'relative inline-flex flex-1 cursor-default items-center justify-center gap-1.5 rounded-md px-1.5 py-0.5 text-sm font-medium whitespace-nowrap text-foreground/60 transition-colors hover:text-foreground disabled:opacity-50 dark:text-muted-foreground forced-colors:disabled:text-[GrayText] selected:not-disabled:text-foreground',
+    'relative inline-flex flex-1 cursor-default items-center justify-center gap-1.5 rounded-md px-1.5 py-0.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50 forced-colors:disabled:text-[GrayText] selected:not-disabled:text-foreground',
     'group-orientation-vertical/tabs-list:w-full group-orientation-vertical/tabs-list:justify-start',
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   ],

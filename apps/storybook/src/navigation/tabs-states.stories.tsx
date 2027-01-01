@@ -58,6 +58,12 @@ export const DefaultLook = meta.story({
   tags: ['dark'],
 });
 
+// The theme with the palest text, for axe to check the unselected tabs.
+export const Catppuccin = meta.story({
+  args: { disabledKeys: [] },
+  globals: { family: 'catppuccin' },
+});
+
 // Hovered, an unselected tab's label darkens. Ends hovered so axe checks
 // that state.
 export const Hover = meta.story({

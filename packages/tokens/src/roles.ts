@@ -122,6 +122,15 @@ export const contrastMinimum = {
 // The generator keeps intent text AA under the press layer.
 export const stateLayer = { hover: 0.08, press: 0.12 } as const;
 
+// Where Sidebar's faded group labels sit: in a sidebar, or in a menu on the
+// page, which takes the page's text color.
+export const labelSurfaces = [
+  ['sidebar-foreground', 'sidebar'],
+  ['foreground', 'background'],
+  ['foreground', 'card'],
+  ['foreground', 'popover'],
+] as const satisfies readonly (readonly [NeutralRole, NeutralRole])[];
+
 const neutralTextRoles: readonly (readonly [
   foreground: NeutralRole,
   background: NeutralRole,
