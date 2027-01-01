@@ -34,7 +34,8 @@ function styles(element: HTMLElement) {
   };
 }
 
-// The ends fill and the days between take the band, whose text meets 4.5:1.
+// The ends fill and the days between take the band, where they keep other
+// days' text color.
 export const Selecting = meta.story({
   play: async ({ canvasElement }) => {
     await userEvent.click(cell(canvasElement, /January 12, 2026/u));
@@ -50,9 +51,9 @@ export const Selecting = meta.story({
     await expect(
       contrast(middle.day.color, middle.band),
     ).toBeGreaterThanOrEqual(4.5);
-    await expect(styles(cell(canvasElement, /January 20, 2026/u)).band).toBe(
-      clear,
-    );
+    const other = styles(cell(canvasElement, /January 20, 2026/u));
+    await expect(other.band).toBe(clear);
+    await expect(middle.day.color).toBe(other.day.color);
   },
   tags: ['dark'],
 });

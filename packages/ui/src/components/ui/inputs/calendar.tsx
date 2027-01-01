@@ -328,7 +328,6 @@ const faceStyles = tv({
     // opting out stops the focus outline adapting; the hover layer would wash
     // over the fill there.
     fill: {
-      band: 'text-primary-text',
       bandInvalid: 'text-destructive-text',
       invalid:
         'bg-destructive text-destructive-foreground forced-colors:bg-[Mark] forced-colors:bg-none forced-colors:text-[MarkText] forced-colors:forced-color-adjust-none forced-colors:group-data-focus-visible/cell:outline-[Highlight]',
@@ -362,7 +361,7 @@ export type CalendarGridProps = {
   renderCell?: ((values: CalendarCellRenderProps) => ReactNode) | undefined;
 };
 
-type Fill = 'band' | 'bandInvalid' | 'invalid' | 'none' | 'selected';
+type Fill = 'bandInvalid' | 'invalid' | 'none' | 'selected';
 
 type RangeState = ContextType<typeof RangeCalendarStateContext>;
 
@@ -472,8 +471,7 @@ function fillOf(
   if ((!isRange || isEnd) && (isBand || values.isSelected)) {
     return values.isInvalid ? 'invalid' : 'selected';
   }
-  if (!isBand) return 'none';
-  return values.isInvalid ? 'bandInvalid' : 'band';
+  return isBand && values.isInvalid ? 'bandInvalid' : 'none';
 }
 
 // React Aria never selects outside days, so the band is extended through
