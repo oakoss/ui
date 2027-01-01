@@ -76,6 +76,10 @@ export type SidebarVariant = 'floating' | 'inset' | 'sidebar';
 
 type PartProps = { isNamed: boolean } & Omit<SidebarProps, 'collapsible'>;
 
+// Focus outlines in a sidebar take its own color, for a theme that paints it
+// unlike the page.
+const sidebarRing = '[--ring:var(--sidebar-ring)]';
+
 // Floating and inset sidebars pad their panel, so their icon rail is wider.
 const padded = {
   container:
@@ -409,7 +413,7 @@ function DesktopSidebar({
         <Inner
           data-slot="sidebar-inner"
           {...props}
-          className={cn(slots.inner(), className)}
+          className={cn(slots.inner(), sidebarRing, className)}
         >
           {children}
         </Inner>
@@ -462,6 +466,7 @@ function MobileSidebar({
         {...props}
         className={cn(
           'flex size-full w-(--sidebar-width-mobile) flex-col [--sidebar-width-mobile:18rem]',
+          sidebarRing,
           className,
         )}
       >
@@ -492,6 +497,7 @@ function StaticSidebar({
       {...props}
       className={cn(
         'flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground',
+        sidebarRing,
         className,
       )}
     />

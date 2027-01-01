@@ -119,6 +119,35 @@ named sidebar is. They take the page's colors there: to change one, set
   <SidebarMenuPage />
 </ComponentPreview>
 
+### Your own sidebar colors
+
+To paint the sidebar unlike the page, set its colors on `body`. The bar on the
+current item takes the primary text color, so give the sidebar one that shows on
+your fill:
+
+```css
+body {
+  --sidebar: oklch(0.28 0.06 260);
+  --sidebar-foreground: oklch(0.97 0.01 260);
+  --sidebar-accent: oklch(0.38 0.07 260);
+  --sidebar-accent-foreground: oklch(0.99 0 0);
+  --sidebar-border: oklch(0.45 0.06 260);
+  --sidebar-ring: oklch(0.8 0.1 260);
+}
+
+[data-slot='sidebar'] {
+  --primary-text: oklch(0.8 0.1 260);
+}
+```
+
+On `body`, they apply in light and dark and win over any theme set on `<html>`.
+For other colors in dark mode, add a `.dark body` rule, and a
+`.dark [data-slot='sidebar']` one for the bar.
+
+Keep text at 4.5:1 on its fill, and the bar and the focus outline
+(`--sidebar-ring`) at 3:1. A [Navigation Tree](/docs/components/navigation-tree)
+in the sidebar also has muted text: set `--muted-foreground` on the tree.
+
 ### Remembering the state
 
 An uncontrolled sidebar saves its open state in a cookie (`persistKey`,
