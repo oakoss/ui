@@ -1,21 +1,21 @@
 import { expect } from 'storybook/test';
 
 import preview from '../../.storybook/preview';
-import { checkDarkContrast, lastChecked } from './dark-contrast';
+import { checkThemeContrast, lastChecked } from './theme-contrast';
 
 const meta = preview.meta({
-  render: () => <p>Checked in dark</p>,
-  title: 'Helpers/Dark Contrast',
+  render: () => <p>Checked in other themes</p>,
+  title: 'Helpers/Theme Contrast',
 });
 
-const check = () =>
-  checkDarkContrast({
-    globals: {},
+const check = (globals = {}) =>
+  checkThemeContrast({
+    globals,
     id: 'direct',
     parameters: { a11y: { test: 'error' } },
   });
 
-const isOn = import.meta.env.VITE_CHECK_DARK === 'true';
+const isOn = import.meta.env.VITE_CHECK_THEMES === 'true';
 
 // Text that reads in light and not in dark fails, and the page is light again.
 export const Catches = meta.story({
@@ -39,11 +39,32 @@ export const Catches = meta.story({
   },
 });
 
+// Text faded by a fixed share reads in the default theme, light and dark, and
+// not in Catppuccin. A story that chooses its own family keeps it.
+export const CatchesFadedText = meta.story({
+  play: async ({ canvasElement }) => {
+    if (!isOn) return;
+    const text = document.createElement('p');
+    text.textContent = 'Lost in Catppuccin';
+    text.style.color =
+      'color-mix(in oklab, var(--foreground) 65%, transparent)';
+    canvasElement.append(text);
+    await expect(check()).rejects.toThrow(
+      /^Low contrast in Catppuccin, in 1 places/u,
+    );
+    await expect(check({ family: 'zinc' })).resolves.toBeUndefined();
+    text.remove();
+    await expect(document.documentElement).not.toHaveAttribute('data-family');
+  },
+});
+
 // The preview ran the check on the story before this one.
 export const RunsAfterEachStory = meta.story({
   play: async () => {
     if (isOn) {
-      await expect(lastChecked()).toBe('helpers-dark-contrast--catches');
+      await expect(lastChecked()).toBe(
+        'helpers-theme-contrast--catches-faded-text',
+      );
     }
   },
 });

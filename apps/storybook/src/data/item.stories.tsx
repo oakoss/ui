@@ -236,7 +236,7 @@ export const ClassNames = meta.story({
     await expect(part('item-media')).toHaveClass('opacity-90');
     await expect(part('item-content')).toHaveClass('italic');
     await expect(part('item-title')).toHaveClass('tracking-wide');
-    await expect(part('item-description')).toHaveClass('opacity-80');
+    await expect(part('item-description')).toHaveClass('underline');
     await expect(part('item-actions')).toHaveClass('opacity-70');
     await expect(part('item-separator')).toHaveClass('my-4');
   },
@@ -246,7 +246,7 @@ export const ClassNames = meta.story({
         <ItemMedia className="opacity-90" />
         <ItemContent className="italic">
           <ItemTitle className="tracking-wide">Title</ItemTitle>
-          <ItemDescription className="opacity-80">Text</ItemDescription>
+          <ItemDescription className="underline">Text</ItemDescription>
         </ItemContent>
         <ItemActions className="opacity-70" />
       </Item>

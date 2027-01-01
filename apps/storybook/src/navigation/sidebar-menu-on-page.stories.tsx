@@ -45,8 +45,8 @@ const invertedSidebar: Colors = {
   '--sidebar-foreground': 'var(--background)',
 };
 
-const recoloredGroup: Colors = { '--sidebar-accent': 'var(--border)' };
-const recoloredPage: Colors = { '--accent': 'var(--border)' };
+const recoloredGroup: Colors = { '--sidebar-accent': 'var(--info-subtle)' };
+const recoloredPage: Colors = { '--accent': 'var(--info-subtle)' };
 
 type LinkTo = (href: string) => { href: string; isCurrent: boolean };
 
@@ -251,8 +251,8 @@ export const Recolored = meta.story({
     const [profile, tags] = ['Profile', 'Tags'].map((name) =>
       getComputedStyle(screen.getByRole('button', { name })),
     );
-    await expect(profile?.backgroundColor).toBe(tokenColor('--border'));
-    await expect(tags?.backgroundColor).toBe(tokenColor('--border'));
+    await expect(profile?.backgroundColor).toBe(tokenColor('--info-subtle'));
+    await expect(tags?.backgroundColor).toBe(tokenColor('--info-subtle'));
   },
   render: () => (
     <nav aria-label="Settings" className="w-56">

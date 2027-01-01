@@ -125,11 +125,6 @@ export const InTooltip = meta.story({
   ),
 });
 
-// The theme with the palest text, for axe to check the key against its box.
-export const InTooltipCatppuccin = InTooltip.extend({
-  globals: { family: 'catppuccin' },
-});
-
 // Forced colors repaint the fill as the page color; the border keeps the key.
 export const ForcedColors = meta.story({
   play: async () => {
