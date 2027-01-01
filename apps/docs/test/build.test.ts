@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -7,6 +7,28 @@ import { INHERITED_PREFIX } from '#/lib/props';
 import { siteUrl } from '#/lib/site';
 
 import { byPath, client, pages, read, visibleText } from './pages';
+
+// A Markdown page's links to a page that wasn't built, or to a section it lacks.
+// Demos aren't in the Markdown, so their made-up links don't count.
+function brokenLinks({ html, markdown }: (typeof pages)[number]) {
+  const page = new URL(path.dirname(html), siteUrl);
+  return read(markdown)
+    .matchAll(/\]\(([^)\s]+)/gu)
+    .map(([, target = '']) => target)
+    .filter((target) => {
+      const { hash, origin, pathname } = new URL(target, page);
+      if (origin !== siteUrl) return false;
+      const file = [pathname, `${pathname}/index.html`].find(
+        (candidate) =>
+          statSync(path.join(client, candidate), {
+            throwIfNoEntry: false,
+          })?.isFile() === true,
+      );
+      if (file === undefined) return true;
+      return hash !== '' && !read(file).includes(`id="${hash.slice(1)}"`);
+    })
+    .toArray();
+}
 
 function llmsArea(slug: string) {
   const [folder = '', ...rest] = slug.split('/');
@@ -58,6 +80,10 @@ describe('prerendered docs', () => {
   it.each(pages)('links $slug with absolute paths', ({ source }) => {
     // Relative links render as links back to the current page.
     expect(relativeLinks(source)).toEqual([]);
+  });
+
+  it.each(pages)('links $slug to pages and sections that exist', (page) => {
+    expect(brokenLinks(page)).toEqual([]);
   });
 });
 

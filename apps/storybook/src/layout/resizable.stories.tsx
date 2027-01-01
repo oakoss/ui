@@ -173,6 +173,21 @@ export const OverflowingPanel = meta.story({
   },
 });
 
+// Keyboard focus on a scrolling panel draws the outline inside its edges.
+export const OverflowingPanelFocus = meta.story({
+  args: { isTall: true },
+  play: async () => {
+    const panel = await screen.findByRole('region', { name: 'Content' });
+    await userEvent.tab();
+    await expect(handle()).toHaveFocus();
+    await userEvent.tab();
+    await expect(panel).toHaveFocus();
+    const { outlineOffset, outlineStyle } = getComputedStyle(panel);
+    await expect(outlineStyle).toBe('solid');
+    await expect(outlineOffset).toBe('-3px');
+  },
+});
+
 // The grip is decoration on the line, turned with the handle.
 export const WithHandle = meta.story({
   args: { withHandle: true },

@@ -14,6 +14,7 @@ import { atViewportWidth } from '#/helpers/viewport';
 import preview from '../../.storybook/preview';
 import {
   settle,
+  sidebarContainer,
   SidebarDemo,
   type SidebarDemoProps,
   sidebarTrigger,
@@ -74,6 +75,37 @@ function TriggerInside() {
     </SidebarProvider>
   );
 }
+
+// Tabbing through the sidebar shows the outline on every stop, its content
+// among them once it overflows.
+export const KeyboardFocusShows = meta.story({
+  args: { projects: 20, projectsExpanded: true },
+  play: async () => {
+    const seen = new Set<Element>();
+    const stops = new Set<string>();
+    for (;;) {
+      await userEvent.tab();
+      const stop = document.activeElement;
+      if (!(stop instanceof HTMLElement) || !sidebarContainer().contains(stop))
+        break;
+      await expect(seen).not.toContain(stop);
+      seen.add(stop);
+      const { outlineStyle } = getComputedStyle(stop);
+      stops.add(`${String(stop.dataset.slot)}: ${outlineStyle}`);
+    }
+    await expect(stops).toEqual(
+      new Set([
+        'sidebar-content: solid',
+        'sidebar-group-action: solid',
+        'sidebar-group-label: solid',
+        'sidebar-input: solid',
+        'sidebar-menu-action: solid',
+        'sidebar-menu-button: solid',
+        'sidebar-menu-sub-button: solid',
+      ]),
+    );
+  },
+});
 
 // Focus a part took as it mounted still hands off when the window narrows.
 // The trigger's name comes from label, whatever aria-label says.

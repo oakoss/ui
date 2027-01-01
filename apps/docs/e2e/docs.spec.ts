@@ -212,6 +212,25 @@ test('a code block that fits is neither a tab stop nor a region', async ({
   await expect(viewport).not.toHaveAttribute('role');
 });
 
+test('a code block shows keyboard focus on its button and its scroll area', async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 700, width: 375 });
+  await gotoHydrated(page, '/docs/installation');
+  const block = page.getByRole('figure').filter({ hasText: 'shadcn@latest' });
+  const copy = block.first().getByRole('button', { name: 'Copy Text' });
+  const viewport = block.first().locator('pre').locator('..');
+  await expect(viewport).toHaveAttribute('tabindex', '0');
+  await copy.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(copy).toBeFocused();
+  await expect(copy).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Tab');
+  await expect(viewport).toBeFocused();
+  await expect(viewport).toHaveCSS('outline-style', 'solid');
+});
+
 // With a redirect on the way, the router rebuilt the page after the browser
 // had scrolled, and left the reader at the top.
 test('a link to a section opens there', async ({ page }) => {
