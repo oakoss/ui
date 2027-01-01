@@ -32,9 +32,8 @@ const groupStyles = tv({
   base: [
     'group/input-group relative flex w-full min-w-0 items-center rounded-control border border-input bg-field text-ui transition-colors pointer-coarse:text-base',
     'has-[>:is(input,textarea):is(:focus,[data-focused]),>[data-slot=date-input][data-focus-within],>[data-slot=date-range-input]:focus-within]:outline-(length:--ring-width) has-[>:is(input,textarea):is(:focus,[data-focused]),>[data-slot=date-input][data-focus-within],>[data-slot=date-range-input]:focus-within]:outline-offset-2 has-[>:is(input,textarea):is(:focus,[data-focused]),>[data-slot=date-input][data-focus-within],>[data-slot=date-range-input]:focus-within]:outline-ring has-[>:is(input,textarea):is(:focus,[data-focused]),>[data-slot=date-input][data-focus-within],>[data-slot=date-range-input]:focus-within]:outline-solid',
-    // A date's button that holds focus while disabled: both fades would hide its
-    // outline.
-    'not-forced-colors:has-[button[data-disabled][data-focus-visible]]:opacity-75! [&_button[data-disabled][data-focus-visible]]:opacity-100!',
+    // A disabled date's button that holds focus: both fades would hide its outline.
+    'not-forced-colors:has-[>:disabled,>[data-slot=date-range-input]>:disabled]:has-[button[data-disabled][data-focus-visible]]:opacity-75! has-[>:disabled,>[data-slot=date-range-input]>:disabled]:[&_button[data-disabled][data-focus-visible]]:opacity-100!',
     'has-[>:disabled,>[data-slot=date-range-input]>:disabled]:opacity-50 has-[>[aria-invalid=true]]:border-destructive-text data-invalid:border-destructive-text forced-colors:has-[>:disabled,>[data-slot=date-range-input]>:disabled]:opacity-100 forced-colors:has-[>:disabled,>[data-slot=date-range-input]>:disabled]:[&>[data-slot=input-group-addon]]:text-[GrayText]',
     'has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto',
     '[&>:is(input,textarea)]:flex-1 [&>:is(input,textarea)]:self-stretch [&>:is(input,textarea)]:rounded-none [&>:is(input,textarea)]:border-0 [&>:is(input,textarea)]:bg-transparent [&>:is(input,textarea):disabled]:opacity-100 [&>:is(input,textarea):is(:focus,[data-focused])]:outline-none [&>input]:h-auto',
