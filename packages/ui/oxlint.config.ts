@@ -269,25 +269,20 @@ const arbitraryValues: Record<string, string[]> = {
   'src/components/ui/navigation/navigation-tree/navigation-tree.tsx':
     selectionStates,
   'src/components/ui/navigation/pagination.tsx': selectionStates,
-  // Icon mode fades a group label out, then takes it out of the tab order.
-  'src/components/ui/navigation/sidebar-group.tsx': [
+  'src/components/ui/navigation/sidebar/sidebar-menu.tsx': [
+    // Icon mode fades a group label out, then takes it out of the tab order.
     'transition-[margin,opacity,visibility]',
-    // The dot on a closed group that holds the current page.
-    'forced-colors:before:bg-[CanvasText]',
-  ],
-  'src/components/ui/navigation/sidebar-menu.tsx': [
     'transition-[width,height,padding]',
-    // The dot on an item that hides the current page.
+    // The dot on a closed group, or an item, that hides the current page.
+    'forced-colors:before:bg-[CanvasText]',
     'forced-colors:not-current:before:bg-[CanvasText]',
     ...selectionStates,
   ],
-  // Widths a consumer's style can override; the floating rail adds padding.
-  'src/components/ui/navigation/sidebar-provider.tsx': [
+  'src/components/ui/navigation/sidebar/sidebar.tsx': [
+    // Widths a consumer's style can override; the floating rail adds padding.
     '[--sidebar-width-icon:3rem]',
-    '[--sidebar-width:16rem]',
-  ],
-  'src/components/ui/navigation/sidebar.tsx': [
     '[--sidebar-width-mobile:18rem]',
+    '[--sidebar-width:16rem]',
     'transition-[inset-inline-start,inset-inline-end,width,visibility]',
     'transition-[width]',
     'group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]',

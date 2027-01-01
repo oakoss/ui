@@ -4,13 +4,15 @@ import {
   NavigationTree,
   NavigationTreeItem,
 } from '@oakoss/ui/components/ui/navigation/navigation-tree/navigation-tree';
-import { Sidebar } from '@oakoss/ui/components/ui/navigation/sidebar';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarProvider,
+} from '@oakoss/ui/components/ui/navigation/sidebar/sidebar';
 import {
   SidebarGroup,
   SidebarGroupContent,
-} from '@oakoss/ui/components/ui/navigation/sidebar-group';
-import { SidebarContent } from '@oakoss/ui/components/ui/navigation/sidebar-layout';
-import { SidebarProvider } from '@oakoss/ui/components/ui/navigation/sidebar-provider';
+} from '@oakoss/ui/components/ui/navigation/sidebar/sidebar-menu';
 import { I18nProvider } from 'react-aria-components';
 import { expect, type screen } from 'storybook/test';
 

@@ -2,23 +2,24 @@ import * as Icon from '@oakoss/ui/components/icons';
 import { Input } from '@oakoss/ui/components/ui/inputs/input';
 import {
   Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarInput,
   SidebarInset,
   type SidebarProps,
-} from '@oakoss/ui/components/ui/navigation/sidebar';
+  SidebarProvider,
+  type SidebarProviderProps,
+  SidebarRail,
+  SidebarSeparator,
+  SidebarTrigger,
+  useSidebar,
+} from '@oakoss/ui/components/ui/navigation/sidebar/sidebar';
 import {
   SidebarGroup,
   SidebarGroupAction,
   SidebarGroupContent,
   SidebarGroupLabel,
-} from '@oakoss/ui/components/ui/navigation/sidebar-group';
-import {
-  SidebarContent,
-  SidebarFooter,
-  SidebarHeader,
-  SidebarInput,
-  SidebarSeparator,
-} from '@oakoss/ui/components/ui/navigation/sidebar-layout';
-import {
   SidebarMenu,
   SidebarMenuAction,
   SidebarMenuBadge,
@@ -27,16 +28,7 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
-} from '@oakoss/ui/components/ui/navigation/sidebar-menu';
-import {
-  SidebarProvider,
-  type SidebarProviderProps,
-  useSidebar,
-} from '@oakoss/ui/components/ui/navigation/sidebar-provider';
-import {
-  SidebarRail,
-  SidebarTrigger,
-} from '@oakoss/ui/components/ui/navigation/sidebar-trigger';
+} from '@oakoss/ui/components/ui/navigation/sidebar/sidebar-menu';
 import { useEffect, useState } from 'react';
 import { Link, RouterProvider } from 'react-aria-components';
 import { screen } from 'storybook/test';

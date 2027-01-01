@@ -1,12 +1,14 @@
-import { SidebarInset } from '@oakoss/ui/components/ui/navigation/sidebar';
+import {
+  SidebarInset,
+  SidebarProvider,
+} from '@oakoss/ui/components/ui/navigation/sidebar/sidebar';
 import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuSkeleton,
   SidebarMenuSub,
   SidebarMenuSubItem,
-} from '@oakoss/ui/components/ui/navigation/sidebar-menu';
-import { SidebarProvider } from '@oakoss/ui/components/ui/navigation/sidebar-provider';
+} from '@oakoss/ui/components/ui/navigation/sidebar/sidebar-menu';
 import { expect, screen, userEvent } from 'storybook/test';
 
 import { computedColor } from '#/helpers/color';

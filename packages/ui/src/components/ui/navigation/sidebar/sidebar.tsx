@@ -1,18 +1,55 @@
 import { type ComponentProps, useId, useLayoutEffect, useMemo } from 'react';
+import {
+  Button as AriaButton,
+  type ButtonProps as AriaButtonProps,
+} from 'react-aria-components';
 import { tv } from 'tailwind-variants/lite';
 
+import type { DistributiveOmit } from '#/components/ui/overlays/dialog';
+
+import * as Icon from '#/components/icons';
 import { useStrings } from '#/components/strings-provider';
+import { Kbd } from '#/components/ui/data/kbd';
+import { Button, type ButtonProps } from '#/components/ui/inputs/button';
+import { Input, type InputProps } from '#/components/ui/inputs/input';
 import {
-  nameOr,
+  Separator,
+  type SeparatorProps,
+} from '#/components/ui/layout/separator';
+import { Sheet } from '#/components/ui/overlays/sheet';
+import { Tooltip, TooltipTrigger } from '#/components/ui/overlays/tooltip';
+import { useScrollContainer } from '#/hooks/use-scroll-region';
+import { cn, cx, defined } from '#/lib/cx';
+
+import {
   type SidebarCollapsible,
+  SidebarContext,
   SidebarLayoutContext,
   type SidebarSide,
-  sidebarStrings,
+  useCurrentInView,
   useFocusHandoff,
+  useShortcut,
   useSidebarInternals,
-} from '#/components/ui/navigation/sidebar-provider';
-import { Sheet } from '#/components/ui/overlays/sheet';
-import { cn } from '#/lib/cx';
+  useSidebarState,
+} from './use-sidebar';
+
+export {
+  type SidebarCollapsible,
+  type SidebarContextValue,
+  type SidebarSide,
+  useSidebar,
+} from './use-sidebar';
+
+const defaultStrings = {
+  mobileLabel: 'Sidebar',
+  toggleLabel: 'Toggle sidebar',
+};
+
+declare global {
+  interface OakossUiStrings {
+    sidebar: typeof defaultStrings;
+  }
+}
 
 export type SidebarProps = {
   collapsible?: SidebarCollapsible;
@@ -22,6 +59,16 @@ export type SidebarProps = {
   mobileLabel?: string;
   side?: SidebarSide;
   variant?: SidebarVariant;
+} & ComponentProps<'div'>;
+
+export type SidebarProviderProps = {
+  defaultOpen?: boolean;
+  isOpen?: boolean | undefined;
+  // The key that toggles the sidebar with Cmd or Ctrl; false turns it off.
+  keyboardShortcut?: false | string;
+  onOpenChange?: ((isOpen: boolean) => void) | undefined;
+  // The cookie an uncontrolled sidebar keeps its state in; false keeps none.
+  persistKey?: false | string;
 } & ComponentProps<'div'>;
 
 export type SidebarVariant = 'floating' | 'inset' | 'sidebar';
@@ -68,6 +115,20 @@ const styles = tv({
   },
 });
 
+export type SidebarRailProps = {
+  'aria-labelledby'?: undefined;
+  label?: string;
+} & Omit<AriaButtonProps, 'aria-label' | 'aria-labelledby' | 'children'>;
+
+export type SidebarTriggerProps = {
+  'aria-controls'?: undefined;
+  'aria-labelledby'?: undefined;
+  label?: string;
+} & DistributiveOmit<
+  ButtonProps,
+  'aria-controls' | 'aria-label' | 'aria-labelledby' | 'children' | 'size'
+>;
+
 // Named, it's a navigation landmark, and its phone sheet takes the name.
 export function Sidebar({
   collapsible = 'offcanvas',
@@ -105,6 +166,62 @@ export function Sidebar({
   );
 }
 
+// A focusable scroll region that brings the current page into view when it
+// mounts. One wrapper holds the groups, so a group opening anywhere resizes
+// what the region watches.
+export function SidebarContent({
+  children,
+  className,
+  ...props
+}: Omit<ComponentProps<'div'>, 'ref'>) {
+  const container = useScrollContainer<HTMLDivElement>(props);
+  useCurrentInView(container.ref);
+  return (
+    <div
+      data-slot="sidebar-content"
+      {...container}
+      className={cn(
+        'outline-none focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+        'min-h-0 flex-1 overflow-x-hidden overflow-y-auto focus-visible:-outline-offset-3',
+        className,
+      )}
+    >
+      <div className="flex flex-col">{children}</div>
+    </div>
+  );
+}
+
+export function SidebarFooter({ className, ...props }: ComponentProps<'div'>) {
+  return (
+    <div
+      className={cn('flex flex-col gap-2 p-2', className)}
+      data-slot="sidebar-footer"
+      {...props}
+    />
+  );
+}
+
+export function SidebarHeader({ className, ...props }: ComponentProps<'div'>) {
+  return (
+    <div
+      className={cn('flex flex-col gap-2 p-2', className)}
+      data-slot="sidebar-header"
+      {...props}
+    />
+  );
+}
+
+export function SidebarInput({ className, ...props }: InputProps) {
+  return (
+    <Input
+      className={cx('w-full bg-background', className)}
+      data-slot="sidebar-input"
+      size="sm"
+      {...props}
+    />
+  );
+}
+
 // The page beside the sidebar: its `<main>`, or a div in a layout with one.
 export function SidebarInset({
   className,
@@ -120,6 +237,131 @@ export function SidebarInset({
       data-slot="sidebar-inset"
       {...props}
     />
+  );
+}
+
+export function SidebarProvider({
+  children,
+  className,
+  defaultOpen = true,
+  isOpen,
+  keyboardShortcut = 'b',
+  onOpenChange,
+  persistKey = 'sidebar_state',
+  ...props
+}: SidebarProviderProps) {
+  const value = useSidebarState({
+    defaultOpen,
+    isOpen,
+    keyboardShortcut,
+    onOpenChange,
+    persistKey: isOpen === undefined ? persistKey : false,
+  });
+  useShortcut(value);
+  return (
+    <SidebarContext value={value}>
+      <div
+        className={cn(
+          'group/sidebar-wrapper flex min-h-svh w-full [--sidebar-width-icon:3rem] [--sidebar-width:16rem] has-data-[variant=inset]:bg-sidebar',
+          className,
+        )}
+        data-slot="sidebar-wrapper"
+        {...props}
+      >
+        {children}
+      </div>
+    </SidebarContext>
+  );
+}
+
+// A mouse convenience out of the tab order, still visible at the page's edge
+// while an off-canvas sidebar is hidden.
+export function SidebarRail({
+  'aria-labelledby': _ariaLabelledby,
+  className,
+  label,
+  onPress,
+  ...props
+}: SidebarRailProps) {
+  const strings = useStrings('sidebar', defaultStrings);
+  const { isMobile, toggleSidebar } = useSidebarInternals();
+  if (isMobile) return null;
+  return (
+    <AriaButton
+      data-slot="sidebar-rail"
+      excludeFromTabOrder
+      preventFocusOnPress
+      {...props}
+      aria-label={nameOr(label, strings.toggleLabel)}
+      className={cx(
+        'visible absolute inset-y-0 z-20 flex w-4 cursor-ew-resize transition-colors ease-linear group-data-[side=end]:-start-2 group-data-[side=start]:-end-2 after:absolute after:inset-y-0 after:start-1/2 after:w-0.5 group-data-[collapsible=offcanvas]:hover:bg-sidebar hover:after:bg-sidebar-border',
+        className,
+      )}
+      onPress={(event) => {
+        onPress?.(event);
+        toggleSidebar();
+      }}
+    />
+  );
+}
+
+export function SidebarSeparator({ className, ...props }: SeparatorProps) {
+  return (
+    <Separator
+      className={cn('mx-2 w-auto border-sidebar-border', className)}
+      data-slot="sidebar-separator"
+      {...props}
+    />
+  );
+}
+
+// The tooltip shows the shortcut while it works.
+export function SidebarTrigger({
+  'aria-controls': _ariaControls,
+  'aria-labelledby': _ariaLabelledby,
+  label,
+  onPress,
+  ...props
+}: SidebarTriggerProps) {
+  const strings = useStrings('sidebar', defaultStrings);
+  const {
+    collapsible,
+    isMobile,
+    isOpen,
+    isOpenMobile,
+    keyboardShortcut,
+    sidebarId,
+    toggleSidebar,
+  } = useSidebarInternals();
+  const name = nameOr(label, strings.toggleLabel);
+  const key =
+    keyboardShortcut === false || collapsible === 'none'
+      ? ''
+      : keyboardShortcut.toUpperCase();
+  return (
+    <TooltipTrigger>
+      <Button
+        data-slot="sidebar-trigger"
+        variant="ghost"
+        {...props}
+        {...defined({ 'aria-controls': isMobile ? undefined : sidebarId })}
+        aria-expanded={isMobile ? isOpenMobile : isOpen}
+        aria-label={name}
+        onPress={(event) => {
+          onPress?.(event);
+          toggleSidebar();
+        }}
+        size="icon-sm"
+      >
+        <Icon.PanelLeft className="rtl:rotate-180" />
+      </Button>
+      <Tooltip>
+        {name}
+        {key === '' ? null : (
+          <Kbd className="ms-2">{`${isApple() ? '⌘' : 'Ctrl+'}${key}`}</Kbd>
+        )}
+      </Tooltip>
+    </TooltipTrigger>
   );
 }
 
@@ -167,6 +409,10 @@ function DesktopSidebar({
   );
 }
 
+function isApple() {
+  return /Mac|iPhone|iPad/u.test(navigator.userAgent);
+}
+
 // The sheet renders outside the provider, so its width variable is set on
 // the sidebar itself, where a consumer's className can change it.
 function MobileSidebar({
@@ -179,7 +425,7 @@ function MobileSidebar({
   ...props
 }: PartProps) {
   const { isOpenMobile, setOpenMobile } = useSidebarInternals();
-  const strings = useStrings('sidebar', sidebarStrings);
+  const strings = useStrings('sidebar', defaultStrings);
   const descriptionId = useId();
   const hasDescription = (mobileDescription ?? '').trim() !== '';
   const Inner = isNamed ? 'nav' : 'div';
@@ -214,6 +460,11 @@ function MobileSidebar({
       </Inner>
     </Sheet>
   );
+}
+
+// A blank name is no name, so a part falls back to its default.
+function nameOr(name: string | undefined, fallback: string) {
+  return name === undefined || name.trim() === '' ? fallback : name;
 }
 
 function StaticSidebar({

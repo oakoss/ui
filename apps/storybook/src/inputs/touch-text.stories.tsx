@@ -8,7 +8,7 @@ import {
   TextareaField,
   TextField,
 } from '@oakoss/ui/components/ui/inputs/text-field';
-import { SidebarInput } from '@oakoss/ui/components/ui/navigation/sidebar-layout';
+import { SidebarInput } from '@oakoss/ui/components/ui/navigation/sidebar/sidebar';
 import { expect } from 'storybook/test';
 
 import { valueUnderMedia } from '#/helpers/media';

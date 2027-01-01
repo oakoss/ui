@@ -1,17 +1,12 @@
 import { expect, test } from 'vitest';
 
+import type { SidebarRailProps, SidebarTriggerProps } from './sidebar';
 import type {
   SidebarGroupActionProps,
   SidebarGroupProps,
-} from '#/components/ui/navigation/sidebar-group';
-import type {
   SidebarMenuActionProps,
   SidebarMenuButtonProps,
-} from '#/components/ui/navigation/sidebar-menu';
-import type {
-  SidebarRailProps,
-  SidebarTriggerProps,
-} from '#/components/ui/navigation/sidebar-trigger';
+} from './sidebar-menu';
 
 // Checked by typecheck: each @ts-expect-error fails the build if its line
 // starts compiling.

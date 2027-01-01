@@ -15,7 +15,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from '@oakoss/ui/components/ui/navigation/pagination';
-import { SidebarMenuSub } from '@oakoss/ui/components/ui/navigation/sidebar-menu';
+import { SidebarMenuSub } from '@oakoss/ui/components/ui/navigation/sidebar/sidebar-menu';
 import { expect } from 'storybook/test';
 
 import preview from '../../.storybook/preview';

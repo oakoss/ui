@@ -1,5 +1,4 @@
 import {
-  type ComponentProps,
   createContext,
   type RefObject,
   use,
@@ -14,7 +13,6 @@ import {
 
 import { useCookieState } from '#/hooks/use-cookie-state';
 import { useMediaQuery } from '#/hooks/use-media-query';
-import { cn } from '#/lib/cx';
 
 export type SidebarCollapsible = 'icon' | 'none' | 'offcanvas';
 
@@ -30,16 +28,6 @@ export type SidebarContextValue = {
 
 export type SidebarLayout = { isIcon: boolean; side: SidebarSide };
 
-export type SidebarProviderProps = {
-  defaultOpen?: boolean;
-  isOpen?: boolean | undefined;
-  // The key that toggles the sidebar with Cmd or Ctrl; false turns it off.
-  keyboardShortcut?: false | string;
-  onOpenChange?: ((isOpen: boolean) => void) | undefined;
-  // The cookie an uncontrolled sidebar keeps its state in; false keeps none.
-  persistKey?: false | string;
-} & ComponentProps<'div'>;
-
 export type SidebarSide = 'end' | 'start';
 
 // What the parts share beyond the public state.
@@ -51,22 +39,13 @@ type Internals = {
   sidebarRef: RefObject<HTMLDivElement | null>;
 } & SidebarContextValue;
 
-type StateOptions = Pick<
-  SidebarProviderProps,
-  'isOpen' | 'onOpenChange' | 'persistKey'
-> &
-  Required<Pick<SidebarProviderProps, 'defaultOpen' | 'keyboardShortcut'>>;
-
-export const sidebarStrings = {
-  mobileLabel: 'Sidebar',
-  toggleLabel: 'Toggle sidebar',
+type StateOptions = {
+  defaultOpen: boolean;
+  isOpen: boolean | undefined;
+  keyboardShortcut: false | string;
+  onOpenChange: ((isOpen: boolean) => void) | undefined;
+  persistKey: false | string;
 };
-
-declare global {
-  interface OakossUiStrings {
-    sidebar: typeof sidebarStrings;
-  }
-}
 
 // A link a router or the isCurrent prop marks as the current page.
 export const currentPage = '[aria-current]:not([aria-current=false])';
@@ -76,7 +55,7 @@ export const mobileQuery = '(width < 48rem)';
 
 const wrapperSlot = '[data-slot=sidebar-wrapper]';
 
-const SidebarContext = createContext<Internals | null>(null);
+export const SidebarContext = createContext<Internals | null>(null);
 
 // What the parts inside a sidebar render differently in icon mode.
 export const SidebarLayoutContext = createContext<SidebarLayout>({
@@ -84,43 +63,27 @@ export const SidebarLayoutContext = createContext<SidebarLayout>({
   side: 'start',
 });
 
-// A blank name is no name, so a part falls back to its default.
-export function nameOr(name: string | undefined, fallback: string) {
-  return name === undefined || name.trim() === '' ? fallback : name;
-}
-
-export function SidebarProvider({
-  children,
-  className,
-  defaultOpen = true,
-  isOpen,
-  keyboardShortcut = 'b',
-  onOpenChange,
-  persistKey = 'sidebar_state',
-  ...props
-}: SidebarProviderProps) {
-  const value = useSidebarState({
-    defaultOpen,
-    isOpen,
-    keyboardShortcut,
-    onOpenChange,
-    persistKey: isOpen === undefined ? persistKey : false,
-  });
-  useShortcut(value);
-  return (
-    <SidebarContext value={value}>
-      <div
-        className={cn(
-          'group/sidebar-wrapper flex min-h-svh w-full [--sidebar-width-icon:3rem] [--sidebar-width:16rem] has-data-[variant=inset]:bg-sidebar',
-          className,
-        )}
-        data-slot="sidebar-wrapper"
-        {...props}
-      >
-        {children}
-      </div>
-    </SidebarContext>
-  );
+// Once the user scrolls, presses or types in the sidebar, a current page that
+// shows up later stays where it is.
+export function useCurrentInView(ref: RefObject<HTMLDivElement | null>) {
+  useLayoutEffect(() => {
+    const container = ref.current;
+    const observer = new ResizeObserver(() => {
+      if (container && didRevealCurrent(container)) observer.disconnect();
+    });
+    const stop = () => observer.disconnect();
+    const groups = container?.firstElementChild;
+    if (groups) observer.observe(groups);
+    container?.addEventListener('keydown', stop);
+    container?.addEventListener('pointerdown', stop);
+    container?.addEventListener('wheel', stop);
+    return () => {
+      observer.disconnect();
+      container?.removeEventListener('keydown', stop);
+      container?.removeEventListener('pointerdown', stop);
+      container?.removeEventListener('wheel', stop);
+    };
+  }, [ref]);
 }
 
 // Focus can't stay in a sidebar that hides off-canvas or unmounts as the
@@ -177,42 +140,58 @@ export function useFocusHandoff(collapsible: SidebarCollapsible) {
   }, [sidebarRef]);
 }
 
-export function useSidebar(): SidebarContextValue {
-  return useSidebarInternals();
-}
-
-export function useSidebarInternals() {
-  const context = use(SidebarContext);
-  if (!context) throw new Error('useSidebar needs a SidebarProvider.');
-  return context;
-}
-
-export function useSidebarLayout() {
-  return use(SidebarLayoutContext);
-}
-
-function handOffFocus(sidebar: HTMLElement, wrapper: Element | null) {
-  const outside = [
-    ...(wrapper?.querySelectorAll<HTMLElement>('[data-slot=sidebar-trigger]') ??
-      []),
-  ].find((trigger) => !sidebar.contains(trigger));
-  if (outside) outside.focus();
-  else if (document.activeElement instanceof HTMLElement) {
-    document.activeElement.blur();
-  }
-}
-
-function isEditable(target: EventTarget | null) {
-  return (
-    target instanceof HTMLElement &&
-    (target.isContentEditable ||
-      target.closest('input, textarea, select') !== null)
-  );
+// Opens when a link becomes current, at once on mount; one that stays current,
+// even moved, doesn't reopen a group the user closed.
+export function useGroupExpanded(
+  defaultExpanded: boolean | undefined,
+  onExpandedChange: ((isExpanded: boolean) => void) | undefined,
+) {
+  const [element, setElement] = useState<HTMLDivElement | null>(null);
+  const [isExpanded, setIsExpanded] = useState(defaultExpanded ?? false);
+  const [isInstant, setIsInstant] = useState(false);
+  const isDetected = defaultExpanded === undefined;
+  useLayoutEffect(() => {
+    let previous = new Set<Element>();
+    const open = (isMount: boolean) => {
+      if (!isDetected || !element) return;
+      const current = new Set(element.querySelectorAll(currentPage));
+      // A loop rather than Set's isSubsetOf, which Safari 16 lacks.
+      let isNew = false;
+      for (const link of current) isNew ||= !previous.has(link);
+      previous = current;
+      if (!isNew) return;
+      setIsInstant(isMount);
+      setIsExpanded(true);
+    };
+    open(true);
+    const observer = new MutationObserver(() => open(false));
+    if (isDetected && element) {
+      observer.observe(element, {
+        attributeFilter: ['aria-current'],
+        childList: true,
+        subtree: true,
+      });
+    }
+    return () => observer.disconnect();
+  }, [element, isDetected]);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setIsInstant(false));
+    return () => cancelAnimationFrame(frame);
+  }, [isInstant]);
+  return {
+    isExpanded,
+    isInstant,
+    setElement,
+    setExpanded: (isNextExpanded: boolean) => {
+      setIsExpanded(isNextExpanded);
+      onExpandedChange?.(isNextExpanded);
+    },
+  };
 }
 
 // Cmd or Ctrl and the key toggle the sidebar, except with other modifiers,
 // on key repeat and while typing, where Cmd+B is bold.
-function useShortcut({
+export function useShortcut({
   collapsible,
   keyboardShortcut,
   toggleSidebar,
@@ -239,7 +218,21 @@ function useShortcut({
   }, [collapsible, keyboardShortcut, toggleSidebar]);
 }
 
-function useSidebarState({
+export function useSidebar(): SidebarContextValue {
+  return useSidebarInternals();
+}
+
+export function useSidebarInternals() {
+  const context = use(SidebarContext);
+  if (!context) throw new Error('useSidebar needs a SidebarProvider.');
+  return context;
+}
+
+export function useSidebarLayout() {
+  return use(SidebarLayoutContext);
+}
+
+export function useSidebarState({
   defaultOpen,
   isOpen: isOpenProp,
   keyboardShortcut,
@@ -250,7 +243,7 @@ function useSidebarState({
   const [isOpenMobile, setIsOpenMobile] = useState(false);
   const [collapsible, setCollapsible] =
     useState<SidebarCollapsible>('offcanvas');
-  const stored = useCookieState(persistKey ?? false, defaultOpen);
+  const stored = useCookieState(persistKey, defaultOpen);
   const isOpen = isOpenProp ?? stored.value;
   const sidebarId = useId();
   const sidebarRef = useRef<HTMLDivElement>(null);
@@ -282,5 +275,44 @@ function useSidebarState({
         isMobile ? setIsOpenMobile(!isOpenMobile) : setOpen(!isOpen),
     }),
     [collapsible, isMobile, isOpen, isOpenMobile, setOpen, shortcut, sidebarId],
+  );
+}
+
+// Centers the current page once a group that opens for it has resized.
+function didRevealCurrent(container: HTMLElement) {
+  const item = container.querySelector(currentPage);
+  if (!item) return true;
+  const target = item.getBoundingClientRect();
+  const box = container.getBoundingClientRect();
+  // Still inside a closed or opening group, which clips it from the scroll.
+  if (
+    item.closest('[hidden], [aria-hidden=true]') ||
+    target.bottom - box.top + container.scrollTop > container.scrollHeight
+  ) {
+    return false;
+  }
+  if (target.top < box.top || target.bottom > box.bottom) {
+    container.scrollTop +=
+      target.top - box.top - (box.height - target.height) / 2;
+  }
+  return true;
+}
+
+function handOffFocus(sidebar: HTMLElement, wrapper: Element | null) {
+  const outside = [
+    ...(wrapper?.querySelectorAll<HTMLElement>('[data-slot=sidebar-trigger]') ??
+      []),
+  ].find((trigger) => !sidebar.contains(trigger));
+  if (outside) outside.focus();
+  else if (document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur();
+  }
+}
+
+function isEditable(target: EventTarget | null) {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable ||
+      target.closest('input, textarea, select') !== null)
   );
 }

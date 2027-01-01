@@ -4791,34 +4791,19 @@
       "dependencies": ["react-aria-components", "tailwind-variants"],
       "files": [
         {
-          "path": "src/components/ui/navigation/sidebar.tsx",
+          "path": "src/components/ui/navigation/sidebar/sidebar.tsx",
           "type": "registry:ui",
-          "target": "@ui/navigation/sidebar.tsx"
+          "target": "@ui/navigation/sidebar/sidebar.tsx"
         },
         {
-          "path": "src/components/ui/navigation/sidebar-provider.tsx",
+          "path": "src/components/ui/navigation/sidebar/sidebar-menu.tsx",
           "type": "registry:ui",
-          "target": "@ui/navigation/sidebar-provider.tsx"
+          "target": "@ui/navigation/sidebar/sidebar-menu.tsx"
         },
         {
-          "path": "src/components/ui/navigation/sidebar-trigger.tsx",
+          "path": "src/components/ui/navigation/sidebar/use-sidebar.ts",
           "type": "registry:ui",
-          "target": "@ui/navigation/sidebar-trigger.tsx"
-        },
-        {
-          "path": "src/components/ui/navigation/sidebar-layout.tsx",
-          "type": "registry:ui",
-          "target": "@ui/navigation/sidebar-layout.tsx"
-        },
-        {
-          "path": "src/components/ui/navigation/sidebar-group.tsx",
-          "type": "registry:ui",
-          "target": "@ui/navigation/sidebar-group.tsx"
-        },
-        {
-          "path": "src/components/ui/navigation/sidebar-menu.tsx",
-          "type": "registry:ui",
-          "target": "@ui/navigation/sidebar-menu.tsx"
+          "target": "@ui/navigation/sidebar/use-sidebar.ts"
         }
       ]
     },
