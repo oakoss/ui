@@ -34,9 +34,10 @@ import { useAnchoredDialog } from '#/hooks/use-held-focus';
 import { useScrollContainer } from '#/hooks/use-scroll-region';
 import {
   scrollBehavior,
-  useSteadyExit,
+  showStop,
+  useSteadySlide,
   whenExiting,
-} from '#/hooks/use-steady-exit';
+} from '#/hooks/use-steady-slide';
 import { cn, defined } from '#/lib/cx';
 
 const defaultStrings = { handleLabel: 'Change height' };
@@ -351,7 +352,7 @@ function Panel({
   const stopsRef = useRef<HTMLDivElement>(null);
   const [hasHeights, setHasHeights] = useState(false);
   const dialogRef = useAnchoredDialog();
-  useSteadyExit(stopsRef);
+  useSteadySlide(stopsRef);
   useKeyboardRoom(stopsRef);
   return (
     <AriaSheet
@@ -431,10 +432,7 @@ function showNextStop(stops: HTMLElement | null) {
     byHeight.find(
       (stop) => stop.getBoundingClientRect().bottom > innerHeight + 2,
     ) ?? byHeight[0];
-  next?.firstElementChild?.scrollIntoView({
-    behavior: scrollBehavior(),
-    block: 'start',
-  });
+  showStop(next);
 }
 
 // The drawer slides back by itself, and the page follows unseen once the keyboard

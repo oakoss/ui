@@ -3342,9 +3342,9 @@
           "target": "@ui/overlays/drawer.tsx"
         },
         {
-          "path": "src/hooks/use-steady-exit.ts",
+          "path": "src/hooks/use-steady-slide.ts",
           "type": "registry:hook",
-          "target": "@hooks/use-steady-exit.ts"
+          "target": "@hooks/use-steady-slide.ts"
         }
       ]
     },
