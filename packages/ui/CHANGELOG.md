@@ -1,5 +1,47 @@
 # Changelog
 
+## 0.20.0 (2027-01-02)
+
+### Added
+
+A Select, Combobox, DropdownMenu, DatePicker, DateRangePicker or PartialDateField that's disabled while its list, menu or calendar is open closes it at once, and no pick counts after that. Before, the pick still went through, and a half-picked date range could be saved. A Combobox that turns read-only does the same, and either way takes back what was typed. The control keeps focus, also when an app disables it to save a pick, so Tab goes on to the next field rather than to the top of the page, and focus is still there once it's enabled. A button that opened a dialog, sheet or drawer gets focus back the same way if it's disabled by the time that closes. Until focus moves on, it has `aria-disabled` in place of `disabled`, and fades less, so its outline shows. With `selectionMode="multiple"`, save when the list closes, not on each change.
+
+FileField's `FileItem` takes Item's props, so with an `href` a row opens a file that's already uploaded, and controls inside the row still work. Rows are a little taller, to match Item. Removing a file moves focus past rows whose remove button is disabled or missing. `FileList` and `FileItem` are now `<div>`s, so don't put a `FileItem` in your own `<ul>`, or return an `<li>` from `renderItem`. The preview's `data-slot` is now `item-media`, not `file-item-preview`. Adding `file-field` installs `item` too.
+
+In gray themes, the default one included, primary text is now the strong gray of a solid primary button. It was the color of muted text, so soft, outline, ghost and link buttons, badges and tags looked disabled beside neutral ones. Progress and Meter fills, Timeline and Stepper marks, and the bars in Sidebar and the trees follow it. Focus outlines and themes with a colored primary look as before.
+
+Button's `link` look is underlined at rest in every theme, and more heavily on hover, so it stands out in text and on phones without relying on color. PartialDateField's Change button takes this look.
+
+`NavigationTree` is for browsing links in folders that open and close. Each row is a real link that goes through the app's router, the folders above the current page open by themselves, and a folder can load as it opens, say it couldn't and be tried again. Every key works from a link, focus keeps its place when rows load or go, and it holds thousands of rows inside React Aria's `Virtualizer`.
+
+Sidebar's current item has a bar at its start, since its fill was as faint as a hovered item's, and a nested one has heavier text too. A closed group, or an item in icon mode, has a dot while the current page is hidden inside it. A long name on a nested button is now cut short instead of running past the sidebar. To leave the bar out, pass `className="current:before:hidden"` to the item.
+
+Sidebar's files moved into their own folder, and six are now three. The menu and group parts come from `navigation/sidebar/sidebar-menu`, and the other parts, `SidebarProvider` and `useSidebar` included, from `navigation/sidebar/sidebar`. To update, add `sidebar` again with `--overwrite`, change every import, and delete the old `sidebar.tsx`, `sidebar-provider.tsx`, `sidebar-trigger.tsx`, `sidebar-layout.tsx`, `sidebar-group.tsx` and `sidebar-menu.tsx` from your `navigation` folder. Change them all together: an old part that uses the sidebar's state fails beside new ones with "useSidebar needs a SidebarProvider.", but an old collapsible `SidebarGroup` gives no error and, when closed, hides its items in icon mode. Helpers the parts share, such as `sidebarStrings`, `mobileQuery` and `useSidebarLayout`, are now internal. The move doesn't change how Sidebar looks or works.
+
+Sidebar's menu and group parts work without a sidebar or a `SidebarProvider`, as the list of pages beside an app's settings. Its links and buttons threw there before. On the page they take its colors rather than the sidebar's, which a theme can set apart; to recolor one there, set `--accent` above it, or `--sidebar-accent` on the group or menu itself. In a sidebar painted unlike the page, a menu button with `variant="outline"`, its badge and its action now take the page's text color, since its fill is the page's.
+
+Focus outlines inside Sidebar take `--sidebar-ring`, so they show in a sidebar painted unlike its page. Our themes give it the same color as `--ring`; if yours changes only `--ring`, set `--sidebar-ring` too. The dot on a closed group or item follows the text beside it. The docs show the colors to set for such a sidebar, the current page's bar included.
+
+`Tree` is for choosing from folders within folders, one item at a time or several with checkboxes. It opens to what's already selected, marks a closed folder that holds something selected, and can hold folders that only open. Folders load as they open, say when they couldn't and can be tried again, as in `NavigationTree`.
+
+### Fixed
+
+A disabled Combobox's value is no longer sent with its form, as with every other field and a native control. To keep a Combobox from changing and still send its value, set `isReadOnly`.
+
+A Drawer finishes closing when its focused button turns disabled on the way, as a Save button or a day in a phone's DatePicker does. In Chrome it stayed over the page, and nothing under it could be clicked.
+
+A Drawer that an app opens again while it's still closing comes back to where it was. Before, it closed again on its own, and in Chrome it could stay off screen over the page, where nothing under it could be clicked.
+
+A Drawer finishes opening and closing when something interrupts its slide, such as an update or a scroll while it moves. Before, one stopped as it opened could stay at the edge of the screen with the page behind it blocked, and `Escape` didn't close it.
+
+A Drawer swiped away from one of its `snapPoints` closes, and calls `onOpenChange`. Before, on a phone it was left off screen with the page behind it blocked. One whose `isOpen` stays `true` after a swipe slides back, where it was left off screen too.
+
+Text that was too faint in Catppuccin's light theme now reaches 4.5:1. Unselected tabs take the muted text color, as they did in dark mode, so they're a little darker in every light theme. Sidebar's group labels get their strength from the theme's new `--sidebar-label-opacity`, which only Catppuccin light raises; to get it, add your Catppuccin theme item again, or `themes` if you switch themes at runtime. The box behind a shortcut key in a tooltip is slightly fainter in light themes.
+
+Gray themes, the default one included, show their soft primary fills: the days inside a calendar range, soft primary buttons, badges and tags, and a file field while you drag a file over it. In dark mode the color was the page's own, so a range calendar on the page had no highlight between its ends. Themes with a colored primary keep their fills. In every theme, days inside a range now have the same text color as the days around them.
+
+In a Sidebar group that opens and has a `SidebarGroupAction`, the chevron and the action sit side by side. They were drawn on top of each other. The action is now 24px wide instead of 20, so a pointer hits it more easily beside the label, with its icon where it was. If you moved the action or padded the label to keep them apart, remove those classes.
+
 ## 0.19.0 (2026-12-31)
 
 ### Added
