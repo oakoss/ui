@@ -35,6 +35,7 @@ import {
 import { useAnchoredDialog } from '#/hooks/use-held-focus';
 import { useScrollContainer } from '#/hooks/use-scroll-region';
 import {
+  screenOf,
   scrollBehavior,
   showStop,
   useSteadySlide,
@@ -400,12 +401,6 @@ function placeDrawer(overlay: HTMLElement) {
   return scrollY;
 }
 
-// The scroller is two screens tall.
-function screenOf(overlay: HTMLElement) {
-  const scroller = overlay.querySelector<HTMLElement>('[data-sheet-scroll]');
-  return (scroller?.offsetHeight ?? 0) / 2;
-}
-
 // Scrolls what's around a field that's hidden, by the keyboard or an edge of a
 // box it's in, until it shows. One that's taller than the box stays put while
 // it fills it.
@@ -431,10 +426,10 @@ function showNextStop(stops: HTMLElement | null) {
     (a, b) =>
       a.getBoundingClientRect().height - b.getBoundingClientRect().height,
   );
+  const screen = screenOf(stops);
   const next =
-    byHeight.find(
-      (stop) => stop.getBoundingClientRect().bottom > innerHeight + 2,
-    ) ?? byHeight[0];
+    byHeight.find((stop) => stop.getBoundingClientRect().bottom > screen + 2) ??
+    byHeight[0];
   showStop(next);
 }
 

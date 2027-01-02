@@ -6,6 +6,14 @@ import {
   useRef,
 } from 'react';
 
+// How tall the screen is, for anything in a drawer: its scroller is two screens
+// tall. Zooming in on an iPhone shrinks `innerHeight`, and the drawer stays put.
+export function screenOf(part: Element | null | undefined) {
+  const overlay = part?.closest('[data-slot=drawer-overlay]');
+  const scroller = overlay?.querySelector<HTMLElement>('[data-sheet-scroll]');
+  return (scroller?.offsetHeight ?? 0) / 2;
+}
+
 export function scrollBehavior() {
   return matchMedia('(prefers-reduced-motion: reduce)').matches
     ? 'instant'
@@ -57,7 +65,8 @@ export function useSteadySlide(
           slides.watch();
         },
         close: () => askToClose(),
-        isOffScreen: () => drawer.getBoundingClientRect().top > innerHeight,
+        isOffScreen: () =>
+          drawer.getBoundingClientRect().top > screenOf(drawer),
         onRest: () => {
           const stop = stopAtRest() ?? last.stop;
           last = { stop, top: scroller.scrollTop };
@@ -85,9 +94,10 @@ export function whenExiting(
 }
 
 function findAtRest(stops: Element | null) {
+  const screen = screenOf(stops);
   return [...(stops?.children ?? [])].find((stop) => {
     const { bottom } = stop.getBoundingClientRect();
-    return Math.abs(bottom - innerHeight) < 2;
+    return Math.abs(bottom - screen) < 2;
   });
 }
 
@@ -204,7 +214,8 @@ function slideOut(overlay: Element, scroller: HTMLElement, drawer: Element) {
   const leave = () => {
     const { bottom, top } = drawer.getBoundingClientRect();
     // One swiped away is off screen already, so it comes back in full.
-    openBelow = top < innerHeight - 1 ? bottom - innerHeight : 0;
+    const screen = screenOf(drawer);
+    openBelow = top < screen - 1 ? bottom - screen : 0;
     slide();
   };
   // Opened again on its way out. The scroll would still run to its end, where
@@ -213,7 +224,7 @@ function slideOut(overlay: Element, scroller: HTMLElement, drawer: Element) {
     const { bottom } = drawer.getBoundingClientRect();
     scroller.scrollBy({
       behavior: 'instant',
-      top: bottom - innerHeight - openBelow,
+      top: bottom - screenOf(drawer) - openBelow,
     });
     scroller.style.overflow = 'hidden auto';
     scroller.style.scrollSnapType = 'y mandatory';
