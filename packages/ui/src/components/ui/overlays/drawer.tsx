@@ -2,6 +2,7 @@ import {
   type ComponentProps,
   type ReactNode,
   type RefObject,
+  use,
   useLayoutEffect,
   useRef,
   useState,
@@ -15,6 +16,7 @@ import {
   type SheetOverlayProps as AriaSheetOverlayProps,
   SheetTrigger as AriaSheetTrigger,
   type SheetTriggerProps as AriaSheetTriggerProps,
+  OverlayTriggerStateContext,
 } from 'react-aria-components';
 
 import * as Icon from '#/components/icons';
@@ -352,7 +354,8 @@ function Panel({
   const stopsRef = useRef<HTMLDivElement>(null);
   const [hasHeights, setHasHeights] = useState(false);
   const dialogRef = useAnchoredDialog();
-  useSteadySlide(stopsRef);
+  const state = use(OverlayTriggerStateContext);
+  useSteadySlide(stopsRef, () => state?.close());
   useKeyboardRoom(stopsRef);
   return (
     <AriaSheet

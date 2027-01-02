@@ -77,11 +77,11 @@ does also has a button or a key:
 
 `preventDismissal` stops a swipe, `Escape` and a press outside from closing the
 drawer, so keep a button that does. To ask before closing, such as over unsaved
-changes, set it too: a drawer whose `isOpen` stays `true` after a swipe is left
-off screen with the page behind it blocked. With `snapPoints`, it may settle at
-another of its heights just after opening. The close button's name comes from
-`closeLabel` and the handle's from `handleLabel`. With reduced motion turned on,
-the drawer opens, closes and changes height without sliding.
+changes, set it too, or keep `isOpen` true: the drawer then slides back after a
+swipe. With `snapPoints`, it may settle at another of its heights just after
+opening. The close button's name comes from `closeLabel` and the handle's from
+`handleLabel`. With reduced motion turned on, the drawer opens, closes and
+changes height without sliding.
 
 Follows the [WAI-ARIA dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
 
