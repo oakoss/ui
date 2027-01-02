@@ -135,6 +135,70 @@ export const Grows = meta.story({
   },
 });
 
+// Safari on an iPhone doesn't snap the drawer back in place as the screen turns,
+// so one left to itself would rest too low.
+export const TurnedUpright = meta.story({
+  args: { snapPoints: [150] },
+  play: async () => {
+    const { dialog } = await openedDrawer();
+    await expectShown(dialog, 150);
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Change height' }),
+    );
+    const { height } = dialog.getBoundingClientRect();
+    await expectShown(dialog, height);
+    await wait(200);
+    scrollerOf(dialog).style.scrollSnapType = 'none';
+    await atViewportSize(innerWidth, innerHeight + 200, async () => {
+      await wait(400);
+      await expectShown(dialog, height);
+    });
+  },
+});
+
+// A slide that's under way as the screen settles runs to its end.
+export const TurnedMidSlide = meta.story({
+  args: { snapPoints: [150] },
+  play: async () => {
+    const { dialog } = await openedDrawer();
+    await expectShown(dialog, 150);
+    visualViewport?.dispatchEvent(new Event('resize'));
+    await wait(100);
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Change height' }),
+    );
+    await wait(600);
+    await expectShown(dialog, dialog.getBoundingClientRect().height);
+  },
+});
+
+// Zooming in on an iPhone shrinks `innerHeight`, and the drawer stays put.
+export const MovedZoomedIn = meta.story({
+  args: { snapPoints: [150] },
+  play: async () => {
+    const { dialog } = await openedDrawer();
+    await expectShown(dialog, 150);
+    const screenHeight = innerHeight;
+    const shown = () => screenHeight - dialog.getBoundingClientRect().top;
+    const real = Object.getOwnPropertyDescriptor(globalThis, 'innerHeight');
+    Object.defineProperty(globalThis, 'innerHeight', {
+      configurable: true,
+      value: screenHeight / 2,
+    });
+    try {
+      const handle = screen.getByRole('button', { name: 'Change height' });
+      for (const height of [dialog.getBoundingClientRect().height, 150]) {
+        // `userEvent` moves focus here, and React Aria may raise the drawer for it.
+        handle.click();
+        await wait(800);
+        await expect(Math.abs(shown() - height)).toBeLessThanOrEqual(1);
+      }
+    } finally {
+      if (real) Object.defineProperty(globalThis, 'innerHeight', real);
+    }
+  },
+});
+
 export const PreventDismissal = meta.story({
   args: { preventDismissal: true },
   play: async () => {

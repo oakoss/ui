@@ -1,4 +1,18 @@
-import { type RefObject, useEffectEvent, useLayoutEffect } from 'react';
+import {
+  type RefObject,
+  useCallback,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+} from 'react';
+
+// How tall the screen is, for anything in a drawer: its scroller is two screens
+// tall. Zooming in on an iPhone shrinks `innerHeight`, and the drawer stays put.
+export function screenOf(part: Element | null | undefined) {
+  const overlay = part?.closest('[data-slot=drawer-overlay]');
+  const scroller = overlay?.querySelector<HTMLElement>('[data-sheet-scroll]');
+  return (scroller?.offsetHeight ?? 0) / 2;
+}
 
 export function scrollBehavior() {
   return matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -15,41 +29,47 @@ export function showStop(
 }
 
 // Keeps a drawer's slides whole, and closes one that was swiped away. `ref` is the
-// box of its heights, in order.
+// box of its heights, in order. Returns what puts an open one back in place.
 export function useSteadySlide(
   ref: RefObject<HTMLElement | null>,
   close: () => void,
 ) {
   const askToClose = useEffectEvent(close);
+  const settleRef = useRef<(() => void) | null>(null);
   useLayoutEffect(() => {
     const overlay = ref.current?.closest('[data-slot=drawer-overlay]');
     const scroller = ref.current?.closest<HTMLElement>('[data-sheet-scroll]');
     const drawer = overlay?.querySelector('[data-slot=drawer]');
     if (!overlay || !scroller || !drawer) return () => null;
-    const stopAtRest = () =>
-      [...(ref.current?.children ?? [])].find((stop) => {
-        const { bottom } = stop.getBoundingClientRect();
-        return Math.abs(bottom - innerHeight) < 2;
-      });
+    const stopAtRest = () => findAtRest(ref.current);
     const exit = slideOut(overlay, scroller, drawer);
     const slides = finishSlides(overlay, scroller, {
       enter: (behavior) => showStop(ref.current?.firstElementChild, behavior),
       exit: exit.slide,
       isInPlace: () => stopAtRest() !== undefined,
     });
-    let lastStop: Element | undefined;
+    let last: { stop?: Element | undefined; top?: number } = {};
+    // Safari on an iPhone leaves the scroll as it was when the screen turns,
+    // where other browsers snap. One that has moved since is on its way.
+    settleRef.current = () => {
+      const isUnmoved = scroller.scrollTop === last.top;
+      if (isUnmoved && !stopAtRest())
+        showStop(stopToShow(ref.current, last.stop), 'instant');
+    };
     const stops = [
       exit.stop,
       slides.stop,
       noticeSwipes(overlay, scroller, {
         bringBack: () => {
-          showStop(lastStop ?? ref.current?.firstElementChild);
+          showStop(stopToShow(ref.current, last.stop));
           slides.watch();
         },
         close: () => askToClose(),
-        isOffScreen: () => drawer.getBoundingClientRect().top > innerHeight,
+        isOffScreen: () =>
+          drawer.getBoundingClientRect().top > screenOf(drawer),
         onRest: () => {
-          lastStop = stopAtRest() ?? lastStop;
+          const stop = stopAtRest() ?? last.stop;
+          last = { stop, top: scroller.scrollTop };
         },
       }),
     ];
@@ -57,6 +77,7 @@ export function useSteadySlide(
       for (const stop of stops) stop();
     };
   }, [ref]);
+  return useCallback(() => settleRef.current?.(), []);
 }
 
 export function whenExiting(
@@ -70,6 +91,14 @@ export function whenExiting(
   });
   exits.observe(overlay, { attributeFilter: ['data-exiting'] });
   return () => exits.disconnect();
+}
+
+function findAtRest(stops: Element | null) {
+  const screen = screenOf(stops);
+  return [...(stops?.children ?? [])].find((stop) => {
+    const { bottom } = stop.getBoundingClientRect();
+    return Math.abs(bottom - screen) < 2;
+  });
 }
 
 // Anything that sets the scroll position, even to what it is, stops a slide with
@@ -185,7 +214,8 @@ function slideOut(overlay: Element, scroller: HTMLElement, drawer: Element) {
   const leave = () => {
     const { bottom, top } = drawer.getBoundingClientRect();
     // One swiped away is off screen already, so it comes back in full.
-    openBelow = top < innerHeight - 1 ? bottom - innerHeight : 0;
+    const screen = screenOf(drawer);
+    openBelow = top < screen - 1 ? bottom - screen : 0;
     slide();
   };
   // Opened again on its way out. The scroll would still run to its end, where
@@ -194,7 +224,7 @@ function slideOut(overlay: Element, scroller: HTMLElement, drawer: Element) {
     const { bottom } = drawer.getBoundingClientRect();
     scroller.scrollBy({
       behavior: 'instant',
-      top: bottom - innerHeight - openBelow,
+      top: bottom - screenOf(drawer) - openBelow,
     });
     scroller.style.overflow = 'hidden auto';
     scroller.style.scrollSnapType = 'y mandatory';
@@ -216,6 +246,11 @@ function stallsOf(scroller: Element, isHeld: () => boolean) {
     [frames, since] = [0, now];
     return true;
   };
+}
+
+// A height the app has taken away since leaves the first to go back to.
+function stopToShow(stops: Element | null, last: Element | undefined) {
+  return last?.isConnected === true ? last : stops?.firstElementChild;
 }
 
 // Whether a finger is on the overlay.
