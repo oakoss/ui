@@ -324,6 +324,149 @@ export const SaveTurnsOff = meta.story({
   },
 });
 
+// Whatever sets the scroll position, even to what it was, stops the slide with
+// no end event, and React Aria waits for one. The drawer still opens and closes.
+export const SlideInterrupted = meta.story({
+  args: { defaultOpen: false },
+  play: async () => {
+    const button = screen.getByRole('button', { name: 'Open filters' });
+    await userEvent.click(button);
+    const opened = await openedDrawer();
+    const rest = topOf(opened.dialog);
+    await userEvent.keyboard('{Escape}');
+    await drawerClosed();
+    for (const after of [0, 60, 120]) {
+      await userEvent.click(button);
+      await wait(after);
+      interrupt();
+      const { dialog } = await openedDrawer();
+      await waitFor(() => expect(dialog).toContainElement(focused()));
+      await expect(Math.abs(topOf(dialog) - rest)).toBeLessThan(2);
+      await userEvent.keyboard('{Escape}');
+      await wait(after);
+      interrupt();
+      await drawerClosed();
+      await waitFor(() => expect(button).toHaveFocus());
+    }
+  },
+});
+
+// Stopped early, a tall one is nearer to closed, where it would snap.
+export const SlideInterruptedTall = SlideInterrupted.extend({
+  args: { rows: 60 },
+});
+
+export const SlideInterruptedAtSnapPoint = SlideInterrupted.extend({
+  args: { snapPoints: [200] },
+});
+
+// Scrolled somewhere else as it opens, as by a mouse wheel, it still comes to
+// rest in place.
+export const ScrolledWhileOpening = meta.story({
+  args: { defaultOpen: false },
+  play: async () => {
+    const button = screen.getByRole('button', { name: 'Open filters' });
+    for (const by of [-60, 60]) {
+      await userEvent.click(button);
+      // Well in view: one scrolled off screen again counts as swiped shut.
+      await waitFor(
+        () =>
+          expect(topOf(drawerPart('content'))).toBeLessThan(innerHeight - 100),
+        { interval: 5 },
+      );
+      document
+        .querySelector('[data-sheet-scroll]')
+        ?.scrollBy({ behavior: 'instant', top: by });
+      await wait(900);
+      await expect(bottomOf(screen.getByRole('dialog'))).toBe(innerHeight);
+      await userEvent.keyboard('{Escape}');
+      await drawerClosed();
+    }
+  },
+});
+
+// Stopped over and over, as by an app that updates more than once.
+export const SlideKeptStill = meta.story({
+  args: { defaultOpen: false, rows: 60 },
+  play: async () => {
+    const button = screen.getByRole('button', { name: 'Open filters' });
+    await userEvent.click(button);
+    await keepStill(60);
+    const { dialog } = await openedDrawer();
+    await expect(bottomOf(dialog)).toBe(innerHeight);
+    await userEvent.keyboard('{Escape}');
+    await keepStill(20);
+    await drawerClosed();
+  },
+});
+
+// Stopped on its last step, it's in place, and nothing says so.
+export const SlideEndUnsaid = meta.story({
+  args: { defaultOpen: false },
+  beforeEach: withoutScrollEnd,
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Open filters' }));
+    await openedDrawer();
+    await userEvent.keyboard('{Escape}');
+    await drawerClosed();
+  },
+});
+
+// A finger on the drawer as it opens stops it too, and it stays under it.
+export const HeldWhileOpening = meta.story({
+  args: { defaultOpen: false },
+  // With an end, the browser would snap a drawer no real finger holds.
+  beforeEach: withoutScrollEnd,
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Open filters' }));
+    await wait(60);
+    const overlay = drawerPart('overlay');
+    overlay.dispatchEvent(new Event('touchstart', { bubbles: true }));
+    interrupt();
+    await wait(50);
+    const { top } = drawerPart('content').getBoundingClientRect();
+    await wait(500);
+    await expect(
+      Math.abs(drawerPart('content').getBoundingClientRect().top - top),
+    ).toBeLessThan(2);
+    overlay.dispatchEvent(new Event('touchend', { bubbles: true }));
+    await openedDrawer();
+  },
+});
+
+function focused() {
+  const { activeElement } = document;
+  return activeElement instanceof HTMLElement ? activeElement : null;
+}
+
+function interrupt() {
+  const scroller = document.querySelector('[data-sheet-scroll]');
+  if (scroller) scroller.scrollTop = Math.round(scroller.scrollTop);
+}
+
+async function keepStill(after: number) {
+  await wait(after);
+  for (let times = 0; times < 24; times += 1) {
+    interrupt();
+    await wait(16);
+  }
+}
+
+function swallow(event: Event) {
+  if (event.isTrusted) event.stopImmediatePropagation();
+}
+
+function topOf(element: HTMLElement) {
+  return element.getBoundingClientRect().top;
+}
+
+function withoutScrollEnd() {
+  const controller = new AbortController();
+  const options = { capture: true, signal: controller.signal };
+  addEventListener('scrollend', swallow, options);
+  return () => controller.abort();
+}
+
 const onOpenChange = fn<(isOpen: boolean) => void>();
 
 // Tells the app around a drawer to open or close it.
