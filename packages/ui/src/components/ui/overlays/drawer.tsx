@@ -355,8 +355,8 @@ function Panel({
   const [hasHeights, setHasHeights] = useState(false);
   const dialogRef = useAnchoredDialog();
   const state = use(OverlayTriggerStateContext);
-  useSteadySlide(stopsRef, () => state?.close());
-  useKeyboardRoom(stopsRef);
+  const settle = useSteadySlide(stopsRef, () => state?.close());
+  useKeyboardRoom(stopsRef, settle);
   return (
     <AriaSheet
       className={cn(
@@ -489,21 +489,23 @@ function Stops({
 // page's scroll at whichever moment it renders. So the drawer holds its place on
 // the page while someone types, and makes room for what the keyboard measurably
 // covers once the page has settled.
-function useKeyboardRoom(ref: RefObject<HTMLElement | null>) {
+function useKeyboardRoom(
+  ref: RefObject<HTMLElement | null>,
+  settle: () => void,
+) {
   useLayoutEffect(() => {
     const overlay = ref.current?.closest<HTMLElement>(
       '[data-slot=drawer-overlay]',
     );
-    return overlay ? watchKeyboard(overlay) : undefined;
-  }, [ref]);
+    return overlay ? watchKeyboard(overlay, settle) : undefined;
+  }, [ref, settle]);
 }
 
 // `top` is the page's scroll the drawer was placed at, to go back to if typing
 // moved it.
-function watchKeyboard(overlay: HTMLElement) {
+function watchKeyboard(overlay: HTMLElement, settle: () => void) {
   let timer: ReturnType<typeof setTimeout> | undefined;
-  let top = placeDrawer(overlay);
-  let hasTyped = false;
+  let [top, hasTyped] = [placeDrawer(overlay), false];
   const place = () => {
     hasTyped = false;
     top = placeDrawer(overlay);
@@ -516,6 +518,7 @@ function watchKeyboard(overlay: HTMLElement) {
       else {
         if (hasTyped) scrollTo({ behavior: 'instant', top });
         place();
+        settle();
       }
     }, 200);
   };

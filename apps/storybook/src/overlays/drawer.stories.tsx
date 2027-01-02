@@ -135,6 +135,43 @@ export const Grows = meta.story({
   },
 });
 
+// Safari on an iPhone doesn't snap the drawer back in place as the screen turns,
+// so one left to itself would rest too low.
+export const TurnedUpright = meta.story({
+  args: { snapPoints: [150] },
+  play: async () => {
+    const { dialog } = await openedDrawer();
+    await expectShown(dialog, 150);
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Change height' }),
+    );
+    const { height } = dialog.getBoundingClientRect();
+    await expectShown(dialog, height);
+    await wait(200);
+    scrollerOf(dialog).style.scrollSnapType = 'none';
+    await atViewportSize(innerWidth, innerHeight + 200, async () => {
+      await wait(400);
+      await expectShown(dialog, height);
+    });
+  },
+});
+
+// A slide that's under way as the screen settles runs to its end.
+export const TurnedMidSlide = meta.story({
+  args: { snapPoints: [150] },
+  play: async () => {
+    const { dialog } = await openedDrawer();
+    await expectShown(dialog, 150);
+    visualViewport?.dispatchEvent(new Event('resize'));
+    await wait(100);
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Change height' }),
+    );
+    await wait(600);
+    await expectShown(dialog, dialog.getBoundingClientRect().height);
+  },
+});
+
 export const PreventDismissal = meta.story({
   args: { preventDismissal: true },
   play: async () => {
